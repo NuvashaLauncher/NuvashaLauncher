@@ -215,6 +215,43 @@ validate_links (const char *dest_dir, GPtrArray *links, GError **error)
 }
 
 static gboolean
+extract_java_entry (struct archive *archive, struct archive_entry *header,
+                    const char *dest_dir, const char *rel_path, GPtrArray *created_symlinks,
+                    guint64 *total_bytes, GCancellable *cancellable, GError **error)
+{
+  mode_t filetype = archive_entry_filetype (header);
+  if (filetype == AE_IFDIR)
+    return nuvashalauncher_fs_make_directory_tree_nofollow (dest_dir, rel_path, 0755, error);
+  if (filetype == AE_IFLNK)
+    return extract_link (header, dest_dir, rel_path, created_symlinks, error);
+  if (filetype != AE_IFREG)
+    {
+      archive_error (error, "Java archive contains an unsupported entry type");
+      return FALSE;
+    }
+
+  int perm = archive_entry_perm (header);
+  int file_mode = (perm & 0111) ? 0755 : 0644;
+  int out_fd = nuvashalauncher_fs_open_file_nofollow (
+    dest_dir, rel_path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC,
+    0755, file_mode, error);
+  if (out_fd < 0)
+    return FALSE;
+  gboolean written = write_archive_blocks (archive, out_fd, total_bytes, cancellable, error);
+  int closed = close (out_fd);
+  if (!written)
+    return FALSE;
+  if (closed != 0)
+    {
+      g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                   NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
+                   "cannot close extracted file: %s", g_strerror (errno));
+      return FALSE;
+    }
+  return TRUE;
+}
+
+static gboolean
 extract_temurin_tar_gz (const char *archive_path,
                         const char *dest_dir,
                         GCancellable *cancellable,
@@ -255,7 +292,6 @@ extract_temurin_tar_gz (const char *archive_path,
          status == ARCHIVE_WARN)
     {
       const char *raw_name;
-      mode_t filetype;
       gboolean is_root_dir = FALSE;
       g_autofree char *rel_path = NULL;
 
@@ -273,7 +309,6 @@ extract_temurin_tar_gz (const char *archive_path,
         }
 
       raw_name = archive_entry_pathname (header);
-      filetype = archive_entry_filetype (header);
       rel_path = strip_top_directory (raw_name, &top_prefix, &is_root_dir);
 
       if (is_root_dir)
@@ -295,42 +330,9 @@ extract_temurin_tar_gz (const char *archive_path,
           goto out;
         }
 
-      if (filetype == AE_IFDIR)
-        {
-          if (!nuvashalauncher_fs_make_directory_tree_nofollow (dest_dir, rel_path, 0755, error))
-            goto out;
-        }
-      else if (filetype == AE_IFREG)
-        {
-          int perm = archive_entry_perm (header);
-          int file_mode = (perm & 0111) ? 0755 : 0644;
-          int out_fd = nuvashalauncher_fs_open_file_nofollow (
-            dest_dir, rel_path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC,
-            0755, file_mode, error);
-          if (out_fd < 0)
-            goto out;
-          gboolean written = write_archive_blocks (archive, out_fd, &total_bytes, cancellable, error);
-          int closed = close (out_fd);
-          if (!written)
-            goto out;
-          if (closed != 0)
-            {
-              g_set_error (error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
-                           "cannot close extracted file: %s", g_strerror (errno));
-              goto out;
-            }
-        }
-      else if (filetype == AE_IFLNK)
-        {
-          if (!extract_link (header, dest_dir, rel_path, created_symlinks, error))
-            goto out;
-        }
-      else
-        {
-          archive_error (error, "Java archive contains an unsupported entry type");
-          goto out;
-        }
+      if (!extract_java_entry (archive, header, dest_dir, rel_path, created_symlinks,
+                               &total_bytes, cancellable, error))
+        goto out;
     }
 
   if (status != ARCHIVE_EOF)

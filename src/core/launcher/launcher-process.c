@@ -465,6 +465,26 @@ use_game_argfile (NuvashaLauncher *self, GPtrArray *argv, guint main_class_index
   return TRUE;
 }
 
+static void
+log_game_arguments (NuvashaLauncher *self, GPtrArray *argv, guint main_class_index)
+{
+  if (main_class_index == 0)
+    log_arguments (self, argv, 0, argv->len, NULL);
+  else
+    {
+      guint first = 1;
+      while (first < main_class_index && self->preparation.java_executable &&
+             g_strcmp0 (g_ptr_array_index (argv, first - 1), self->preparation.java_executable) != 0)
+        first++;
+      if (first > 1)
+        log_arguments (self, argv, 0, first - 1, "Wrappers");
+      log_arguments (self, argv, first, main_class_index, "JVM arguments");
+      log_section (self, "Main class");
+      log_line (self, TAG_STATE, "  %s", (char *) g_ptr_array_index (argv, main_class_index));
+      log_arguments (self, argv, main_class_index + 1, argv->len, "Minecraft arguments");
+    }
+}
+
 gboolean
 nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
                                      guint main_class_index, GError **error)
@@ -534,21 +554,7 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
       return FALSE;
     }
 
-  if (main_class_index == 0)
-    log_arguments (self, argv, 0, argv->len, NULL);
-  else
-    {
-      guint first = 1;
-      while (first < main_class_index && self->preparation.java_executable &&
-             g_strcmp0 (g_ptr_array_index (argv, first - 1), self->preparation.java_executable) != 0)
-        first++;
-      if (first > 1)
-        log_arguments (self, argv, 0, first - 1, "Wrappers");
-      log_arguments (self, argv, first, main_class_index, "JVM arguments");
-      log_section (self, "Main class");
-      log_line (self, TAG_STATE, "  %s", (char *) g_ptr_array_index (argv, main_class_index));
-      log_arguments (self, argv, main_class_index + 1, argv->len, "Minecraft arguments");
-    }
+  log_game_arguments (self, argv, main_class_index);
 
   /* Capture the start boundary before spawning: a very short-lived process
    * can create its crash report before spawnv() returns to this thread. */

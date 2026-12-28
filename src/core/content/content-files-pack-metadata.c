@@ -141,30 +141,10 @@ read_pack_format_int (JsonNode *node)
 }
 
 static void
-apply_pack_mcmeta (NuvashaLauncherContentFile *file, NuvashaLauncherContentType type,
-                   const char *contents, gsize length)
+pack_format_range (JsonObject *pack, gint *minimum, gint *maximum)
 {
-  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (contents, (gssize) length, NULL);
-  JsonObject *pack = nuvashalauncher_json_object_get_object (nuvashalauncher_json_object_of (root), "pack");
-  if (pack == NULL)
-    return;
-
-  JsonNode *description = json_object_get_member (pack, "description");
-  if (description != NULL)
-    {
-      char *parsed = extract_pack_description (description);
-      if (parsed != NULL)
-        {
-          g_free (file->description);
-          file->description = parsed;
-        }
-    }
-
-  gint min_fmt = 0;
-  gint max_fmt = 0;
   gint base_fmt = read_pack_format_int (json_object_get_member (pack, "pack_format"));
-  min_fmt = max_fmt = base_fmt;
-
+  gint min_fmt = base_fmt, max_fmt = base_fmt;
   JsonNode *sup = json_object_get_member (pack, "supported_formats");
   if (sup != NULL)
     {
@@ -194,6 +174,32 @@ apply_pack_mcmeta (NuvashaLauncherContentFile *file, NuvashaLauncherContentType 
     min_fmt = mf;
   if (xf > 0)
     max_fmt = xf;
+  *minimum = min_fmt;
+  *maximum = max_fmt;
+}
+
+static void
+apply_pack_mcmeta (NuvashaLauncherContentFile *file, NuvashaLauncherContentType type,
+                   const char *contents, gsize length)
+{
+  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (contents, (gssize) length, NULL);
+  JsonObject *pack = nuvashalauncher_json_object_get_object (nuvashalauncher_json_object_of (root), "pack");
+  if (pack == NULL)
+    return;
+
+  JsonNode *description = json_object_get_member (pack, "description");
+  if (description != NULL)
+    {
+      char *parsed = extract_pack_description (description);
+      if (parsed != NULL)
+        {
+          g_free (file->description);
+          file->description = parsed;
+        }
+    }
+
+  gint min_fmt, max_fmt;
+  pack_format_range (pack, &min_fmt, &max_fmt);
 
   if (min_fmt > 0 && (file->version_name == NULL || file->version_name[0] == '\0'))
     {

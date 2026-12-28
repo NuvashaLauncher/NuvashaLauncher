@@ -254,6 +254,90 @@ extract_single_entry (ExtractRequest *request, struct archive *archive,
 }
 
 static gboolean
+extract_native_entries (struct archive *archive, ExtractRequest *request,
+                        const NuvashaLauncherResolveFile *jar, GPtrArray *extracted_files,
+                        GHashTable *seen_files, GCancellable *cancellable, GError **error)
+{
+  struct archive_entry *entry = NULL;
+  int status;
+  while ((status = archive_read_next_header (archive, &entry)) == ARCHIVE_OK)
+    {
+      const char *name = archive_entry_pathname (entry);
+      g_autofree char *relative = NULL;
+      gsize length = 0;
+      mode_t filetype = archive_entry_filetype (entry);
+
+      if (g_cancellable_is_cancelled (cancellable))
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                               "native extraction was cancelled");
+          return FALSE;
+        }
+
+      if (name == NULL || entry_excluded (jar->exclude, name))
+        {
+          archive_read_data_skip (archive);
+          continue;
+        }
+
+      /* A directory entry ends in a slash, which is not a component of
+         its own to test. */
+      length = strlen (name);
+      while (length > 0 && name[length - 1] == '/')
+        length--;
+
+      relative = g_strndup (name, length);
+      if (!nuvashalauncher_resolve_entry_name_is_safe (relative))
+        {
+          g_set_error (error, NUVASHALAUNCHER_RESOLVE_ERROR,
+                       NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH,
+                       "\"%s\" holds an entry that would be written "
+                       "outside the natives directory: \"%s\"",
+                       jar->path, name);
+          return FALSE;
+        }
+
+      if (filetype == AE_IFDIR)
+        {
+          if (!nuvashalauncher_fs_make_directory_tree_nofollow (
+                request->directory, relative, 0755, error))
+            {
+              return FALSE;
+            }
+          continue;
+        }
+
+      /* Only regular files are written. A symlink, a hard link or a
+         device inside a jar is skipped: honouring one would let a jar
+         put a name of the natives directory somewhere else on the
+         disk, or run something that was never meant to be run. */
+      if (filetype != AE_IFREG)
+        {
+          archive_read_data_skip (archive);
+          continue;
+        }
+
+      if (!make_parents (request->directory, relative, error) ||
+          !extract_single_entry (request, archive, relative, error))
+        {
+          return FALSE;
+        }
+      if (extracted_files != NULL && seen_files != NULL &&
+          g_hash_table_add (seen_files, g_strdup (relative)))
+        g_ptr_array_add (extracted_files, g_strdup (relative));
+    }
+
+  if (status != ARCHIVE_EOF)
+    {
+      g_set_error (error, NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
+                   "cannot read native archive \"%s\": %s",
+                   jar->path, archive_error_string (archive));
+      return FALSE;
+    }
+  return TRUE;
+}
+
+static gboolean
 extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *jar,
                     GPtrArray *extracted_files, GHashTable *seen_files,
                     GCancellable *cancellable, GError **error)
@@ -261,8 +345,6 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
   g_autoptr (GFile) file = g_file_new_for_path (jar->path);
   g_autoptr (GFileInfo) info = NULL;
   struct archive *archive = NULL;
-  struct archive_entry *entry = NULL;
-  int status;
 
   if (g_cancellable_is_cancelled (cancellable))
     {
@@ -307,94 +389,11 @@ extract_single_jar (ExtractRequest *request, const NuvashaLauncherResolveFile *j
       return FALSE;
     }
 
-  while ((status = archive_read_next_header (archive, &entry)) == ARCHIVE_OK)
-    {
-      const char *name = archive_entry_pathname (entry);
-      g_autofree char *relative = NULL;
-      gsize length = 0;
-      mode_t filetype = archive_entry_filetype (entry);
-
-      if (g_cancellable_is_cancelled (cancellable))
-        {
-          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_CANCELLED,
-                               "native extraction was cancelled");
-          archive_read_free (archive);
-          close (fd);
-          return FALSE;
-        }
-
-      if (name == NULL || entry_excluded (jar->exclude, name))
-        {
-          archive_read_data_skip (archive);
-          continue;
-        }
-
-      /* A directory entry ends in a slash, which is not a component of
-         its own to test. */
-      length = strlen (name);
-      while (length > 0 && name[length - 1] == '/')
-        length--;
-
-      relative = g_strndup (name, length);
-      if (!nuvashalauncher_resolve_entry_name_is_safe (relative))
-        {
-          g_set_error (error, NUVASHALAUNCHER_RESOLVE_ERROR,
-                       NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH,
-                       "\"%s\" holds an entry that would be written "
-                       "outside the natives directory: \"%s\"",
-                       jar->path, name);
-          archive_read_free (archive);
-          close (fd);
-          return FALSE;
-        }
-
-      if (filetype == AE_IFDIR)
-        {
-          if (!nuvashalauncher_fs_make_directory_tree_nofollow (
-                request->directory, relative, 0755, error))
-            {
-              archive_read_free (archive);
-              close (fd);
-              return FALSE;
-            }
-          continue;
-        }
-
-      /* Only regular files are written. A symlink, a hard link or a
-         device inside a jar is skipped: honouring one would let a jar
-         put a name of the natives directory somewhere else on the
-         disk, or run something that was never meant to be run. */
-      if (filetype != AE_IFREG)
-        {
-          archive_read_data_skip (archive);
-          continue;
-        }
-
-      if (!make_parents (request->directory, relative, error) ||
-          !extract_single_entry (request, archive, relative, error))
-        {
-          archive_read_free (archive);
-          close (fd);
-          return FALSE;
-        }
-      if (extracted_files != NULL && seen_files != NULL &&
-          g_hash_table_add (seen_files, g_strdup (relative)))
-        g_ptr_array_add (extracted_files, g_strdup (relative));
-    }
-
-  if (status != ARCHIVE_EOF)
-    {
-      g_set_error (error, NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
-                   "cannot read native archive \"%s\": %s",
-                   jar->path, archive_error_string (archive));
-      archive_read_free (archive);
-      close (fd);
-      return FALSE;
-    }
-
+  gboolean ok = extract_native_entries (archive, request, jar, extracted_files, seen_files,
+                                        cancellable, error);
   archive_read_free (archive);
   close (fd);
-  return TRUE;
+  return ok;
 }
 
 static char *

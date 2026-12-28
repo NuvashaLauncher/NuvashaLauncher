@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "util/json.h"
 #include "config.h"
 #include "secret-store.h"
 #include "app/errors.h"
@@ -170,17 +171,9 @@ file_store_read (const char  *path,
   gsize len = 0;
   g_autoptr (GError) local_error = NULL;
   g_autoptr (JsonParser) parser = NULL;
-  JsonNode *root = NULL;
-  JsonObject *obj = NULL;
 
-  if (!g_file_test (path, G_FILE_TEST_EXISTS))
-    {
-      *accounts = g_steal_pointer (&loaded);
-      *active_id = NULL;
-      return TRUE;
-    }
-
-  if (!g_file_get_contents (path, &contents, &len, &local_error))
+  if (g_file_test (path, G_FILE_TEST_EXISTS) &&
+      !g_file_get_contents (path, &contents, &len, &local_error))
     {
       g_propagate_error (error, wrap_secret_error (g_steal_pointer (&local_error)));
       return FALSE;
@@ -200,46 +193,18 @@ file_store_read (const char  *path,
       return FALSE;
     }
 
-  root = json_parser_get_root (parser);
-  if (root != NULL && JSON_NODE_HOLDS_OBJECT (root))
+  JsonObject *obj = nuvashalauncher_json_object_of (json_parser_get_root (parser));
+  if (obj && (!json_object_has_member (obj, "schema_version") ||
+              nuvashalauncher_json_int64_or_zero (obj, "schema_version") == 1))
     {
-      obj = json_node_get_object (root);
-      JsonNode *sv = json_object_get_member (obj, "schema_version");
-      if (sv != NULL &&
-          (!JSON_NODE_HOLDS_VALUE (sv) ||
-           json_node_get_value_type (sv) != G_TYPE_INT64 ||
-           json_node_get_int (sv) != 1))
+      active = nuvashalauncher_json_object_dup_string (obj, "active");
+      JsonArray *arr = nuvashalauncher_json_object_get_array (obj, "accounts");
+      for (guint i = 0; arr && i < json_array_get_length (arr); i++)
         {
-          *accounts = g_steal_pointer (&loaded);
-          *active_id = NULL;
-          return TRUE;
-        }
-      if (json_object_has_member (obj, "active"))
-        {
-          JsonNode *active_node = json_object_get_member (obj, "active");
-          if (active_node != NULL && JSON_NODE_HOLDS_VALUE (active_node) &&
-              json_node_get_value_type (active_node) == G_TYPE_STRING)
-            active = json_node_dup_string (active_node);
-        }
-
-      if (json_object_has_member (obj, "accounts"))
-        {
-          JsonNode *arr_node = json_object_get_member (obj, "accounts");
-          JsonArray *arr = arr_node != NULL && JSON_NODE_HOLDS_ARRAY (arr_node)
-                             ? json_node_get_array (arr_node) : NULL;
-          guint n = arr != NULL ? json_array_get_length (arr) : 0;
-
-          for (guint i = 0; i < n; i++)
-            {
-              JsonNode *elem = json_array_get_element (arr, i);
-              JsonObject *item = elem != NULL && JSON_NODE_HOLDS_OBJECT (elem)
-                                   ? json_node_get_object (elem) : NULL;
-              g_autoptr (NuvashaLauncherAccount) acc =
-                item != NULL ? account_from_json (item) : NULL;
-
-              if (acc != NULL)
-                g_ptr_array_add (loaded, g_steal_pointer (&acc));
-            }
+          JsonObject *item = nuvashalauncher_json_object_of (json_array_get_element (arr, i));
+          NuvashaLauncherAccount *acc = item ? account_from_json (item) : NULL;
+          if (acc)
+            g_ptr_array_add (loaded, acc);
         }
     }
 

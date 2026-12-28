@@ -660,6 +660,33 @@ verify_assets (AssetIndexLoad *load, GPtrArray *verify_items, GError **error)
   return TRUE;
 }
 
+static gboolean
+record_asset_path (GTask *task, AssetIndexLoad *load, JsonObject *object,
+                   const char *name, const char *hash)
+{
+  const char *asset_path = NULL;
+  if (json_object_has_member (object, "path"))
+    asset_path = nuvashalauncher_json_object_get_string (object, "path");
+  else if (load->asset_virtual || load->asset_map_to_resources)
+    asset_path = name;
+
+  if (!asset_path)
+    return TRUE;
+  if (!nuvashalauncher_resolve_entry_name_is_safe (asset_path))
+    {
+      g_task_return_new_error (
+        task, NUVASHALAUNCHER_RESOLVE_ERROR,
+        NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH,
+        "the asset \"%s\" of \"%s\" would be copied to "
+        "\"%s\", outside the assets directory",
+        hash, load->path, asset_path);
+      return FALSE;
+    }
+
+  g_hash_table_insert (load->asset_paths, g_strdup (asset_path), g_strdup (hash));
+  return TRUE;
+}
+
 static void
 asset_index_parse_thread (GTask *task,
                           gpointer source_object G_GNUC_UNUSED,
@@ -729,7 +756,6 @@ asset_index_parse_thread (GTask *task,
         json_object_iter_init (&iter, objects);
         while (json_object_iter_next (&iter, &name, &node))
           {
-            const char *asset_path = NULL;
             g_autofree char *bucket = NULL;
             g_autofree char *destination = NULL;
             gint64 expected_size = -1;
@@ -758,26 +784,8 @@ asset_index_parse_thread (GTask *task,
                 return;
               }
             nuvashalauncher_json_object_try_get_int (object, "size", &expected_size);
-            if (json_object_has_member (object, "path"))
-              asset_path = nuvashalauncher_json_object_get_string (object, "path");
-            else if (load->asset_virtual || load->asset_map_to_resources)
-              asset_path = name;
-
-            if (asset_path != NULL &&
-                !nuvashalauncher_resolve_entry_name_is_safe (asset_path))
-              {
-                g_task_return_new_error (
-                  task, NUVASHALAUNCHER_RESOLVE_ERROR,
-                  NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH,
-                  "the asset \"%s\" of \"%s\" would be copied to "
-                  "\"%s\", outside the assets directory",
-                  hash, load->path, asset_path);
-                return;
-              }
-
-            if (asset_path != NULL)
-              g_hash_table_insert (load->asset_paths, g_strdup (asset_path),
-                                   g_strdup (hash));
+            if (!record_asset_path (task, load, object, name, hash))
+              return;
 
             if (hash == NULL || !g_hash_table_add (seen, (gpointer) hash))
               continue;

@@ -147,35 +147,33 @@ duplicate_copy_filter (const char *name, guint depth, gpointer user_data)
   if (depth != 0 || name == NULL)
     return TRUE;
 
-  /* Never copy per-instance identity or in-flight update markers. */
-  if (g_strcmp0 (name, NUVASHALAUNCHER_INSTANCE_FILE) == 0 ||
-      g_strcmp0 (name, NUVASHALAUNCHER_INSTANCE_CORRUPT_FILE) == 0 ||
-      g_strcmp0 (name, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) == 0 ||
-      g_strcmp0 (name, NUVASHALAUNCHER_MODPACK_PENDING_FILE) == 0)
+  static const char *const excluded[] = {
+    NUVASHALAUNCHER_INSTANCE_FILE, NUVASHALAUNCHER_INSTANCE_CORRUPT_FILE,
+    NUVASHALAUNCHER_MODPACK_RECOVERY_FILE, NUVASHALAUNCHER_MODPACK_PENDING_FILE, NULL
+  };
+  if (g_strv_contains (excluded, name))
     return FALSE;
 
-  /* Only carry modpack.json when both mods and configs are copied. */
-  if (g_strcmp0 (name, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) == 0)
-    return (flags & NUVASHALAUNCHER_DUPLICATE_MODS) != 0 &&
-           (flags & NUVASHALAUNCHER_DUPLICATE_CONFIGS) != 0;
-
-  if (g_strcmp0 (name, "saves") == 0)
-    return (flags & NUVASHALAUNCHER_DUPLICATE_SAVES) != 0;
-  if (g_strcmp0 (name, "screenshots") == 0)
-    return (flags & NUVASHALAUNCHER_DUPLICATE_SCREENSHOTS) != 0;
-  if (g_strcmp0 (name, "mods") == 0)
-    return (flags & NUVASHALAUNCHER_DUPLICATE_MODS) != 0;
-  if (g_strcmp0 (name, "resourcepacks") == 0 || g_strcmp0 (name, "texturepacks") == 0)
-    return (flags & NUVASHALAUNCHER_DUPLICATE_RESOURCEPACKS) != 0;
-  if (g_strcmp0 (name, "shaderpacks") == 0)
-    return (flags & NUVASHALAUNCHER_DUPLICATE_SHADERPACKS) != 0;
-  if (g_strcmp0 (name, "config") == 0 || g_strcmp0 (name, "defaultconfigs") == 0 ||
-      g_strcmp0 (name, "options.txt") == 0 || g_strcmp0 (name, "optionsof.txt") == 0 ||
-      g_strcmp0 (name, "optionsshaders.txt") == 0 || g_strcmp0 (name, NUVASHALAUNCHER_SERVERS_FILE) == 0)
-    return (flags & NUVASHALAUNCHER_DUPLICATE_CONFIGS) != 0;
-  if (g_strcmp0 (name, "logs") == 0 || g_strcmp0 (name, "crash-reports") == 0)
-    return (flags & NUVASHALAUNCHER_DUPLICATE_LOGS) != 0;
-
+  static const struct { const char *name; NuvashaLauncherDuplicateFlags required; } rules[] = {
+    { NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NUVASHALAUNCHER_DUPLICATE_MODS | NUVASHALAUNCHER_DUPLICATE_CONFIGS },
+    { "saves", NUVASHALAUNCHER_DUPLICATE_SAVES },
+    { "screenshots", NUVASHALAUNCHER_DUPLICATE_SCREENSHOTS },
+    { "mods", NUVASHALAUNCHER_DUPLICATE_MODS },
+    { "resourcepacks", NUVASHALAUNCHER_DUPLICATE_RESOURCEPACKS },
+    { "texturepacks", NUVASHALAUNCHER_DUPLICATE_RESOURCEPACKS },
+    { "shaderpacks", NUVASHALAUNCHER_DUPLICATE_SHADERPACKS },
+    { "config", NUVASHALAUNCHER_DUPLICATE_CONFIGS },
+    { "defaultconfigs", NUVASHALAUNCHER_DUPLICATE_CONFIGS },
+    { "options.txt", NUVASHALAUNCHER_DUPLICATE_CONFIGS },
+    { "optionsof.txt", NUVASHALAUNCHER_DUPLICATE_CONFIGS },
+    { "optionsshaders.txt", NUVASHALAUNCHER_DUPLICATE_CONFIGS },
+    { NUVASHALAUNCHER_SERVERS_FILE, NUVASHALAUNCHER_DUPLICATE_CONFIGS },
+    { "logs", NUVASHALAUNCHER_DUPLICATE_LOGS },
+    { "crash-reports", NUVASHALAUNCHER_DUPLICATE_LOGS },
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (rules); i++)
+    if (g_str_equal (name, rules[i].name))
+      return (flags & rules[i].required) == rules[i].required;
   return TRUE;
 }
 

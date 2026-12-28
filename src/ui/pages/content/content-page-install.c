@@ -288,6 +288,56 @@ fetch_finish_all (FetchRun *run)
 }
 
 static void
+index_fetched_file (FetchRun *run, InstallFile *file)
+{
+  g_autofree char *keep = g_build_filename (run->folder, file->filename,
+                                             NULL);
+
+  remove_duplicate_project_files (run->page, file->project_id, keep);
+  g_autofree char *instance_directory = content_page_base_directory (run->page);
+  g_autofree char *plain_name = nuvashalauncher_content_disabled_name (file->filename, TRUE);
+  NuvashaLauncherContentIndexEntry entry = { 0 };
+  g_autoptr (GFile) installed_gfile = g_file_new_for_path (keep);
+  g_autoptr (GFileInfo) installed_info = g_file_query_info (
+    installed_gfile,
+    G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
+    G_FILE_QUERY_INFO_NONE, NULL, NULL);
+  entry.filename = plain_name;
+  if (installed_info != NULL)
+    {
+      entry.size = (guint64) g_file_info_get_size (installed_info);
+      g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (installed_info);
+      if (dt != NULL)
+        entry.mtime_usec = g_date_time_to_unix_usec (dt);
+    }
+  entry.hash = file->sha1;
+  entry.hash512 = file->sha512;
+  entry.download_url = file->url;
+  entry.env_client = "required";
+  entry.env_server = run->page->type == NUVASHALAUNCHER_CONTENT_MOD
+                       ? "required" : "unsupported";
+  entry.provider = file->is_curseforge ? "CurseForge" : "Modrinth";
+  entry.project_id = file->project_id;
+  entry.project_name = file->project_name;
+  entry.icon_url = file->project_id != NULL && run->page->browse.model != NULL
+                     ? g_hash_table_lookup (run->page->browse.model->project_icons,
+                                            file->project_id)
+                     : NULL;
+  entry.version_id = file->version_id;
+  entry.version_name = file->version_name;
+  if (run->page->type != NUVASHALAUNCHER_CONTENT_MOD)
+    {
+      entry.required_dependencies = file->required_dependencies;
+      entry.optional_dependencies = file->optional_dependencies;
+      entry.incompatible_dependencies = file->incompatible_dependencies;
+    }
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_content_index_update_async (instance_directory,
+                                    run->page->type, &entry, NULL, NULL),
+    nuvashalauncher_download_get_cancellable (run->download));
+}
+
+static void
 fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
              gpointer user_data)
 {
@@ -344,58 +394,8 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
          }
     }
 
-  if (run->page != NULL && run->page->instance != NULL && file != NULL)
-    {
-      g_autofree char *keep = g_build_filename (run->folder, file->filename,
-                                                 NULL);
-
-      remove_duplicate_project_files (run->page, file->project_id, keep);
-
-      {
-        g_autofree char *instance_directory = content_page_base_directory (run->page);
-        g_autofree char *plain_name = nuvashalauncher_content_disabled_name (file->filename, TRUE);
-        NuvashaLauncherContentIndexEntry entry = { 0 };
-        g_autoptr (GFile) installed_gfile = g_file_new_for_path (keep);
-        g_autoptr (GFileInfo) installed_info = g_file_query_info (
-          installed_gfile,
-          G_FILE_ATTRIBUTE_STANDARD_SIZE "," G_FILE_ATTRIBUTE_TIME_MODIFIED "," G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC,
-          G_FILE_QUERY_INFO_NONE, NULL, NULL);
-        entry.filename = plain_name;
-        if (installed_info != NULL)
-          {
-            entry.size = (guint64) g_file_info_get_size (installed_info);
-            g_autoptr (GDateTime) dt = g_file_info_get_modification_date_time (installed_info);
-            if (dt != NULL)
-              entry.mtime_usec = g_date_time_to_unix (dt) * G_USEC_PER_SEC +
-                                 g_date_time_get_microsecond (dt);
-          }
-        entry.hash = file->sha1;
-        entry.hash512 = file->sha512;
-        entry.download_url = file->url;
-        entry.env_client = "required";
-        entry.env_server = run->page->type == NUVASHALAUNCHER_CONTENT_MOD
-                             ? "required" : "unsupported";
-        entry.provider = file->is_curseforge ? "CurseForge" : "Modrinth";
-        entry.project_id = file->project_id;
-        entry.project_name = file->project_name;
-        entry.icon_url = file->project_id != NULL && run->page->browse.model != NULL
-                           ? g_hash_table_lookup (run->page->browse.model->project_icons,
-                                                  file->project_id)
-                           : NULL;
-        entry.version_id = file->version_id;
-        entry.version_name = file->version_name;
-        if (run->page->type != NUVASHALAUNCHER_CONTENT_MOD)
-          {
-            entry.required_dependencies = file->required_dependencies;
-            entry.optional_dependencies = file->optional_dependencies;
-            entry.incompatible_dependencies = file->incompatible_dependencies;
-          }
-        nuvashalauncher_task_scope_release_when_done (
-          nuvashalauncher_content_index_update_async (instance_directory,
-                                          run->page->type, &entry, NULL, NULL),
-          nuvashalauncher_download_get_cancellable (run->download));
-      }
-    }
+  if (run->page && run->page->instance && file)
+    index_fetched_file (run, file);
 
   if (run->in_flight == 0)
     fetch_finish_all (run);

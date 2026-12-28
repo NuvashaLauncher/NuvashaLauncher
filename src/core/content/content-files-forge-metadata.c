@@ -195,29 +195,12 @@ nuvashalauncher_content_apply_mcmod (NuvashaLauncherContentFile *file, const gui
   root = json_parser_get_root (parser);
   if (root == NULL)
     return;
-  if (JSON_NODE_HOLDS_ARRAY (root) &&
-      json_array_get_length (json_node_get_array (root)) > 0)
-    {
-      mod_array = json_node_get_array (root);
-      JsonNode *first = json_array_get_element (mod_array, 0);
-      if (first != NULL && JSON_NODE_HOLDS_OBJECT (first))
-        object = json_node_get_object (first);
-    }
-  else if (JSON_NODE_HOLDS_OBJECT (root))
-    {
-      JsonObject *root_object = json_node_get_object (root);
-      JsonNode *mods = json_object_get_member (root_object, "modList");
-      if (mods != NULL && JSON_NODE_HOLDS_ARRAY (mods) &&
-          json_array_get_length (json_node_get_array (mods)) > 0)
-        {
-          mod_array = json_node_get_array (mods);
-          JsonNode *first = json_array_get_element (mod_array, 0);
-          if (first != NULL && JSON_NODE_HOLDS_OBJECT (first))
-            object = json_node_get_object (first);
-        }
-      else
-        object = root_object;
-    }
+  object = nuvashalauncher_json_object_of (root);
+  mod_array = JSON_NODE_HOLDS_ARRAY (root)
+    ? json_node_get_array (root)
+    : nuvashalauncher_json_object_get_array (object, "modList");
+  if (mod_array && json_array_get_length (mod_array) > 0)
+    object = nuvashalauncher_json_object_of (json_array_get_element (mod_array, 0));
   if (object == NULL)
     return;
   g_free (file->project_name);
@@ -246,10 +229,9 @@ nuvashalauncher_content_apply_mcmod (NuvashaLauncherContentFile *file, const gui
     {
       for (guint i = 1; i < json_array_get_length (mod_array); i++)
         {
-          JsonNode *elem = json_array_get_element (mod_array, i);
-          if (elem == NULL || !JSON_NODE_HOLDS_OBJECT (elem))
+          JsonObject *extra = nuvashalauncher_json_object_of (json_array_get_element (mod_array, i));
+          if (!extra)
             continue;
-          JsonObject *extra = json_node_get_object (elem);
           g_autofree char *extra_id = json_string_member (extra, "modid");
           if (extra_id != NULL && *extra_id != '\0' && file->provided_ids != NULL)
             g_ptr_array_add (file->provided_ids, g_strdup (extra_id));

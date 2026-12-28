@@ -113,6 +113,35 @@ normalize_base_alpha (guchar *pixels, gsize stride)
       pixels[(gsize) y * stride + (gsize) x * 4 + 3] = 255;
 }
 
+static guchar *
+expand_legacy_skin (guchar *source)
+{
+  static const int legacy_faces[][6] = {
+    { 4, 16, 16, 32, 4, 4 }, { 8, 16, 16, 32, 4, 4 },
+    { 0, 20, 24, 32, 4, 12 }, { 4, 20, 16, 32, 4, 12 },
+    { 8, 20, 8, 32, 4, 12 }, { 12, 20, 16, 32, 4, 12 },
+    { 44, 16, -8, 32, 4, 4 }, { 48, 16, -8, 32, 4, 4 },
+    { 40, 20, 0, 32, 4, 12 }, { 44, 20, -8, 32, 4, 12 },
+    { 48, 20, -16, 32, 4, 12 }, { 52, 20, -8, 32, 4, 12 }
+  };
+  const gsize stride = 64 * 4;
+  source = g_realloc (source, stride * 64);
+  memset (source + stride * 32, 0, stride * 32);
+  for (guint i = 0; i < G_N_ELEMENTS (legacy_faces); i++)
+    {
+      int sx = legacy_faces[i][0], sy = legacy_faces[i][1];
+      int dx = sx + legacy_faces[i][2], dy = sy + legacy_faces[i][3];
+      int rw = legacy_faces[i][4], rh = legacy_faces[i][5];
+
+      for (int y = 0; y < rh; y++)
+        for (int x = 0; x < rw; x++)
+          memcpy (source + (gsize) (dy + y) * 64 * 4 + (gsize) (dx + x) * 4,
+                  source + (gsize) (sy + y) * stride +
+                  (gsize) (sx + rw - 1 - x) * 4, 4);
+    }
+  return source;
+}
+
 guchar *
 nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
                                                   GdkTexture              *texture,
@@ -123,23 +152,14 @@ nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
   int width, height;
   gsize stride;
   g_autofree guchar *source = NULL;
-  g_autofree guchar *normalized = NULL;
-
-  if (texture == NULL)
-    {
-      if (out_width != NULL) *out_width = 0;
-      if (out_height != NULL) *out_height = 0;
-      return NULL;
-    }
-
+  if (out_width) *out_width = 0;
+  if (out_height) *out_height = 0;
+  if (!texture)
+    return NULL;
   width = gdk_texture_get_width (texture);
   height = gdk_texture_get_height (texture);
   if (width <= 0 || height <= 0)
-    {
-      if (out_width != NULL) *out_width = 0;
-      if (out_height != NULL) *out_height = 0;
-      return NULL;
-    }
+    return NULL;
   stride = (gsize) width * 4;
   source = g_malloc_n ((gsize) height, stride);
   {
@@ -148,49 +168,18 @@ nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
     gdk_texture_downloader_download_into (downloader, source, stride);
   }
 
-  if (skin && !self->slim && width == 64 && height == 64 &&
-      is_slim_atlas (source, width, height, stride))
-    expand_slim_arms (source, stride);
-
-  /* Expand legacy 64x32 skins to the modern 64x64 atlas. */
-  if (skin && width == 64 && height == 32)
+  if (skin && width == 64)
     {
-      static const int legacy_faces[][6] = {
-        { 4, 16, 16, 32, 4, 4 }, { 8, 16, 16, 32, 4, 4 },
-        { 0, 20, 24, 32, 4, 12 }, { 4, 20, 16, 32, 4, 12 },
-        { 8, 20, 8, 32, 4, 12 }, { 12, 20, 16, 32, 4, 12 },
-        { 44, 16, -8, 32, 4, 4 }, { 48, 16, -8, 32, 4, 4 },
-        { 40, 20, 0, 32, 4, 12 }, { 44, 20, -8, 32, 4, 12 },
-        { 48, 20, -16, 32, 4, 12 }, { 52, 20, -8, 32, 4, 12 }
-      };
-      gsize old_stride = stride;
-
-      normalized = g_malloc0 (64 * 64 * 4);
-      for (int y = 0; y < 32; y++)
-        memcpy (normalized + (gsize) y * 64 * 4,
-                source + (gsize) y * old_stride, 64 * 4);
-
-      for (guint i = 0; i < G_N_ELEMENTS (legacy_faces); i++)
+      if (height == 32)
         {
-          int sx = legacy_faces[i][0], sy = legacy_faces[i][1];
-          int dx = sx + legacy_faces[i][2], dy = sy + legacy_faces[i][3];
-          int rw = legacy_faces[i][4], rh = legacy_faces[i][5];
-
-          for (int y = 0; y < rh; y++)
-            for (int x = 0; x < rw; x++)
-              memcpy (normalized + (gsize) (dy + y) * 64 * 4 + (gsize) (dx + x) * 4,
-                      source + (gsize) (sy + y) * old_stride +
-                      (gsize) (sx + rw - 1 - x) * 4, 4);
+          source = expand_legacy_skin (source);
+          height = 64;
         }
-
-      g_free (source);
-      source = g_steal_pointer (&normalized);
-      width = height = 64;
-      stride = 64 * 4;
+      else if (height == 64 && !self->slim && is_slim_atlas (source, width, height, stride))
+        expand_slim_arms (source, stride);
+      if (height == 64)
+        normalize_base_alpha (source, stride);
     }
-
-  if (skin && width == 64 && height == 64)
-    normalize_base_alpha (source, stride);
 
   if (out_width != NULL) *out_width = width;
   if (out_height != NULL) *out_height = height;

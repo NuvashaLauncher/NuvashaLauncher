@@ -337,6 +337,27 @@ facet_add_loaders (GPtrArray *facets, const char *loader, const char *game_versi
   g_ptr_array_add (facets, g_steal_pointer (&inner));
 }
 
+static void
+add_facet_group (GPtrArray *facets, const GPtrArray *values, gboolean loaders,
+                 const char *minecraft_version)
+{
+  if (!values || !values->len)
+    return;
+  g_autoptr (GPtrArray) inner = g_ptr_array_new_with_free_func (g_free);
+  for (guint i = 0; i < values->len; i++)
+    {
+      const char *value = g_ptr_array_index (values, i);
+      if (!value || !*value)
+        continue;
+      if (loaders)
+        facet_inner_add_loader (inner, value, minecraft_version);
+      else
+        g_ptr_array_add (inner, g_strdup_printf ("versions:%s", value));
+    }
+  if (inner->len)
+    g_ptr_array_add (facets, g_steal_pointer (&inner));
+}
+
 char *
 nuvashalauncher_modrinth_facets (const NuvashaLauncherModrinthSearch *search)
 {
@@ -355,18 +376,7 @@ nuvashalauncher_modrinth_facets (const NuvashaLauncherModrinthSearch *search)
   if (search->minecraft_version != NULL && *search->minecraft_version != '\0')
     facet_add (facets, "versions", search->minecraft_version);
 
-  if (search->minecraft_versions != NULL && search->minecraft_versions->len > 0)
-    {
-      g_autoptr (GPtrArray) inner = g_ptr_array_new_with_free_func (g_free);
-      for (guint i = 0; i < search->minecraft_versions->len; i++)
-        {
-          const char *version = g_ptr_array_index (search->minecraft_versions, i);
-          if (version != NULL && *version != '\0')
-            g_ptr_array_add (inner, g_strdup_printf ("versions:%s", version));
-        }
-      if (inner->len > 0)
-        g_ptr_array_add (facets, g_steal_pointer (&inner));
-    }
+  add_facet_group (facets, search->minecraft_versions, FALSE, NULL);
 
   /* Only a mod is narrowed by loader: the game loads a resource pack
    * and a shader pack itself, whatever runs it. */
@@ -374,18 +384,7 @@ nuvashalauncher_modrinth_facets (const NuvashaLauncherModrinthSearch *search)
       *search->loader != '\0')
     facet_add_loaders (facets, search->loader, search->minecraft_version);
 
-  if (search->loaders != NULL && search->loaders->len > 0)
-    {
-      g_autoptr (GPtrArray) inner = g_ptr_array_new_with_free_func (g_free);
-      for (guint i = 0; i < search->loaders->len; i++)
-        {
-          const char *loader = g_ptr_array_index (search->loaders, i);
-          if (loader != NULL && *loader != '\0')
-            facet_inner_add_loader (inner, loader, search->minecraft_version);
-        }
-      if (inner->len > 0)
-        g_ptr_array_add (facets, g_steal_pointer (&inner));
-    }
+  add_facet_group (facets, search->loaders, TRUE, search->minecraft_version);
 
   if (search->categories != NULL)
     {

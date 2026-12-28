@@ -52,13 +52,7 @@ file_from_node (JsonNode *node, GError **error)
 {
   g_autoptr (NuvashaLauncherModpackFile) file = g_new0 (NuvashaLauncherModpackFile, 1);
   g_autofree char *path = nuvashalauncher_json_string (node, "path");
-  g_autofree char *sha1 = NULL;
-  g_autofree char *sha512 = NULL;
-  JsonNode *hashes = NULL;
-  JsonNode *downloads_node = NULL;
-  JsonObject *object = NULL;
-
-  object = nuvashalauncher_json_object_of (node);
+  JsonObject *object = nuvashalauncher_json_object_of (node);
 
   if (object == NULL)
     {
@@ -87,70 +81,57 @@ file_from_node (JsonNode *node, GError **error)
       return NULL;
     }
 
-  hashes = json_object_get_member (object, "hashes");
-
-  if (hashes == NULL || !JSON_NODE_HOLDS_OBJECT (hashes))
+  JsonObject *hashes = nuvashalauncher_json_object_get_object (object, "hashes");
+  if (!hashes)
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
                    "\"%s\" has no hashes object", path);
       return NULL;
     }
 
-  sha1 = nuvashalauncher_json_string (hashes, "sha1");
-  sha512 = nuvashalauncher_json_string (hashes, "sha512");
-
-  if (sha1 == NULL || *sha1 == '\0' || sha512 == NULL || *sha512 == '\0')
+  const char *sha1 = nuvashalauncher_json_nonempty_string (hashes, "sha1");
+  const char *sha512 = nuvashalauncher_json_nonempty_string (hashes, "sha512");
+  if (!sha1 || !sha512)
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
                    "\"%s\" misses the two hashes the format requires", path);
       return NULL;
     }
 
-  downloads_node = json_object_get_member (object, "downloads");
-
-  if (downloads_node == NULL || !JSON_NODE_HOLDS_ARRAY (downloads_node))
+  JsonArray *downloads = nuvashalauncher_json_object_get_array (object, "downloads");
+  if (!downloads)
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
                    "\"%s\" has no downloads array", path);
       return NULL;
     }
 
-  {
-    JsonArray *downloads = json_node_get_array (downloads_node);
+  file->downloads = g_ptr_array_new_with_free_func (g_free);
 
-    file->downloads = g_ptr_array_new_with_free_func (g_free);
+  if (json_array_get_length (downloads) == 0)
+    {
+      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
+                   "\"%s\" has no download URL", path);
+      return NULL;
+    }
 
-    if (json_array_get_length (downloads) == 0)
-      {
-        g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                     "\"%s\" has no download URL", path);
-        return NULL;
-      }
+  for (guint i = 0; i < json_array_get_length (downloads); i++)
+    {
+      JsonNode *element = json_array_get_element (downloads, i);
+      const char *url = nuvashalauncher_json_string_of (element);
+      if (url == NULL || *url == '\0')
+        {
+          g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
+                       "\"%s\" has an empty download URL", path);
+          return NULL;
+        }
 
-    for (guint i = 0; i < json_array_get_length (downloads); i++)
-      {
-        JsonNode *element = json_array_get_element (downloads, i);
-        g_autofree char *url = NULL;
-
-        if (element != NULL &&
-            JSON_NODE_HOLDS_VALUE (element) &&
-            json_node_get_value_type (element) == G_TYPE_STRING)
-          url = json_node_dup_string (element);
-
-        if (url == NULL || *url == '\0')
-          {
-            g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                         "\"%s\" has an empty download URL", path);
-            return NULL;
-          }
-
-        g_ptr_array_add (file->downloads, g_steal_pointer (&url));
-      }
-  }
+      g_ptr_array_add (file->downloads, g_strdup (url));
+    }
 
   file->path = g_steal_pointer (&path);
-  file->sha1 = g_steal_pointer (&sha1);
-  file->sha512 = g_steal_pointer (&sha512);
+  file->sha1 = g_strdup (sha1);
+  file->sha512 = g_strdup (sha512);
   file->file_size = (goffset) nuvashalauncher_json_int (node, "fileSize", 0);
 
   if (file->file_size < 0)

@@ -522,6 +522,18 @@ results_arrived (NuvashaLauncherDownloadModpackDialog *self, NuvashaLauncherModr
   self->loading_page = FALSE;
 }
 
+static guint
+modpack_sort_field (const char *sort, const char *query)
+{
+  static const struct { const char *name; guint field; } fields[] = {
+    { "downloads", 6 }, { "relevance", 1 }, { "updated", 3 }, { "newest", 11 }, { "follows", 2 }
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (fields); i++)
+    if (g_strcmp0 (sort, fields[i].name) == 0)
+      return fields[i].field;
+  return query && *query ? 1 : 6;
+}
+
 static void
 run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
 {
@@ -569,17 +581,6 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
     {
       const char *mc_ver = (self->filter_versions != NULL && self->filter_versions->len > 0)
         ? g_ptr_array_index (self->filter_versions, 0) : NULL;
-      guint sort_field = (query != NULL && *query != '\0') ? 1 : 6; /* Featured or TotalDownloads */
-      if (g_strcmp0 (self->sort, "downloads") == 0)
-        sort_field = 6;
-      else if (g_strcmp0 (self->sort, "relevance") == 0)
-        sort_field = 1;
-      else if (g_strcmp0 (self->sort, "updated") == 0)
-        sort_field = 3;
-      else if (g_strcmp0 (self->sort, "newest") == 0)
-        sort_field = 11;
-      else if (g_strcmp0 (self->sort, "follows") == 0)
-        sort_field = 2;
 
       NuvashaLauncherCurseforgeSearchQuery cf_q = {
         .type = NUVASHALAUNCHER_CONTENT_MODPACK,
@@ -587,7 +588,7 @@ run_search (NuvashaLauncherDownloadModpackDialog *self, gboolean append)
         .minecraft_version = mc_ver,
         .loaders = self->filter_loaders,
         .category_ids = self->filter_categories,
-        .sort_field = sort_field,
+        .sort_field = modpack_sort_field (self->sort, query),
         .index = self->offset,
         .page_size = RESULTS_PER_PAGE,
       };

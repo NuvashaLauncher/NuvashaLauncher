@@ -4,6 +4,7 @@
 
 /* Minecraft version-description JSON parsing. */
 
+#include "util/json.h"
 #include "minecraft-versions-json-private.h"
 
 #include <string.h>
@@ -67,6 +68,38 @@ mc_argument_autoptr_free (NuvashaLauncherArgument *argument)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherArgument, mc_argument_autoptr_free)
 
+static gboolean
+parse_library_exclusions (NuvashaLauncherLibrary *library, JsonObject *object, GError **error)
+{
+  JsonObject *extract = NULL;
+  JsonArray *array = NULL;
+  if (!nuvashalauncher_mc_get_object (object, "extract", FALSE, &extract, error))
+    return FALSE;
+  if (extract && !nuvashalauncher_mc_get_array (extract, "exclude", FALSE, &array, error))
+    return FALSE;
+  if (!array)
+    return TRUE;
+
+  library->exclude = g_ptr_array_new_with_free_func (g_free);
+
+  for (guint i = 0; i < json_array_get_length (array); i++)
+    {
+      JsonNode *item = json_array_get_element (array, i);
+
+      const char *text = nuvashalauncher_json_string_of (item);
+      if (!text)
+        {
+          g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
+                       "exclude %u must be a string", i);
+          return FALSE;
+        }
+
+      g_ptr_array_add (library->exclude,
+                       g_strdup (text));
+    }
+  return TRUE;
+}
+
 static NuvashaLauncherLibrary *
 parse_library (JsonObject *object, GError **error)
 {
@@ -74,7 +107,6 @@ parse_library (JsonObject *object, GError **error)
   JsonObject *downloads = NULL;
   JsonObject *classifiers = NULL;
   JsonObject *natives = NULL;
-  JsonObject *extract = NULL;
 
   if (!nuvashalauncher_mc_get_string (object, "name", TRUE, &library->name, error))
     return NULL;
@@ -140,8 +172,8 @@ parse_library (JsonObject *object, GError **error)
 
       while (json_object_iter_next (&iter, &name, &node))
         {
-          if (!JSON_NODE_HOLDS_VALUE (node) ||
-              json_node_get_value_type (node) != G_TYPE_STRING)
+          const char *text = nuvashalauncher_json_string_of (node);
+          if (!text)
             {
               g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
                            "native \"%s\" must be a string", name);
@@ -149,44 +181,15 @@ parse_library (JsonObject *object, GError **error)
             }
 
           g_hash_table_replace (library->natives, g_strdup (name),
-                                g_strdup (json_node_get_string (node)));
+                                g_strdup (text));
         }
     }
 
   if (!nuvashalauncher_mc_get_rules_member (object, "rules", &library->rules, error))
     return NULL;
 
-  if (!nuvashalauncher_mc_get_object (object, "extract", FALSE, &extract, error))
+  if (!parse_library_exclusions (library, object, error))
     return NULL;
-
-  if (extract != NULL)
-    {
-      JsonArray *array = NULL;
-
-      if (!nuvashalauncher_mc_get_array (extract, "exclude", FALSE, &array, error))
-        return NULL;
-
-      if (array != NULL)
-        {
-          library->exclude = g_ptr_array_new_with_free_func (g_free);
-
-          for (guint i = 0; i < json_array_get_length (array); i++)
-            {
-              JsonNode *item = json_array_get_element (array, i);
-
-              if (!JSON_NODE_HOLDS_VALUE (item) ||
-                  json_node_get_value_type (item) != G_TYPE_STRING)
-                {
-                  g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
-                               "exclude %u must be a string", i);
-                  return NULL;
-                }
-
-              g_ptr_array_add (library->exclude,
-                               g_strdup (json_node_get_string (item)));
-            }
-        }
-    }
 
   return g_steal_pointer (&library);
 }

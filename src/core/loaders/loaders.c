@@ -186,31 +186,16 @@ is_a_processor_tool (GPtrArray *processors, const char *name)
     {
       JsonObject *processor =
         json_node_get_object (g_ptr_array_index (processors, i));
-      JsonNode *node = json_object_get_member (processor, "jar");
-
-      if (node != NULL && JSON_NODE_HOLDS_VALUE (node) &&
-          json_node_get_value_type (node) == G_TYPE_STRING &&
-          g_str_equal (json_node_get_string (node), name))
+      if (g_strcmp0 (nuvashalauncher_json_object_get_string (processor, "jar"), name) == 0)
         return TRUE;
 
-      node = json_object_get_member (processor, "classpath");
-
-      if (node == NULL || !JSON_NODE_HOLDS_ARRAY (node))
-        continue;
-
-      {
-        JsonArray *array = json_node_get_array (node);
-
-        for (guint j = 0; j < json_array_get_length (array); j++)
-          {
-            JsonNode *entry = json_array_get_element (array, j);
-
-            if (JSON_NODE_HOLDS_VALUE (entry) &&
-                json_node_get_value_type (entry) == G_TYPE_STRING &&
-                g_str_equal (json_node_get_string (entry), name))
-              return TRUE;
-          }
-      }
+      JsonArray *array = nuvashalauncher_json_object_get_array (processor, "classpath");
+      for (guint j = 0; array && j < json_array_get_length (array); j++)
+        {
+          JsonNode *entry = json_array_get_element (array, j);
+          if (g_strcmp0 (nuvashalauncher_json_string_of (entry), name) == 0)
+            return TRUE;
+        }
     }
 
   return FALSE;
@@ -234,12 +219,8 @@ document_with_install_libraries (NuvashaLauncherLoader loader,
                                  gssize length, GError **error)
 {
   g_autoptr (JsonParser) parser = NULL;
-  g_autoptr (NuvashaLauncherVersionDescription) document = NULL;
   JsonNode *root = NULL;
   JsonObject *object = NULL;
-  JsonNode *libraries = NULL;
-  JsonArray *array = NULL;
-  JsonNode *installed = NULL;
 
   parser = json_parser_new ();
 
@@ -258,66 +239,32 @@ document_with_install_libraries (NuvashaLauncherLoader loader,
     }
 
   object = json_node_get_object (root);
-  libraries = json_object_get_member (object, "libraries");
-
-  /* A document with no libraries at all still gets a list to add them
-     to. */
-  if (libraries == NULL || !JSON_NODE_HOLDS_ARRAY (libraries))
+  JsonArray *array = nuvashalauncher_json_object_get_array (object, "libraries");
+  if (!array)
     {
-      JsonNode *empty = json_node_new (JSON_NODE_ARRAY);
-
-      json_node_take_array (empty, json_array_new ());
-      json_object_set_member (object, "libraries", empty);
-      libraries = empty;
+      array = json_array_new ();
+      json_object_set_array_member (object, "libraries", array);
     }
 
-  array = json_node_get_array (libraries);
-  installed = json_object_get_member (profile_obj, "libraries");
-
-  if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
-      installed != NULL && JSON_NODE_HOLDS_ARRAY (installed))
+  JsonArray *installed = nuvashalauncher_json_object_get_array (profile_obj, "libraries");
+  if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE && installed)
     {
-      JsonArray *installed_array = json_node_get_array (installed);
-
-      for (guint i = 0; i < json_array_get_length (installed_array); i++)
+      g_autoptr (GHashTable) known = g_hash_table_new (g_str_hash, g_str_equal);
+      for (guint i = 0; i < json_array_get_length (array); i++)
         {
-          JsonNode *entry = json_array_get_element (installed_array, i);
-          JsonNode *name = NULL;
-          gboolean known = FALSE;
-
-          if (!JSON_NODE_HOLDS_OBJECT (entry))
-            continue;
-
-          name = json_object_get_member (json_node_get_object (entry), "name");
-
-          if (name == NULL || !JSON_NODE_HOLDS_VALUE (name) ||
-              json_node_get_value_type (name) != G_TYPE_STRING)
-            continue;
-
-          for (guint j = 0; j < json_array_get_length (array); j++)
-            {
-              JsonNode *known_entry = json_array_get_element (array, j);
-              JsonNode *known_name = NULL;
-
-              if (!JSON_NODE_HOLDS_OBJECT (known_entry))
-                continue;
-
-              known_name = json_object_get_member (
-                json_node_get_object (known_entry), "name");
-
-              if (known_name != NULL && JSON_NODE_HOLDS_VALUE (known_name) &&
-                  json_node_get_value_type (known_name) == G_TYPE_STRING &&
-                  g_str_equal (json_node_get_string (known_name),
-                               json_node_get_string (name)))
-                known = TRUE;
-            }
-
-          if (known ||
-              !g_str_has_suffix (json_node_get_string (name), ":universal") ||
-              is_a_processor_tool (processors, json_node_get_string (name)))
-            continue;
-
-          json_array_add_element (array, json_node_copy (entry));
+          JsonObject *entry = nuvashalauncher_json_object_of (json_array_get_element (array, i));
+          const char *name = nuvashalauncher_json_object_get_string (entry, "name");
+          if (name)
+            g_hash_table_add (known, (gpointer) name);
+        }
+      for (guint i = 0; i < json_array_get_length (installed); i++)
+        {
+          JsonNode *entry = json_array_get_element (installed, i);
+          const char *name = nuvashalauncher_json_object_get_string (
+            nuvashalauncher_json_object_of (entry), "name");
+          if (name && g_str_has_suffix (name, ":universal") &&
+              !is_a_processor_tool (processors, name) && g_hash_table_add (known, (gpointer) name))
+            json_array_add_element (array, json_node_copy (entry));
         }
     }
 
@@ -327,9 +274,7 @@ document_with_install_libraries (NuvashaLauncherLoader loader,
   if (!give_libraries_their_downloads (root, error))
     return NULL;
 
-  document = nuvashalauncher_version_description_new_from_node (root, error);
-
-  return g_steal_pointer (&document);
+  return nuvashalauncher_version_description_new_from_node (root, error);
 }
 
 typedef struct
@@ -515,6 +460,21 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
   return legacy_forge_invalid (work->loader_version, error);
 }
 
+static gboolean
+processor_targets_client (JsonObject *processor)
+{
+  JsonArray *sides = nuvashalauncher_json_object_get_array (processor, "sides");
+  if (!sides)
+    return TRUE;
+  for (guint j = 0; j < json_array_get_length (sides); j++)
+    {
+      JsonNode *side = json_array_get_element (sides, j);
+      if (g_strcmp0 (nuvashalauncher_json_string_of (side), "client") == 0)
+        return TRUE;
+    }
+  return FALSE;
+}
+
 static void
 stage_profile_thread (GTask        *task,
                       gpointer      source_object G_GNUC_UNUSED,
@@ -584,16 +544,7 @@ stage_profile_thread (GTask        *task,
       if (processor == NULL)
         continue;
 
-      JsonArray *sides = nuvashalauncher_json_object_get_array (processor, "sides");
-      gboolean wanted = sides == NULL;
-      for (guint j = 0; !wanted && j < json_array_get_length (sides); j++)
-        {
-          JsonNode *side = json_array_get_element (sides, j);
-          wanted = JSON_NODE_HOLDS_VALUE (side) &&
-                   json_node_get_value_type (side) == G_TYPE_STRING &&
-                   g_str_equal (json_node_get_string (side), "client");
-        }
-      if (wanted)
+      if (processor_targets_client (processor))
         g_ptr_array_add (work->processors, element);
     }
 

@@ -23,6 +23,7 @@ JsonNode *nuvashalauncher_json_parse_root (const char *json, gssize length, GErr
 /* Small, non-throwing readers for the JSON shapes returned by APIs. A
  * missing field and a field with the wrong type both use the fallback. */
 JsonObject *nuvashalauncher_json_object_of (JsonNode *node);
+const char *nuvashalauncher_json_string_of (JsonNode *node);
 const char *nuvashalauncher_json_object_get_string (JsonObject *object,
                                                     const char *name);
 const char *nuvashalauncher_json_nonempty_string (JsonObject *object, const char *name);

@@ -713,6 +713,34 @@ on_outer_cancelled (GCancellable *cancellable G_GNUC_UNUSED,
   g_cancellable_cancel (children);
 }
 
+static void
+collect_install_files (InstallRun *run, const GPtrArray *optional_files)
+{
+  g_autoptr (GPtrArray) required =
+    nuvashalauncher_modpack_required_client_files (run->pack);
+  g_autoptr (GHashTable) seen_paths =
+    g_hash_table_new (g_str_hash, g_str_equal);
+
+  for (guint i = 0; i < required->len; i++)
+    {
+      NuvashaLauncherModpackFile *file = g_ptr_array_index (required, i);
+      g_ptr_array_add (run->files, file);
+      if (file->path != NULL)
+        g_hash_table_add (seen_paths, file->path);
+    }
+
+  for (guint i = 0; optional_files && i < optional_files->len; i++)
+    {
+      NuvashaLauncherModpackFile *file = g_ptr_array_index (optional_files, i);
+      if (file->path && !g_hash_table_add (seen_paths, file->path))
+        continue;
+      g_ptr_array_add (run->files, file);
+    }
+  run->total = run->files->len;
+  run->current = 0;
+  g_ptr_array_set_size (run->used_urls, run->files->len);
+}
+
 static NuvashaLauncherTaskScope *
 install_async (gboolean staging, NuvashaLauncherModpack *modpack,
                            NuvashaLauncherInstanceManager *manager,
@@ -806,37 +834,7 @@ install_async (gboolean staging, NuvashaLauncherModpack *modpack,
       return nuvashalauncher_task_scope_ref (task_scope);
     }
 
-  {
-    g_autoptr (GPtrArray) required =
-      nuvashalauncher_modpack_required_client_files (modpack);
-    g_autoptr (GHashTable) seen_paths =
-      g_hash_table_new (g_str_hash, g_str_equal);
-
-    for (guint i = 0; i < required->len; i++)
-      {
-        NuvashaLauncherModpackFile *file = g_ptr_array_index (required, i);
-        g_ptr_array_add (run->files, file);
-        if (file->path != NULL)
-          g_hash_table_add (seen_paths, file->path);
-      }
-
-    if (optional_files != NULL)
-      {
-        for (guint i = 0; i < optional_files->len; i++)
-          {
-            NuvashaLauncherModpackFile *file = g_ptr_array_index (optional_files, i);
-            if (file->path != NULL && g_hash_table_contains (seen_paths, file->path))
-              continue;
-            g_ptr_array_add (run->files, file);
-            if (file->path != NULL)
-              g_hash_table_add (seen_paths, file->path);
-          }
-      }
-  }
-
-  run->total = run->files->len;
-  run->current = 0;
-  g_ptr_array_set_size (run->used_urls, run->files->len);
+  collect_install_files (run, optional_files);
 
   /* Room for the tree the install is built in, next to where it ends
    * up: the final move is one rename on one filesystem. The parent is

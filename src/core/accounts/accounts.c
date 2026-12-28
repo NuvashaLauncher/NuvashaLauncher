@@ -596,6 +596,27 @@ nuvashalauncher_accounts_set_active (NuvashaLauncherAccounts *self, const char *
   return TRUE;
 }
 
+static void
+preserve_account_appearance (NuvashaLauncherAccount *replacement,
+                             const NuvashaLauncherAccount *known)
+{
+  /* A sign-in that did not say anything about the avatar or skin
+     keeps what is already known about them. Cape metadata is kept
+     only if the active cape_id itself did not change. */
+  if (replacement->avatar_url == NULL)
+    replacement->avatar_url = g_strdup (known->avatar_url);
+  if (replacement->skin_model == NULL)
+    replacement->skin_model = g_strdup (known->skin_model);
+  if (replacement->cape_id != NULL &&
+      g_strcmp0 (replacement->cape_id, known->cape_id) == 0)
+    {
+      if (replacement->cape_alias == NULL)
+        replacement->cape_alias = g_strdup (known->cape_alias);
+      if (replacement->cape_url == NULL)
+        replacement->cape_url = g_strdup (known->cape_url);
+    }
+}
+
 static gboolean
 accounts_add_internal (NuvashaLauncherAccounts       *self,
                        const NuvashaLauncherAccount *account,
@@ -637,46 +658,13 @@ accounts_add_internal (NuvashaLauncherAccounts       *self,
       NuvashaLauncherAccount *replacement = nuvashalauncher_account_copy (account);
 
       if (!require_existing)
-        {
-          /* A sign-in that did not say anything about the avatar or skin
-             keeps what is already known about them. Cape metadata is kept
-             only if the active cape_id itself did not change. */
-          if (replacement->avatar_url == NULL)
-            replacement->avatar_url = g_strdup (known->avatar_url);
-          if (replacement->skin_model == NULL)
-            replacement->skin_model = g_strdup (known->skin_model);
-          if (replacement->cape_id != NULL &&
-              g_strcmp0 (replacement->cape_id, known->cape_id) == 0)
-            {
-              if (replacement->cape_alias == NULL)
-                replacement->cape_alias = g_strdup (known->cape_alias);
-              if (replacement->cape_url == NULL)
-                replacement->cape_url = g_strdup (known->cape_url);
-            }
-        }
+        preserve_account_appearance (replacement, known);
 
-      g_free (known->id);
-      g_free (known->name);
-      g_free (known->uuid);
-      nuvashalauncher_secure_clear_string (&known->access_token);
-      nuvashalauncher_secure_clear_string (&known->refresh_token);
-      g_clear_pointer (&known->avatar_url, g_free);
-      g_clear_pointer (&known->skin_model, g_free);
-      g_clear_pointer (&known->cape_id, g_free);
-      g_clear_pointer (&known->cape_alias, g_free);
-      g_clear_pointer (&known->cape_url, g_free);
-      known->type = replacement->type;
-      known->id = g_steal_pointer (&replacement->id);
-      known->name = g_steal_pointer (&replacement->name);
-      known->uuid = g_steal_pointer (&replacement->uuid);
-      known->access_token = g_steal_pointer (&replacement->access_token);
-      known->expires_at = replacement->expires_at;
-      known->refresh_token = g_steal_pointer (&replacement->refresh_token);
-      known->avatar_url = g_steal_pointer (&replacement->avatar_url);
-      known->skin_model = g_steal_pointer (&replacement->skin_model);
-      known->cape_id = g_steal_pointer (&replacement->cape_id);
-      known->cape_alias = g_steal_pointer (&replacement->cape_alias);
-      known->cape_url = g_steal_pointer (&replacement->cape_url);
+      /* Keep the live account address and launch count. Free old secrets through account_free. */
+      NuvashaLauncherAccount previous = *known;
+      *known = *replacement;
+      known->launches = previous.launches;
+      *replacement = previous;
       nuvashalauncher_account_free (replacement);
     }
   else

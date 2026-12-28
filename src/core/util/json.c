@@ -32,16 +32,22 @@ nuvashalauncher_json_object_of (JsonNode *node)
 }
 
 const char *
+nuvashalauncher_json_string_of (JsonNode *node)
+{
+  if (node == NULL || !JSON_NODE_HOLDS_VALUE (node) ||
+      json_node_get_value_type (node) != G_TYPE_STRING)
+    return NULL;
+
+  return json_node_get_string (node);
+}
+
+const char *
 nuvashalauncher_json_object_get_string (JsonObject *object, const char *name)
 {
   JsonNode *member = object != NULL ? json_object_get_member (object, name)
                                     : NULL;
 
-  if (member == NULL || !JSON_NODE_HOLDS_VALUE (member) ||
-      json_node_get_value_type (member) != G_TYPE_STRING)
-    return NULL;
-
-  return json_node_get_string (member);
+  return nuvashalauncher_json_string_of (member);
 }
 
 const char *

@@ -318,11 +318,21 @@ nuvashalauncher_modpack_identify_publication (NuvashaLauncherInstance *instance)
 }
 
 static gboolean
+omit_update_file (GHashTable *omit, const char *relative)
+{
+  static const char *const reserved[] = {
+    NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE,
+    NUVASHALAUNCHER_INSTANCE_FILE, NULL
+  };
+  return g_strv_contains (reserved, relative) || g_hash_table_contains (omit, relative);
+}
+
+static gboolean
 visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
             GHashTable *omit, GFile *destination, guint depth,
             GCancellable *cancellable, GError **error)
 {
-  g_autoptr (GError) read_error = NULL;
+  GFileInfo *entry = NULL;
   g_autoptr (GFileEnumerator) entries = NULL;
 
   if (depth > 128)
@@ -338,11 +348,10 @@ visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
   if (entries == NULL)
     return FALSE;
 
-  for (;;)
+  while (g_file_enumerator_iterate (entries, &entry, NULL, cancellable, error))
     {
-      g_autoptr (GFileInfo) entry = g_file_enumerator_next_file (entries, cancellable, &read_error);
-      if (entry == NULL)
-        break;
+      if (!entry)
+        return TRUE;
       const char *name = g_file_info_get_name (entry);
       g_autofree char *relative = g_build_filename (prefix, name, NULL);
       g_autoptr (GFile) child = g_file_get_child (directory, name);
@@ -352,34 +361,24 @@ visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
         ? g_file_query_file_type (target, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancellable)
         : G_FILE_TYPE_UNKNOWN;
 
-      if (destination != NULL &&
-          (g_str_equal (relative, NUVASHALAUNCHER_MODPACK_INVENTORY_FILE) ||
-           g_str_equal (relative, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE) ||
-           g_str_equal (relative, NUVASHALAUNCHER_INSTANCE_FILE) ||
-           g_hash_table_contains (omit, relative)))
+      if (destination && omit_update_file (omit, relative))
         continue;
 
       if (type == G_FILE_TYPE_DIRECTORY)
         {
-          if (target == NULL || target_type == G_FILE_TYPE_DIRECTORY)
+          if (target && target_type == G_FILE_TYPE_UNKNOWN)
             {
-              if (!visit_tree (child, relative, inventory, omit, target, depth + 1,
-                               cancellable, error))
+              if (!g_file_make_directory (target, cancellable, error))
                 return FALSE;
             }
-          else if (target_type == G_FILE_TYPE_UNKNOWN)
-            {
-              if (!g_file_make_directory (target, cancellable, error) ||
-                  !visit_tree (child, relative, inventory, omit, target, depth + 1,
-                               cancellable, error))
-                return FALSE;
-            }
-          else
+          else if (target && target_type != G_FILE_TYPE_DIRECTORY)
             {
               g_set_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS,
                            "modpack file conflicts with directory %s", relative);
               return FALSE;
             }
+          if (!visit_tree (child, relative, inventory, omit, target, depth + 1, cancellable, error))
+            return FALSE;
         }
       else if (inventory != NULL)
         g_ptr_array_add (inventory, g_steal_pointer (&relative));
@@ -388,12 +387,7 @@ visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
         return FALSE;
     }
 
-  if (read_error != NULL)
-    {
-      g_propagate_error (error, g_steal_pointer (&read_error));
-      return FALSE;
-    }
-  return TRUE;
+  return FALSE;
 }
 
 gboolean
