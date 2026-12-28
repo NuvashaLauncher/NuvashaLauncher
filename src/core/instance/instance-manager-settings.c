@@ -100,14 +100,25 @@ nuvashalauncher_instance_manager_set_string (NuvashaLauncherInstanceManager *sel
   return TRUE;
 }
 
+/* Restore all changed properties together, preserving their signed or unsigned types. */
+static gboolean
+save_overrides (NuvashaLauncherInstanceManager *self, NuvashaLauncherInstance *instance,
+                GError **error, const char *names[], GValue previous[], guint count)
+{
+  gboolean saved = nuvashalauncher_instance_manager_save (self, error);
+  if (!saved)
+    g_object_setv (G_OBJECT (instance), count, names, previous);
+  for (guint i = 0; i < count; i++)
+    g_value_unset (&previous[i]);
+  return saved;
+}
+
 gboolean
 nuvashalauncher_instance_manager_set_memory_mib (NuvashaLauncherInstanceManager *self,
                                       NuvashaLauncherInstance *instance,
                                       guint memory_mib,
                                       GError **error)
 {
-  guint old = 0;
-
   if (!instance_manager_check_registered (self, instance, NULL, error))
     return FALSE;
 
@@ -119,30 +130,24 @@ nuvashalauncher_instance_manager_set_memory_mib (NuvashaLauncherInstanceManager 
       return FALSE;
     }
 
-  guint old_min = 0;
-  g_object_get (instance, "memory-mib", &old, "min-memory-mib", &old_min, NULL);
-  guint new_min = (memory_mib > 0 && old_min > memory_mib) ? memory_mib : old_min;
-  g_object_set (instance, "memory-mib", memory_mib, "min-memory-mib", new_min, NULL);
-  if (!nuvashalauncher_instance_manager_save (self, error))
-    {
-      g_object_set (instance, "memory-mib", old, "min-memory-mib", old_min, NULL);
-      return FALSE;
-    }
-  return TRUE;
+  const char *names[] = { "memory-mib", "min-memory-mib" };
+  GValue previous[G_N_ELEMENTS (names)] = { G_VALUE_INIT };
+  g_object_getv (G_OBJECT (instance), G_N_ELEMENTS (names), names, previous);
+  guint minimum = g_value_get_uint (&previous[1]);
+  if (memory_mib > 0)
+    minimum = MIN (minimum, memory_mib);
+  g_object_set (instance, names[0], memory_mib, names[1], minimum, NULL);
+  return save_overrides (self, instance, error, names, previous, G_N_ELEMENTS (names));
 }
 
 static gboolean
 save_uint_setting (NuvashaLauncherInstanceManager *self, NuvashaLauncherInstance *instance,
                    const char *property, guint value, GError **error)
 {
-  guint previous;
-  g_object_get (instance, property, &previous, NULL);
+  GValue previous = G_VALUE_INIT;
+  g_object_getv (G_OBJECT (instance), 1, &property, &previous);
   g_object_set (instance, property, value, NULL);
-  if (nuvashalauncher_instance_manager_save (self, error))
-    return TRUE;
-
-  g_object_set (instance, property, previous, NULL);
-  return FALSE;
+  return save_overrides (self, instance, error, &property, &previous, 1);
 }
 
 gboolean
@@ -194,20 +199,6 @@ nuvashalauncher_instance_manager_set_permgen_mib (NuvashaLauncherInstanceManager
     }
 
   return save_uint_setting (self, instance, "permgen-mib", permgen_mib, error);
-}
-
-/* Both override groups are saved as a unit. Keep the signed "inherit"
- * values and unsigned window dimensions in their original property types. */
-static gboolean
-save_overrides (NuvashaLauncherInstanceManager *self, NuvashaLauncherInstance *instance,
-                GError **error, const char *names[], GValue previous[], guint count)
-{
-  gboolean saved = nuvashalauncher_instance_manager_save (self, error);
-  if (!saved)
-    g_object_setv (G_OBJECT (instance), count, names, previous);
-  for (guint i = 0; i < count; i++)
-    g_value_unset (&previous[i]);
-  return saved;
 }
 
 gboolean

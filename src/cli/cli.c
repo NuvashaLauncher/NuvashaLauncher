@@ -358,6 +358,50 @@ validate_action (const CliOptions *opts, char **args, gboolean saw_double_dash, 
   return NULL;
 }
 
+static int
+run_command (const CliOptions *opts, int ram_mib, int min_ram_mib)
+{
+  if (opts->show_version)
+    {
+      g_print ("Nuvasha Launcher %s\n", NUVASHALAUNCHER_VERSION);
+      return 0;
+    }
+  if (opts->list_java)
+    return cli_list_java (opts->json_output);
+  if (opts->download_java)
+    return cli_download_java_headless (opts->download_java);
+  if (opts->sign_in)
+    return cli_sign_in_microsoft ();
+  if (opts->switch_account)
+    return cli_change_account (opts->switch_account, FALSE);
+  if (opts->remove_account)
+    return cli_change_account (opts->remove_account, TRUE);
+  if (opts->add_offline_account)
+    return cli_add_offline_account (opts->add_offline_account);
+  if (opts->create_instance)
+    return cli_create_instance (opts->create_instance, opts->mc_version, opts->loader_name,
+                                opts->loader_version, opts->json_output);
+  if (opts->duplicate_instance)
+    return cli_duplicate_instance (opts->duplicate_instance, opts->custom_name, opts->json_output);
+  if (opts->create_shortcut)
+    return cli_create_shortcut (opts->create_shortcut, opts->custom_name, opts->world_name,
+                                opts->server_address, opts->offline, opts->offline_username,
+                                opts->json_output);
+  if (opts->import_path)
+    return cli_import_modpack (opts->import_path, opts->custom_name, opts->json_output);
+  if (opts->remove_instance)
+    return cli_remove_instance (opts->remove_instance, opts->keep_files);
+  if (opts->export_instance)
+    return cli_export_instance (opts->export_instance, opts->output_path, opts->export_format);
+  if (opts->clear_cache)
+    return cli_clear_cache ();
+  if (opts->launch_key)
+    return cli_launch_headless (opts->launch_key, opts->account_key, opts->offline,
+                                opts->offline_username, opts->world_name, opts->server_address,
+                                ram_mib, min_ram_mib, opts->jvm_args, opts->quiet);
+  g_assert_not_reached ();
+}
+
 gboolean
 nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
 {
@@ -411,62 +455,24 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
       return TRUE;
     }
 
-  CliListFormat list_format = opts.completion_values ? CLI_LIST_COMPLETION :
-    opts.json_output ? CLI_LIST_JSON : CLI_LIST_TABLE;
-
-  if (opts.show_version)
-    {
-      g_print ("Nuvasha Launcher %s\n", NUVASHALAUNCHER_VERSION);
-      *exit_code = 0;
-    }
-  else if (opts.show_instances)
-    *exit_code = cli_list_instances (list_format);
-  else if (opts.show_accounts)
-    *exit_code = cli_list_accounts (list_format);
-  else if (opts.list_worlds != NULL)
-    *exit_code = cli_list_worlds (opts.list_worlds, list_format);
-  else if (opts.list_servers != NULL)
-    *exit_code = cli_list_servers (opts.list_servers, list_format);
-  else if (opts.list_java)
-    *exit_code = cli_list_java (opts.json_output);
-  else if (opts.download_java != NULL)
-    *exit_code = cli_download_java_headless (opts.download_java);
-  else if (opts.sign_in)
-    *exit_code = cli_sign_in_microsoft ();
-  else if (opts.switch_account != NULL)
-    *exit_code = cli_change_account (opts.switch_account, FALSE);
-  else if (opts.remove_account != NULL)
-    *exit_code = cli_change_account (opts.remove_account, TRUE);
-  else if (opts.add_offline_account != NULL)
-    *exit_code = cli_add_offline_account (opts.add_offline_account);
-  else if (opts.create_instance != NULL)
-    *exit_code = cli_create_instance (opts.create_instance, opts.mc_version,
-                                  opts.loader_name, opts.loader_version,
-                                  opts.json_output);
-  else if (opts.duplicate_instance != NULL)
-    *exit_code = cli_duplicate_instance (opts.duplicate_instance, opts.custom_name,
-                                         opts.json_output);
-  else if (opts.create_shortcut != NULL)
-    *exit_code = cli_create_shortcut (opts.create_shortcut, opts.custom_name,
-                                      opts.world_name, opts.server_address,
-                                      opts.offline, opts.offline_username,
-                                      opts.json_output);
-  else if (opts.import_path != NULL)
-    *exit_code = cli_import_modpack (opts.import_path, opts.custom_name, opts.json_output);
-  else if (opts.remove_instance != NULL)
-    *exit_code = cli_remove_instance (opts.remove_instance, opts.keep_files);
-  else if (opts.export_instance != NULL)
-    *exit_code = cli_export_instance (opts.export_instance, opts.output_path, opts.export_format);
-  else if (opts.clear_cache)
-    *exit_code = cli_clear_cache ();
-  else if (opts.launch_key != NULL)
-    *exit_code = cli_launch_headless (opts.launch_key, opts.account_key,
-                                  opts.offline, opts.offline_username,
-                                  opts.world_name, opts.server_address,
-                                  (int) ram_mib, (int) min_ram_mib, opts.jvm_args, opts.quiet);
-  else
+  /* Leave plain startup and positional archives to GApplication. */
+  if (command == CLI_MODIFIER)
     return FALSE;
-
+  if (command == CLI_LIST_COMMAND)
+    {
+      CliListFormat format = opts.completion_values ? CLI_LIST_COMPLETION :
+                             opts.json_output ? CLI_LIST_JSON : CLI_LIST_TABLE;
+      if (opts.show_instances)
+        *exit_code = cli_list_instances (format);
+      else if (opts.show_accounts)
+        *exit_code = cli_list_accounts (format);
+      else if (opts.list_worlds)
+        *exit_code = cli_list_worlds (opts.list_worlds, format);
+      else
+        *exit_code = cli_list_servers (opts.list_servers, format);
+    }
+  else
+    *exit_code = run_command (&opts, (int) ram_mib, (int) min_ram_mib);
   return TRUE;
 }
 

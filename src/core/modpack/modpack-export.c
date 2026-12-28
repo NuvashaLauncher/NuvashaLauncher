@@ -361,6 +361,38 @@ export_hash_matches (const char *path, const char *expected_sha512,
     g_ascii_strcasecmp (g_checksum_get_string (checksum), expected_sha512) == 0;
 }
 
+static char *
+indexed_source (const char *base_directory, const char *relative_folder,
+                NuvashaLauncherContentType type, const char *filename,
+                char **relative_path, gboolean *disabled, GStatBuf *stat)
+{
+  if (filename == NULL || *filename == '\0' ||
+      strchr (filename, '/') != NULL ||
+      strchr (filename, '\\') != NULL ||
+      g_str_equal (filename, ".") ||
+      g_str_equal (filename, ".."))
+    return NULL;
+
+  const char *folder = nuvashalauncher_content_type_folder (type);
+  for (guint attempt = 0; attempt < 2; attempt++)
+    {
+      g_autofree char *name = attempt ? g_strconcat (filename, ".disabled", NULL) : g_strdup (filename);
+      g_autofree char *relative = g_build_filename (relative_folder, name, NULL);
+      if (!nuvashalauncher_modpack_path_is_safe (relative))
+        return NULL;
+      g_autofree char *source = g_build_filename (base_directory, folder, name, NULL);
+      if (g_lstat (source, stat) == 0 && S_ISREG (stat->st_mode))
+        {
+          *relative_path = g_steal_pointer (&relative);
+          *disabled = attempt != 0;
+          return g_steal_pointer (&source);
+        }
+      if (g_str_has_suffix (filename, ".disabled"))
+        break;
+    }
+  return NULL;
+}
+
 static gboolean
 export_indexed_folder (ExportRun                 *run,
                        JsonArray                 *files,
@@ -394,64 +426,15 @@ export_indexed_folder (ExportRun                 *run,
         }
 
       NuvashaLauncherContentIndexEntry *entry = g_ptr_array_index (entries, i);
-      const char *filename = NULL;
-      const char *sha1 = NULL;
-      const char *sha512 = NULL;
-      const char *url = NULL;
-      const char *env_client = NULL;
-      const char *env_server = NULL;
-      g_autofree char *source = NULL;
+      const char *sha1 = entry->hash;
+      const char *sha512 = entry->hash512;
+      const char *url = entry->download_url;
       GStatBuf stat_buf;
-      JsonObject *file = NULL;
-      JsonObject *hashes = NULL;
-      JsonArray *downloads = NULL;
-
-      filename = entry->filename;
-      sha1 = entry->hash;
-      sha512 = entry->hash512;
-      url = entry->download_url;
-      env_client = entry->env_client;
-      env_server = entry->env_server;
-      if (filename == NULL || *filename == '\0' ||
-          strchr (filename, '/') != NULL ||
-          strchr (filename, '\\') != NULL ||
-          g_str_equal (filename, ".") ||
-          g_str_equal (filename, ".."))
-        continue;
-
-      g_autofree char *relative =
-        g_build_filename (relative_folder, filename, NULL);
-      if (!nuvashalauncher_modpack_path_is_safe (relative))
-        continue;
-
-      source = g_build_filename (base_directory,
-                                 nuvashalauncher_content_type_folder (type),
-                                 filename, NULL);
-
-      gboolean have_reg =
-        g_lstat (source, &stat_buf) == 0 && S_ISREG (stat_buf.st_mode);
+      g_autofree char *relative = NULL;
       gboolean is_disabled = FALSE;
-
-      if (!have_reg && !g_str_has_suffix (filename, ".disabled"))
-        {
-          g_autofree char *disabled_name = g_strconcat (filename, ".disabled", NULL);
-          g_autofree char *disabled_src = g_build_filename (
-            base_directory, nuvashalauncher_content_type_folder (type),
-            disabled_name, NULL);
-          if (g_lstat (disabled_src, &stat_buf) == 0 && S_ISREG (stat_buf.st_mode))
-            {
-              g_free (source);
-              source = g_steal_pointer (&disabled_src);
-              g_free (relative);
-              relative = g_build_filename (relative_folder, disabled_name, NULL);
-              if (!nuvashalauncher_modpack_path_is_safe (relative))
-                continue;
-              have_reg = TRUE;
-              is_disabled = TRUE;
-            }
-        }
-
-      if (!have_reg)
+      g_autofree char *source = indexed_source (base_directory, relative_folder, type,
+                                                entry->filename, &relative, &is_disabled, &stat_buf);
+      if (source == NULL)
         continue;
 
       /* Verify on-disk size and mtime still match the content index before
@@ -471,9 +454,9 @@ export_indexed_folder (ExportRun                 *run,
           !export_hash_matches (source, sha512, cancellable))
         continue;
 
-      file = json_object_new ();
-      hashes = json_object_new ();
-      downloads = json_array_new ();
+      JsonObject *file = json_object_new ();
+      JsonObject *hashes = json_object_new ();
+      JsonArray *downloads = json_array_new ();
       json_object_set_string_member (file, "path", relative);
       json_object_set_string_member (hashes, "sha1", sha1);
       json_object_set_string_member (hashes, "sha512", sha512);
@@ -482,8 +465,8 @@ export_indexed_folder (ExportRun                 *run,
       json_object_set_array_member (file, "downloads", downloads);
       {
         JsonObject *env = json_object_new ();
-        json_object_set_string_member (env, "client", is_disabled ? "optional" : env_client);
-        json_object_set_string_member (env, "server", env_server);
+        json_object_set_string_member (env, "client", is_disabled ? "optional" : entry->env_client);
+        json_object_set_string_member (env, "server", entry->env_server);
         json_object_set_object_member (file, "env", env);
       }
       json_object_set_int_member (file, "fileSize", stat_buf.st_size);
@@ -500,15 +483,6 @@ export_indexed_folder (ExportRun                 *run,
 static gboolean
 export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
 {
-  static const struct {
-    const char *folder;
-    NuvashaLauncherContentType type;
-  } content_folders[] = {
-    { "mods",          NUVASHALAUNCHER_CONTENT_MOD },
-    { "resourcepacks", NUVASHALAUNCHER_CONTENT_RESOURCE_PACK },
-    { "shaderpacks",   NUVASHALAUNCHER_CONTENT_SHADER_PACK },
-    { "datapacks",     NUVASHALAUNCHER_CONTENT_DATAPACK },
-  };
   g_autoptr (JsonParser) manifest_parser = json_parser_new ();
   JsonNode *manifest_root = NULL;
   JsonObject *manifest = NULL;
@@ -521,12 +495,11 @@ export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
   manifest = json_node_get_object (manifest_root);
   files = nuvashalauncher_json_object_get_array (manifest, "files");
 
-  for (guint folder_index = 0; folder_index < G_N_ELEMENTS (content_folders);
-       folder_index++)
+  for (guint i = 0; i < G_N_ELEMENTS (modpack_index_types); i++)
     {
+      NuvashaLauncherContentType type = modpack_index_types[i];
       if (!export_indexed_folder (run, files, run->instance_directory,
-                                  content_folders[folder_index].folder,
-                                  content_folders[folder_index].type,
+                                  nuvashalauncher_content_type_folder (type), type,
                                   cancellable, error))
         return FALSE;
     }

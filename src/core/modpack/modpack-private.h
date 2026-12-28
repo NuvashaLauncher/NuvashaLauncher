@@ -6,6 +6,12 @@
 #define NUVASHALAUNCHER_MODPACK_PRIVATE_H
 
 #include "modpack.h"
+#include "content/content-catalog.h"
+
+static const NuvashaLauncherContentType modpack_index_types[] = {
+  NUVASHALAUNCHER_CONTENT_MOD, NUVASHALAUNCHER_CONTENT_RESOURCE_PACK,
+  NUVASHALAUNCHER_CONTENT_SHADER_PACK, NUVASHALAUNCHER_CONTENT_DATAPACK,
+};
 
 #define NUVASHALAUNCHER_MODPACK_FORMAT_VERSION 1
 #define NUVASHALAUNCHER_MODRINTH_INDEX_FILE "modrinth.index.json"

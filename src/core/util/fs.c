@@ -62,15 +62,15 @@ nuvashalauncher_fs_write_all_fd (int fd, const void *data, gsize length,
   return TRUE;
 }
 
-gboolean
-nuvashalauncher_fs_archive_path_is_safe (const char *path)
+static gboolean
+path_components_valid (const char *path, gboolean allow_directory_slash)
 {
   const char *p = path;
 
-  if (path == NULL || *path == '\0' || path[0] == '/' || strchr (path, '\\') != NULL)
+  if (path == NULL || *path == '\0')
     return FALSE;
 
-  while (*p != '\0')
+  while (TRUE)
     {
       const char *slash = strchr (p, '/');
       gsize len = slash != NULL ? (gsize) (slash - p) : strlen (p);
@@ -81,18 +81,22 @@ nuvashalauncher_fs_archive_path_is_safe (const char *path)
         return FALSE;
 
       if (slash == NULL)
-        break;
+        return TRUE;
       p = slash + 1;
+      if (*p == '\0')
+        return allow_directory_slash;
     }
+}
 
-  return TRUE;
+gboolean
+nuvashalauncher_fs_archive_path_is_safe (const char *path)
+{
+  return path_components_valid (path, TRUE) && strchr (path, '\\') == NULL;
 }
 
 gboolean
 nuvashalauncher_fs_relative_path_is_safe (const char *path)
 {
-  g_auto (GStrv) parts = NULL;
-
   if (path == NULL || *path == '\0')
     return FALSE;
 
@@ -112,16 +116,7 @@ nuvashalauncher_fs_relative_path_is_safe (const char *path)
   if (g_ascii_isalpha (path[0]) && path[1] == ':')
     return FALSE;
 
-  parts = g_strsplit (path, "/", -1);
-  for (gsize i = 0; parts[i] != NULL; i++)
-    {
-      if (parts[i][0] == '\0' ||
-          g_strcmp0 (parts[i], ".") == 0 ||
-          g_strcmp0 (parts[i], "..") == 0)
-        return FALSE;
-    }
-
-  return TRUE;
+  return path_components_valid (path, FALSE);
 }
 
 gboolean
@@ -724,28 +719,6 @@ absolute_path_has_dot_component (const char *path)
   return FALSE;
 }
 
-static gboolean
-relative_path_is_valid (const char *relative)
-{
-  const char *cursor = relative;
-
-  if (relative == NULL || relative[0] == '\0')
-    return FALSE;
-
-  while (TRUE)
-    {
-      const char *slash = strchr (cursor, '/');
-      gsize len = slash != NULL ? (gsize) (slash - cursor) : strlen (cursor);
-      if (len == 0 ||
-          (len == 1 && cursor[0] == '.') ||
-          (len == 2 && cursor[0] == '.' && cursor[1] == '.'))
-        return FALSE;
-      if (slash == NULL)
-        break;
-      cursor = slash + 1;
-    }
-  return TRUE;
-}
 
 static int
 openat2_try (int dirfd, const char *path, int flags, int mode,
@@ -1018,7 +991,7 @@ nuvashalauncher_fs_make_directory_tree_nofollow (const char *directory, const ch
   g_auto (GStrv) parts = NULL;
   int current = -1;
 
-  if (!relative_path_is_valid (relative))
+  if (!path_components_valid (relative, FALSE))
     {
       errno = EINVAL;
       goto failed;
@@ -1091,7 +1064,7 @@ nuvashalauncher_fs_open_file_nofollow (const char *directory, const char *relati
   int current = -1;
   guint last = 0;
 
-  if (!relative_path_is_valid (relative))
+  if (!path_components_valid (relative, FALSE))
     {
       errno = EINVAL;
       goto failed;

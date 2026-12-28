@@ -62,7 +62,15 @@ main (void)
   g_assert_true (nuvashalauncher_fs_archive_path_is_safe ("jdk/bin/java"));
   const char *invalid[] = { "", "/root", "a//b", "a/./b", "a/../b", "..", "a\\b" };
   for (guint i = 0; i < G_N_ELEMENTS (invalid); i++)
-    g_assert_false (nuvashalauncher_fs_archive_path_is_safe (invalid[i]));
+    {
+      g_assert_false (nuvashalauncher_fs_archive_path_is_safe (invalid[i]));
+      g_assert_false (nuvashalauncher_fs_relative_path_is_safe (invalid[i]));
+    }
+  g_assert_false (nuvashalauncher_fs_relative_path_is_safe ("world/region/"));
+  g_assert_true (nuvashalauncher_fs_relative_path_is_safe ("world/region"));
+  g_assert_false (nuvashalauncher_fs_archive_path_is_safe ("world//"));
+  g_assert_false (nuvashalauncher_fs_make_directory_tree_nofollow (root, "world/", 0755, &error));
+  g_clear_error (&error);
 
   g_assert_nonnull (root);
   g_assert_true (g_file_set_contents (outside, "outside", -1, NULL));

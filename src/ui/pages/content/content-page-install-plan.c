@@ -337,74 +337,11 @@ content_pick_version (GPtrArray *versions, const char *required)
 }
 
 static void
-plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                     gpointer user_data)
+plan_add_dependency (PlanRun *plan, NuvashaLauncherCatalogVersion *version,
+                     const char *required, gboolean by_version)
 {
-  DependencyRequest *request = user_data;
-  PlanRun *plan = request->plan;
   NuvashaLauncherContentPage *self = plan->page;
-  g_autoptr (NuvashaLauncherCatalogDependency) dependency = request->dependency;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) versions = NULL;
-  g_autoptr (NuvashaLauncherCatalogVersion) exact = NULL;
-  NuvashaLauncherCatalogVersion *version = NULL;
-  InstallFile *file = NULL;
-
-  gboolean use_curseforge = request->use_curseforge;
-  g_free (request);
-  if (dependency->project_id != NULL)
-    versions = content_versions_finish (result, use_curseforge, &error);
-  else
-    exact = nuvashalauncher_modrinth_version_by_hash_finish (result, &error);
-  plan->in_flight--;
-
-  if (plan->failed || self == NULL ||
-      g_cancellable_is_cancelled (plan->children_cancellable))
-    {
-      if (plan->in_flight == 0)
-        {
-          if (plan->failed)
-            plan_finish_failure (plan);
-          else
-            plan_free (plan);
-        }
-      return;
-    }
-
-  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED))
-    goto next;
-
-  const char *required = dependency->project_id != NULL
-    ? g_hash_table_lookup (plan->required_versions, dependency->project_id)
-    : dependency->version_id;
-  if (exact != NULL && exact->project_id != NULL && *exact->project_id != '\0' && g_strcmp0 (exact->version_id, required) == 0 &&
-      nuvashalauncher_modrinth_version_fits (exact, self->type, self->minecraft_version, self->loader))
-    version = exact;
-  else
-    version = content_pick_version (versions, required);
-
-  if (version == NULL)
-    {
-      gboolean cancelled = nuvashalauncher_error_is_cancelled (error);
-
-      plan->failed = TRUE;
-      plan->cancelled = cancelled;
-      if (!cancelled)
-        {
-          plan->error_heading = g_strdup (
-            error != NULL ? _("Could not load versions. Try again.") :
-            required != NULL ? _("The required dependency version is unavailable for this instance.") :
-            _("This project publishes nothing that fits this instance."));
-          plan->first_error = g_steal_pointer (&error);
-        }
-      g_cancellable_cancel (plan->children_cancellable);
-
-      if (plan->in_flight == 0)
-        plan_finish_failure (plan);
-      return;
-    }
-
-  if (dependency->project_id == NULL &&
+  if (by_version &&
       !plan_record_required_version (plan, version->project_id, required))
     {
       plan->failed = TRUE;
@@ -422,7 +359,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   const char *title = self->browse.model != NULL
     ? g_hash_table_lookup (self->browse.model->project_titles, project) : NULL;
-  file = content_install_file_of (version, installed != NULL ? installed->path : NULL,
+  InstallFile *file = content_install_file_of (version, installed != NULL ? installed->path : NULL,
                                   installed != NULL && !installed->enabled, title);
   if (file != NULL)
     g_ptr_array_add (plan->files, file);
@@ -435,9 +372,80 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
         plan_free (plan);
       return;
     }
-
 next:
   plan_next (plan);
+}
+
+static void
+plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                     gpointer user_data)
+{
+  DependencyRequest *request = user_data;
+  PlanRun *plan = request->plan;
+  NuvashaLauncherContentPage *self = plan->page;
+  g_autoptr (NuvashaLauncherCatalogDependency) dependency = request->dependency;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) versions = NULL;
+  g_autoptr (NuvashaLauncherCatalogVersion) exact = NULL;
+  NuvashaLauncherCatalogVersion *version = NULL;
+
+  gboolean by_version = dependency->project_id == NULL;
+  if (!by_version)
+    versions = content_versions_finish (result, request->use_curseforge, &error);
+  else
+    exact = nuvashalauncher_modrinth_version_by_hash_finish (result, &error);
+  g_free (request);
+  plan->in_flight--;
+
+  if (plan->failed || self == NULL ||
+      g_cancellable_is_cancelled (plan->children_cancellable))
+    {
+      if (plan->in_flight == 0)
+        {
+          if (plan->failed)
+            plan_finish_failure (plan);
+          else
+            plan_free (plan);
+        }
+      return;
+    }
+
+  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED))
+    {
+      plan_next (plan);
+      return;
+    }
+
+  const char *required = !by_version
+    ? g_hash_table_lookup (plan->required_versions, dependency->project_id)
+    : dependency->version_id;
+  if (exact != NULL && exact->project_id != NULL && *exact->project_id != '\0' &&
+      g_strcmp0 (exact->version_id, required) == 0 &&
+      nuvashalauncher_modrinth_version_fits (exact, self->type, self->minecraft_version, self->loader))
+    version = exact;
+  else
+    version = content_pick_version (versions, required);
+
+  if (version == NULL)
+    {
+      plan->failed = TRUE;
+      plan->cancelled = nuvashalauncher_error_is_cancelled (error);
+      if (!plan->cancelled)
+        {
+          plan->error_heading = g_strdup (
+            error != NULL ? _("Could not load versions. Try again.") :
+            required != NULL ? _("The required dependency version is unavailable for this instance.") :
+            _("This project publishes nothing that fits this instance."));
+          plan->first_error = g_steal_pointer (&error);
+        }
+      g_cancellable_cancel (plan->children_cancellable);
+
+      if (plan->in_flight == 0)
+        plan_finish_failure (plan);
+      return;
+    }
+
+  plan_add_dependency (plan, version, required, by_version);
 }
 
 void

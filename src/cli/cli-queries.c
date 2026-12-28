@@ -87,6 +87,72 @@ cli_complete_catalog (const char *catalog)
   return 0;
 }
 
+static int
+end_list (JsonBuilder *builder)
+{
+  if (builder != NULL)
+    cli_print_json_builder (json_builder_end_array (builder));
+  return 0;
+}
+
+static void
+json_string_field (JsonBuilder *builder, const char *key, const char *value)
+{
+  json_builder_set_member_name (builder, key);
+  json_builder_add_string_value (builder, value != NULL ? value : "");
+}
+
+static void
+json_optional_field (JsonBuilder *builder, const char *key, const char *value)
+{
+  if (value != NULL && *value != '\0')
+    json_string_field (builder, key, value);
+}
+
+static void
+append_instance_details (JsonBuilder *builder, NuvashaLauncherInstance *instance)
+{
+  g_autofree char *directory = NULL;
+  g_autofree char *account_id = NULL;
+  guint memory_mib, min_memory_mib, permgen_mib;
+  guint64 play_time;
+  gint64 last_played;
+  g_object_get (instance, "directory", &directory, "account-id", &account_id,
+                "memory-mib", &memory_mib, "min-memory-mib", &min_memory_mib,
+                "permgen-mib", &permgen_mib, "play-seconds", &play_time,
+                "last-played-at", &last_played, NULL);
+
+  json_string_field (builder, "directory", directory);
+  json_optional_field (builder, "account_id", account_id);
+  json_builder_set_member_name (builder, "memory_mib");
+  json_builder_add_int_value (builder, memory_mib);
+  json_builder_set_member_name (builder, "min_memory_mib");
+  json_builder_add_int_value (builder, min_memory_mib);
+  json_builder_set_member_name (builder, "permgen_mib");
+  json_builder_add_int_value (builder, permgen_mib);
+  json_builder_set_member_name (builder, "play_seconds");
+  json_builder_add_int_value (builder, (gint64) play_time);
+  if (last_played > 0)
+    {
+      g_autoptr (GDateTime) dt = g_date_time_new_from_unix_utc (last_played);
+      g_autofree char *iso = dt != NULL ? g_date_time_format_iso8601 (dt) : NULL;
+      json_optional_field (builder, "last_played_at", iso);
+    }
+
+  g_autoptr (NuvashaLauncherModpackMetadata) mp =
+    directory != NULL ? nuvashalauncher_modpack_metadata_read (directory) : NULL;
+  if (mp == NULL)
+    return;
+  json_builder_set_member_name (builder, "modpack");
+  json_builder_begin_object (builder);
+  json_optional_field (builder, "provider", mp->provider);
+  json_optional_field (builder, "name", mp->name);
+  json_optional_field (builder, "project_id", mp->project_id);
+  json_optional_field (builder, "version_id", mp->version_id);
+  json_optional_field (builder, "version_name", mp->version_name);
+  json_builder_end_object (builder);
+}
+
 int
 cli_list_instances (CliListFormat format)
 {
@@ -104,170 +170,49 @@ cli_list_instances (CliListFormat format)
     G_LIST_MODEL (nuvashalauncher_instance_manager_get_instances (manager));
   guint count = g_list_model_get_n_items (instances);
 
-  if (format == CLI_LIST_COMPLETION)
-    {
-      for (guint i = 0; i < count; i++)
-        {
-          g_autoptr (NuvashaLauncherInstance) instance = g_list_model_get_item (instances, i);
-          g_autofree char *name = NULL;
-          g_autofree char *version = NULL;
-          g_autofree char *loader_version = NULL;
-          NuvashaLauncherLoader loader;
-
-          g_object_get (instance, "name", &name, "minecraft-version", &version,
-                        "loader", &loader, "loader-version", &loader_version, NULL);
-          print_completion_field (nuvashalauncher_instance_get_id (instance));
-          print_completion_field (name);
-          print_completion_field (version);
-          print_completion_field (nuvashalauncher_loader_to_string (loader));
-          print_completion_field (loader_version);
-        }
-      return 0;
-    }
-
+  g_autoptr (JsonBuilder) builder = NULL;
   if (format == CLI_LIST_JSON)
-    {
-      g_autoptr (JsonBuilder) builder = json_builder_new ();
-      json_builder_begin_array (builder);
-      for (guint i = 0; i < count; i++)
-        {
-          g_autoptr (NuvashaLauncherInstance) instance =
-            g_list_model_get_item (instances, i);
-          const char *id = nuvashalauncher_instance_get_id (instance);
-          g_autofree char *name = NULL;
-          g_autofree char *mc_version = NULL;
-          g_autofree char *loader_version = NULL;
-          g_autofree char *directory = NULL;
-          g_autofree char *account_id = NULL;
-          NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
-          guint memory_mib = 0;
-          guint min_memory_mib = 0;
-          guint permgen_mib = 0;
-          guint64 play_time = 0;
-          gint64 last_played = 0;
+    builder = json_builder_begin_array (json_builder_new ());
+  else if (format == CLI_LIST_TABLE)
+    g_print ("%-36s  %-24s  %-10s  %s\n", "UUID", "NAME", "VERSION", "LOADER");
 
-          g_object_get (instance,
-                        "name", &name,
-                        "minecraft-version", &mc_version,
-                        "loader", &loader,
-                        "loader-version", &loader_version,
-                        "directory", &directory,
-                        "account-id", &account_id,
-                        "memory-mib", &memory_mib,
-                        "min-memory-mib", &min_memory_mib,
-                        "permgen-mib", &permgen_mib,
-                        "play-seconds", &play_time,
-                        "last-played-at", &last_played,
-                        NULL);
-
-          json_builder_begin_object (builder);
-          json_builder_set_member_name (builder, "id");
-          json_builder_add_string_value (builder, id != NULL ? id : "");
-          json_builder_set_member_name (builder, "name");
-          json_builder_add_string_value (builder, name != NULL ? name : "");
-          json_builder_set_member_name (builder, "minecraft_version");
-          json_builder_add_string_value (builder, mc_version != NULL ? mc_version : "");
-          json_builder_set_member_name (builder, "loader");
-          json_builder_add_string_value (builder, nuvashalauncher_loader_to_string (loader));
-          if (loader_version != NULL)
-            {
-              json_builder_set_member_name (builder, "loader_version");
-              json_builder_add_string_value (builder, loader_version);
-            }
-          json_builder_set_member_name (builder, "directory");
-          json_builder_add_string_value (builder, directory != NULL ? directory : "");
-          if (account_id != NULL && account_id[0] != '\0')
-            {
-              json_builder_set_member_name (builder, "account_id");
-              json_builder_add_string_value (builder, account_id);
-            }
-          json_builder_set_member_name (builder, "memory_mib");
-          json_builder_add_int_value (builder, (gint64) memory_mib);
-          json_builder_set_member_name (builder, "min_memory_mib");
-          json_builder_add_int_value (builder, (gint64) min_memory_mib);
-          json_builder_set_member_name (builder, "permgen_mib");
-          json_builder_add_int_value (builder, (gint64) permgen_mib);
-          json_builder_set_member_name (builder, "play_seconds");
-          json_builder_add_int_value (builder, (gint64) play_time);
-          if (last_played > 0)
-            {
-              g_autoptr (GDateTime) dt = g_date_time_new_from_unix_utc (last_played);
-              if (dt != NULL)
-                {
-                  g_autofree char *iso = g_date_time_format_iso8601 (dt);
-                  if (iso != NULL)
-                    {
-                      json_builder_set_member_name (builder, "last_played_at");
-                      json_builder_add_string_value (builder, iso);
-                    }
-                }
-            }
-          if (directory != NULL)
-            {
-              g_autoptr (NuvashaLauncherModpackMetadata) mp =
-                nuvashalauncher_modpack_metadata_read (directory);
-              if (mp != NULL)
-                {
-                  json_builder_set_member_name (builder, "modpack");
-                  json_builder_begin_object (builder);
-                  if (mp->provider != NULL && *mp->provider != '\0')
-                    {
-                      json_builder_set_member_name (builder, "provider");
-                      json_builder_add_string_value (builder, mp->provider);
-                    }
-                  if (mp->name != NULL && *mp->name != '\0')
-                    {
-                      json_builder_set_member_name (builder, "name");
-                      json_builder_add_string_value (builder, mp->name);
-                    }
-                  if (mp->project_id != NULL && *mp->project_id != '\0')
-                    {
-                      json_builder_set_member_name (builder, "project_id");
-                      json_builder_add_string_value (builder, mp->project_id);
-                    }
-                  if (mp->version_id != NULL && *mp->version_id != '\0')
-                    {
-                      json_builder_set_member_name (builder, "version_id");
-                      json_builder_add_string_value (builder, mp->version_id);
-                    }
-                  if (mp->version_name != NULL && *mp->version_name != '\0')
-                    {
-                      json_builder_set_member_name (builder, "version_name");
-                      json_builder_add_string_value (builder, mp->version_name);
-                    }
-                  json_builder_end_object (builder);
-                }
-            }
-          json_builder_end_object (builder);
-        }
-      json_builder_end_array (builder);
-      cli_print_json_builder (builder);
-      return 0;
-    }
-
-  g_print ("%-36s  %-24s  %-10s  %s\n", "UUID", "NAME", "VERSION", "LOADER");
   for (guint i = 0; i < count; i++)
     {
-      g_autoptr (NuvashaLauncherInstance) instance =
-        g_list_model_get_item (instances, i);
+      g_autoptr (NuvashaLauncherInstance) instance = g_list_model_get_item (instances, i);
       const char *id = nuvashalauncher_instance_get_id (instance);
       g_autofree char *name = NULL;
-      g_autofree char *mc_version = NULL;
-      NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
+      g_autofree char *version = NULL;
+      g_autofree char *loader_version = NULL;
+      NuvashaLauncherLoader loader;
+      g_object_get (instance, "name", &name, "minecraft-version", &version,
+                    "loader", &loader, "loader-version", &loader_version, NULL);
+      const char *loader_name = nuvashalauncher_loader_to_string (loader);
 
-      g_object_get (instance,
-                    "name", &name,
-                    "minecraft-version", &mc_version,
-                    "loader", &loader,
-                    NULL);
-      g_print ("%-36s  %-24s  %-10s  %s\n",
-               id != NULL ? id : "",
-               name != NULL ? name : "",
-               mc_version != NULL ? mc_version : "",
-               nuvashalauncher_loader_to_string (loader));
+      if (format == CLI_LIST_COMPLETION)
+        {
+          print_completion_field (id);
+          print_completion_field (name);
+          print_completion_field (version);
+          print_completion_field (loader_name);
+          print_completion_field (loader_version);
+        }
+      else if (builder != NULL)
+        {
+          json_builder_begin_object (builder);
+          json_string_field (builder, "id", id);
+          json_string_field (builder, "name", name);
+          json_string_field (builder, "minecraft_version", version);
+          json_string_field (builder, "loader", loader_name);
+          if (loader_version != NULL)
+            json_string_field (builder, "loader_version", loader_version);
+          append_instance_details (builder, instance);
+          json_builder_end_object (builder);
+        }
+      else
+        g_print ("%-36s  %-24s  %-10s  %s\n", id ? id : "", name ? name : "",
+                 version ? version : "", loader_name);
     }
-
-  return 0;
+  return end_list (builder);
 }
 
 static char *
@@ -307,14 +252,6 @@ print_pair (JsonBuilder *builder, const char *key1, const char *value1,
   json_builder_set_member_name (builder, key2);
   json_builder_add_string_value (builder, value2);
   json_builder_end_object (builder);
-}
-
-static int
-end_list (JsonBuilder *builder)
-{
-  if (builder != NULL)
-    cli_print_json_builder (json_builder_end_array (builder));
-  return 0;
 }
 
 int
@@ -467,12 +404,9 @@ cli_list_accounts (CliListFormat format)
           gboolean active = g_strcmp0 (account->id, active_id) == 0;
 
           json_builder_begin_object (builder);
-          json_builder_set_member_name (builder, "id");
-          json_builder_add_string_value (builder, account->id != NULL ? account->id : "");
-          json_builder_set_member_name (builder, "uuid");
-          json_builder_add_string_value (builder, account->uuid != NULL ? account->uuid : "");
-          json_builder_set_member_name (builder, "name");
-          json_builder_add_string_value (builder, account->name != NULL ? account->name : "");
+          json_string_field (builder, "id", account->id);
+          json_string_field (builder, "uuid", account->uuid);
+          json_string_field (builder, "name", account->name);
           json_builder_set_member_name (builder, "type");
           json_builder_add_string_value (
             builder,
@@ -551,14 +485,11 @@ cli_list_java (gboolean json_output)
           json_builder_begin_object (builder);
           json_builder_set_member_name (builder, "major");
           json_builder_add_int_value (builder, j->major_version);
-          json_builder_set_member_name (builder, "vendor");
-          json_builder_add_string_value (builder, j->vendor != NULL ? j->vendor : "");
-          json_builder_set_member_name (builder, "arch");
-          json_builder_add_string_value (builder, j->arch != NULL ? j->arch : "");
+          json_string_field (builder, "vendor", j->vendor);
+          json_string_field (builder, "arch", j->arch);
           json_builder_set_member_name (builder, "headless");
           json_builder_add_boolean_value (builder, j->headless);
-          json_builder_set_member_name (builder, "path");
-          json_builder_add_string_value (builder, j->executable != NULL ? j->executable : "");
+          json_string_field (builder, "path", j->executable);
           json_builder_end_object (builder);
         }
       json_builder_end_array (builder);

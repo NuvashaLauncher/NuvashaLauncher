@@ -414,52 +414,11 @@ profile_version_entry (JsonObject *profile)
 }
 
 static gboolean
-load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
+load_legacy_description (ProfileLoadWork *work, JsonNode *document,
+                         const char *entry, GError **error)
 {
-  JsonObject *object = json_node_get_object (profile);
-  JsonObject *install = nuvashalauncher_json_object_get_object (object, "install");
-  JsonNode *document = json_object_get_member (object, "versionInfo");
-  gboolean embedded = install != NULL && nuvashalauncher_json_object_of (document) != NULL;
-  const char *coordinate = nuvashalauncher_json_object_get_string (embedded ? install : object, "path");
-  g_autoptr (JsonParser) version_parser = NULL;
-  g_autofree char *relative = NULL;
-  g_autofree char *entry = NULL;
-
-  if (embedded)
-    {
-      entry = nuvashalauncher_json_object_dup_string (install, "filePath");
-      const char *game = nuvashalauncher_json_object_get_string (install, "minecraft");
-      if (g_strcmp0 (game, work->request->game_version) != 0)
-        return legacy_forge_invalid (work->loader_version, error);
-    }
-  else
-    {
-      JsonNode *spec = json_object_get_member (object, "spec");
-      const char *path = profile_version_entry (object);
-      if (spec == NULL || !JSON_NODE_HOLDS_VALUE (spec) ||
-          json_node_get_value_type (spec) != G_TYPE_INT64 ||
-          json_node_get_int (spec) != 0 ||
-          !nuvashalauncher_resolve_entry_name_is_safe (path))
-        return legacy_forge_invalid (work->loader_version, error);
-
-      relative = nuvashalauncher_resolve_maven_path (coordinate);
-      if (relative == NULL)
-        return legacy_forge_invalid (work->loader_version, error);
-      entry = g_strconcat ("maven/", relative, NULL);
-
-      g_autoptr (GBytes) bytes =
-        nuvashalauncher_loader_read_zip_entry (work->installer, path, error);
-      if (bytes == NULL)
-        return FALSE;
-      version_parser = json_parser_new ();
-      if (!json_parser_load_from_data (version_parser, g_bytes_get_data (bytes, NULL),
-                                       (gssize) g_bytes_get_size (bytes), error))
-        return FALSE;
-      document = json_parser_get_root (version_parser);
-    }
-
   JsonObject *version = nuvashalauncher_json_object_of (document);
-  if (version == NULL || coordinate == NULL || entry == NULL ||
+  if (version == NULL || entry == NULL ||
       !nuvashalauncher_resolve_entry_name_is_safe (entry))
     return legacy_forge_invalid (work->loader_version, error);
 
@@ -488,6 +447,55 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
       g_ptr_array_add (argument->values, g_strdup ("-Dfml.ignoreInvalidMinecraftCertificates=true"));
       g_ptr_array_add (work->description->jvm_arguments, argument);
     }
+  return TRUE;
+}
+
+static gboolean
+load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
+{
+  JsonObject *object = json_node_get_object (profile);
+  JsonObject *install = nuvashalauncher_json_object_get_object (object, "install");
+  JsonNode *document = json_object_get_member (object, "versionInfo");
+  gboolean embedded = install != NULL && nuvashalauncher_json_object_of (document) != NULL;
+  const char *coordinate = nuvashalauncher_json_object_get_string (embedded ? install : object, "path");
+  g_autoptr (JsonParser) version_parser = NULL;
+  g_autofree char *relative = nuvashalauncher_resolve_maven_path (coordinate);
+  g_autofree char *entry = NULL;
+  if (relative == NULL)
+    return legacy_forge_invalid (work->loader_version, error);
+
+  if (embedded)
+    {
+      entry = nuvashalauncher_json_object_dup_string (install, "filePath");
+      const char *game = nuvashalauncher_json_object_get_string (install, "minecraft");
+      if (g_strcmp0 (game, work->request->game_version) != 0)
+        return legacy_forge_invalid (work->loader_version, error);
+    }
+  else
+    {
+      JsonNode *spec = json_object_get_member (object, "spec");
+      const char *path = profile_version_entry (object);
+      if (spec == NULL || !JSON_NODE_HOLDS_VALUE (spec) ||
+          json_node_get_value_type (spec) != G_TYPE_INT64 ||
+          json_node_get_int (spec) != 0 ||
+          !nuvashalauncher_resolve_entry_name_is_safe (path))
+        return legacy_forge_invalid (work->loader_version, error);
+
+      entry = g_strconcat ("maven/", relative, NULL);
+
+      g_autoptr (GBytes) bytes =
+        nuvashalauncher_loader_read_zip_entry (work->installer, path, error);
+      if (bytes == NULL)
+        return FALSE;
+      version_parser = json_parser_new ();
+      if (!json_parser_load_from_data (version_parser, g_bytes_get_data (bytes, NULL),
+                                       (gssize) g_bytes_get_size (bytes), error))
+        return FALSE;
+      document = json_parser_get_root (version_parser);
+    }
+
+  if (!load_legacy_description (work, document, entry, error))
+    return FALSE;
 
   for (guint i = 0; i < work->description->libraries->len; i++)
     {
@@ -495,9 +503,7 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
       if (g_strcmp0 (library->name, coordinate) != 0 || library->artifact == NULL)
         continue;
 
-      if (relative == NULL)
-        relative = nuvashalauncher_resolve_maven_path (coordinate);
-      if (relative == NULL || g_strcmp0 (library->artifact->path, relative) != 0)
+      if (g_strcmp0 (library->artifact->path, relative) != 0)
         return legacy_forge_invalid (work->loader_version, error);
       work->embedded_path = g_build_filename (work->request->libraries_dir, relative, NULL);
       work->embedded_entry = g_steal_pointer (&entry);

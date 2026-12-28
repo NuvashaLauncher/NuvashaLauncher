@@ -86,6 +86,44 @@ index_stat_task_data_free (IndexStatTaskData *data)
   g_free (data);
 }
 
+/* The content index only tracks direct children of a content folder. */
+static const char *
+indexed_filename (const char *path, NuvashaLauncherContentType *type)
+{
+  const char *slash = strchr (path, '/');
+  if (slash == NULL || slash[1] == '\0' || strchr (slash + 1, '/') != NULL)
+    return NULL;
+  for (guint i = 0; i < G_N_ELEMENTS (modpack_index_types); i++)
+    {
+      const char *folder = nuvashalauncher_content_type_folder (modpack_index_types[i]);
+      if (strlen (folder) == (gsize) (slash - path) && g_str_has_prefix (path, folder))
+        {
+          *type = modpack_index_types[i];
+          return slash + 1;
+        }
+    }
+  return NULL;
+}
+
+static void
+modrinth_download_ids (const char *url, char **project, char **version)
+{
+  g_autoptr (GUri) uri = g_uri_parse (url, G_URI_FLAGS_NONE, NULL);
+  const char *host = uri != NULL ? g_uri_get_host (uri) : NULL;
+  if (host == NULL || (g_ascii_strcasecmp (host, NUVASHALAUNCHER_MODRINTH_CDN_HOST) != 0 &&
+                       g_ascii_strcasecmp (host, NUVASHALAUNCHER_MODRINTH_CDN_RAW_HOST) != 0))
+    return;
+
+  g_auto (GStrv) parts = g_strsplit (g_uri_get_path (uri), "/", -1);
+  for (guint i = 0; parts[i] != NULL && parts[i + 1] != NULL; i++)
+    {
+      if (g_str_equal (parts[i], "data"))
+        g_set_str (project, parts[i + 1]);
+      else if (g_str_equal (parts[i], "versions"))
+        g_set_str (version, parts[i + 1]);
+    }
+}
+
 static void
 modpack_stat_indexes_ready (GObject *source G_GNUC_UNUSED,
                             GAsyncResult *result,
@@ -113,73 +151,21 @@ modpack_stat_indexes_ready (GObject *source G_GNUC_UNUSED,
     {
       NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, i);
       NuvashaLauncherContentType type;
-      const char *url = (run->used_urls != NULL && i < run->used_urls->len &&
-                         g_ptr_array_index (run->used_urls, i) != NULL)
-                          ? g_ptr_array_index (run->used_urls, i)
-                          : (file->downloads != NULL && file->downloads->len > 0
-                               ? g_ptr_array_index (file->downloads, 0) : NULL);
-      const char *after_folder = NULL;
-      g_autofree char *filename = NULL;
+      const char *filename = indexed_filename (file->path, &type);
+      if (filename == NULL)
+        continue;
+
+      const char *url = run->used_urls != NULL && i < run->used_urls->len
+        ? g_ptr_array_index (run->used_urls, i) : NULL;
+      if (url == NULL && file->downloads != NULL && file->downloads->len > 0)
+        url = g_ptr_array_index (file->downloads, 0);
       g_autofree char *project_id = NULL;
       g_autofree char *version_id = NULL;
-      NuvashaLauncherContentIndexEntry entry = { 0 };
-
-      if (g_str_has_prefix (file->path, "mods/"))
-        {
-          type = NUVASHALAUNCHER_CONTENT_MOD;
-          after_folder = file->path + strlen ("mods/");
-        }
-      else if (g_str_has_prefix (file->path, "resourcepacks/"))
-        {
-          type = NUVASHALAUNCHER_CONTENT_RESOURCE_PACK;
-          after_folder = file->path + strlen ("resourcepacks/");
-        }
-      else if (g_str_has_prefix (file->path, "shaderpacks/"))
-        {
-          type = NUVASHALAUNCHER_CONTENT_SHADER_PACK;
-          after_folder = file->path + strlen ("shaderpacks/");
-        }
-      else if (g_str_has_prefix (file->path, "datapacks/"))
-        {
-          type = NUVASHALAUNCHER_CONTENT_DATAPACK;
-          after_folder = file->path + strlen ("datapacks/");
-        }
-      else
-        continue;
-
-      /* .index.json only tracks top-level entries inside its content folder. */
-      if (after_folder == NULL || *after_folder == '\0' ||
-          strchr (after_folder, '/') != NULL)
-        continue;
-
-      filename = g_strdup (after_folder);
       if (url != NULL)
-        {
-          g_autoptr (GUri) uri = g_uri_parse (url, G_URI_FLAGS_NONE, NULL);
-          const char *host = uri != NULL ? g_uri_get_host (uri) : NULL;
-          gboolean is_modrinth_cdn =
-            host != NULL &&
-            (g_ascii_strcasecmp (host, NUVASHALAUNCHER_MODRINTH_CDN_HOST) == 0 ||
-             g_ascii_strcasecmp (host, NUVASHALAUNCHER_MODRINTH_CDN_RAW_HOST) == 0);
+        modrinth_download_ids (url, &project_id, &version_id);
 
-          if (is_modrinth_cdn)
-            {
-              const char *uri_path = g_uri_get_path (uri);
-              g_auto (GStrv) parts = uri_path != NULL
-                                       ? g_strsplit (uri_path, "/", -1) : NULL;
-
-              for (guint part = 0; parts != NULL && parts[part] != NULL; part++)
-                {
-                  if (g_strcmp0 (parts[part], "data") == 0 &&
-                      parts[part + 1] != NULL)
-                    g_set_str (&project_id, parts[part + 1]);
-                  if (g_strcmp0 (parts[part], "versions") == 0 &&
-                      parts[part + 1] != NULL)
-                    g_set_str (&version_id, parts[part + 1]);
-                }
-            }
-        }
-      entry.filename = filename;
+      NuvashaLauncherContentIndexEntry entry = { 0 };
+      entry.filename = (char *) filename;
       entry.size = (guint64) file->file_size;
       entry.hash = file->sha1;
       entry.hash512 = file->sha512;
