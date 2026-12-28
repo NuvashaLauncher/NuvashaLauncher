@@ -67,86 +67,42 @@ roff_arguments (const char *text)
   return args;
 }
 
-static void
-append_roff_styled (GString *html, const char *text, char base_style)
+static const char *
+roff_style_end (const char *text)
 {
-  char style = base_style;
-  gboolean open_strong = FALSE;
-  gboolean open_em = FALSE;
-
-  if (style == 'B')
+  while (*text)
     {
-      g_string_append (html, "<strong>");
-      open_strong = TRUE;
-    }
-  else if (style == 'I')
-    {
-      g_string_append (html, "<em>");
-      open_em = TRUE;
-    }
-
-  for (const char *p = text; *p != '\0'; p++)
-    {
-      if (*p == '\\' && p[1] != '\0')
+      if (*text == '\\' && text[1] != '\0')
         {
-          if (p[1] == '&')
-            {
-              p++;
-              continue;
-            }
-          if (p[1] == 'f' && p[2] != '\0')
-            {
-              char next = p[2];
-              if (open_strong)
-                {
-                  g_string_append (html, "</strong>");
-                  open_strong = FALSE;
-                }
-              if (open_em)
-                {
-                  g_string_append (html, "</em>");
-                  open_em = FALSE;
-                }
-              if (next == 'B')
-                {
-                  g_string_append (html, "<strong>");
-                  open_strong = TRUE;
-                }
-              else if (next == 'I')
-                {
-                  g_string_append (html, "<em>");
-                  open_em = TRUE;
-                }
-              p += 2;
-              continue;
-            }
-          if (p[1] == 'e' || p[1] == '\\')
-            {
-              g_string_append_c (html, '\\');
-              p++;
-              continue;
-            }
-          if (p[1] == ' ' || p[1] == '~')
-            {
-              g_string_append_c (html, ' ');
-              p++;
-              continue;
-            }
-          if (p[1] == '-')
-            {
-              g_string_append_c (html, '-');
-              p++;
-              continue;
-            }
+          if (text[1] == 'f' && text[2] != '\0')
+            break;
+          text++;
         }
-      g_autofree char *escaped = g_markup_escape_text (p, 1);
-      g_string_append (html, escaped);
+      text++;
     }
+  return text;
+}
 
-  if (open_strong)
-    g_string_append (html, "</strong>");
-  if (open_em)
-    g_string_append (html, "</em>");
+static void
+append_roff_styled (GString *html, const char *text, char style)
+{
+  for (;;)
+    {
+      const char *end = roff_style_end (text);
+      g_autofree char *span = g_strndup (text, end - text);
+      g_autofree char *escaped = escape_roff_text (span);
+      if (style == 'B')
+        g_string_append_printf (html, "<strong>%s</strong>", escaped);
+      else if (style == 'I')
+        g_string_append_printf (html, "<em>%s</em>", escaped);
+      else
+        g_string_append (html, escaped);
+
+      if (*end == '\0')
+        break;
+      style = end[2];
+      text = end + 3;
+    }
 }
 
 static char *
@@ -196,9 +152,28 @@ man_section_title (const char *heading)
   return heading;
 }
 
+static void
+append_man_heading (GString *html, const char *line)
+{
+  const char *heading = line + 4;
+  g_autofree char *title = g_strdup (heading);
+  gsize length = strlen (title);
+  if (length >= 2 && title[0] == '"' && title[length - 1] == '"')
+    {
+      title[length - 1] = '\0';
+      heading = title + 1;
+    }
+  int level = line[2] == 'H' ? 2 : 3;
+  if (level == 2)
+    heading = man_section_title (heading);
+  g_autofree char *escaped = escape_roff_text (heading);
+  g_string_append_printf (html, "<h%d>%s</h%d>\n", level, escaped, level);
+}
+
 char *
 website_render_man (const char *path, GError **error)
 {
+  static const char *const breaks[] = { ".PP", ".RS", ".RE", ".TP", "", NULL };
   g_autofree char *source = NULL;
   if (!g_file_get_contents (path, &source, NULL, error))
     return NULL;
@@ -245,23 +220,10 @@ website_render_man (const char *path, GError **error)
       if (g_str_has_prefix (line, ".SH ") || g_str_has_prefix (line, ".SS "))
         {
           flush_paragraph (html, paragraph);
-          const char *heading = line + 4;
-          g_autofree char *title = g_strdup (heading);
-          gsize length = strlen (title);
-          if (length >= 2 && title[0] == '"' && title[length - 1] == '"')
-            {
-              title[length - 1] = '\0';
-              heading = title + 1;
-            }
-          int level = line[2] == 'H' ? 2 : 3;
-          if (level == 2)
-            heading = man_section_title (heading);
-          g_autofree char *escaped = escape_roff_text (heading);
-          g_string_append_printf (html, "<h%d>%s</h%d>\n", level, escaped, level);
+          append_man_heading (html, line);
           continue;
         }
-      if (g_str_equal (line, ".PP") || g_str_equal (line, ".RS") ||
-          g_str_equal (line, ".RE") || g_str_equal (line, ".TP") || *line == '\0')
+      if (g_strv_contains (breaks, line))
         {
           flush_paragraph (html, paragraph);
           tag_pending = g_str_equal (line, ".TP");

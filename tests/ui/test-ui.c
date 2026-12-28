@@ -291,6 +291,62 @@ typedef struct {
   guint empty_pages;
 } CatalogFixture;
 
+static char *
+catalog_search_result (GHashTable *query)
+{
+  gboolean packs = g_strcmp0 (g_hash_table_lookup (query, "classId"), "4471") == 0;
+  const char *categories = g_hash_table_lookup (query, "categoryIds");
+  if (categories != NULL)
+    {
+      g_assert_cmpstr (categories, ==, packs ? "[43]" : "[42]");
+      g_assert_cmpstr (g_hash_table_lookup (query, "sortField"), ==, "11");
+    }
+  return g_strdup_printf (
+    "{\"data\":[{\"id\":12345,\"slug\":\"tools\",\"name\":\"%s\",\"summary\":\"Example\"}],"
+    "\"pagination\":{\"index\":0,\"pageSize\":20,\"totalCount\":1}}",
+    packs ? (categories ? "Filtered pack" : "CF pack")
+          : (categories ? "Filtered result" : "CF result"));
+}
+
+static char *
+catalog_version_files (SoupServerMessage *msg, gboolean update)
+{
+  int number = update ? 2 : 1;
+  SoupMessageBody *body = soup_server_message_get_request_body (msg);
+  g_assert_cmpstr (soup_server_message_get_method (msg), ==, "POST");
+  g_assert_nonnull (g_strstr_len (body->data, body->length, "\"installed\""));
+  g_assert_null (g_strstr_len (body->data, body->length, "\"locked\""));
+  return g_strdup_printf (
+    "{\"installed\":{\"id\":\"v%d\",\"project_id\":\"example\",\"version_type\":\"release\","
+    "\"date_published\":\"2026-01-0%dT00:00:00Z\",\"loaders\":[\"fabric\"],"
+    "\"game_versions\":[\"1.21.1\"],\"files\":[{\"filename\":\"mod.jar\","
+    "\"url\":\"https://example.invalid/mod.jar\",\"hashes\":{\"sha1\":\"%s\"}}]}}",
+    number, number, update ? "new" : "installed");
+}
+
+static const char *
+catalog_page (CatalogFixture *fixture, SoupServerMessage *msg, GHashTable *query)
+{
+  const char *offset = g_hash_table_lookup (query, "offset");
+  if (offset == NULL || g_str_equal (offset, "0"))
+    return "{\"hits\":[{\"slug\":\"first\",\"project_id\":\"first\",\"title\":\"Page one\","
+           "\"project_type\":\"mod\"}],\"total_hits\":3}";
+  if (g_str_equal (offset, "2"))
+    {
+      fixture->empty_pages++;
+      return "{\"hits\":[],\"total_hits\":3}";
+    }
+
+  g_assert_cmpstr (offset, ==, "1");
+  if (++fixture->page_attempts == 1)
+    {
+      soup_server_message_set_status (msg, SOUP_STATUS_BAD_REQUEST, NULL);
+      return NULL;
+    }
+  return "{\"hits\":[{\"slug\":\"second\",\"project_id\":\"second\",\"title\":\"Page two\","
+         "\"project_type\":\"mod\"}],\"total_hits\":3}";
+}
+
 static void
 serve_catalog (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *msg,
                const char *path, GHashTable *query, gpointer data)
@@ -310,18 +366,7 @@ serve_catalog (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *msg,
            "{\"id\":43,\"name\":\"Pack quests\",\"classId\":4471}]}";
   else if (g_str_has_suffix (path, "/mods/search"))
     {
-      gboolean packs = g_strcmp0 (g_hash_table_lookup (query, "classId"), "4471") == 0;
-      const char *categories = g_hash_table_lookup (query, "categoryIds");
-      if (categories != NULL)
-        {
-          g_assert_cmpstr (categories, ==, packs ? "[43]" : "[42]");
-          g_assert_cmpstr (g_hash_table_lookup (query, "sortField"), ==, "11");
-        }
-      version = g_strdup_printf (
-        "{\"data\":[{\"id\":12345,\"slug\":\"tools\",\"name\":\"%s\",\"summary\":\"Example\"}],"
-        "\"pagination\":{\"index\":0,\"pageSize\":20,\"totalCount\":1}}",
-        packs ? (categories ? "Filtered pack" : "CF pack")
-              : (categories ? "Filtered result" : "CF result"));
+      version = catalog_search_result (query);
       json = version;
     }
   else if (g_str_has_suffix (path, "/mods/123/description"))
@@ -340,17 +385,7 @@ serve_catalog (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *msg,
   else if (g_str_has_suffix (path, "/version_files") ||
       g_str_has_suffix (path, "/version_files/update"))
     {
-      gboolean update = g_str_has_suffix (path, "/update");
-      SoupMessageBody *body = soup_server_message_get_request_body (msg);
-      g_assert_cmpstr (soup_server_message_get_method (msg), ==, "POST");
-      g_assert_nonnull (g_strstr_len (body->data, body->length, "\"installed\""));
-      g_assert_null (g_strstr_len (body->data, body->length, "\"locked\""));
-      version = g_strdup_printf (
-        "{\"installed\":{\"id\":\"v%d\",\"project_id\":\"example\",\"version_type\":\"release\","
-        "\"date_published\":\"2026-01-0%dT00:00:00Z\",\"loaders\":[\"fabric\"],"
-        "\"game_versions\":[\"1.21.1\"],\"files\":[{\"filename\":\"mod.jar\","
-        "\"url\":\"https://example.invalid/mod.jar\",\"hashes\":{\"sha1\":\"%s\"}}]}}",
-        update ? 2 : 1, update ? 2 : 1, update ? "new" : "installed");
+      version = catalog_version_files (msg, g_str_has_suffix (path, "/update"));
       json = version;
     }
   else if (strstr (path, "/version_file/") != NULL)
@@ -376,26 +411,9 @@ serve_catalog (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *msg,
   else if (g_str_has_suffix (path, "/search") && query != NULL &&
            g_strcmp0 (g_hash_table_lookup (query, "query"), "pagination") == 0)
     {
-      const char *offset = g_hash_table_lookup (query, "offset");
-      if (offset == NULL || g_str_equal (offset, "0"))
-        json = "{\"hits\":[{\"slug\":\"first\",\"project_id\":\"first\",\"title\":\"Page one\","
-               "\"project_type\":\"mod\"}],\"total_hits\":3}";
-      else if (g_str_equal (offset, "2"))
-        {
-          fixture->empty_pages++;
-          json = "{\"hits\":[],\"total_hits\":3}";
-        }
-      else
-        {
-          g_assert_cmpstr (offset, ==, "1");
-          if (++fixture->page_attempts == 1)
-            {
-              soup_server_message_set_status (msg, SOUP_STATUS_BAD_REQUEST, NULL);
-              return;
-            }
-          json = "{\"hits\":[{\"slug\":\"second\",\"project_id\":\"second\",\"title\":\"Page two\","
-                 "\"project_type\":\"mod\"}],\"total_hits\":3}";
-        }
+      json = catalog_page (fixture, msg, query);
+      if (json == NULL)
+        return;
     }
   else if (g_str_has_suffix (path, "/search"))
     json = "{\"hits\":[{\"slug\":\"local\",\"project_id\":\"localmod\",\"title\":\"A & B\","

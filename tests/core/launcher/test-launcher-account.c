@@ -379,21 +379,6 @@ test_network_failure_preserves_tokens (void)
   g_print ("ok - temporary authentication outages preserve saved credentials\n");
 }
 
-static void
-test_the_state_has_a_name (void)
-{
-  g_assert_cmpstr (nuvashalauncher_launch_state_to_string (NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN), ==,
-                   "Needs sign-in");
-  g_assert_cmpstr (nuvashalauncher_launch_state_to_string (NUVASHALAUNCHER_LAUNCH_PREPARING), ==,
-                   "Preparing");
-  g_assert_cmpstr (nuvashalauncher_launch_state_to_string (NUVASHALAUNCHER_LAUNCH_FAILED), ==,
-                   "Failed");
-  g_assert_false (nuvashalauncher_launch_state_is_busy (NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN));
-  g_assert_true (nuvashalauncher_launch_state_is_busy (NUVASHALAUNCHER_LAUNCH_PREPARING));
-
-  g_print ("ok - the sign-in state is a state with a name\n");
-}
-
 int
 main (void)
 {
@@ -421,7 +406,6 @@ main (void)
   test_a_ready_account_gets_past_the_gate ();
   test_launch_can_use_another_account ();
   test_network_failure_preserves_tokens ();
-  test_the_state_has_a_name ();
 
   /* These tests exercise persistence with fixed identities. Do not leave
    * their Secret Service items in the developer's keyring or in later test

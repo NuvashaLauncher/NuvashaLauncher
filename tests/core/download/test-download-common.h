@@ -314,67 +314,6 @@ clear_global_file_cache (void)
   g_dir_close (dir);
 }
 
-/* ---------------------------------------------------------- *
- * Tests
- * ---------------------------------------------------------- */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Nothing listens on port 1: the transport fails, gets retried and
- * finally surfaces as a network error of our own domain. */
-
-
-#define MANY_DOWNLOADS 10
-
-
-
-
-
-/* The shape a modpack fetch uses: nobody waits for the answer, the work is
- * tied to a cancel button it does not own, and the header row it reports
- * into is dropped while it still runs. The operation releases itself, so
- * the request state that borrows it must outlive the completion. */
-
 static inline char *
 start_download_tests (void)
 {

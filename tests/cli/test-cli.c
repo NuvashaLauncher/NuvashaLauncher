@@ -68,10 +68,13 @@ run_cli (const char *first, const char *second, int *status)
   return run_cli_v (args, status);
 }
 
+enum { ANY_FAILURE = -1 };
+
 typedef struct
 {
   const char * const *args;
   char *stdout_buf;
+  int expected_status;
   int exit_status;
   gboolean exited;
   int *remaining;
@@ -130,6 +133,15 @@ run_cli_batch (CliBatchItem *items, size_t count)
 
   while (remaining > 0)
     g_main_context_iteration (NULL, TRUE);
+
+  for (size_t i = 0; i < count; i++)
+    {
+      g_assert_true (items[i].exited);
+      if (items[i].expected_status == ANY_FAILURE)
+        g_assert_cmpint (items[i].exit_status, !=, 0);
+      else
+        g_assert_cmpint (items[i].exit_status, ==, items[i].expected_status);
+    }
 }
 
 static void
@@ -229,7 +241,178 @@ test_remove_instance_command (void)
 }
 
 static void
-test_extended_cli_commands (void)
+check_cli_documentation (const char *help)
+{
+  /* Every --flag documented in --help must appear in data/completions/nuvashalauncher.bash
+   * and in the man page data/man/nuvashalauncher.1. */
+  g_autofree char *bash_path =
+    g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
+  g_autofree char *bash_text = NULL;
+  g_autoptr (GError) bash_err = NULL;
+  g_assert_true (g_file_get_contents (bash_path, &bash_text, NULL, &bash_err));
+  g_assert_no_error (bash_err);
+
+  g_autofree char *man_path =
+    g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "man", "nuvashalauncher.1", NULL);
+  g_autofree char *man_text = NULL;
+  g_autoptr (GError) man_err = NULL;
+  g_assert_true (g_file_get_contents (man_path, &man_text, NULL, &man_err));
+  g_assert_no_error (man_err);
+
+  const char *p = help;
+  while ((p = strstr (p, "--")) != NULL)
+    {
+      const char *start = p;
+      p += 2;
+      if (!g_ascii_isalpha (*p))
+        continue;
+      while (g_ascii_isalnum (*p) || *p == '-')
+        p++;
+      g_autofree char *flag = g_strndup (start, (gsize) (p - start));
+      if (g_strcmp0 (flag, "--list-") == 0)
+        continue;
+      if (strstr (bash_text, flag) == NULL)
+        g_error ("CLI flag \"%s\" is missing from data/completions/nuvashalauncher.bash", flag);
+
+      /* In roff source every hyphen is written as \- */
+      g_auto (GStrv) parts = g_strsplit (flag, "-", -1);
+      g_autofree char *roff_flag = g_strjoinv ("\\-", parts);
+      if (strstr (man_text, roff_flag) == NULL)
+        g_error ("CLI flag \"%s\" is missing from data/man/nuvashalauncher.1", flag);
+    }
+}
+
+static void
+check_cli_arguments (void)
+{
+  const char *help_args[] = { "--help", NULL };
+  const char *srv_args[] = { "--server", "play.example.com", NULL };
+  const char *both_args[] = { "--launch", "Inst", "--server", "play.example.com",
+                              "--world", "MyWorld", NULL };
+  const char *cache_args[] = { "--clear-cache", NULL };
+  const char *missing_launch[] = { "--launch", "DoesNotExist", NULL };
+  const char *missing_worlds[] = { "--list-worlds", "DoesNotExist", "--json", NULL };
+  const char *missing_servers[] = { "--list-servers", "DoesNotExist", "--json", NULL };
+  const char *missing_acct[] = { "--switch-account", "NoSuchPlayer", NULL };
+  const char *zero_ram[] = { "--launch", "Inst", "--ram", "0", NULL };
+  const char *negative_ram[] = { "--ram=-1", "--version", NULL };
+  const char *vanilla_loader_ver[] = { "--create-instance", "V", "--mc-version", "1.20.4",
+                                       "--loader", "vanilla", "--loader-version", "1.0", NULL };
+  const char *offline_no_launch[] = { "--offline", NULL };
+  const char *user_no_launch[] = { "--username", "Steve", NULL };
+  const char *acct_and_offline[] = { "--launch", "Inst", "--account", "Alex", "--offline", NULL };
+  const char *bad_user_spaces[] = { "--launch", "Inst", "--offline", "--username", "Bad Name", NULL };
+  const char *bad_user_long[] = { "--launch", "Inst", "--offline", "--username", "ThisNameIsWayTooLong", NULL };
+  const char *min_ram_no_launch[] = { "--min-ram", "512", NULL };
+  const char *zero_min_ram[] = { "--launch", "Inst", "--min-ram", "0", NULL };
+  const char *negative_min_ram[] = { "--launch", "Inst", "--min-ram", "-1", NULL };
+  const char *custom_loader_ver[] = { "--create-instance", "C", "--mc-version", "1.20.4",
+                                      "--loader", "custom", "--loader-version", "1.0", NULL };
+  const char *name_alone[] = { "--name", "Foo", NULL };
+  const char *min_gt_max_ram[] = { "--launch", "Inst", "--ram", "1024", "--min-ram", "2048", NULL };
+
+  CliBatchItem batch[] = {
+    { .args = help_args, .expected_status = 0 },
+    { .args = srv_args, .expected_status = 2 },
+    { .args = both_args, .expected_status = 2 },
+    { .args = cache_args, .expected_status = 0 },
+    { .args = missing_launch, .expected_status = ANY_FAILURE },
+    { .args = missing_worlds, .expected_status = ANY_FAILURE },
+    { .args = missing_servers, .expected_status = ANY_FAILURE },
+    { .args = missing_acct, .expected_status = ANY_FAILURE },
+    { .args = zero_ram, .expected_status = 2 },
+    { .args = vanilla_loader_ver, .expected_status = 2 },
+    { .args = negative_ram, .expected_status = 2 },
+    { .args = offline_no_launch, .expected_status = 2 },
+    { .args = user_no_launch, .expected_status = 2 },
+    { .args = acct_and_offline, .expected_status = 2 },
+    { .args = bad_user_spaces, .expected_status = 2 },
+    { .args = bad_user_long, .expected_status = 2 },
+    { .args = min_ram_no_launch, .expected_status = 2 },
+    { .args = negative_min_ram, .expected_status = 2 },
+    { .args = custom_loader_ver, .expected_status = 2 },
+    { .args = name_alone, .expected_status = 2 },
+    { .args = min_gt_max_ram, .expected_status = 2 },
+    { .args = zero_min_ram, .expected_status = 1 },
+  };
+  run_cli_batch (batch, G_N_ELEMENTS (batch));
+
+  g_autofree char *program = g_path_get_basename (NUVASHALAUNCHER_BIN);
+  g_autofree char *usage = g_strdup_printf ("  %s [", program);
+  g_assert_nonnull (strstr (batch[0].stdout_buf, usage));
+  g_assert_nonnull (strstr (batch[0].stdout_buf, "--create-instance"));
+  g_assert_nonnull (strstr (batch[0].stdout_buf, "--server"));
+  g_assert_nonnull (strstr (batch[0].stdout_buf, "--world"));
+  g_assert_nonnull (strstr (batch[0].stdout_buf, "--list-worlds"));
+  g_assert_nonnull (strstr (batch[0].stdout_buf, "--list-servers"));
+
+  check_cli_documentation (batch[0].stdout_buf);
+
+  for (size_t i = 0; i < G_N_ELEMENTS (batch); i++)
+    g_free (batch[i].stdout_buf);
+}
+
+static void
+check_cli_accounts (void)
+{
+  g_autofree char *output = NULL;
+  int status = -1;
+
+  g_autoptr (NuvashaLauncherAccount) probe = NULL;
+  g_autoptr (GError) probe_error = NULL;
+  g_autoptr (NuvashaLauncherAccounts) accounts =
+    nuvashalauncher_accounts_new ();
+  g_autofree char *accounts_dir =
+    g_build_filename (data_home, "nuvashalauncher", NULL);
+
+  g_assert_cmpint (g_mkdir_with_parents (accounts_dir, 0700), ==, 0);
+  probe = g_new0 (NuvashaLauncherAccount, 1);
+  probe->type = NUVASHALAUNCHER_ACCOUNT_MICROSOFT;
+  probe->id = g_strdup ("069a79f444e94726a5befca90e38aaf5");
+  probe->name = g_strdup ("CliMicrosoft");
+  probe->uuid = g_strdup ("069a79f4-44e9-4726-a5be-fca90e38aaf5");
+  probe->access_token = g_strdup ("test-token");
+  probe->expires_at = G_MAXINT64;
+  if (nuvashalauncher_accounts_add (accounts, probe, &probe_error))
+    {
+      /* Without a Microsoft account, --add-offline-account is refused. */
+      g_assert_true (nuvashalauncher_accounts_remove (accounts, probe->id, NULL));
+      nuvashalauncher_accounts_flush_sync (accounts, NULL);
+      output = run_cli ("--add-offline-account", "CliOffline", &status);
+      g_assert_cmpint (status, !=, 0);
+      g_clear_pointer (&output, g_free);
+
+      /* With a Microsoft account stored, --add-offline-account succeeds. */
+      g_assert_true (nuvashalauncher_accounts_add (accounts, probe, &probe_error));
+      g_assert_no_error (probe_error);
+      nuvashalauncher_accounts_flush_sync (accounts, NULL);
+
+      output = run_cli ("--add-offline-account", "CliOffline", &status);
+      g_assert_cmpint (status, ==, 0);
+      g_assert_nonnull (strstr (output, "CliOffline"));
+      g_clear_pointer (&output, g_free);
+
+      {
+        const char *args[] = { "--list-accounts", "--json", NULL };
+        output = run_cli_v (args, &status);
+        g_assert_cmpint (status, ==, 0);
+        g_assert_nonnull (strstr (output, "\"name\" : \"CliOffline\""));
+        g_assert_nonnull (strstr (output, "\"type\" : \"offline\""));
+        g_clear_pointer (&output, g_free);
+      }
+
+      output = run_cli ("--remove-account", "CliOffline", &status);
+      g_assert_cmpint (status, ==, 0);
+      g_clear_pointer (&output, g_free);
+
+      output = run_cli ("--remove-account", "CliMicrosoft", &status);
+      g_assert_cmpint (status, ==, 0);
+      g_clear_pointer (&output, g_free);
+    }
+}
+
+static void
+check_cli_instance_commands (void)
 {
   g_autofree char *manager_path =
     g_build_filename (data_home, "nuvashalauncher", NULL);
@@ -237,152 +420,6 @@ test_extended_cli_commands (void)
     g_build_filename (data_home, "exported.mrpack", NULL);
   g_autofree char *output = NULL;
   int status = -1;
-
-  /* Headless stateless/error CLI checks run in parallel. */
-  {
-    const char *help_args[] = { "--help", NULL };
-    const char *srv_args[] = { "--server", "play.example.com", NULL };
-    const char *both_args[] = { "--launch", "Inst", "--server", "play.example.com",
-                                "--world", "MyWorld", NULL };
-    const char *cache_args[] = { "--clear-cache", NULL };
-    const char *missing_launch[] = { "--launch", "DoesNotExist", NULL };
-    const char *missing_worlds[] = { "--list-worlds", "DoesNotExist", "--json", NULL };
-    const char *missing_servers[] = { "--list-servers", "DoesNotExist", "--json", NULL };
-    const char *missing_acct[] = { "--switch-account", "NoSuchPlayer", NULL };
-    const char *zero_ram[] = { "--launch", "Inst", "--ram", "0", NULL };
-    const char *negative_ram[] = { "--ram=-1", "--version", NULL };
-    const char *vanilla_loader_ver[] = { "--create-instance", "V", "--mc-version", "1.20.4",
-                                         "--loader", "vanilla", "--loader-version", "1.0", NULL };
-    const char *offline_no_launch[] = { "--offline", NULL };
-    const char *user_no_launch[] = { "--username", "Steve", NULL };
-    const char *acct_and_offline[] = { "--launch", "Inst", "--account", "Alex", "--offline", NULL };
-    const char *bad_user_spaces[] = { "--launch", "Inst", "--offline", "--username", "Bad Name", NULL };
-    const char *bad_user_long[] = { "--launch", "Inst", "--offline", "--username", "ThisNameIsWayTooLong", NULL };
-    const char *min_ram_no_launch[] = { "--min-ram", "512", NULL };
-    const char *zero_min_ram[] = { "--launch", "Inst", "--min-ram", "0", NULL };
-    const char *negative_min_ram[] = { "--launch", "Inst", "--min-ram", "-1", NULL };
-    const char *custom_loader_ver[] = { "--create-instance", "C", "--mc-version", "1.20.4",
-                                        "--loader", "custom", "--loader-version", "1.0", NULL };
-    const char *name_alone[] = { "--name", "Foo", NULL };
-    const char *min_gt_max_ram[] = { "--launch", "Inst", "--ram", "1024", "--min-ram", "2048", NULL };
-
-    CliBatchItem batch[] = {
-      { .args = help_args },
-      { .args = srv_args },
-      { .args = both_args },
-      { .args = cache_args },
-      { .args = missing_launch },
-      { .args = missing_worlds },
-      { .args = missing_servers },
-      { .args = missing_acct },
-      { .args = zero_ram },
-      { .args = vanilla_loader_ver },
-      { .args = negative_ram },
-      { .args = offline_no_launch },
-      { .args = user_no_launch },
-      { .args = acct_and_offline },
-      { .args = bad_user_spaces },
-      { .args = bad_user_long },
-      { .args = min_ram_no_launch },
-      { .args = negative_min_ram },
-      { .args = custom_loader_ver },
-      { .args = name_alone },
-      { .args = min_gt_max_ram },
-      { .args = zero_min_ram },
-    };
-    run_cli_batch (batch, G_N_ELEMENTS (batch));
-
-    g_assert_true (batch[0].exited && batch[0].exit_status == 0);
-    g_autofree char *program = g_path_get_basename (NUVASHALAUNCHER_BIN);
-    g_autofree char *usage = g_strdup_printf ("  %s [", program);
-    g_assert_nonnull (strstr (batch[0].stdout_buf, usage));
-    g_assert_nonnull (strstr (batch[0].stdout_buf, "--create-instance"));
-    g_assert_nonnull (strstr (batch[0].stdout_buf, "--server"));
-    g_assert_nonnull (strstr (batch[0].stdout_buf, "--world"));
-    g_assert_nonnull (strstr (batch[0].stdout_buf, "--list-worlds"));
-    g_assert_nonnull (strstr (batch[0].stdout_buf, "--list-servers"));
-
-    g_assert_true (batch[1].exited && batch[1].exit_status == 2);
-    g_assert_true (batch[2].exited && batch[2].exit_status == 2);
-    g_assert_true (batch[3].exited && batch[3].exit_status == 0);
-    g_assert_true (batch[4].exited && batch[4].exit_status != 0);
-    g_assert_true (batch[5].exited && batch[5].exit_status != 0);
-    g_assert_true (batch[6].exited && batch[6].exit_status != 0);
-    g_assert_true (batch[7].exited && batch[7].exit_status != 0);
-    g_assert_true (batch[8].exited && batch[8].exit_status == 2);
-    g_assert_true (batch[9].exited && batch[9].exit_status == 2);
-    g_assert_true (batch[10].exited && batch[10].exit_status == 2);
-    g_assert_true (batch[11].exited && batch[11].exit_status == 2);
-    g_assert_true (batch[12].exited && batch[12].exit_status == 2);
-    g_assert_true (batch[13].exited && batch[13].exit_status == 2);
-    g_assert_true (batch[14].exited && batch[14].exit_status == 2);
-    g_assert_true (batch[15].exited && batch[15].exit_status == 2);
-    g_assert_true (batch[16].exited && batch[16].exit_status == 2);
-    g_assert_true (batch[17].exited && batch[17].exit_status == 2);
-    g_assert_true (batch[18].exited && batch[18].exit_status == 2);
-    g_assert_true (batch[19].exited && batch[19].exit_status == 2);
-    g_assert_true (batch[20].exited && batch[20].exit_status == 2);
-    g_assert_true (batch[21].exited && batch[21].exit_status == 1);
-
-    for (size_t i = 0; i < G_N_ELEMENTS (batch); i++)
-      g_free (batch[i].stdout_buf);
-  }
-
-  /* --add-offline-account requires a Microsoft account first, then creates
-   * an offline account and --list-accounts --json lists it. */
-  {
-    g_autoptr (NuvashaLauncherAccount) probe = NULL;
-    g_autoptr (GError) probe_error = NULL;
-    g_autoptr (NuvashaLauncherAccounts) accounts =
-      nuvashalauncher_accounts_new ();
-    g_autofree char *accounts_dir =
-      g_build_filename (data_home, "nuvashalauncher", NULL);
-
-    g_assert_cmpint (g_mkdir_with_parents (accounts_dir, 0700), ==, 0);
-    probe = g_new0 (NuvashaLauncherAccount, 1);
-    probe->type = NUVASHALAUNCHER_ACCOUNT_MICROSOFT;
-    probe->id = g_strdup ("069a79f444e94726a5befca90e38aaf5");
-    probe->name = g_strdup ("CliMicrosoft");
-    probe->uuid = g_strdup ("069a79f4-44e9-4726-a5be-fca90e38aaf5");
-    probe->access_token = g_strdup ("test-token");
-    probe->expires_at = G_MAXINT64;
-    if (nuvashalauncher_accounts_add (accounts, probe, &probe_error))
-      {
-        /* Without a Microsoft account, --add-offline-account is refused. */
-        g_assert_true (nuvashalauncher_accounts_remove (accounts, probe->id, NULL));
-        nuvashalauncher_accounts_flush_sync (accounts, NULL);
-        output = run_cli ("--add-offline-account", "CliOffline", &status);
-        g_assert_cmpint (status, !=, 0);
-        g_clear_pointer (&output, g_free);
-
-        /* With a Microsoft account stored, --add-offline-account succeeds. */
-        g_assert_true (nuvashalauncher_accounts_add (accounts, probe, &probe_error));
-        g_assert_no_error (probe_error);
-        nuvashalauncher_accounts_flush_sync (accounts, NULL);
-
-        output = run_cli ("--add-offline-account", "CliOffline", &status);
-        g_assert_cmpint (status, ==, 0);
-        g_assert_nonnull (strstr (output, "CliOffline"));
-        g_clear_pointer (&output, g_free);
-
-        {
-          const char *args[] = { "--list-accounts", "--json", NULL };
-          output = run_cli_v (args, &status);
-          g_assert_cmpint (status, ==, 0);
-          g_assert_nonnull (strstr (output, "\"name\" : \"CliOffline\""));
-          g_assert_nonnull (strstr (output, "\"type\" : \"offline\""));
-          g_clear_pointer (&output, g_free);
-        }
-
-        output = run_cli ("--remove-account", "CliOffline", &status);
-        g_assert_cmpint (status, ==, 0);
-        g_clear_pointer (&output, g_free);
-
-        output = run_cli ("--remove-account", "CliMicrosoft", &status);
-        g_assert_cmpint (status, ==, 0);
-        g_clear_pointer (&output, g_free);
-      }
-  }
 
   /* --create-instance creates a Fabric instance, --list-instances --json shows it,
    * --export-instance writes a .mrpack, and --remove-instance by name with --keep-files
@@ -576,19 +613,17 @@ test_extended_cli_commands (void)
     const char *worlds_table[] = { "--list-worlds", "CliPack", NULL };
     const char *servers_table[] = { "--list-servers", "CliPack", NULL };
     CliBatchItem ro_batch[] = {
-      { .args = worlds_args },
-      { .args = servers_args },
-      { .args = worlds_table },
-      { .args = servers_table },
+      { .args = worlds_args, .expected_status = 0 },
+      { .args = servers_args, .expected_status = 0 },
+      { .args = worlds_table, .expected_status = 0 },
+      { .args = servers_table, .expected_status = 0 },
     };
     run_cli_batch (ro_batch, G_N_ELEMENTS (ro_batch));
 
-    g_assert_true (ro_batch[0].exited && ro_batch[0].exit_status == 0);
     g_assert_nonnull (strstr (ro_batch[0].stdout_buf, "\"folder\" : \"MyWorld\""));
     g_assert_nonnull (strstr (ro_batch[0].stdout_buf, "\"name\" : \"My World\""));
     g_free (ro_batch[0].stdout_buf);
 
-    g_assert_true (ro_batch[1].exited && ro_batch[1].exit_status == 0);
     g_assert_nonnull (strstr (ro_batch[1].stdout_buf, "\"name\" : \"Test Server\""));
     g_assert_nonnull (strstr (ro_batch[1].stdout_buf, "\"ip\" : \"play.example.com\""));
     g_free (ro_batch[1].stdout_buf);
@@ -606,93 +641,42 @@ test_extended_cli_commands (void)
     g_clear_pointer (&output, g_free);
   }
   g_assert_true (g_file_test (created_dir, G_FILE_TEST_IS_DIR));
+}
 
-  /* New headless CLI flags and bash completion sync. */
-  {
-    const char *list_java_args[] = { "--list-java", "--json", NULL };
-    const char *bad_java_args[] = { "--download-java", "notanumber", NULL };
-    const char *bad_export_args[] = { "--export-instance", "DoesNotExist", "--format", "mrpack", NULL };
-    const char *missing_format_args[] = { "--export-instance", "CliPack", NULL };
-    const char *bad_output_args[] = { "--output", "out.mrpack", NULL };
-    const char *bad_format_alone[] = { "--format", "zip", NULL };
-    const char *bad_format_val[] = { "--export-instance", "CliPack", "--format", "tar", NULL };
-    const char *help_args[] = { "--help", NULL };
+static void
+check_cli_flags (void)
+{
+  const char *list_java_args[] = { "--list-java", "--json", NULL };
+  const char *bad_java_args[] = { "--download-java", "notanumber", NULL };
+  const char *bad_export_args[] = { "--export-instance", "DoesNotExist", "--format", "mrpack", NULL };
+  const char *missing_format_args[] = { "--export-instance", "CliPack", NULL };
+  const char *bad_output_args[] = { "--output", "out.mrpack", NULL };
+  const char *bad_format_alone[] = { "--format", "zip", NULL };
+  const char *bad_format_val[] = { "--export-instance", "CliPack", "--format", "tar", NULL };
 
-    CliBatchItem extra[] = {
-      { .args = list_java_args },
-      { .args = bad_java_args },
-      { .args = bad_export_args },
-      { .args = bad_output_args },
-      { .args = help_args },
-      { .args = bad_format_alone },
-      { .args = bad_format_val },
-      { .args = missing_format_args },
-    };
-    run_cli_batch (extra, G_N_ELEMENTS (extra));
+  CliBatchItem extra[] = {
+    { .args = list_java_args, .expected_status = 0 },
+    { .args = bad_java_args, .expected_status = 2 },
+    { .args = bad_export_args, .expected_status = 1 },
+    { .args = bad_output_args, .expected_status = 2 },
+    { .args = bad_format_alone, .expected_status = 2 },
+    { .args = bad_format_val, .expected_status = 2 },
+    { .args = missing_format_args, .expected_status = 2 },
+  };
+  run_cli_batch (extra, G_N_ELEMENTS (extra));
 
-    g_assert_true (extra[0].exited && extra[0].exit_status == 0);
-    g_assert_nonnull (strchr (extra[0].stdout_buf, '['));
-    g_free (extra[0].stdout_buf);
+  g_assert_nonnull (strchr (extra[0].stdout_buf, '['));
+  for (size_t i = 0; i < G_N_ELEMENTS (extra); i++)
+    g_free (extra[i].stdout_buf);
+}
 
-    g_assert_true (extra[1].exited && extra[1].exit_status == 2);
-    g_free (extra[1].stdout_buf);
-
-    g_assert_true (extra[2].exited && extra[2].exit_status == 1);
-    g_free (extra[2].stdout_buf);
-
-    g_assert_true (extra[3].exited && extra[3].exit_status == 2);
-    g_free (extra[3].stdout_buf);
-
-    g_assert_true (extra[5].exited && extra[5].exit_status == 2);
-    g_free (extra[5].stdout_buf);
-
-    g_assert_true (extra[6].exited && extra[6].exit_status == 2);
-    g_free (extra[6].stdout_buf);
-
-    g_assert_true (extra[7].exited && extra[7].exit_status == 2);
-    g_free (extra[7].stdout_buf);
-
-    /* Every --flag documented in --help must appear in data/completions/nuvashalauncher.bash
-     * and in the man page data/man/nuvashalauncher.1. */
-    g_assert_true (extra[4].exited && extra[4].exit_status == 0);
-    g_autofree char *bash_path =
-      g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
-    g_autofree char *bash_text = NULL;
-    g_autoptr (GError) bash_err = NULL;
-    g_assert_true (g_file_get_contents (bash_path, &bash_text, NULL, &bash_err));
-    g_assert_no_error (bash_err);
-
-    g_autofree char *man_path =
-      g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "man", "nuvashalauncher.1", NULL);
-    g_autofree char *man_text = NULL;
-    g_autoptr (GError) man_err = NULL;
-    g_assert_true (g_file_get_contents (man_path, &man_text, NULL, &man_err));
-    g_assert_no_error (man_err);
-
-    const char *p = extra[4].stdout_buf;
-    while ((p = strstr (p, "--")) != NULL)
-      {
-        const char *start = p;
-        p += 2;
-        if (!g_ascii_isalpha (*p))
-          continue;
-        while (g_ascii_isalnum (*p) || *p == '-')
-          p++;
-        g_autofree char *flag = g_strndup (start, (gsize) (p - start));
-        if (g_strcmp0 (flag, "--list-") == 0)
-          continue;
-        if (strstr (bash_text, flag) == NULL)
-          g_error ("CLI flag \"%s\" is missing from data/completions/nuvashalauncher.bash", flag);
-
-        /* In roff source every hyphen is written as \- */
-        g_auto (GStrv) parts = g_strsplit (flag, "-", -1);
-        g_autofree char *roff_flag = g_strjoinv ("\\-", parts);
-        if (strstr (man_text, roff_flag) == NULL)
-          g_error ("CLI flag \"%s\" is missing from data/man/nuvashalauncher.1", flag);
-      }
-    g_free (extra[4].stdout_buf);
-  }
-
+static void
+test_extended_cli_commands (void)
+{
+  check_cli_arguments ();
+  check_cli_accounts ();
+  check_cli_instance_commands ();
+  check_cli_flags ();
   g_print ("ok - extended CLI commands work headlessly\n");
 }
 

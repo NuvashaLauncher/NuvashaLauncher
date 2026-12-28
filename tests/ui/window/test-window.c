@@ -320,6 +320,175 @@ test_download_popover (NuvashaLauncherMainWindow *window)
 }
 
 static gboolean
+advance_compact_dialog (Run *run)
+{
+  run->step = 1;
+  gboolean create = run->compact_dialogs != 1;
+  if (!run->opened_compact_dialog)
+    {
+      g_assert_true (gtk_widget_activate_action (GTK_WIDGET (run->window),
+                                                create ? "win.create-instance" :
+                                                         "win.download-modpack", NULL));
+      run->opened_compact_dialog = TRUE;
+      return G_SOURCE_CONTINUE;
+    }
+  GtkWidget *dialog = find_widget_type (GTK_WIDGET (run->window),
+    create ? NUVASHALAUNCHER_TYPE_CREATE_INSTANCE_DIALOG :
+             NUVASHALAUNCHER_TYPE_DOWNLOAD_MODPACK_DIALOG);
+  GtkWidget *header = find_widget_type (dialog, ADW_TYPE_HEADER_BAR);
+  if (header == NULL || !gtk_widget_get_mapped (header) ||
+      gtk_widget_get_height (header) == 0)
+    return G_SOURCE_CONTINUE;
+
+  graphene_rect_t bounds;
+  g_assert_true (gtk_widget_compute_bounds (header, GTK_WIDGET (run->window), &bounds));
+  if (bounds.origin.y < 0 ||
+      bounds.origin.y + bounds.size.height > gtk_widget_get_height (GTK_WIDGET (run->window)))
+    return G_SOURCE_CONTINUE;
+  if (run->cycles == 2 &&
+      gtk_widget_get_height (adw_dialog_get_child (ADW_DIALOG (dialog))) < 400)
+    return G_SOURCE_CONTINUE;
+  g_assert_true (adw_dialog_close (ADW_DIALOG (dialog)));
+  run->compact_dialogs++;
+  run->opened_compact_dialog = FALSE;
+  return G_SOURCE_CONTINUE;
+}
+
+static gboolean
+activate_instance (Run *run)
+{
+  if (run->cycles == 1 && run->compact_dialogs == 0)
+    test_download_popover (NUVASHALAUNCHER_MAIN_WINDOW (run->window));
+  if ((run->cycles == 1 && run->compact_dialogs < 2) ||
+      (run->cycles == 2 && run->compact_dialogs < 3))
+    return advance_compact_dialog (run);
+
+  GtkWidget *widget = find_widget_type (GTK_WIDGET (run->window), GTK_TYPE_LIST_VIEW);
+
+  if (widget == NULL ||
+      gtk_list_view_get_model (GTK_LIST_VIEW (widget)) == NULL ||
+      g_list_model_get_n_items (
+        G_LIST_MODEL (gtk_list_view_get_model (GTK_LIST_VIEW (widget)))) == 0)
+    {
+      run->step = 1;
+      return G_SOURCE_CONTINUE;
+    }
+
+  g_signal_emit_by_name (widget, "activate", (guint) 0);
+  return G_SOURCE_CONTINUE;
+}
+
+static gboolean
+check_instance_dialog (Run *run, GList *windows)
+{
+  run->dialog = find_instance_dialog (GTK_WIDGET (run->window),
+                                      run->instance_id);
+
+  if (run->dialog == NULL)
+    {
+      run->step = 2;
+      return G_SOURCE_CONTINUE;
+    }
+
+  if (gtk_widget_get_width (GTK_WIDGET (run->dialog)) == 0)
+    {
+      run->step = 2;
+      return G_SOURCE_CONTINUE;
+    }
+
+  /* Opening an instance presents a dialog over the launcher, like
+     the Settings dialog: no second window is opened, and the dialog
+     is named after the instance. */
+  g_assert_cmpuint (g_list_length (windows), ==, 1);
+  g_assert_cmpstr (adw_dialog_get_title (run->dialog), ==, "Test");
+  AdwOverlaySplitView *split = ADW_OVERLAY_SPLIT_VIEW (
+    find_widget_type (GTK_WIDGET (run->dialog), ADW_TYPE_OVERLAY_SPLIT_VIEW));
+  g_assert_nonnull (split);
+  if (run->cycles == 1 && !run->tested_compact)
+    {
+      GtkWidget *content = adw_overlay_split_view_get_content (split);
+      if (!gtk_widget_get_mapped (content) || gtk_widget_get_width (content) == 0)
+        {
+          run->step = 2;
+          return G_SOURCE_CONTINUE;
+        }
+      g_test_message ("Window width %d, dialog width %d",
+                      gtk_widget_get_width (GTK_WIDGET (run->window)),
+                      gtk_widget_get_width (GTK_WIDGET (run->dialog)));
+      g_assert_true (adw_overlay_split_view_get_collapsed (split));
+      g_assert_false (adw_overlay_split_view_get_show_sidebar (split));
+      GtkWidget *page = adw_dialog_get_child (run->dialog);
+      g_assert_true (gtk_widget_activate_action (page, "instance.toggle-sidebar", NULL));
+      g_assert_true (adw_overlay_split_view_get_show_sidebar (split));
+      run->compact_content_width = gtk_widget_get_width (content);
+      run->tested_compact = TRUE;
+      run->step = 2;
+      return G_SOURCE_CONTINUE;
+    }
+  if (run->cycles == 1 && adw_overlay_split_view_get_show_sidebar (split))
+    {
+      GtkWidget *content = adw_overlay_split_view_get_content (split);
+      g_assert_true (gtk_widget_get_mapped (content));
+      g_assert_cmpint (gtk_widget_get_width (content), ==, run->compact_content_width);
+      g_assert_true (gtk_widget_activate_action (adw_dialog_get_child (run->dialog),
+                                                "instance.toggle-sidebar", NULL));
+      g_assert_false (adw_overlay_split_view_get_show_sidebar (split));
+    }
+  if (run->cycles == 1)
+    {
+      GtkWidget *header = find_widget_type (adw_overlay_split_view_get_content (split),
+                                            ADW_TYPE_HEADER_BAR);
+      GtkWidget *sidebar = find_widget_type (adw_overlay_split_view_get_sidebar (split),
+                                             GTK_TYPE_LIST_BOX);
+      g_assert_true (gtk_widget_get_mapped (header));
+      graphene_rect_t header_bounds;
+      g_assert_true (gtk_widget_compute_bounds (header, GTK_WIDGET (run->window),
+                                                 &header_bounds));
+      g_assert_cmpfloat (header_bounds.origin.y, >=, 0);
+      g_assert_cmpfloat (header_bounds.origin.y + header_bounds.size.height, <=,
+                         gtk_widget_get_height (GTK_WIDGET (run->window)));
+      g_assert_cmpuint (count_visible_auxiliary_buttons (header), ==, 0);
+      if (run->compact_tab == 6)
+        {
+          NuvashaLauncherInstancePage *instance_page = NUVASHALAUNCHER_INSTANCE_PAGE (
+            find_widget_type (GTK_WIDGET (run->dialog), NUVASHALAUNCHER_TYPE_INSTANCE_PAGE));
+          gtk_list_box_select_row (instance_page->stats_list,
+            gtk_list_box_get_row_at_index (instance_page->stats_list, 0));
+          g_assert_cmpstr (adw_view_stack_get_visible_child_name (instance_page->stack),
+                           ==, "stats");
+          run->compact_tab++;
+          run->step = 2;
+          return G_SOURCE_CONTINUE;
+        }
+      if (run->compact_tab < 6)
+        {
+          GtkListBoxRow *row = gtk_list_box_get_row_at_index (
+            GTK_LIST_BOX (sidebar), ++run->compact_tab);
+          g_assert_nonnull (row);
+          gtk_list_box_select_row (GTK_LIST_BOX (sidebar), row);
+          run->step = 2;
+          return G_SOURCE_CONTINUE;
+        }
+    }
+  GtkWidget *mods_tab = find_mod_loader_shortcut (GTK_WIDGET (run->dialog), TRUE);
+  g_assert_nonnull (mods_tab);
+  gtk_list_box_select_row (GTK_LIST_BOX (gtk_widget_get_parent (mods_tab)),
+                           GTK_LIST_BOX_ROW (mods_tab));
+  GtkWidget *choose = find_mod_loader_shortcut (GTK_WIDGET (run->dialog), FALSE);
+  g_assert_nonnull (choose);
+  g_assert_cmpstr (gtk_button_get_label (GTK_BUTTON (choose)), ==, "Choose");
+  g_signal_emit_by_name (choose, "clicked");
+  GtkWidget *focus = gtk_root_get_focus (gtk_widget_get_root (GTK_WIDGET (run->dialog)));
+  g_assert_nonnull (focus);
+  GtkWidget *loader = ADW_IS_COMBO_ROW (focus) ? focus :
+    gtk_widget_get_ancestor (focus, ADW_TYPE_COMBO_ROW);
+  g_assert_nonnull (loader);
+  g_assert_cmpstr (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (loader)), ==, "Loader");
+  run->reached_dialog = TRUE;
+  return G_SOURCE_CONTINUE;
+}
+
+static gboolean
 advance (gpointer user_data)
 {
   Run *run = user_data;
@@ -348,162 +517,10 @@ advance (gpointer user_data)
       return G_SOURCE_CONTINUE;
 
     case 1:
-      if (run->cycles == 1 && run->compact_dialogs == 0)
-        test_download_popover (NUVASHALAUNCHER_MAIN_WINDOW (run->window));
-      if ((run->cycles == 1 && run->compact_dialogs < 2) ||
-          (run->cycles == 2 && run->compact_dialogs < 3))
-        {
-          run->step = 1;
-          gboolean create = run->compact_dialogs != 1;
-          if (!run->opened_compact_dialog)
-            {
-              g_assert_true (gtk_widget_activate_action (GTK_WIDGET (run->window),
-                                                        create ? "win.create-instance" :
-                                                                 "win.download-modpack", NULL));
-              run->opened_compact_dialog = TRUE;
-              return G_SOURCE_CONTINUE;
-            }
-          GtkWidget *dialog = find_widget_type (GTK_WIDGET (run->window),
-            create ? NUVASHALAUNCHER_TYPE_CREATE_INSTANCE_DIALOG :
-                     NUVASHALAUNCHER_TYPE_DOWNLOAD_MODPACK_DIALOG);
-          GtkWidget *header = find_widget_type (dialog, ADW_TYPE_HEADER_BAR);
-          if (header == NULL || !gtk_widget_get_mapped (header) ||
-              gtk_widget_get_height (header) == 0)
-            return G_SOURCE_CONTINUE;
+      return activate_instance (run);
 
-          graphene_rect_t bounds;
-          g_assert_true (gtk_widget_compute_bounds (header, GTK_WIDGET (run->window), &bounds));
-          if (bounds.origin.y < 0 ||
-              bounds.origin.y + bounds.size.height > gtk_widget_get_height (GTK_WIDGET (run->window)))
-            return G_SOURCE_CONTINUE;
-          if (run->cycles == 2 &&
-              gtk_widget_get_height (adw_dialog_get_child (ADW_DIALOG (dialog))) < 400)
-            return G_SOURCE_CONTINUE;
-          g_assert_true (adw_dialog_close (ADW_DIALOG (dialog)));
-          run->compact_dialogs++;
-          run->opened_compact_dialog = FALSE;
-          return G_SOURCE_CONTINUE;
-        }
-      widget = find_widget_type (GTK_WIDGET (run->window), GTK_TYPE_LIST_VIEW);
-
-      if (widget == NULL ||
-          gtk_list_view_get_model (GTK_LIST_VIEW (widget)) == NULL ||
-          g_list_model_get_n_items (
-            G_LIST_MODEL (gtk_list_view_get_model (GTK_LIST_VIEW (widget)))) == 0)
-        {
-          run->step = 1;
-          return G_SOURCE_CONTINUE;
-        }
-
-      g_signal_emit_by_name (widget, "activate", (guint) 0);
-      return G_SOURCE_CONTINUE;
-
-    case 2: /* the dialog of the instance is presented */
-      run->dialog = find_instance_dialog (GTK_WIDGET (run->window),
-                                          run->instance_id);
-
-      if (run->dialog == NULL)
-        {
-          run->step = 2;
-          return G_SOURCE_CONTINUE;
-        }
-
-      if (gtk_widget_get_width (GTK_WIDGET (run->dialog)) == 0)
-        {
-          run->step = 2;
-          return G_SOURCE_CONTINUE;
-        }
-
-      /* Opening an instance presents a dialog over the launcher, like
-         the Settings dialog: no second window is opened, and the dialog
-         is named after the instance. */
-      g_assert_cmpuint (g_list_length (windows), ==, 1);
-      g_assert_cmpstr (adw_dialog_get_title (run->dialog), ==, "Test");
-      AdwOverlaySplitView *split = ADW_OVERLAY_SPLIT_VIEW (
-        find_widget_type (GTK_WIDGET (run->dialog), ADW_TYPE_OVERLAY_SPLIT_VIEW));
-      g_assert_nonnull (split);
-      if (run->cycles == 1 && !run->tested_compact)
-        {
-          GtkWidget *content = adw_overlay_split_view_get_content (split);
-          if (!gtk_widget_get_mapped (content) || gtk_widget_get_width (content) == 0)
-            {
-              run->step = 2;
-              return G_SOURCE_CONTINUE;
-            }
-          g_test_message ("Window width %d, dialog width %d",
-                          gtk_widget_get_width (GTK_WIDGET (run->window)),
-                          gtk_widget_get_width (GTK_WIDGET (run->dialog)));
-          g_assert_true (adw_overlay_split_view_get_collapsed (split));
-          g_assert_false (adw_overlay_split_view_get_show_sidebar (split));
-          GtkWidget *page = adw_dialog_get_child (run->dialog);
-          g_assert_true (gtk_widget_activate_action (page, "instance.toggle-sidebar", NULL));
-          g_assert_true (adw_overlay_split_view_get_show_sidebar (split));
-          run->compact_content_width = gtk_widget_get_width (content);
-          run->tested_compact = TRUE;
-          run->step = 2;
-          return G_SOURCE_CONTINUE;
-        }
-      if (run->cycles == 1 && adw_overlay_split_view_get_show_sidebar (split))
-        {
-          GtkWidget *content = adw_overlay_split_view_get_content (split);
-          g_assert_true (gtk_widget_get_mapped (content));
-          g_assert_cmpint (gtk_widget_get_width (content), ==, run->compact_content_width);
-          g_assert_true (gtk_widget_activate_action (adw_dialog_get_child (run->dialog),
-                                                    "instance.toggle-sidebar", NULL));
-          g_assert_false (adw_overlay_split_view_get_show_sidebar (split));
-        }
-      if (run->cycles == 1)
-        {
-          GtkWidget *header = find_widget_type (adw_overlay_split_view_get_content (split),
-                                                ADW_TYPE_HEADER_BAR);
-          GtkWidget *sidebar = find_widget_type (adw_overlay_split_view_get_sidebar (split),
-                                                 GTK_TYPE_LIST_BOX);
-          g_assert_true (gtk_widget_get_mapped (header));
-          graphene_rect_t header_bounds;
-          g_assert_true (gtk_widget_compute_bounds (header, GTK_WIDGET (run->window),
-                                                     &header_bounds));
-          g_assert_cmpfloat (header_bounds.origin.y, >=, 0);
-          g_assert_cmpfloat (header_bounds.origin.y + header_bounds.size.height, <=,
-                             gtk_widget_get_height (GTK_WIDGET (run->window)));
-          g_assert_cmpuint (count_visible_auxiliary_buttons (header), ==, 0);
-          if (run->compact_tab == 6)
-            {
-              NuvashaLauncherInstancePage *instance_page = NUVASHALAUNCHER_INSTANCE_PAGE (
-                find_widget_type (GTK_WIDGET (run->dialog), NUVASHALAUNCHER_TYPE_INSTANCE_PAGE));
-              gtk_list_box_select_row (instance_page->stats_list,
-                gtk_list_box_get_row_at_index (instance_page->stats_list, 0));
-              g_assert_cmpstr (adw_view_stack_get_visible_child_name (instance_page->stack),
-                               ==, "stats");
-              run->compact_tab++;
-              run->step = 2;
-              return G_SOURCE_CONTINUE;
-            }
-          if (run->compact_tab < 6)
-            {
-              GtkListBoxRow *row = gtk_list_box_get_row_at_index (
-                GTK_LIST_BOX (sidebar), ++run->compact_tab);
-              g_assert_nonnull (row);
-              gtk_list_box_select_row (GTK_LIST_BOX (sidebar), row);
-              run->step = 2;
-              return G_SOURCE_CONTINUE;
-            }
-        }
-      GtkWidget *mods_tab = find_mod_loader_shortcut (GTK_WIDGET (run->dialog), TRUE);
-      g_assert_nonnull (mods_tab);
-      gtk_list_box_select_row (GTK_LIST_BOX (gtk_widget_get_parent (mods_tab)),
-                               GTK_LIST_BOX_ROW (mods_tab));
-      GtkWidget *choose = find_mod_loader_shortcut (GTK_WIDGET (run->dialog), FALSE);
-      g_assert_nonnull (choose);
-      g_assert_cmpstr (gtk_button_get_label (GTK_BUTTON (choose)), ==, "Choose");
-      g_signal_emit_by_name (choose, "clicked");
-      GtkWidget *focus = gtk_root_get_focus (gtk_widget_get_root (GTK_WIDGET (run->dialog)));
-      g_assert_nonnull (focus);
-      GtkWidget *loader = ADW_IS_COMBO_ROW (focus) ? focus :
-        gtk_widget_get_ancestor (focus, ADW_TYPE_COMBO_ROW);
-      g_assert_nonnull (loader);
-      g_assert_cmpstr (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (loader)), ==, "Loader");
-      run->reached_dialog = TRUE;
-      return G_SOURCE_CONTINUE;
+    case 2:
+      return check_instance_dialog (run, windows);
 
     default:
       widget = find_entry_titled (GTK_WIDGET (run->dialog), "Name");

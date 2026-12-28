@@ -263,10 +263,8 @@ test_neoforge_version_list (void)
   versions = maven_versions (NUVASHALAUNCHER_LOADER_NEOFORGE, "21.1", json);
   g_assert_cmpuint (versions->len, ==, 3);
   g_assert_cmpstr (version_at (versions, 0)->version, ==, "21.1.256");
-  g_assert_true (version_at (versions, 0)->stable);
-
-  g_assert_true (version_at (versions, 0)->stable);
-  g_assert_true (version_at (versions, 2)->stable);
+  for (guint i = 0; i < versions->len; i++)
+    g_assert_true (version_at (versions, i)->stable);
 
   /* The same list asked for with the real Minecraft version the user
      picked, which NeoForge spells without the leading "1.". */

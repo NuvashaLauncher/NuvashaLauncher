@@ -13,6 +13,7 @@ released_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 static void
 test_many_at_once (void)
 {
+  enum { MANY_DOWNLOADS = 32 }; /* Exceed the bulk transfer limit. */
   g_autofree char *dir = make_test_dir ();
   g_autofree char *url = server_url ("/file");
   g_autofree char *expected = fixture_file_hash (G_CHECKSUM_SHA256);
@@ -28,6 +29,18 @@ test_many_at_once (void)
   for (guint i = 0; i < MANY_DOWNLOADS; i++)
     {
       g_autofree char *name = g_strdup_printf ("f%u.jar", i);
+
+      /* Submit the last file while earlier transfers hold network slots. */
+      if (i == MANY_DOWNLOADS - 1)
+        {
+          NuvashaLauncherDownloadService *service = nuvashalauncher_downloads_get_service ();
+          run.watchdog = g_timeout_add_seconds (30, async_timeout, &run);
+          while (!run.timed_out && run.pending && nuvashalauncher_download_service_active (service) < 4)
+            g_main_context_iteration (NULL, TRUE);
+          g_assert_false (run.timed_out);
+          g_source_remove (run.watchdog);
+          g_assert_cmpuint (nuvashalauncher_download_service_active (service), >=, 4);
+        }
 
       destinations[i] = g_build_filename (dir, name, NULL);
       call_file (&run, &calls[i], url, destinations[i], expected,
@@ -61,20 +74,6 @@ test_many_at_once (void)
 
   async_run_clear (&run);
   nuvashalauncher_fs_remove_tree (dir);
-
-  g_print ("ok - many downloads share the transfer slots\n");
-}
-
-static void
-test_download_queue_soak (void)
-{
-  /* Repeat the full mixed queue lifecycle so slot accounting, cache reuse,
-   * cancellation cleanup, and request teardown are exercised over a longer
-   * run than the functional concurrency test. */
-  for (guint round = 0; round < 4; round++)
-    test_many_at_once ();
-
-  g_print ("ok - download queue survives a sustained soak\n");
 }
 
 static void
@@ -123,8 +122,10 @@ int
 main (void)
 {
   g_autofree char *root = start_download_tests ();
-  test_many_at_once ();
-  test_download_queue_soak ();
+  /* Repeat the burst to exercise slot reuse and cleanup between rounds. */
+  for (guint round = 0; round < 5; round++)
+    test_many_at_once ();
+  g_print ("ok - download queue survives repeated bursts\n");
   test_released_download_outlives_its_row ();
   finish_download_tests (root);
   return EXIT_SUCCESS;

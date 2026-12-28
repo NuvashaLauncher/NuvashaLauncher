@@ -171,27 +171,31 @@ rewrite_url (Document *document, xmlNode *node, const char *attribute)
 }
 
 static void
+process_heading (Document *document, xmlNode *node, unsigned level)
+{
+  if (document->assign_ids && (document->source != NULL || level == 2 || level == 3))
+    set_heading_id (document, node);
+  if (document->prefix != NULL)
+    {
+      level = MIN (level + 1, 6);
+      char tag[] = { 'h', (char) ('0' + level), '\0' };
+      xmlNodeSetName (node, BAD_CAST tag);
+    }
+
+  if (level == 1 && document->title == NULL)
+    document->title = node;
+  if (level == 2 || level == 3)
+    g_ptr_array_add (document->headings, node);
+}
+
+static void
 process_nodes (Document *document, xmlNode *node)
 {
   for (; node != NULL; node = node->next)
     {
       unsigned level = heading_level (node);
       if (level != 0)
-        {
-          if (document->assign_ids && (document->source != NULL || level == 2 || level == 3))
-            set_heading_id (document, node);
-          if (document->prefix != NULL)
-            {
-              char tag[] = { 'h', (char) ('0' + MIN (level + 1, 6)), '\0' };
-              xmlNodeSetName (node, BAD_CAST tag);
-              level = MIN (level + 1, 6);
-            }
-
-          if (level == 1 && document->title == NULL)
-            document->title = node;
-          if (level == 2 || level == 3)
-            g_ptr_array_add (document->headings, node);
-        }
+        process_heading (document, node, level);
 
       if (document->source != NULL && is_element (node, "a"))
         rewrite_url (document, node, "href");
@@ -215,6 +219,13 @@ process_nodes (Document *document, xmlNode *node)
         }
       process_nodes (document, node->children);
     }
+}
+
+static char *
+changelog_version_label (const char *title)
+{
+  const char *end = title != NULL && title[0] == '[' ? strchr (title, ']') : NULL;
+  return end != NULL ? g_strndup (title + 1, end - title - 1) : NULL;
 }
 
 static void
@@ -261,10 +272,7 @@ insert_toc (Document *document, xmlNode *body)
       g_autofree char *version_label = NULL;
       if (document->changelog_toc)
         {
-          const char *title = (const char *) text;
-          const char *end = title != NULL && title[0] == '[' ? strchr (title, ']') : NULL;
-          if (end != NULL)
-            version_label = g_strndup (title + 1, end - title - 1);
+          version_label = changelog_version_label ((const char *) text);
           recent_versions++;
         }
       xmlNode *link = xmlNewTextChild (nav, NULL, BAD_CAST "a",
