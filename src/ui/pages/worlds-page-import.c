@@ -5,10 +5,10 @@
 #define _GNU_SOURCE
 
 #include "worlds-page-private.h"
+#include "util/task.h"
 #include "instance/instance.h"
 #include "util/fs.h"
 #include "util/i18n.h"
-#include "minecraft/nbt.h"
 #include "widgets/reorder-list.h"
 #include "widgets/ui-feedback.h"
 
@@ -51,70 +51,6 @@ worlds_page_compare_worlds (gconstpointer a, gconstpointer b)
     return wa->last_played > wb->last_played ? -1 : 1;
 
   return g_utf8_collate (wa->name, wb->name);
-}
-
-WorldEntry *
-worlds_page_read_world_entry (const char *saves_dir, const char *folder_name)
-{
-  g_autofree char *world_path = g_build_filename (saves_dir, folder_name, NULL);
-  g_autofree char *level_dat = g_build_filename (world_path, NUVASHALAUNCHER_WORLD_LEVEL_FILE, NULL);
-
-  if (!g_file_test (world_path, G_FILE_TEST_IS_DIR) ||
-      !g_file_test (level_dat, G_FILE_TEST_IS_REGULAR))
-    return NULL;
-
-  WorldEntry *w = g_new0 (WorldEntry, 1);
-  w->folder_name = g_strdup (folder_name);
-  w->path = g_steal_pointer (&world_path);
-  w->level_dat_path = g_steal_pointer (&level_dat);
-  w->game_type = -1;
-
-  g_autofree char *icon = g_build_filename (w->path, NUVASHALAUNCHER_WORLD_ICON_FILE, NULL);
-  if (g_file_test (icon, G_FILE_TEST_IS_REGULAR))
-    w->icon_path = g_steal_pointer (&icon);
-
-  g_autoptr (NuvashaLauncherNbtTag) root =
-    nuvashalauncher_nbt_parse_file (w->level_dat_path, NULL);
-  NuvashaLauncherNbtTag *data =
-    root != NULL ? nuvashalauncher_nbt_compound_get (root, "Data") : NULL;
-
-  if (data != NULL)
-    {
-      const char *lvl = nuvashalauncher_nbt_compound_get_string (data, "LevelName");
-      w->name = g_strdup (lvl != NULL && *lvl != '\0' ? lvl : folder_name);
-      w->game_type = nuvashalauncher_nbt_compound_get_int (data, "GameType", -1);
-      w->hardcore = nuvashalauncher_nbt_compound_get_byte (data, "hardcore", 0) != 0;
-      w->allow_commands = nuvashalauncher_nbt_compound_get_byte (data, "allowCommands", 0) != 0;
-      w->last_played = nuvashalauncher_nbt_compound_get_long (data, "LastPlayed", 0);
-
-      NuvashaLauncherNbtTag *ver = nuvashalauncher_nbt_compound_get (data, "Version");
-      if (ver != NULL)
-        {
-          const char *vname = nuvashalauncher_nbt_compound_get_string (ver, "Name");
-          if (vname != NULL && *vname != '\0')
-            w->mc_version = g_strdup (vname);
-        }
-
-      NuvashaLauncherNbtTag *wgs =
-        nuvashalauncher_nbt_compound_get (data, "WorldGenSettings");
-      if (wgs != NULL && nuvashalauncher_nbt_compound_get (wgs, "seed") != NULL)
-        {
-          w->seed = nuvashalauncher_nbt_compound_get_long (wgs, "seed", 0);
-          w->has_seed = TRUE;
-        }
-      else if (nuvashalauncher_nbt_compound_get (data, "RandomSeed") != NULL)
-        {
-          w->seed = nuvashalauncher_nbt_compound_get_long (data, "RandomSeed", 0);
-          w->has_seed = TRUE;
-        }
-    }
-  else
-    {
-      w->name = g_strdup (folder_name);
-    }
-
-  w->search_key = nuvashalauncher_reorder_list_search_key (w->name, w->folder_name);
-  return w;
 }
 
 static gboolean
@@ -391,14 +327,13 @@ on_add_world_file_chosen (GObject *source, GAsyncResult *result, gpointer user_d
     return;
 
   ExtractWorldOp *op = g_new0 (ExtractWorldOp, 1);
-  g_autoptr (GTask) task = NULL;
 
   op->zip_path = path;
   op->saves_dir = g_strdup (self->saves_dir);
 
-  task = g_task_new (self, NULL, on_add_world_extracted, NULL);
-  g_task_set_task_data (task, op, (GDestroyNotify) extract_world_op_free);
-  g_task_run_in_thread (task, extract_world_thread);
+  nuvashalauncher_task_run_worker (self, NULL,
+                                  extract_world_thread, op, (GDestroyNotify) extract_world_op_free,
+                                  on_add_world_extracted, NULL);
 }
 
 void

@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "worlds-page-private.h"
+#include "util/task.h"
 #include "dialogs/dialogs.h"
 #include "util/fs.h"
 #include "util/i18n.h"
@@ -154,15 +155,14 @@ on_rename_world_response (GObject      *source,
   if (new_name != NULL && *new_name != '\0')
     {
       RenameWorldOp *op = g_new0 (RenameWorldOp, 1);
-      g_autoptr (GTask) task = NULL;
 
       op->level_dat_path = g_steal_pointer (&d->level_dat_path);
       op->new_name = g_strdup (new_name);
-      task = g_task_new (d->page, NULL, on_world_change_done, NULL);
-      g_task_set_task_data (task, op, (GDestroyNotify) rename_world_op_free);
       if (d->page->instance != NULL)
         nuvashalauncher_instance_track_file_change (d->page->instance, TRUE);
-      g_task_run_in_thread (task, rename_world_thread);
+      nuvashalauncher_task_run_worker (d->page, NULL,
+                                      rename_world_thread, op, (GDestroyNotify) rename_world_op_free,
+                                      on_world_change_done, NULL);
     }
   rename_world_data_free (d);
 }
@@ -322,17 +322,16 @@ worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w)
   g_autofree char *copy_base = g_strdup_printf ("%s Copy", w->folder_name);
   g_autofree char *dest_folder = worlds_page_unique_folder_in (self->saves_dir, copy_base);
   DuplicateWorldOp *op = g_new0 (DuplicateWorldOp, 1);
-  g_autoptr (GTask) task = NULL;
 
   op->src_path = g_strdup (w->path);
   op->dest_path = g_build_filename (self->saves_dir, dest_folder, NULL);
   op->copy_title = g_strdup_printf ("%s (%s)", w->name, _("Copy"));
 
-  task = g_task_new (self, NULL, on_world_change_done, NULL);
-  g_task_set_task_data (task, op, (GDestroyNotify) duplicate_world_op_free);
   if (self->instance != NULL)
     nuvashalauncher_instance_track_file_change (self->instance, TRUE);
-  g_task_run_in_thread (task, duplicate_world_thread);
+  nuvashalauncher_task_run_worker (self, NULL,
+                                  duplicate_world_thread, op, (GDestroyNotify) duplicate_world_op_free,
+                                  on_world_change_done, NULL);
 }
 
 void
@@ -398,13 +397,11 @@ on_delete_world_response (GObject      *source,
   if (g_strcmp0 (response, "delete") == 0 && d->world_path != NULL &&
       worlds_page_can_modify (d->page))
     {
-      g_autoptr (GTask) task =
-        g_task_new (d->page, NULL, on_delete_world_done, NULL);
-
-      g_task_set_task_data (task, g_steal_pointer (&d->world_path), g_free);
       if (d->page->instance != NULL)
         nuvashalauncher_instance_track_file_change (d->page->instance, TRUE);
-      g_task_run_in_thread (task, delete_world_thread);
+      nuvashalauncher_task_run_worker (d->page, NULL,
+                                      delete_world_thread, g_steal_pointer (&d->world_path), g_free,
+                                      on_delete_world_done, NULL);
     }
   delete_world_data_free (d);
 }

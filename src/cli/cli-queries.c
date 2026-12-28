@@ -12,7 +12,7 @@
 #include "minecraft/minecraft-versions.h"
 #include "instance/instance-manager.h"
 #include "java/java.h"
-#include "minecraft/nbt.h"
+#include "minecraft/saved-games.h"
 #include "modpack/modpack.h"
 
 #include <json-glib/json-glib.h>
@@ -264,35 +264,15 @@ cli_list_worlds (const char *instance_key, CliListFormat format)
   g_autofree char *saves_dir = g_build_filename (instance_dir, "saves", NULL);
   g_autoptr (JsonBuilder) builder = begin_list (format, "FOLDER", "NAME");
 
-  if (g_file_test (saves_dir, G_FILE_TEST_IS_DIR))
+  g_autoptr (GPtrArray) worlds =
+    nuvashalauncher_read_worlds (saves_dir, format == CLI_LIST_COMPLETION, NULL);
+  for (guint i = 0; i < worlds->len; i++)
     {
-      g_autoptr (GDir) dir = g_dir_open (saves_dir, 0, NULL);
-      const char *entry = NULL;
-
-      while (dir != NULL && (entry = g_dir_read_name (dir)) != NULL)
-        {
-          g_autofree char *world_dir = g_build_filename (saves_dir, entry, NULL);
-          g_autofree char *level_dat = g_build_filename (world_dir, NUVASHALAUNCHER_WORLD_LEVEL_FILE, NULL);
-          if (!g_file_test (world_dir, G_FILE_TEST_IS_DIR) ||
-              !g_file_test (level_dat, G_FILE_TEST_IS_REGULAR))
-            continue;
-
-          if (format == CLI_LIST_COMPLETION)
-            {
-              print_completion_field (entry);
-              continue;
-            }
-
-          g_autoptr (NuvashaLauncherNbtTag) root =
-            nuvashalauncher_nbt_parse_file (level_dat, NULL);
-          NuvashaLauncherNbtTag *data =
-            root != NULL ? nuvashalauncher_nbt_compound_get (root, "Data") : NULL;
-          const char *level_name =
-            data != NULL ? nuvashalauncher_nbt_compound_get_string (data, "LevelName") : NULL;
-
-          print_pair (builder, "folder", entry, "name",
-                      level_name != NULL && *level_name != '\0' ? level_name : entry);
-        }
+      NuvashaLauncherWorldEntry *w = g_ptr_array_index (worlds, i);
+      if (format == CLI_LIST_COMPLETION)
+        print_completion_field (w->folder_name);
+      else
+        print_pair (builder, "folder", w->folder_name, "name", w->name);
     }
 
   return end_list (builder);
@@ -308,23 +288,15 @@ cli_list_servers (const char *instance_key, CliListFormat format)
   g_autofree char *servers_dat = g_build_filename (instance_dir, NUVASHALAUNCHER_SERVERS_FILE, NULL);
   g_autoptr (JsonBuilder) builder = begin_list (format, "NAME", "ADDRESS");
 
-  if (g_file_test (servers_dat, G_FILE_TEST_IS_REGULAR))
+  g_autoptr (GPtrArray) servers = nuvashalauncher_read_servers (servers_dat, NULL);
+  for (guint i = 0; i < servers->len; i++)
     {
-      g_autoptr (NuvashaLauncherNbtTag) root =
-        nuvashalauncher_nbt_parse_file (servers_dat, NULL);
-      GPtrArray *items = nuvashalauncher_nbt_compound_get_list (root, "servers");
-      for (guint i = 0; items && i < items->len; i++)
-        {
-          NuvashaLauncherNbtTag *item = g_ptr_array_index (items, i);
-          if (item->type != NUVASHALAUNCHER_NBT_COMPOUND)
-            continue;
-          const char *name = nuvashalauncher_nbt_compound_get_string (item, "name");
-          const char *ip = nuvashalauncher_nbt_compound_get_string (item, "ip");
-          if (format == CLI_LIST_COMPLETION)
-            print_completion_field (ip);
-          else
-            print_pair (builder, "name", name != NULL ? name : "", "ip", ip != NULL ? ip : "");
-        }
+      NuvashaLauncherServerEntry *server = g_ptr_array_index (servers, i);
+      if (format == CLI_LIST_COMPLETION)
+        print_completion_field (server->ip);
+      else
+        print_pair (builder, "name", server->name ? server->name : "",
+                    "ip", server->ip ? server->ip : "");
     }
 
   return end_list (builder);

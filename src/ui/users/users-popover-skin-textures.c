@@ -9,9 +9,7 @@
 #include "accounts/minecraft-services.h"
 #include "widgets/ui-feedback.h"
 #include "util/i18n.h"
-#include <libsoup/soup.h>
 
-#define MAX_SKIN_TEXTURE_RETRIES 2
 #define PREVIEW_SKIN_URL "nuvashalauncher-preview-skin-url"
 #define PREVIEW_CAPE_URL "nuvashalauncher-preview-cape-url"
 
@@ -20,15 +18,12 @@ typedef struct
   NuvashaLauncherSkinView *view;
   gboolean cape;
   char *url;
-  SoupMessage *message;
-  guint attempt;
 } SkinTextureLoad;
 
 static void
 skin_texture_load_free (SkinTextureLoad *load)
 {
   g_clear_object (&load->view);
-  g_clear_object (&load->message);
   g_free (load->url);
   g_free (load);
 }
@@ -41,11 +36,6 @@ finish_view_texture_load (SkinTextureLoad *load, GBytes *bytes, GError *error)
   const char *requested_url = g_object_get_data (G_OBJECT (load->view),
                                                   load->cape ? PREVIEW_CAPE_URL : PREVIEW_SKIN_URL);
 
-  if (load->cape && load->message != NULL && bytes != NULL)
-    {
-      g_autofree char *path = cached_cape_path (load->url);
-      cache_cape_bytes_async (path, bytes);
-    }
   if (g_strcmp0 (requested_url, load->url) != 0)
     {
       skin_texture_load_free (load);
@@ -84,86 +74,18 @@ on_view_file_loaded (GObject *source, GAsyncResult *result, gpointer user_data)
   finish_view_texture_load (load, bytes, error);
 }
 
-static void start_view_http_load (SkinTextureLoad *load);
-
-static gboolean
-retry_view_http_load (gpointer user_data)
-{
-  SkinTextureLoad *load = user_data;
-
-  start_view_http_load (load);
-  return G_SOURCE_REMOVE;
-}
-
-static gboolean
-skin_http_should_retry (SoupMessage *message, const GError *error, guint attempt)
-{
-  guint status = message != NULL ? soup_message_get_status (message) : 0;
-
-  if (attempt >= MAX_SKIN_TEXTURE_RETRIES)
-    return FALSE;
-  if (nuvashalauncher_error_is_cancelled (error))
-    return FALSE;
-  if (status == 429 || status >= 500)
-    return TRUE;
-  return error != NULL && status == 0;
-}
-
 static void
-on_view_http_loaded (GObject *source, GAsyncResult *result, gpointer user_data)
+on_view_http_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
   SkinTextureLoad *load = user_data;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GBytes) bytes = soup_session_send_and_read_finish (
-    SOUP_SESSION (source), result, &error);
-  guint status = load->message != NULL ? soup_message_get_status (load->message) : 0;
-
-  if (load->message != NULL && !SOUP_STATUS_IS_SUCCESSFUL (status))
+  g_autoptr (GBytes) bytes = nuvashalauncher_minecraft_services_send_finish (result, &error);
+  if (load->cape && bytes != NULL)
     {
-      g_clear_pointer (&bytes, g_bytes_unref);
-      if (skin_http_should_retry (load->message, error, load->attempt))
-        {
-          guint delay = nuvashalauncher_minecraft_services_retry_delay (
-            load->message, load->attempt);
-          load->attempt++;
-          g_clear_object (&load->message);
-          g_timeout_add_seconds (MIN (delay, 10u), retry_view_http_load, load);
-          return;
-        }
-      g_clear_error (&error);
-      g_set_error (&error, NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
-                   NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_HTTP,
-                   "skin request returned HTTP status %u", status);
+      g_autofree char *path = cached_cape_path (load->url);
+      cache_cape_bytes_async (path, bytes);
     }
-  else if (bytes == NULL &&
-           skin_http_should_retry (load->message, error, load->attempt))
-    {
-      guint delay = nuvashalauncher_minecraft_services_retry_delay (
-        load->message, load->attempt);
-      load->attempt++;
-      g_clear_object (&load->message);
-      g_timeout_add_seconds (MIN (delay, 10u), retry_view_http_load, load);
-      return;
-    }
-
   finish_view_texture_load (load, bytes, error);
-}
-
-static void
-start_view_http_load (SkinTextureLoad *load)
-{
-  g_autoptr (SoupSession) session = nuvashalauncher_minecraft_services_session ();
-
-  g_clear_object (&load->message);
-  load->message = soup_message_new ("GET", load->url);
-  if (load->message == NULL)
-    {
-      skin_texture_load_free (load);
-      return;
-    }
-  soup_session_send_and_read_async (session, load->message,
-                                    G_PRIORITY_DEFAULT, NULL,
-                                    on_view_http_loaded, load);
 }
 
 void
@@ -199,7 +121,10 @@ load_view_texture (NuvashaLauncherSkinView *view, const char *url, gboolean cape
   load->url = g_strdup (url);
 
   if (file == NULL && is_http)
-    start_view_http_load (load);
+    {
+      if (!nuvashalauncher_minecraft_services_load_texture (url, TRUE, NULL, on_view_http_loaded, load))
+        skin_texture_load_free (load);
+    }
   else
     {
       if (file == NULL)

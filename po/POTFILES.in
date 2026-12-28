@@ -86,6 +86,7 @@ src/core/launcher/launcher-log.c
 src/core/launcher/launcher-prepare.c
 src/core/launcher/launcher-process.c
 src/core/launcher/launcher.c
+src/core/launcher/log-upload.c
 src/core/loaders/loader-patches.c
 src/core/loaders/loader-profiles.c
 src/core/loaders/loader-versions.c
@@ -105,6 +106,7 @@ src/core/minecraft/minecraft-versions-json-rules.c
 src/core/minecraft/minecraft-versions-json.c
 src/core/minecraft/minecraft-versions.c
 src/core/minecraft/nbt.c
+src/core/minecraft/saved-games.c
 src/core/minecraft/server-address.c
 src/core/modpack/modpack-archive-operations.c
 src/core/modpack/modpack-archive.c

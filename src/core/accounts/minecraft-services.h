@@ -44,6 +44,11 @@ NuvashaLauncherTaskScope *nuvashalauncher_minecraft_services_send_async (SoupMes
 GBytes *nuvashalauncher_minecraft_services_send_finish (GAsyncResult *result,
                                                         GError      **error);
 
+/* FALSE for invalid URLs. Otherwise consume the result with send_finish(). */
+gboolean nuvashalauncher_minecraft_services_load_texture (const char *url, gboolean retry,
+                                                        GCancellable *cancellable,
+                                                        GAsyncReadyCallback callback, gpointer user_data);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_MINECRAFT_SERVICES_H */

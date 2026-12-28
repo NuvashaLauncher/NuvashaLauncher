@@ -5,19 +5,13 @@
 /* Live game log page: line formatting, GtkTextView buffer, and toolbar actions. */
 #include "config.h"
 #include "logs-page-private.h"
-#include "download/http-client.h"
+#include "launcher/log-upload.h"
 #include "util/fs.h"
-#include "util/json.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
 
-#include <json-glib/json-glib.h>
-#include <libsoup/soup.h>
 #include <string.h>
 
-#define LOG_UPLOAD_MAX_CONNECTIONS 2
-#define LOG_UPLOAD_MAX_BYTES (5 * 1024 * 1024)
-#define DPASTE_MAX_BYTES (900 * 1024)
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherLogsPage, nuvashalauncher_logs_page, GTK_TYPE_BOX)
 
@@ -423,75 +417,22 @@ on_upload_dialog_response (AdwAlertDialog *dialog G_GNUC_UNUSED,
     }
 }
 
-static char *
-paste_response_url (const char *service, GBytes *body, GError **error)
-{
-  gsize len = 0;
-  const char *data = g_bytes_get_data (body, &len);
-  if (g_strcmp0 (service, "0x0st") == 0 || g_strcmp0 (service, "dpaste") == 0)
-    {
-      g_autofree char *raw = g_strndup (data != NULL ? data : "", len);
-      g_strstrip (raw);
-      if (g_str_has_prefix (raw, "http://") || g_str_has_prefix (raw, "https://"))
-        return g_steal_pointer (&raw);
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
-                           *raw ? raw : _("The paste service rejected the log upload."));
-      return NULL;
-    }
-
-  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (data, (gssize) len, error);
-  if (!root && error && *error)
-    return NULL;
-  JsonObject *obj = nuvashalauncher_json_object_of (root);
-  const char *url = nuvashalauncher_json_nonempty_string (obj, "url");
-  if (url && nuvashalauncher_json_object_get_boolean (obj, "success", FALSE))
-    return g_strdup (url);
-
-  const char *message = nuvashalauncher_json_nonempty_string (obj, "error");
-  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
-                       message ? message : _("mclo.gs rejected the log upload."));
-  return NULL;
-}
-
 static void
-on_paste_upload_finished (GObject      *source,
+on_paste_upload_finished (GObject      *source G_GNUC_UNUSED,
                           GAsyncResult *result,
                           gpointer      user_data)
 {
   g_autoptr (NuvashaLauncherLogsPage) self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
-  g_autofree char *service = g_steal_pointer (&self->upload_service);
   g_autoptr (GError) error = NULL;
-  SoupMessage *soup_msg = soup_session_get_async_result_message (SOUP_SESSION (source), result);
-  guint status = soup_msg != NULL ? soup_message_get_status (soup_msg) : 0;
-  g_autoptr (GBytes) body =
-    soup_session_send_and_read_finish (SOUP_SESSION (source), result, &error);
-
-  g_clear_object (&self->upload_cancellable);
+  g_autofree char *url_owned = nuvashalauncher_log_upload_finish (result, &error);
+  g_clear_pointer (&self->upload, nuvashalauncher_task_scope_unref);
 
   if (self->buffer == NULL || gtk_widget_get_root (GTK_WIDGET (self)) == NULL)
     return;
-
-  if (body == NULL)
+  if (!url_owned)
     {
       if (!nuvashalauncher_error_is_cancelled (error))
         nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), error);
-      return;
-    }
-
-  if (status >= 400)
-    {
-      g_autoptr (GError) http_err = g_error_new (
-        G_IO_ERROR, G_IO_ERROR_FAILED,
-        "HTTP %u: %s", status,
-        soup_status_get_phrase (status) != NULL ? soup_status_get_phrase (status) : "Error");
-      nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), http_err);
-      return;
-    }
-
-  g_autofree char *url_owned = paste_response_url (service, body, &error);
-  if (url_owned == NULL)
-    {
-      nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Upload Failed"), error);
       return;
     }
 
@@ -523,7 +464,7 @@ start_log_upload (NuvashaLauncherLogsPage *self, const char *service)
 {
   GtkTextIter start, end;
 
-  if (self->buffer == NULL || self->upload_cancellable != NULL)
+  if (self->buffer == NULL || self->upload != NULL)
     return;
 
   gtk_text_buffer_get_bounds (self->buffer, &start, &end);
@@ -534,68 +475,8 @@ start_log_upload (NuvashaLauncherLogsPage *self, const char *service)
   if (raw_content == NULL || *raw_content == '\0')
     return;
 
-  /* Cap upload size to the tail of the log so huge logs don't stall or hit HTTP 413. */
-  gsize max_bytes = (g_strcmp0 (service, "dpaste") == 0) ? DPASTE_MAX_BYTES : LOG_UPLOAD_MAX_BYTES;
-  gsize raw_len = strlen (raw_content);
-  const char *slice = raw_content;
-  if (raw_len > max_bytes)
-    {
-      slice = raw_content + (raw_len - max_bytes);
-      const char *nl = strchr (slice, '\n');
-      if (nl != NULL && nl[1] != '\0')
-        slice = nl + 1;
-    }
-
-  /* Redact home directory path when uploading to generic public paste services. */
-  g_autofree char *content = NULL;
-  if (g_strcmp0 (service, "0x0st") == 0 || g_strcmp0 (service, "dpaste") == 0)
-    {
-      const char *home = g_get_home_dir ();
-      if (home != NULL && home[0] != '\0')
-        {
-          g_auto (GStrv) parts = g_strsplit (slice, home, -1);
-          content = g_strjoinv ("~", parts);
-        }
-    }
-  if (content == NULL)
-    content = g_strdup (slice);
-
-  g_autoptr (SoupSession) session =
-    nuvashalauncher_http_session_new (0, LOG_UPLOAD_MAX_CONNECTIONS, 0);
-  g_autoptr (SoupMessage) message = NULL;
-
-  if (g_strcmp0 (service, "0x0st") == 0)
-    {
-      g_autoptr (SoupMultipart) mp = soup_multipart_new (SOUP_FORM_MIME_TYPE_MULTIPART);
-      g_autoptr (GBytes) file_bytes = g_bytes_new (content, strlen (content));
-      soup_multipart_append_form_file (mp, "file", "minecraft.log", "text/plain", file_bytes);
-      message = soup_message_new_from_multipart ("https://0x0.st", mp);
-    }
-  else if (g_strcmp0 (service, "dpaste") == 0)
-    {
-      g_autofree char *form = soup_form_encode ("content", content, "format", "url",
-                                                "lexer", "text", NULL);
-      gsize form_len = strlen (form);
-      g_autoptr (GBytes) payload = g_bytes_new_take (g_steal_pointer (&form), form_len);
-      message = soup_message_new ("POST", "https://dpaste.org/api/");
-      soup_message_set_request_body_from_bytes (message, "application/x-www-form-urlencoded", payload);
-    }
-  else
-    {
-      g_autofree char *form = soup_form_encode ("content", content, NULL);
-      gsize form_len = strlen (form);
-      g_autoptr (GBytes) payload = g_bytes_new_take (g_steal_pointer (&form), form_len);
-      message = soup_message_new ("POST", "https://api.mclo.gs/1/log");
-      soup_message_set_request_body_from_bytes (message, "application/x-www-form-urlencoded", payload);
-    }
-
-  g_free (self->upload_service);
-  self->upload_service = g_strdup (service != NULL ? service : "mclogs");
-  self->upload_cancellable = g_cancellable_new ();
-  soup_session_send_and_read_async (session, message, G_PRIORITY_DEFAULT,
-                                    self->upload_cancellable,
-                                    on_paste_upload_finished,
-                                    g_object_ref (self));
+  self->upload = nuvashalauncher_log_upload_async (service, raw_content,
+                                                   on_paste_upload_finished, g_object_ref (self));
 }
 
 static void
@@ -848,10 +729,10 @@ nuvashalauncher_logs_page_dispose (GObject *object)
 {
   NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (object);
 
-  if (self->upload_cancellable != NULL)
+  if (self->upload != NULL)
     {
-      g_cancellable_cancel (self->upload_cancellable);
-      g_clear_object (&self->upload_cancellable);
+      nuvashalauncher_task_scope_cancel (self->upload);
+      g_clear_pointer (&self->upload, nuvashalauncher_task_scope_unref);
     }
 
   if (self->first_map_handler != 0)
@@ -894,7 +775,6 @@ nuvashalauncher_logs_page_finalize (GObject *object)
   g_clear_object (&self->launcher);
   g_clear_pointer (&self->search_query, g_free);
   g_clear_pointer (&self->matches, g_array_unref);
-  g_clear_pointer (&self->upload_service, g_free);
 
   G_OBJECT_CLASS (nuvashalauncher_logs_page_parent_class)->finalize (object);
 }

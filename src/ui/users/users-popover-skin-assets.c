@@ -4,11 +4,11 @@
 
 /* Avatar and skin texture loading. */
 #include "users-popover-private.h"
+#include "util/task.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "widgets/texture-lru.h"
 #include "accounts/minecraft-services.h"
-#include <libsoup/soup.h>
 
 #define SKIN_SIZE 64
 #define FACE_SIZE 8
@@ -63,7 +63,6 @@ typedef struct
   NuvashaLauncherUsersPopover *owner;
   GtkImage *image;
   GHashTable *cache;
-  SoupMessage *message;
   char *url;
 } AvatarLoad;
 
@@ -72,7 +71,6 @@ avatar_load_free (AvatarLoad *load)
 {
   g_clear_object (&load->image);
   g_clear_pointer (&load->cache, g_hash_table_unref);
-  g_clear_object (&load->message);
   g_free (load->url);
   g_free (load);
 }
@@ -118,15 +116,11 @@ on_skin_file_loaded (GObject *source, GAsyncResult *result, gpointer user_data)
 }
 
 static void
-on_skin_http_loaded (GObject *source, GAsyncResult *result, gpointer user_data)
+on_skin_http_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
   AvatarLoad *load = user_data;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GBytes) bytes = soup_session_send_and_read_finish (
-    SOUP_SESSION (source), result, &error);
-  guint status = load->message != NULL ? soup_message_get_status (load->message) : 0;
-
-  if (bytes != NULL && (load->message == NULL || SOUP_STATUS_IS_SUCCESSFUL (status)))
+  g_autoptr (GBytes) bytes = nuvashalauncher_minecraft_services_send_finish (result, NULL);
+  if (bytes)
     apply_avatar_bytes (load, bytes);
   avatar_load_free (load);
 }
@@ -168,16 +162,9 @@ nuvashalauncher_users_set_avatar (NuvashaLauncherUsersPopover *self,
 
   if (is_http)
     {
-      g_autoptr (SoupSession) session = nuvashalauncher_minecraft_services_session ();
-      load->message = soup_message_new ("GET", url);
-      if (load->message == NULL)
-        {
-          avatar_load_free (load);
-          return;
-        }
-      soup_session_send_and_read_async (session, load->message,
-                                        G_PRIORITY_DEFAULT, self->avatars,
-                                        on_skin_http_loaded, load);
+      if (!nuvashalauncher_minecraft_services_load_texture (url, FALSE, self->avatars,
+                                                           on_skin_http_loaded, load))
+        avatar_load_free (load);
     }
   else
     {
@@ -288,10 +275,9 @@ nuvashalauncher_users_set_local_avatar (GtkImage *image, const char *path)
   g_weak_ref_init (&load->image_ref, image);
   load->path = g_strdup (path);
 
-  g_autoptr (GTask) task =
-    g_task_new (NULL, NULL, local_avatar_decode_ready, load);
-  g_task_set_task_data (task, load, NULL);
-  g_task_run_in_thread (task, local_avatar_decode_thread);
+  nuvashalauncher_task_run_worker (NULL, NULL,
+                                  local_avatar_decode_thread, load, NULL,
+                                  local_avatar_decode_ready, load);
   return TRUE;
 }
 

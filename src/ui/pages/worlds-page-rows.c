@@ -3,6 +3,7 @@
  */
 
 #include "worlds-page-private.h"
+#include "util/task.h"
 #include "app/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "widgets/icons.h"
@@ -77,11 +78,10 @@ on_reorder_worlds_done (GObject *source,
 static void
 start_reorder_batch (NuvashaLauncherWorldsPage *self, GPtrArray *updates)
 {
-  g_autoptr (GTask) task = g_task_new (self, NULL, on_reorder_worlds_done, NULL);
-
   self->reorder_in_flight = TRUE;
-  g_task_set_task_data (task, updates, (GDestroyNotify) g_ptr_array_unref);
-  g_task_run_in_thread (task, reorder_worlds_thread);
+  nuvashalauncher_task_run_worker (self, NULL,
+                                  reorder_worlds_thread, updates, (GDestroyNotify) g_ptr_array_unref,
+                                  on_reorder_worlds_done, NULL);
 }
 
 static void

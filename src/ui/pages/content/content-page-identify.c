@@ -615,10 +615,10 @@ start_fingerprint_lookup (IdentifyRun *run)
           request->run = run;
           run->in_flight++;
 
-          g_autoptr (GTask) task = g_task_new (NULL, run->cancellable,
-                                               on_cf_fingerprint_work_ready, request);
-          g_task_set_task_data (task, g_steal_pointer (&paths), (GDestroyNotify) g_hash_table_unref);
-          g_task_run_in_thread (task, cf_fingerprint_thread);
+          nuvashalauncher_task_run_worker (
+            NULL, run->cancellable,
+            cf_fingerprint_thread, g_steal_pointer (&paths), (GDestroyNotify) g_hash_table_unref,
+            on_cf_fingerprint_work_ready, request);
           return;
         }
     }

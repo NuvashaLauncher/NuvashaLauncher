@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "config.h"
+#include "util/task.h"
 #include "java/java.h"
 #include "main-window-private.h"
 #include "pages/instance/instance-page.h"
@@ -245,11 +246,9 @@ row_start_icon_load (InstanceRowWidgets *rw, gboolean force_reload)
   req->pixel_size = pixel_size;
 
   rw->icon_cancellable = g_cancellable_new ();
-  g_autoptr (GTask) task = g_task_new (NULL, rw->icon_cancellable,
-                                       on_instance_icon_loaded,
-                                       g_object_ref (rw->list_item));
-  g_task_set_task_data (task, req, instance_icon_request_free);
-  g_task_run_in_thread (task, instance_icon_worker_thread);
+  nuvashalauncher_task_run_worker (NULL, rw->icon_cancellable,
+                                  instance_icon_worker_thread, req, instance_icon_request_free,
+                                  on_instance_icon_loaded, g_object_ref (rw->list_item));
 }
 
 static void

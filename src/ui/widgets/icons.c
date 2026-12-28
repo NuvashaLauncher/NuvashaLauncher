@@ -297,7 +297,6 @@ nuvashalauncher_icon_widget_bind_file (GtkWidget    *widget,
                                        GCancellable *cancellable)
 {
   GdkTexture *cached = NULL;
-  g_autoptr (GTask) task = NULL;
 
   nuvashalauncher_icon_widget_clear (widget);
   if (widget == NULL || !GTK_IS_STACK (widget) || path == NULL || *path == '\0')
@@ -310,9 +309,9 @@ nuvashalauncher_icon_widget_bind_file (GtkWidget    *widget,
       return;
     }
 
-  task = g_task_new (widget, cancellable, on_icon_file_decode_ready, NULL);
-  g_task_set_task_data (task, g_strdup (path), g_free);
-  g_task_run_in_thread (task, icon_file_decode_thread);
+  nuvashalauncher_task_run_worker (widget, cancellable,
+                                  icon_file_decode_thread, g_strdup (path), g_free,
+                                  on_icon_file_decode_ready, NULL);
 }
 
 /* How many icons are fetched at the same time.
@@ -532,14 +531,11 @@ static void
 run_icon_scale_worker (IconLoad *load, gboolean downloaded)
 {
   IconScaleRequest *req = g_new0 (IconScaleRequest, 1);
-  GTask *worker = g_task_new (NULL, g_task_get_cancellable (load->task),
-                              icon_scale_worker_done, req);
-
   req->load = load;
   req->downloaded = downloaded;
-  g_task_set_task_data (worker, req, icon_scale_request_free);
-  g_task_run_in_thread (worker, icon_scale_worker_thread);
-  g_object_unref (worker);
+  nuvashalauncher_task_run_worker (NULL, g_task_get_cancellable (load->task),
+                                  icon_scale_worker_thread, req, icon_scale_request_free,
+                                  icon_scale_worker_done, req);
 }
 
 static void

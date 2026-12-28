@@ -9,16 +9,9 @@
 #include "widgets/texture-lru.h"
 #include "minecraft/nbt.h"
 
-typedef struct {
-  char *name;
-  char *ip;
-  char *icon_b64;
-  char *search_key;
-  gint8 accept_textures; /* 1=always, 0=never, absent=ask */
-  gboolean has_accept_textures;
-  gint8 hidden;
-  gboolean has_hidden;
-} ServerEntry;
+#include "minecraft/saved-games.h"
+
+typedef NuvashaLauncherServerEntry ServerEntry;
 
 struct _NuvashaLauncherServersPage {
   GtkBox parent_instance;
@@ -53,7 +46,6 @@ struct _NuvashaLauncherServersPage {
 
 /* servers-page.c */
 void servers_page_entry_refresh_search_key (ServerEntry *s);
-void servers_page_entry_free (ServerEntry *s);
 void servers_page_save_dat_async (NuvashaLauncherServersPage *self);
 void servers_page_persist_and_reload (NuvashaLauncherServersPage *self);
 

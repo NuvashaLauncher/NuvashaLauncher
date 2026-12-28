@@ -4,6 +4,7 @@
 
 /* Local/default skin library management. */
 #include "users-popover-private.h"
+#include "util/task.h"
 #include "download/cache.h"
 #include "util/fs.h"
 #include "util/i18n.h"
@@ -140,9 +141,9 @@ cache_cape_bytes_async (const char *path, GBytes *bytes)
   data->path = g_strdup (path);
   data->bytes = g_bytes_ref (bytes);
 
-  g_autoptr (GTask) task = g_task_new (NULL, NULL, NULL, NULL);
-  g_task_set_task_data (task, data, cache_cape_write_data_free);
-  g_task_run_in_thread (task, cache_cape_write_worker);
+  nuvashalauncher_task_run_worker (NULL, NULL,
+                                  cache_cape_write_worker, data, cache_cape_write_data_free,
+                                  NULL, NULL);
 }
 
 /* The Mojang default characters are never fetched or bundled. A profile
@@ -297,7 +298,6 @@ append_local_skins (GObject                         *owner,
                     GDestroyNotify                   user_data_destroy)
 {
   LocalSkinsScanData *scan = g_new0 (LocalSkinsScanData, 1);
-  g_autoptr (GTask) task = NULL;
 
   g_weak_ref_init (&scan->owner_ref, owner);
   scan->skin_urls = g_hash_table_ref (skin_urls);
@@ -306,6 +306,7 @@ append_local_skins (GObject                         *owner,
   scan->user_data = user_data;
   scan->user_data_destroy = user_data_destroy;
 
-  task = g_task_new (NULL, cancellable, append_local_skins_done, scan);
-  g_task_run_in_thread (task, append_local_skins_thread);
+  nuvashalauncher_task_run_worker (NULL, cancellable,
+                                  append_local_skins_thread, NULL, NULL,
+                                  append_local_skins_done, scan);
 }

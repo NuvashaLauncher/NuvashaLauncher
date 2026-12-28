@@ -4,6 +4,16 @@
 
 #include "task.h"
 
+void
+nuvashalauncher_task_run_worker (gpointer source, GCancellable *cancellable,
+                                GTaskThreadFunc worker, gpointer data, GDestroyNotify destroy,
+                                GAsyncReadyCallback callback, gpointer user_data)
+{
+  g_autoptr (GTask) task = g_task_new (source, cancellable, callback, user_data);
+  g_task_set_task_data (task, data, destroy);
+  g_task_run_in_thread (task, worker);
+}
+
 #define TASK_SCOPE_KEY "nuvashalauncher-task-scope"
 #define TASK_SCOPE_MARKER TASK_SCOPE_KEY "-marker"
 

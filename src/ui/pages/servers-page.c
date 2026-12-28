@@ -3,6 +3,7 @@
  */
 
 #include "config.h"
+#include "util/task.h"
 #include "servers-page-private.h"
 #include "util/i18n.h"
 #include "minecraft/nbt.h"
@@ -14,18 +15,6 @@ servers_page_entry_refresh_search_key (ServerEntry *s)
 {
   g_free (s->search_key);
   s->search_key = nuvashalauncher_reorder_list_search_key (s->name, s->ip);
-}
-
-void
-servers_page_entry_free (ServerEntry *s)
-{
-  if (s == NULL)
-    return;
-  g_free (s->name);
-  g_free (s->ip);
-  g_free (s->icon_b64);
-  g_free (s->search_key);
-  g_free (s);
 }
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherServersPage, nuvashalauncher_servers_page, GTK_TYPE_BOX)
@@ -102,6 +91,19 @@ servers_save_thread (GTask        *task,
 }
 
 static void
+save_server_snapshot (NuvashaLauncherServersPage *self, NuvashaLauncherNbtTag *root,
+                      GAsyncReadyCallback callback)
+{
+  ServersSaveOp *op = g_new0 (ServersSaveOp, 1);
+  op->path = g_strdup (self->servers_dat_path);
+  op->root = root;
+  /* Detached saves during disposal must not retain the page. */
+  nuvashalauncher_task_run_worker (callback ? self : NULL, NULL,
+                                  servers_save_thread, op, (GDestroyNotify) servers_save_op_free,
+                                  callback, NULL);
+}
+
+static void
 on_servers_save_done (GObject      *source,
                       GAsyncResult *result,
                       gpointer      user_data G_GNUC_UNUSED)
@@ -117,14 +119,7 @@ on_servers_save_done (GObject      *source,
                                     GTK_WIDGET (self->toasts), error);
 
   if (self->dispose_save_root != NULL && self->servers_dat_path != NULL)
-    {
-      ServersSaveOp *op = g_new0 (ServersSaveOp, 1);
-      op->path = g_strdup (self->servers_dat_path);
-      op->root = g_steal_pointer (&self->dispose_save_root);
-      g_autoptr (GTask) task = g_task_new (NULL, NULL, NULL, NULL);
-      g_task_set_task_data (task, op, (GDestroyNotify) servers_save_op_free);
-      g_task_run_in_thread (task, servers_save_thread);
-    }
+    save_server_snapshot (self, g_steal_pointer (&self->dispose_save_root), NULL);
   else if (self->save_pending && self->servers != NULL)
     {
       servers_page_save_dat_async (self);
@@ -146,14 +141,7 @@ servers_page_save_dat_async (NuvashaLauncherServersPage *self)
   self->save_in_flight = TRUE;
   self->save_pending = FALSE;
 
-  ServersSaveOp *op = g_new0 (ServersSaveOp, 1);
-  op->path = g_strdup (self->servers_dat_path);
-  op->root = build_servers_nbt (self);
-
-  g_autoptr (GTask) task =
-    g_task_new (self, NULL, on_servers_save_done, NULL);
-  g_task_set_task_data (task, op, (GDestroyNotify) servers_save_op_free);
-  g_task_run_in_thread (task, servers_save_thread);
+  save_server_snapshot (self, build_servers_nbt (self), on_servers_save_done);
 }
 
 void
@@ -190,37 +178,9 @@ servers_load_thread (GTask        *task,
                      gpointer      task_data,
                      GCancellable *cancellable)
 {
-  const char *path = task_data;
-  g_autoptr (GPtrArray) servers =
-    g_ptr_array_new_with_free_func ((GDestroyNotify) servers_page_entry_free);
-
-  if (path != NULL && g_file_test (path, G_FILE_TEST_IS_REGULAR))
-    {
-      g_autoptr (NuvashaLauncherNbtTag) root =
-        nuvashalauncher_nbt_parse_file (path, NULL);
-      GPtrArray *items = nuvashalauncher_nbt_compound_get_list (root, "servers");
-      for (guint i = 0; items && i < items->len; i++)
-        {
-          NuvashaLauncherNbtTag *c = g_ptr_array_index (items, i);
-          if (g_cancellable_is_cancelled (cancellable))
-            break;
-          if (c->type != NUVASHALAUNCHER_NBT_COMPOUND)
-            continue;
-
-          ServerEntry *s = g_new0 (ServerEntry, 1);
-          s->name = g_strdup (nuvashalauncher_nbt_compound_get_string (c, "name"));
-          s->ip = g_strdup (nuvashalauncher_nbt_compound_get_string (c, "ip"));
-          s->icon_b64 = g_strdup (nuvashalauncher_nbt_compound_get_string (c, "icon"));
-          s->has_accept_textures =
-            nuvashalauncher_nbt_compound_get (c, "acceptTextures") != NULL;
-          s->accept_textures =
-            nuvashalauncher_nbt_compound_get_byte (c, "acceptTextures", 0);
-          s->has_hidden = nuvashalauncher_nbt_compound_get (c, "hidden") != NULL;
-          s->hidden = nuvashalauncher_nbt_compound_get_byte (c, "hidden", 0);
-          servers_page_entry_refresh_search_key (s);
-          g_ptr_array_add (servers, s);
-        }
-    }
+  g_autoptr (GPtrArray) servers = nuvashalauncher_read_servers (task_data, cancellable);
+  for (guint i = 0; i < servers->len; i++)
+    servers_page_entry_refresh_search_key (g_ptr_array_index (servers, i));
 
   if (g_cancellable_is_cancelled (cancellable))
     {
@@ -277,10 +237,9 @@ nuvashalauncher_servers_page_reload (NuvashaLauncherServersPage *self)
     }
 
   self->load_cancellable = g_cancellable_new ();
-  g_autoptr (GTask) task =
-    g_task_new (self, self->load_cancellable, on_servers_load_done, NULL);
-  g_task_set_task_data (task, g_strdup (self->servers_dat_path), g_free);
-  g_task_run_in_thread (task, servers_load_thread);
+  nuvashalauncher_task_run_worker (self, self->load_cancellable,
+                                  servers_load_thread, g_strdup (self->servers_dat_path), g_free,
+                                  on_servers_load_done, NULL);
 }
 
 static void
@@ -305,13 +264,8 @@ nuvashalauncher_servers_page_dispose (GObject *object)
       {
         if (!self->save_in_flight)
           {
-            ServersSaveOp *op = g_new0 (ServersSaveOp, 1);
-            op->path = g_strdup (self->servers_dat_path);
-            op->root = build_servers_nbt (self);
             self->save_pending = FALSE;
-            g_autoptr (GTask) task = g_task_new (NULL, NULL, NULL, NULL);
-            g_task_set_task_data (task, op, (GDestroyNotify) servers_save_op_free);
-            g_task_run_in_thread (task, servers_save_thread);
+            save_server_snapshot (self, build_servers_nbt (self), NULL);
           }
         else
           {
@@ -383,7 +337,7 @@ nuvashalauncher_servers_page_class_init (NuvashaLauncherServersPageClass *klass)
 static void
 nuvashalauncher_servers_page_init (NuvashaLauncherServersPage *self)
 {
-  self->servers = g_ptr_array_new_with_free_func ((GDestroyNotify) servers_page_entry_free);
+  self->servers = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_server_entry_free);
   self->icon_cache.max_entries = 256;
   gtk_widget_init_template (GTK_WIDGET (self));
   g_object_ref (self->add_button);

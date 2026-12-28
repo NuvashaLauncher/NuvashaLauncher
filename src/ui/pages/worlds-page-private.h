@@ -8,21 +8,9 @@
 #include "worlds-page.h"
 #include "pages/content/content-page.h"
 
-typedef struct {
-  char *folder_name;
-  char *path;
-  char *level_dat_path;
-  char *icon_path;
-  char *name;
-  char *mc_version;
-  char *search_key;
-  gint32 game_type;
-  gboolean hardcore;
-  gboolean allow_commands;
-  gint64 last_played;
-  gint64 seed;
-  gboolean has_seed;
-} WorldEntry;
+#include "minecraft/saved-games.h"
+
+typedef NuvashaLauncherWorldEntry WorldEntry;
 
 struct _NuvashaLauncherWorldsPage {
   GtkBox parent_instance;
@@ -56,7 +44,6 @@ struct _NuvashaLauncherWorldsPage {
 };
 
 /* worlds-page.c */
-void worlds_page_world_entry_free (WorldEntry *w);
 void worlds_page_show_toast (NuvashaLauncherWorldsPage *self, const char *msg);
 gboolean worlds_page_can_modify (NuvashaLauncherWorldsPage *self);
 void worlds_page_open_datapacks (NuvashaLauncherWorldsPage *self, WorldEntry *w);
@@ -64,7 +51,6 @@ void worlds_page_open_datapacks (NuvashaLauncherWorldsPage *self, WorldEntry *w)
 /* worlds-page-import.c */
 const char *worlds_page_game_type_label (gint32 game_type);
 gint worlds_page_compare_worlds (gconstpointer a, gconstpointer b);
-WorldEntry *worlds_page_read_world_entry (const char *saves_dir, const char *folder_name);
 void worlds_page_on_add_world_clicked (GtkButton *button, gpointer user_data);
 
 /* worlds-page-actions.c */

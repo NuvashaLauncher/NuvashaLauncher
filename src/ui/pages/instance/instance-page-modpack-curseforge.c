@@ -3,6 +3,7 @@
  */
 
 #include "instance-page-private.h"
+#include "util/task.h"
 #include "modpack/modpack.h"
 #include "modpack/modpack-curseforge.h"
 #include "content/content-index.h"
@@ -232,9 +233,9 @@ static void
 cf_modpack_update_finalize (CfModpackUpdate *up)
 {
   nuvashalauncher_download_set_detail (up->download, _("Finalizing instance"));
-  g_autoptr (GTask) task = g_task_new (NULL, NULL, on_cf_update_apply_done, up);
-  g_task_set_task_data (task, up, NULL);
-  g_task_run_in_thread (task, cf_update_apply_thread);
+  nuvashalauncher_task_run_worker (NULL, NULL,
+                                  cf_update_apply_thread, up, NULL,
+                                  on_cf_update_apply_done, up);
 }
 
 static void
@@ -353,11 +354,9 @@ static void
 cf_update_start_filter (CfModpackUpdate *up)
 {
   nuvashalauncher_download_set_detail (up->download, _("Checking files"));
-  g_autoptr (GTask) task = g_task_new (
+  nuvashalauncher_task_run_worker (
     NULL, nuvashalauncher_download_get_cancellable (up->download),
-    on_cf_update_filter_done, up);
-  g_task_set_task_data (task, up, NULL);
-  g_task_run_in_thread (task, cf_update_filter_thread);
+    cf_update_filter_thread, up, NULL, on_cf_update_filter_done, up);
 }
 
 static void
@@ -485,11 +484,9 @@ on_cf_update_zip_downloaded (GObject *source G_GNUC_UNUSED,
     }
 
   nuvashalauncher_download_set_detail (up->download, _("Extracting files"));
-  g_autoptr (GTask) task = g_task_new (
+  nuvashalauncher_task_run_worker (
     NULL, nuvashalauncher_download_get_cancellable (up->download),
-    on_cf_update_extract_done, up);
-  g_task_set_task_data (task, up, NULL);
-  g_task_run_in_thread (task, cf_update_extract_thread);
+    cf_update_extract_thread, up, NULL, on_cf_update_extract_done, up);
 }
 
 void

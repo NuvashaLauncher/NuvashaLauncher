@@ -3,6 +3,7 @@
  */
 
 #include "instance-page-private.h"
+#include "util/task.h"
 #include "modpack/modpack.h"
 #include "modpack/modpack-curseforge.h"
 #include "content/content-index.h"
@@ -132,10 +133,9 @@ on_staged (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_da
       return;
     }
 
-  g_autoptr (GTask) task = g_task_new (NULL,
-    nuvashalauncher_download_get_cancellable (update->download), on_merged, update);
-  g_task_set_task_data (task, update, NULL);
-  g_task_run_in_thread (task, merge_thread);
+  nuvashalauncher_task_run_worker (
+    NULL, nuvashalauncher_download_get_cancellable (update->download),
+    merge_thread, update, NULL, on_merged, update);
 }
 
 static void

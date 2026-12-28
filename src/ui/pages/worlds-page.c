@@ -3,25 +3,11 @@
  */
 
 #include "config.h"
+#include "util/task.h"
 #include "worlds-page-private.h"
 #include "util/i18n.h"
 #include "widgets/reorder-list.h"
 #include "widgets/ui-feedback.h"
-
-void
-worlds_page_world_entry_free (WorldEntry *w)
-{
-  if (w == NULL)
-    return;
-  g_free (w->folder_name);
-  g_free (w->path);
-  g_free (w->level_dat_path);
-  g_free (w->icon_path);
-  g_free (w->name);
-  g_free (w->mc_version);
-  g_free (w->search_key);
-  g_free (w);
-}
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherWorldsPage, nuvashalauncher_worlds_page, GTK_TYPE_BOX)
 
@@ -59,24 +45,11 @@ worlds_reload_thread (GTask *task,
                       gpointer task_data,
                       GCancellable *cancellable)
 {
-  const char *saves_dir = task_data;
-  g_autoptr (GPtrArray) worlds =
-    g_ptr_array_new_with_free_func ((GDestroyNotify) worlds_page_world_entry_free);
-
-  if (saves_dir != NULL && g_file_test (saves_dir, G_FILE_TEST_IS_DIR))
+  g_autoptr (GPtrArray) worlds = nuvashalauncher_read_worlds (task_data, FALSE, cancellable);
+  for (guint i = 0; i < worlds->len; i++)
     {
-      g_autoptr (GDir) dir = g_dir_open (saves_dir, 0, NULL);
-      if (dir != NULL)
-        {
-          const char *name = NULL;
-          while (!g_cancellable_is_cancelled (cancellable) &&
-                 (name = g_dir_read_name (dir)) != NULL)
-            {
-              WorldEntry *w = worlds_page_read_world_entry (saves_dir, name);
-              if (w != NULL)
-                g_ptr_array_add (worlds, w);
-            }
-        }
+      WorldEntry *w = g_ptr_array_index (worlds, i);
+      w->search_key = nuvashalauncher_reorder_list_search_key (w->name, w->folder_name);
     }
 
   if (g_cancellable_is_cancelled (cancellable))
@@ -133,10 +106,9 @@ nuvashalauncher_worlds_page_reload (NuvashaLauncherWorldsPage *self)
     }
 
   self->reload_cancellable = g_cancellable_new ();
-  g_autoptr (GTask) task =
-    g_task_new (self, self->reload_cancellable, on_worlds_reload_done, NULL);
-  g_task_set_task_data (task, g_strdup (self->saves_dir), g_free);
-  g_task_run_in_thread (task, worlds_reload_thread);
+  nuvashalauncher_task_run_worker (self, self->reload_cancellable,
+                                  worlds_reload_thread, g_strdup (self->saves_dir), g_free,
+                                  on_worlds_reload_done, NULL);
 }
 
 static void
@@ -197,7 +169,7 @@ nuvashalauncher_worlds_page_class_init (NuvashaLauncherWorldsPageClass *klass)
 static void
 nuvashalauncher_worlds_page_init (NuvashaLauncherWorldsPage *self)
 {
-  self->worlds = g_ptr_array_new_with_free_func ((GDestroyNotify) worlds_page_world_entry_free);
+  self->worlds = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_world_entry_free);
   gtk_widget_init_template (GTK_WIDGET (self));
   g_object_ref (self->add_button);
 }

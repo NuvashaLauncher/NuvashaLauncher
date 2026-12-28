@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 
 #include "instance-page-private.h"
+#include "util/task.h"
 #include "util/i18n.h"
 #include <glib/gstdio.h>
 #include <sys/stat.h>
@@ -251,9 +252,9 @@ start_size_scan (StatsState *state)
   gtk_label_set_label (state->total_size, _("Calculating…"));
   state->size_cancel = g_cancellable_new ();
 
-  g_autoptr (GTask) task = g_task_new (NULL, state->size_cancel, on_size_ready, stats_state_ref (state));
-  g_task_set_task_data (task, g_strdup (directory), g_free);
-  g_task_run_in_thread (task, size_worker);
+  nuvashalauncher_task_run_worker (NULL, state->size_cancel,
+                                  size_worker, g_strdup (directory), g_free,
+                                  on_size_ready, stats_state_ref (state));
 }
 
 static void

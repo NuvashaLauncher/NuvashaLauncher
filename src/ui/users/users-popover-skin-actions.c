@@ -4,6 +4,7 @@
 
 /* Skin import, export, removal, and selection handlers. */
 #include "users-popover-skin-private.h"
+#include "util/task.h"
 #include "app/errors.h"
 #include "util/fs.h"
 #include "util/i18n.h"
@@ -192,10 +193,9 @@ on_skin_file_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   job->directory = skin_directory_path ();
 
   GCancellable *cancellable = menu->cancellable;
-  g_autoptr (GTask) task = g_task_new (NULL, cancellable,
-                                       on_skin_import_done, g_steal_pointer (&menu));
-  g_task_set_task_data (task, job, skin_import_job_free);
-  g_task_run_in_thread (task, skin_import_worker);
+  nuvashalauncher_task_run_worker (NULL, cancellable,
+                                  skin_import_worker, job, skin_import_job_free,
+                                  on_skin_import_done, g_steal_pointer (&menu));
 }
 
 void

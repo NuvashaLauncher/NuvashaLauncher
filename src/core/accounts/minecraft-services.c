@@ -135,6 +135,8 @@ typedef struct {
   NuvashaLauncherTaskScope *scope;
   GInputStream *stream;
   GByteArray *buf;
+  char *retry_url;
+  guint attempt;
 } MinecraftSend;
 
 static void
@@ -144,6 +146,7 @@ minecraft_send_free (MinecraftSend *send)
   g_clear_pointer (&send->buf, g_byte_array_unref);
   g_clear_object (&send->message);
   g_clear_object (&send->session);
+  g_free (send->retry_url);
   g_free (send);
 }
 
@@ -231,6 +234,18 @@ minecraft_send_read_chunk (GObject *source, GAsyncResult *result, gpointer user_
   minecraft_read_next_chunk (send);
 }
 
+static void minecraft_send_start (MinecraftSend *send);
+
+static gboolean
+retry_texture (gpointer data)
+{
+  MinecraftSend *send = data;
+  g_clear_object (&send->message);
+  send->message = soup_message_new ("GET", send->retry_url);
+  minecraft_send_start (send);
+  return G_SOURCE_REMOVE;
+}
+
 static void
 minecraft_send_stream_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
@@ -238,6 +253,17 @@ minecraft_send_stream_ready (GObject *source, GAsyncResult *result, gpointer use
   g_autoptr (GError) error = NULL;
   g_autoptr (GInputStream) stream = soup_session_send_finish (
     SOUP_SESSION (source), result, &error);
+
+  /* Retry preview GETs only. Never replay account changes or avatar requests. */
+  guint status = soup_message_get_status (send->message);
+  if (send->retry_url && send->attempt < 2 &&
+      (status == 429 || status >= 500 || (status == 0 && !stream)) &&
+      !g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (send->scope)))
+    {
+      guint delay = nuvashalauncher_minecraft_services_retry_delay (send->message, send->attempt++);
+      g_timeout_add_seconds (MIN (delay, 10u), retry_texture, send);
+      return;
+    }
 
   if (stream == NULL)
     {
@@ -258,11 +284,18 @@ minecraft_send_stream_ready (GObject *source, GAsyncResult *result, gpointer use
   minecraft_read_next_chunk (send);
 }
 
-NuvashaLauncherTaskScope *
-nuvashalauncher_minecraft_services_send_async (SoupMessage *message,
-                                       GCancellable *cancellable,
-                                       GAsyncReadyCallback callback,
-                                       gpointer user_data)
+static void
+minecraft_send_start (MinecraftSend *send)
+{
+  soup_session_send_async (send->session, send->message,
+                           G_PRIORITY_DEFAULT,
+                           nuvashalauncher_task_scope_get_cancellable (send->scope),
+                           minecraft_send_stream_ready, send);
+}
+
+static NuvashaLauncherTaskScope *
+send_request (SoupMessage *message, const char *retry_url, GCancellable *cancellable,
+              GAsyncReadyCallback callback, gpointer user_data)
 {
   MinecraftSend *send;
   g_autoptr (NuvashaLauncherTaskScope) scope = NULL;
@@ -274,10 +307,8 @@ nuvashalauncher_minecraft_services_send_async (SoupMessage *message,
   send->message = g_object_ref (message);
   send->session = nuvashalauncher_minecraft_services_session ();
   send->scope = nuvashalauncher_task_scope_ref (scope);
-  soup_session_send_async (send->session, send->message,
-                           G_PRIORITY_DEFAULT,
-                           nuvashalauncher_task_scope_get_cancellable (scope),
-                           minecraft_send_stream_ready, send);
+  send->retry_url = g_strdup (retry_url);
+  minecraft_send_start (send);
   return g_steal_pointer (&scope);
 }
 
@@ -291,4 +322,26 @@ nuvashalauncher_minecraft_services_send_finish (GAsyncResult *result,
     NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_minecraft_services_send_async (SoupMessage *message,
+                                       GCancellable *cancellable,
+                                       GAsyncReadyCallback callback,
+                                       gpointer user_data)
+{
+  return send_request (message, NULL, cancellable, callback, user_data);
+}
+
+gboolean
+nuvashalauncher_minecraft_services_load_texture (const char *url, gboolean retry,
+                                                GCancellable *cancellable,
+                                                GAsyncReadyCallback callback, gpointer user_data)
+{
+  g_autoptr (SoupMessage) message = soup_message_new ("GET", url);
+  if (!message)
+    return FALSE;
+  nuvashalauncher_task_scope_unref_when_done (
+    send_request (message, retry ? url : NULL, cancellable, callback, user_data));
+  return TRUE;
 }

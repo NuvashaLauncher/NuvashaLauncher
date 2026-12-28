@@ -6,6 +6,7 @@
 #define NUVASHALAUNCHER_LOGS_PAGE_PRIVATE_H
 
 #include "logs-page.h"
+#include "util/task.h"
 
 /* Use GTK's entry theme for the text and its in-field controls. */
 #define LOG_TYPE_SEARCH_FIELD (log_search_field_get_type ())
@@ -56,8 +57,7 @@ struct _NuvashaLauncherLogsPage
   gboolean auto_scrolling;
   guint scroll_idle;
   gulong first_map_handler;
-  GCancellable *upload_cancellable;
-  char *upload_service;
+  NuvashaLauncherTaskScope *upload;
 };
 
 /* logs-page.c */

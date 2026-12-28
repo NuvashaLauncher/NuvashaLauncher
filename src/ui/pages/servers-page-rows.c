@@ -3,6 +3,7 @@
  */
 
 #include "config.h"
+#include "util/task.h"
 #include "servers-page-private.h"
 #include "app/desktop-shortcut.h"
 #include "util/i18n.h"
@@ -164,10 +165,9 @@ servers_page_bind_icon (NuvashaLauncherServersPage *self,
     }
   req->icon_b64 = g_strdup (icon_b64);
 
-  g_autoptr (GTask) task =
-    g_task_new (icon, cancellable, on_server_icon_decoded, req);
-  g_task_set_task_data (task, g_strdup (icon_b64), g_free);
-  g_task_run_in_thread (task, server_icon_decode_thread);
+  nuvashalauncher_task_run_worker (icon, cancellable,
+                                  server_icon_decode_thread, g_strdup (icon_b64), g_free,
+                                  on_server_icon_decoded, req);
 }
 
 /* ---------------------------------------------------------- *

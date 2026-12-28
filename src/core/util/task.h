@@ -9,6 +9,12 @@
 
 G_BEGIN_DECLS
 
+/* One-shot workers complete with g_task_return_*(). The task owns data
+ * until after callback returns. Use a scope for multi-step operations. */
+void nuvashalauncher_task_run_worker (gpointer source, GCancellable *cancellable,
+                                     GTaskThreadFunc worker, gpointer data, GDestroyNotify destroy,
+                                     GAsyncReadyCallback callback, gpointer user_data);
+
 /* TRUE when running under the test suite's fast-timer mode. */
 static inline gboolean
 nuvashalauncher_task_use_fast_timers (void)
