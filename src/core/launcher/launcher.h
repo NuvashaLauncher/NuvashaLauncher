@@ -126,42 +126,6 @@ NuvashaLauncherLaunchSession nuvashalauncher_launch_session_for (const NuvashaLa
 char *nuvashalauncher_launch_substitute (const char  *value,
                              GHashTable  *placeholders);
 
-/* The whole command line of one launch, as an argv array java takes:
- *
- *   <java_executable>
- *   the jvm arguments of the version document
- *   the jvm arguments of the instance, split like a shell line
- *   -Djava.library.path=<natives>
- *   -cp <classpath>
- *   the logging argument, when the document has one
- *   <main class>
- *   the game arguments of the document
- *
- * The placeholders the document wrote are replaced by the values of this
- * machine: the paths the resolve module handed over, the instance
-  * directory, and @session, which contains the player name, UUID, and token.
-  * Both the modern
- * "arguments" object and the legacy "minecraftArguments" line arrive in
- * @resolved, so both end up the same way here.
- *
-  * @resolved is returned by nuvashalauncher_resolve_version_finish() and is not
-  * modified, @session is returned by nuvashalauncher_launch_session_for(), @java_executable
- * the java this launch runs with, @game_directory the directory the game
- * runs in, which is also the ${game_directory} of the arguments, and
- * @jvm_args the line the instance stores.
- *
- * Fails with NUVASHALAUNCHER_LAUNCH_ERROR_NO_MAIN_CLASS when the document names no
- * main class and with NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS when the JVM arguments
- * of the instance do not parse as a command line. (transfer full) */
-GPtrArray *nuvashalauncher_launch_build_arguments_with_memory (
-                                      const NuvashaLauncherResolvedVersion *resolved,
-                                      const NuvashaLauncherLaunchSession   *session,
-                                      const char             *java_executable,
-                                      const char             *game_directory,
-                                      const char             *jvm_args,
-                                      guint                   memory_mib,
-                                      GError                **error);
-
 /* Shell-quoted arguments with credentials and player identifiers masked.
  * The returned display string is owned by the caller. */
 char *nuvashalauncher_launch_redact (GPtrArray *argv);

@@ -80,14 +80,9 @@ test_dependency_kinds (void)
   g_assert_cmpstr (second->version_id, ==, "OihdIimA");
 
   g_assert_cmpuint (conflicts->len, ==, 1);
-  g_assert_cmpstr (((NuvashaLauncherCatalogDependency *) g_ptr_array_index (conflicts, 0))
-                       ->project_id,
-                   ==, "4ZqxOvjD");
-  g_assert_cmpstr (nuvashalauncher_catalog_dependency_to_string (
-                       ((NuvashaLauncherCatalogDependency *)
-                            g_ptr_array_index (conflicts, 0))
-                           ->type),
-                   ==, "incompatible");
+  NuvashaLauncherCatalogDependency *conflict = g_ptr_array_index (conflicts, 0);
+  g_assert_cmpstr (conflict->project_id, ==, "4ZqxOvjD");
+  g_assert_cmpint (conflict->type, ==, NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE);
 
   g_print ("ok - embedded and optional are left alone, a conflict is "
            "reported\n");

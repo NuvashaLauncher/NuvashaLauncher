@@ -786,48 +786,43 @@ test_cleanup_abandoned_staging (void)
   g_autofree char *tmp_root = make_tmp_dir ();
   g_autoptr (GError) error = NULL;
 
-  g_autofree char *old_pack = g_build_filename (tmp_root, "nuvasha-pack-old123", NULL);
-  g_autofree char *fresh_pack = g_build_filename (tmp_root, "nuvasha-pack-new456", NULL);
-  g_autofree char *old_prism = g_build_filename (tmp_root, "nuvasha-prism-old123", NULL);
-  g_autofree char *old_prism_nested = g_build_filename (old_prism, "nested.txt", NULL);
-  g_autofree char *old_cfpack = g_build_filename (tmp_root, "nuvasha-cfpack-old123", NULL);
-  g_autofree char *old_cfupdate = g_build_filename (tmp_root, "nuvasha-cfupdate-old123", NULL);
-  g_autofree char *fresh_cfpack = g_build_filename (tmp_root, "nuvasha-cfpack-new456", NULL);
-  g_autofree char *unrelated = g_build_filename (tmp_root, "other-file.tmp", NULL);
-
-  g_assert_true (g_file_set_contents (old_pack, "zip", -1, &error));
-  g_assert_no_error (error);
-  g_assert_true (g_file_set_contents (fresh_pack, "zip", -1, &error));
-  g_assert_no_error (error);
-  g_assert_cmpint (g_mkdir_with_parents (old_prism, 0700), ==, 0);
-  g_assert_true (g_file_set_contents (old_prism_nested, "data", -1, &error));
-  g_assert_no_error (error);
-  g_assert_cmpint (g_mkdir_with_parents (old_cfpack, 0700), ==, 0);
-  g_assert_cmpint (g_mkdir_with_parents (old_cfupdate, 0700), ==, 0);
-  g_assert_cmpint (g_mkdir_with_parents (fresh_cfpack, 0700), ==, 0);
-  g_assert_true (g_file_set_contents (unrelated, "keep", -1, &error));
-  g_assert_no_error (error);
-
-  struct utimbuf old_times = {
-    .actime = (time_t) (g_get_real_time () / G_USEC_PER_SEC - 7200),
-    .modtime = (time_t) (g_get_real_time () / G_USEC_PER_SEC - 7200),
+  const struct {
+    const char *name;
+    gboolean directory;
+    gboolean old;
+    gboolean removed;
+  } cases[] = {
+    { "nuvasha-pack-old123", FALSE, TRUE, TRUE },
+    { "nuvasha-pack-new456", FALSE, FALSE, FALSE },
+    { "nuvasha-prism-old123", TRUE, TRUE, TRUE },
+    { "nuvasha-cfpack-old123", TRUE, TRUE, TRUE },
+    { "nuvasha-cfupdate-old123", TRUE, TRUE, TRUE },
+    { "nuvasha-cfpack-new456", TRUE, FALSE, FALSE },
+    { "other-file.tmp", FALSE, TRUE, FALSE },
   };
-  g_assert_cmpint (utime (old_pack, &old_times), ==, 0);
-  g_assert_cmpint (utime (old_prism, &old_times), ==, 0);
-  g_assert_cmpint (utime (old_cfpack, &old_times), ==, 0);
-  g_assert_cmpint (utime (old_cfupdate, &old_times), ==, 0);
-  g_assert_cmpint (utime (unrelated, &old_times), ==, 0);
+  const time_t old = (time_t) (g_get_real_time () / G_USEC_PER_SEC - 7200);
+  const struct utimbuf old_times = { .actime = old, .modtime = old };
+
+  for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      g_autofree char *path = g_build_filename (tmp_root, cases[i].name, NULL);
+      if (cases[i].directory)
+        g_assert_cmpint (g_mkdir_with_parents (path, 0700), ==, 0);
+      g_autofree char *file = cases[i].directory ? g_build_filename (path, "nested.txt", NULL)
+                                                : g_strdup (path);
+      g_assert_true (g_file_set_contents (file, "data", -1, &error));
+      g_assert_no_error (error);
+      if (cases[i].old)
+        g_assert_cmpint (utime (path, &old_times), ==, 0);
+    }
 
   guint removed = nuvashalauncher_modpack_cleanup_abandoned_staging_in_dir (tmp_root, 3600);
   g_assert_cmpuint (removed, ==, 4);
-
-  g_assert_false (g_file_test (old_pack, G_FILE_TEST_EXISTS));
-  g_assert_false (g_file_test (old_prism, G_FILE_TEST_EXISTS));
-  g_assert_false (g_file_test (old_cfpack, G_FILE_TEST_EXISTS));
-  g_assert_false (g_file_test (old_cfupdate, G_FILE_TEST_EXISTS));
-  g_assert_true (g_file_test (fresh_pack, G_FILE_TEST_EXISTS));
-  g_assert_true (g_file_test (fresh_cfpack, G_FILE_TEST_EXISTS));
-  g_assert_true (g_file_test (unrelated, G_FILE_TEST_EXISTS));
+  for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
+    {
+      g_autofree char *path = g_build_filename (tmp_root, cases[i].name, NULL);
+      g_assert_cmpint (g_file_test (path, G_FILE_TEST_EXISTS), ==, !cases[i].removed);
+    }
 
   remove_recursive (tmp_root);
 }

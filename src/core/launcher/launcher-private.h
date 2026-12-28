@@ -142,6 +142,33 @@ void on_resolved (GObject *source, GAsyncResult *result, gpointer user_data);
 void on_resolve_progress (const NuvashaLauncherResolveProgress *progress,
                           gpointer user_data);
 gboolean nuvashalauncher_launch_classpath_uses_lwjgl2 (const char *classpath);
+/* The whole command line of one launch, as an argv array java takes:
+ *
+ *   <java_executable>
+ *   the jvm arguments of the version document
+ *   the jvm arguments of the instance, split like a shell line
+ *   -Djava.library.path=<natives>
+ *   -cp <classpath>
+ *   the logging argument, when the document has one
+ *   <main class>
+ *   the game arguments of the document
+ *
+ * The placeholders the document wrote are replaced by the values of this
+ * machine: the paths the resolve module handed over, the instance
+  * directory, and @session, which contains the player name, UUID, and token.
+  * Both the modern
+ * "arguments" object and the legacy "minecraftArguments" line arrive in
+ * @resolved, so both end up the same way here.
+ *
+  * @resolved is returned by nuvashalauncher_resolve_version_finish() and is not
+  * modified, @session is returned by nuvashalauncher_launch_session_for(), @java_executable
+ * the java this launch runs with, @game_directory the directory the game
+ * runs in, which is also the ${game_directory} of the arguments, and
+ * @jvm_args the line the instance stores.
+ *
+ * Fails with NUVASHALAUNCHER_LAUNCH_ERROR_NO_MAIN_CLASS when the document names no
+ * main class and with NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS when the JVM arguments
+ * of the instance do not parse as a command line. (transfer full) */
 GPtrArray *nuvashalauncher_launch_build_arguments_internal (
   const NuvashaLauncherResolvedVersion *resolved,
   const NuvashaLauncherLaunchSession   *session,

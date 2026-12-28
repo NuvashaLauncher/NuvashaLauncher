@@ -152,23 +152,6 @@ nuvashalauncher_catalog_project_copy (NuvashaLauncherCatalogProject *project)
   return copy;
 }
 
-const char *
-nuvashalauncher_catalog_dependency_to_string (NuvashaLauncherCatalogDependencyType type)
-{
-  switch (type)
-    {
-    case NUVASHALAUNCHER_DEPENDENCY_OPTIONAL:
-      return "optional";
-    case NUVASHALAUNCHER_DEPENDENCY_EMBEDDED:
-      return "embedded";
-    case NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE:
-      return "incompatible";
-    case NUVASHALAUNCHER_DEPENDENCY_REQUIRED:
-    default:
-      return "required";
-    }
-}
-
 void
 nuvashalauncher_catalog_file_free (NuvashaLauncherCatalogFile *file)
 {

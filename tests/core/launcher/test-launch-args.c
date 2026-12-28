@@ -24,6 +24,16 @@
  * ---------------------------------------------------------- */
 
 static GPtrArray *
+build_test_arguments (const NuvashaLauncherResolvedVersion *resolved,
+                      const NuvashaLauncherLaunchSession *session,
+                      const char *jvm_args, guint memory_mib, GError **error)
+{
+  return nuvashalauncher_launch_build_arguments_internal (
+    resolved, session, "/usr/bin/java", "/home/u/games/one", jvm_args,
+    memory_mib, 0, 0, 0, TRUE, FALSE, NULL, error);
+}
+
+static GPtrArray *
 strings (const char *first, ...)
 {
   GPtrArray *array = g_ptr_array_new_with_free_func (g_free);
@@ -174,8 +184,7 @@ test_arguments_carry_the_account (void)
              "${user_type}", NULL);
   resolved->logging_argument = NULL;
 
-  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", NULL, 0, &error);
+  argv = build_test_arguments (resolved, &session, NULL, 0, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (argv);
@@ -275,9 +284,7 @@ test_build_arguments_modern (void)
 
   session = nuvashalauncher_launch_session_for (account);
 
-  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", "-Xmx2G -Xss1M",
-                                     0, &error);
+  argv = build_test_arguments (resolved, &session, "-Xmx2G -Xss1M", 0, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (argv);
@@ -353,15 +360,13 @@ test_build_arguments_without_jvm_args (void)
 
   session = nuvashalauncher_launch_session_for (account);
 
-  with_empty = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
-                                           "/home/u/games/one", "", 0, &error);
+  with_empty = build_test_arguments (resolved, &session, "", 0, &error);
   g_assert_no_error (error);
   g_assert_nonnull (with_empty);
 
   /* A missing value must behave the same, in case an instance written by
      hand left the field out entirely. */
-  with_none = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
-                                         "/home/u/games/one", NULL, 0, &error);
+  with_none = build_test_arguments (resolved, &session, NULL, 0, &error);
   g_assert_no_error (error);
   g_assert_nonnull (with_none);
 
@@ -388,8 +393,7 @@ test_version_type_fallback (void)
   resolved->jvm_arguments = strings (NULL);
   resolved->game_arguments = strings ("${version_type}", NULL);
 
-  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", NULL, 0, &error);
+  argv = build_test_arguments (resolved, &session, NULL, 0, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (argv);
@@ -424,8 +428,7 @@ test_build_arguments_legacy (void)
              "--versionType", "${version_type}", NULL);
   resolved->logging_argument = NULL;
 
-  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", NULL, 0, &error);
+  argv = build_test_arguments (resolved, &session, NULL, 0, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (argv);
@@ -480,8 +483,7 @@ test_build_arguments_legacy_session (void)
   resolved->game_arguments = strings ("--username", "${auth_player_name}",
                                       "--session", "${auth_session}", NULL);
 
-  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", NULL, 0, &error);
+  argv = build_test_arguments (resolved, &session, NULL, 0, &error);
 
   g_assert_no_error (error);
   g_assert_nonnull (argv);
@@ -514,8 +516,7 @@ test_build_arguments_failures (void)
   resolved->game_arguments = strings ("--demo", NULL);
   g_clear_pointer (&resolved->main_class, g_free);
 
-  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", NULL, 0, &error);
+  argv = build_test_arguments (resolved, &session, NULL, 0, &error);
 
   g_assert_null (argv);
   g_assert_error (error, NUVASHALAUNCHER_LAUNCH_ERROR, NUVASHALAUNCHER_LAUNCH_ERROR_NO_MAIN_CLASS);
@@ -525,9 +526,7 @@ test_build_arguments_failures (void)
   /* JVM arguments that are not a command line fail the launch instead of
      being split by guesswork. */
   resolved->main_class = g_strdup ("net.minecraft.client.main.Main");
-  argv = nuvashalauncher_launch_build_arguments_with_memory (resolved, &session, "/usr/bin/java",
-                                     "/home/u/games/one", "-Xmx2G \"unclosed",
-                                     0, &error);
+  argv = build_test_arguments (resolved, &session, "-Xmx2G \"unclosed", 0, &error);
 
   g_assert_null (argv);
   g_assert_error (error, NUVASHALAUNCHER_LAUNCH_ERROR, NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS);
@@ -560,18 +559,14 @@ test_memory_override (void)
   resolved->game_arguments = strings ("--demo", NULL);
 
   /* Memory setting adds -Xmx<MiB>M when user JVM args have no -Xmx. */
-  with_ram = nuvashalauncher_launch_build_arguments_with_memory (
-    resolved, &session, "/usr/bin/java", "/home/u/games/one",
-    "-XX:+UseG1GC", 2048, &error);
+  with_ram = build_test_arguments (resolved, &session, "-XX:+UseG1GC", 2048, &error);
   g_assert_no_error (error);
   g_assert_nonnull (with_ram);
   g_assert_true (argv_contains (with_ram, "-Xmx2048M"));
   g_assert_true (argv_contains (with_ram, "-XX:+UseG1GC"));
 
   /* Explicit -Xmx in JVM args takes precedence over the RAM setting. */
-  with_xmx = nuvashalauncher_launch_build_arguments_with_memory (
-    resolved, &session, "/usr/bin/java", "/home/u/games/one",
-    "-Xmx5G -XX:+UseG1GC", 2048, &error);
+  with_xmx = build_test_arguments (resolved, &session, "-Xmx5G -XX:+UseG1GC", 2048, &error);
   g_assert_no_error (error);
   g_assert_nonnull (with_xmx);
   g_assert_true (argv_contains (with_xmx, "-Xmx5G"));

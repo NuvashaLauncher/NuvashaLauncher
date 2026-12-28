@@ -311,12 +311,3 @@ nuvashalauncher_java_default_dir_path (void)
 {
   return nuvashalauncher_data_get_java_directory ();
 }
-
-char *
-nuvashalauncher_java_get_dir (void)
-{
-  char *dir = nuvashalauncher_java_default_dir_path ();
-
-  g_mkdir_with_parents (dir, 0755);
-  return dir;
-}

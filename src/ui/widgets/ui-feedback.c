@@ -139,16 +139,6 @@ nuvashalauncher_ui_error_label (GtkLabel *label, const GError *error)
 }
 
 void
-nuvashalauncher_ui_error_banner (AdwBanner *banner, const GError *error)
-{
-  if (nuvashalauncher_error_is_cancelled (error))
-    return;
-  adw_banner_set_use_markup (banner, FALSE);
-  adw_banner_set_title (banner, nuvashalauncher_error_message (error));
-  adw_banner_set_revealed (banner, TRUE);
-}
-
-void
 nuvashalauncher_ui_error_toast (GtkWidget *page, GtkWidget *overlay, const GError *error)
 {
   AdwToast *toast;

@@ -768,12 +768,11 @@ test_probe_cache_persists_to_disk (void)
 static void
 test_java_dir (void)
 {
-  g_autofree char *java_dir = nuvashalauncher_java_get_dir ();
+  g_autofree char *java_dir = nuvashalauncher_java_default_dir_path ();
   g_autofree char *expected_parent = g_build_filename (g_get_user_data_dir (), "nuvashalauncher", "java", NULL);
 
   g_assert_nonnull (java_dir);
   g_assert_cmpstr (java_dir, ==, expected_parent);
-  g_assert_true (g_file_test (java_dir, G_FILE_TEST_IS_DIR));
 }
 
 static void

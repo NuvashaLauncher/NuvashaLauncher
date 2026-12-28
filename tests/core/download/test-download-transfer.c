@@ -19,9 +19,7 @@ test_successful_download (void)
   g_autofree char *dir = make_test_dir ();
   g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
   g_autofree char *url = server_url ("/file");
-  g_autofree char *expected =
-    hash_of (fixture.file_body->str, fixture.file_body->len,
-             G_CHECKSUM_SHA256);
+  g_autofree char *expected = fixture_file_hash (G_CHECKSUM_SHA256);
   AsyncRun run = { 0 };
   AsyncCall call = { 0 };
   g_autofree char *contents = NULL;
@@ -80,63 +78,6 @@ test_file_size_limit (void)
 }
 
 static void
-test_checksum_mismatch (void)
-{
-  g_autofree char *dir = make_test_dir ();
-  g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
-  g_autofree char *url = server_url ("/wrong");
-  g_autofree char *expected =
-    hash_of (fixture.file_body->str, fixture.file_body->len,
-             G_CHECKSUM_SHA256);
-  AsyncRun run = { 0 };
-  AsyncCall call = { 0 };
-
-  fixture.hits = 0;
-  clear_global_file_cache ();
-
-  async_run_init (&run);
-  call_file (&run, &call, url, dest, expected, G_CHECKSUM_SHA256);
-  async_run_wait (&run);
-
-  g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                  NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM);
-  g_assert_false (call.success);
-  /* A wrong hash repeats the transfer exactly once. */
-  g_assert_cmpuint (fixture.hits, ==, 2);
-  g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
-  g_assert_cmpuint (dir_entry_count (dir), ==, 0);
-
-  clear_download_test (&call, &run, dir);
-
-  g_print ("ok - checksum mismatch fails and is retried once\n");
-}
-
-static void
-test_invalid_expected_hash (void)
-{
-  g_autofree char *dir = make_test_dir ();
-  g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
-  g_autofree char *url = server_url ("/file");
-  AsyncRun run = { 0 };
-  AsyncCall call = { 0 };
-
-  fixture.hits = 0;
-  async_run_init (&run);
-  call_file (&run, &call, url, dest, "../outside", G_CHECKSUM_SHA256);
-  async_run_wait (&run);
-
-  g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                  NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID);
-  g_assert_false (call.success);
-  g_assert_cmpuint (fixture.hits, ==, 0);
-  g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
-
-  clear_download_test (&call, &run, dir);
-
-  g_print ("ok - invalid expected hashes are rejected\n");
-}
-
-static void
 test_cancellation (void)
 {
   g_autofree char *dir = make_test_dir ();
@@ -179,9 +120,7 @@ test_cancellation_before_start (void)
   g_autofree char *dir = make_test_dir ();
   g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
   g_autofree char *url = server_url ("/file");
-  g_autofree char *expected =
-    hash_of (fixture.file_body->str, fixture.file_body->len,
-             G_CHECKSUM_SHA256);
+  g_autofree char *expected = fixture_file_hash (G_CHECKSUM_SHA256);
   AsyncRun run = { 0 };
   AsyncCall call = { 0 };
 
@@ -207,14 +146,13 @@ test_retry_on_server_error (void)
   g_autofree char *dir = make_test_dir ();
   g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
   g_autofree char *url = server_url ("/flaky");
-  g_autofree char *expected =
-    hash_of (fixture.file_body->str, fixture.file_body->len,
-             G_CHECKSUM_SHA256);
+  g_autofree char *expected = fixture_file_hash (G_CHECKSUM_SHA256);
   AsyncRun run = { 0 };
   AsyncCall call = { 0 };
   g_autofree char *contents = NULL;
 
   fixture.hits = 0;
+  clear_global_file_cache ();
   fixture.flaky_failures = 2;
 
   async_run_init (&run);
@@ -236,7 +174,7 @@ test_retry_on_server_error (void)
 }
 
 static void
-check_file_failure (const char *url, int expected_error, guint expected_hits)
+check_file_failure (const char *url, const char *expected_hash, int expected_error, guint expected_hits)
 {
   g_autofree char *dir = make_test_dir ();
   g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
@@ -245,7 +183,7 @@ check_file_failure (const char *url, int expected_error, guint expected_hits)
 
   fixture.hits = 0;
   async_run_init (&run);
-  call_file (&run, &call, url, dest, NULL, G_CHECKSUM_SHA256);
+  call_file (&run, &call, url, dest, expected_hash, G_CHECKSUM_SHA256);
   async_run_wait (&run);
 
   g_assert_error (call.error, NUVASHALAUNCHER_DOWNLOAD_ERROR, expected_error);
@@ -261,12 +199,18 @@ test_file_failures (void)
 {
   g_autofree char *missing = server_url ("/missing");
   g_autofree char *limited = server_url ("/limited");
+  g_autofree char *wrong = server_url ("/wrong");
+  g_autofree char *file = server_url ("/file");
+  g_autofree char *expected = fixture_file_hash (G_CHECKSUM_SHA256);
 
-  check_file_failure (missing, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP, 1);
+  clear_global_file_cache ();
+  check_file_failure (wrong, expected, NUVASHALAUNCHER_DOWNLOAD_ERROR_CHECKSUM, 2);
+  check_file_failure (file, "../outside", NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID, 0);
+  check_file_failure (missing, NULL, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP, 1);
   /* Retry-After is zero, so all three attempts run without delay. */
-  check_file_failure (limited, NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED, 3);
-  check_file_failure ("not a url at all", NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID, 0);
-  check_file_failure ("http://127.0.0.1:1/file", NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK, 0);
+  check_file_failure (limited, NULL, NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED, 3);
+  check_file_failure ("not a url at all", NULL, NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID, 0);
+  check_file_failure ("http://127.0.0.1:1/file", NULL, NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK, 0);
   g_print ("ok - download failures respect retry limits and leave no files\n");
 }
 
@@ -358,8 +302,6 @@ main (void)
   g_autofree char *root = start_download_tests ();
   test_successful_download ();
   test_file_size_limit ();
-  test_checksum_mismatch ();
-  test_invalid_expected_hash ();
   test_cancellation ();
   test_cancellation_before_start ();
   test_retry_on_server_error ();

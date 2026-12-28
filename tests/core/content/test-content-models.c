@@ -39,7 +39,8 @@ test_browser_model (void)
   nuvashalauncher_content_browser_model_set_query (model, "sodium");
   g_assert_cmpstr (model->query, ==, "sodium");
 
-  GCancellable *first = nuvashalauncher_content_browser_model_begin_search (model, FALSE);
+  g_autoptr (GCancellable) first =
+    g_object_ref (nuvashalauncher_content_browser_model_begin_search (model, FALSE));
   g_assert_true (model->loading_page);
   g_assert_true (g_cancellable_is_cancelled (more));
   g_assert_false (g_cancellable_is_cancelled (first));
@@ -70,14 +71,10 @@ test_browser_model (void)
   g_assert_false (model->loading_page);
   g_assert_nonnull (model->results);
 
-  GCancellable *next_cancellable =
-    nuvashalauncher_content_browser_model_reset_cancellable (model);
-  g_assert_true (g_cancellable_is_cancelled (cancellable));
-  g_assert_false (g_cancellable_is_cancelled (next_cancellable));
-
+  g_assert_false (g_cancellable_is_cancelled (cancellable));
   g_clear_pointer (&model, nuvashalauncher_content_browser_model_free);
   g_assert_true (g_cancellable_is_cancelled (first));
-  g_assert_true (g_cancellable_is_cancelled (next_cancellable));
+  g_assert_true (g_cancellable_is_cancelled (cancellable));
 }
 
 static void

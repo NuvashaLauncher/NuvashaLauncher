@@ -15,9 +15,7 @@ test_many_at_once (void)
 {
   g_autofree char *dir = make_test_dir ();
   g_autofree char *url = server_url ("/file");
-  g_autofree char *expected =
-    hash_of (fixture.file_body->str, fixture.file_body->len,
-             G_CHECKSUM_SHA256);
+  g_autofree char *expected = fixture_file_hash (G_CHECKSUM_SHA256);
   AsyncRun run = { 0 };
   AsyncCall calls[MANY_DOWNLOADS] = { 0 };
   char *destinations[MANY_DOWNLOADS] = { 0 };
@@ -62,7 +60,7 @@ test_many_at_once (void)
     g_free (destinations[i]);
 
   async_run_clear (&run);
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 
   g_print ("ok - many downloads share the transfer slots\n");
 }
@@ -84,9 +82,7 @@ test_released_download_outlives_its_row (void)
 {
   g_autofree char *dir = make_test_dir ();
   g_autofree char *url = server_url ("/file");
-  g_autofree char *expected =
-    hash_of (fixture.file_body->str, fixture.file_body->len,
-             G_CHECKSUM_SHA256);
+  g_autofree char *expected = fixture_file_hash (G_CHECKSUM_SHA256);
   g_autoptr (GCancellable) row = g_cancellable_new ();
   guint finished = 0;
   gint64 deadline = 0;
@@ -118,7 +114,7 @@ test_released_download_outlives_its_row (void)
     g_main_context_iteration (NULL, TRUE);
 
   g_assert_cmpuint (finished, ==, 0);
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 
   g_print ("ok - a released download outlives the row that cancelled it\n");
 }

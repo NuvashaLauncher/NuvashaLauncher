@@ -249,22 +249,3 @@ nuvashalauncher_content_browser_model_set_query (
   model->query = query != NULL ? g_strdup (query) : g_strdup ("");
   model->offset = 0;
 }
-
-GCancellable *
-nuvashalauncher_content_browser_model_reset_cancellable (
-  NuvashaLauncherContentBrowserModel *model)
-{
-  g_return_val_if_fail (model != NULL, NULL);
-
-  if (model->debounce_source != 0 && model->scope != NULL)
-    {
-      nuvashalauncher_task_scope_remove_source (model->scope, model->debounce_source);
-      model->debounce_source = 0;
-    }
-  g_clear_pointer (&model->scope, nuvashalauncher_task_scope_unref);
-  g_cancellable_cancel (model->cancellable);
-  g_clear_object (&model->cancellable);
-  model->cancellable = g_cancellable_new ();
-  model->scope = nuvashalauncher_task_scope_new (NULL, model->cancellable, NULL, NULL);
-  return model->cancellable;
-}

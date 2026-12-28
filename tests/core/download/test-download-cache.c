@@ -61,9 +61,7 @@ test_cached_reuse (void)
   g_autofree char *dir = make_test_dir ();
   g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
   g_autofree char *url = server_url ("/file");
-  g_autofree char *expected =
-    hash_of (fixture.file_body->str, fixture.file_body->len,
-             G_CHECKSUM_SHA1);
+  g_autofree char *expected = fixture_file_hash (G_CHECKSUM_SHA1);
   AsyncRun run = { 0 };
   AsyncCall call = { 0 };
   g_autofree char *contents = NULL;
@@ -98,9 +96,7 @@ test_global_file_cache_reuse (void)
   g_autofree char *first = g_build_filename (dir, "first.jar", NULL);
   g_autofree char *second = g_build_filename (dir, "second.jar", NULL);
   g_autofree char *url = server_url ("/file");
-  g_autofree char *expected =
-    hash_of (fixture.file_body->str, fixture.file_body->len,
-             G_CHECKSUM_SHA1);
+  g_autofree char *expected = fixture_file_hash (G_CHECKSUM_SHA1);
   AsyncRun run = { 0 };
   AsyncCall call = { 0 };
 
@@ -129,9 +125,7 @@ test_corrupt_cache_redownload (void)
   g_autofree char *dir = make_test_dir ();
   g_autofree char *dest = g_build_filename (dir, "game.jar", NULL);
   g_autofree char *url = server_url ("/file");
-  g_autofree char *expected =
-    hash_of (fixture.file_body->str, fixture.file_body->len,
-             G_CHECKSUM_SHA512);
+  g_autofree char *expected = fixture_file_hash (G_CHECKSUM_SHA512);
   AsyncRun run = { 0 };
   AsyncCall call = { 0 };
   g_autofree char *contents = NULL;
@@ -613,10 +607,8 @@ test_dual_hash_download (void)
   g_autofree char *dir = make_test_dir ();
   g_autofree char *dest = g_build_filename (dir, "dual.jar", NULL);
   g_autofree char *url = server_url ("/file");
-  g_autofree char *sha1 =
-    hash_of (fixture.file_body->str, fixture.file_body->len, G_CHECKSUM_SHA1);
-  g_autofree char *sha512 =
-    hash_of (fixture.file_body->str, fixture.file_body->len, G_CHECKSUM_SHA512);
+  g_autofree char *sha1 = fixture_file_hash (G_CHECKSUM_SHA1);
+  g_autofree char *sha512 = fixture_file_hash (G_CHECKSUM_SHA512);
   g_autofree char *bad_sha512 = g_strdup (sha512);
   g_autofree char *bad_sha1 = g_strdup (sha1);
   AsyncRun run = { 0 };
@@ -668,7 +660,7 @@ test_dual_hash_download (void)
   async_call_clear (&call);
   async_run_clear (&run);
 
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
   g_print ("ok - dual-hash download verifies both digests in one pass\n");
 }
 

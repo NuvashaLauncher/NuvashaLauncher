@@ -184,26 +184,10 @@ make_test_dir (void)
   return dir;
 }
 
-/* Removes a flat test directory, temporary files included. */
-static inline void
-remove_test_dir (const char *path)
+static inline char *
+fixture_file_hash (GChecksumType type)
 {
-  GDir *dir = g_dir_open (path, 0, NULL);
-
-  if (dir != NULL)
-    {
-      const char *name = NULL;
-
-      while ((name = g_dir_read_name (dir)) != NULL)
-        {
-          g_autofree char *child = g_build_filename (path, name, NULL);
-          g_remove (child);
-        }
-
-      g_dir_close (dir);
-    }
-
-  g_rmdir (path);
+  return hash_of (fixture.file_body->str, fixture.file_body->len, type);
 }
 
 /* Files in the test directory: anything but the destination itself is
@@ -273,7 +257,7 @@ clear_download_test (AsyncCall *call, AsyncRun *run, const char *dir)
 {
   async_call_clear (call);
   async_run_clear (run);
-  remove_test_dir (dir);
+  nuvashalauncher_fs_remove_tree (dir);
 }
 
 static inline void

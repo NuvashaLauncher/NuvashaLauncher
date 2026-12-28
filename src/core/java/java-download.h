@@ -62,7 +62,7 @@ const char *nuvashalauncher_java_download_host_arch (void);
 char *nuvashalauncher_java_download_install_dir_name (const NuvashaLauncherJavaRelease *release);
 
 /* TRUE when @release is already installed in @target_dir (or
- * nuvashalauncher_java_get_dir() when @target_dir is NULL). */
+ * nuvashalauncher_java_default_dir_path() when @target_dir is NULL). */
 gboolean nuvashalauncher_java_download_is_installed (const NuvashaLauncherJavaRelease *release,
                                                      const char *target_dir);
 
@@ -88,7 +88,7 @@ typedef void (*NuvashaLauncherJavaDownloadProgressFunc) (
   gpointer user_data);
 
 /* Verifies the Temurin archive or Mojang manifest and files, then installs @release into @target_dir (or
- * nuvashalauncher_java_get_dir() when @target_dir is NULL).
+ * nuvashalauncher_java_default_dir_path() when @target_dir is NULL).
  * @progress_destroy, if non-NULL, frees @progress_data once progress reporting
  * ends (either when installation begins or on cancellation/failure). */
 NuvashaLauncherTaskScope *nuvashalauncher_java_download_install_async (

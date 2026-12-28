@@ -108,7 +108,6 @@ typedef enum {
   NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE   /* it does not run with this */
 } NuvashaLauncherCatalogDependencyType;
 
-const char *nuvashalauncher_catalog_dependency_to_string (NuvashaLauncherCatalogDependencyType type);
 
 typedef struct {
   NuvashaLauncherCatalogDependencyType type;

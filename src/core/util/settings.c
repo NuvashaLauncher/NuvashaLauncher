@@ -318,39 +318,32 @@ nuvashalauncher_settings_new (void)
   return g_object_new (NUVASHALAUNCHER_TYPE_SETTINGS, NULL);
 }
 
-gboolean
-nuvashalauncher_settings_get_export_metadata (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), TRUE);
+#define DEFINE_BOOLEAN_SETTING(field, id, fallback) \
+  gboolean \
+  nuvashalauncher_settings_get_##field (NuvashaLauncherSettings *self) \
+  { \
+    g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), fallback); \
+    return self->field; \
+  } \
+  \
+  gboolean \
+  nuvashalauncher_settings_set_##field (NuvashaLauncherSettings *self, gboolean value, GError **error) \
+  { \
+    return set_boolean_setting (self, &self->field, id##_KEY, PROP_##id, value, error); \
+  }
 
-  return self->export_metadata;
-}
+DEFINE_BOOLEAN_SETTING (export_metadata, EXPORT_METADATA, TRUE)
+DEFINE_BOOLEAN_SETTING (show_unstable_versions, SHOW_UNSTABLE_VERSIONS, FALSE)
+DEFINE_BOOLEAN_SETTING (show_unstable_loaders, SHOW_UNSTABLE_LOADERS, FALSE)
+DEFINE_BOOLEAN_SETTING (cache_modrinth_api_responses, CACHE_MODRINTH_API_RESPONSES, FALSE)
+DEFINE_BOOLEAN_SETTING (default_game_fullscreen, DEFAULT_GAME_FULLSCREEN, FALSE)
+DEFINE_BOOLEAN_SETTING (default_use_dedicated_gpu, DEFAULT_USE_DEDICATED_GPU, FALSE)
+DEFINE_BOOLEAN_SETTING (default_use_gamemode, DEFAULT_USE_GAMEMODE, FALSE)
+DEFINE_BOOLEAN_SETTING (default_use_mangohud, DEFAULT_USE_MANGOHUD, FALSE)
+DEFINE_BOOLEAN_SETTING (hide_on_launch, HIDE_ON_LAUNCH, FALSE)
+DEFINE_BOOLEAN_SETTING (show_logs_on_crash, SHOW_LOGS_ON_CRASH, TRUE)
 
-gboolean
-nuvashalauncher_settings_set_export_metadata (NuvashaLauncherSettings *self, gboolean value,
-                                  GError **error)
-{
-  return set_boolean_setting (self, &self->export_metadata,
-                              EXPORT_METADATA_KEY,
-                              PROP_EXPORT_METADATA, value, error);
-}
-
-gboolean
-nuvashalauncher_settings_get_show_unstable_versions (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-
-  return self->show_unstable_versions;
-}
-
-gboolean
-nuvashalauncher_settings_set_show_unstable_versions (NuvashaLauncherSettings *self,
-                                           gboolean     value,
-                                           GError     **error)
-{
-  return set_boolean_setting (self, &self->show_unstable_versions, SHOW_UNSTABLE_VERSIONS_KEY,
-                              PROP_SHOW_UNSTABLE_VERSIONS, value, error);
-}
+#undef DEFINE_BOOLEAN_SETTING
 
 guint
 nuvashalauncher_settings_get_log_line_limit (NuvashaLauncherSettings *self)
@@ -380,23 +373,6 @@ nuvashalauncher_settings_set_log_line_limit (NuvashaLauncherSettings *self,
                            PROP_LOG_LINE_LIMIT, limit, error);
 }
 
-gboolean
-nuvashalauncher_settings_get_show_unstable_loaders (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-
-  return self->show_unstable_loaders;
-}
-
-gboolean
-nuvashalauncher_settings_set_show_unstable_loaders (NuvashaLauncherSettings *self,
-                                        gboolean     value,
-                                        GError     **error)
-{
-  return set_boolean_setting (self, &self->show_unstable_loaders, SHOW_UNSTABLE_LOADERS_KEY,
-                              PROP_SHOW_UNSTABLE_LOADERS, value, error);
-}
-
 const char *
 nuvashalauncher_settings_get_language (NuvashaLauncherSettings *self)
 {
@@ -415,24 +391,6 @@ nuvashalauncher_settings_set_language (NuvashaLauncherSettings *self,
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
   return set_string_setting (self, &self->language, LANGUAGE_KEY, language, error);
-}
-
-gboolean
-nuvashalauncher_settings_get_cache_modrinth_api_responses (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-
-  return self->cache_modrinth_api_responses;
-}
-
-gboolean
-nuvashalauncher_settings_set_cache_modrinth_api_responses (NuvashaLauncherSettings *self,
-                                               gboolean     value,
-                                               GError     **error)
-{
-  return set_boolean_setting (self, &self->cache_modrinth_api_responses,
-                              CACHE_MODRINTH_API_RESPONSES_KEY,
-                              PROP_CACHE_MODRINTH_API_RESPONSES, value, error);
 }
 
 NuvashaLauncherSettingsCacheExpiration
@@ -588,74 +546,6 @@ nuvashalauncher_settings_set_default_game_height (NuvashaLauncherSettings *self,
                            PROP_DEFAULT_GAME_HEIGHT, value, error);
 }
 
-gboolean
-nuvashalauncher_settings_get_default_game_fullscreen (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  return self->default_game_fullscreen;
-}
-
-gboolean
-nuvashalauncher_settings_set_default_game_fullscreen (NuvashaLauncherSettings *self,
-                                                      gboolean value,
-                                                      GError **error)
-{
-  return set_boolean_setting (self, &self->default_game_fullscreen,
-                              DEFAULT_GAME_FULLSCREEN_KEY,
-                              PROP_DEFAULT_GAME_FULLSCREEN, value, error);
-}
-
-gboolean
-nuvashalauncher_settings_get_default_use_dedicated_gpu (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  return self->default_use_dedicated_gpu;
-}
-
-gboolean
-nuvashalauncher_settings_set_default_use_dedicated_gpu (NuvashaLauncherSettings *self,
-                                                        gboolean value,
-                                                        GError **error)
-{
-  return set_boolean_setting (self, &self->default_use_dedicated_gpu,
-                              DEFAULT_USE_DEDICATED_GPU_KEY,
-                              PROP_DEFAULT_USE_DEDICATED_GPU, value, error);
-}
-
-gboolean
-nuvashalauncher_settings_get_default_use_gamemode (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  return self->default_use_gamemode;
-}
-
-gboolean
-nuvashalauncher_settings_set_default_use_gamemode (NuvashaLauncherSettings *self,
-                                                   gboolean value,
-                                                   GError **error)
-{
-  return set_boolean_setting (self, &self->default_use_gamemode,
-                              DEFAULT_USE_GAMEMODE_KEY,
-                              PROP_DEFAULT_USE_GAMEMODE, value, error);
-}
-
-gboolean
-nuvashalauncher_settings_get_default_use_mangohud (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  return self->default_use_mangohud;
-}
-
-gboolean
-nuvashalauncher_settings_set_default_use_mangohud (NuvashaLauncherSettings *self,
-                                                   gboolean value,
-                                                   GError **error)
-{
-  return set_boolean_setting (self, &self->default_use_mangohud,
-                              DEFAULT_USE_MANGOHUD_KEY,
-                              PROP_DEFAULT_USE_MANGOHUD, value, error);
-}
-
 guint
 nuvashalauncher_settings_get_default_min_memory_mib (NuvashaLauncherSettings *self)
 {
@@ -714,40 +604,6 @@ nuvashalauncher_settings_set_default_permgen_mib (NuvashaLauncherSettings *self,
   return set_uint_setting (self, &self->default_permgen_mib,
                            DEFAULT_PERMGEN_MIB_KEY,
                            PROP_DEFAULT_PERMGEN_MIB, value, error);
-}
-
-gboolean
-nuvashalauncher_settings_get_hide_on_launch (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  return self->hide_on_launch;
-}
-
-gboolean
-nuvashalauncher_settings_set_hide_on_launch (NuvashaLauncherSettings *self,
-                                             gboolean value,
-                                             GError **error)
-{
-  return set_boolean_setting (self, &self->hide_on_launch,
-                              HIDE_ON_LAUNCH_KEY,
-                              PROP_HIDE_ON_LAUNCH, value, error);
-}
-
-gboolean
-nuvashalauncher_settings_get_show_logs_on_crash (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), TRUE);
-  return self->show_logs_on_crash;
-}
-
-gboolean
-nuvashalauncher_settings_set_show_logs_on_crash (NuvashaLauncherSettings *self,
-                                                 gboolean value,
-                                                 GError **error)
-{
-  return set_boolean_setting (self, &self->show_logs_on_crash,
-                              SHOW_LOGS_ON_CRASH_KEY,
-                              PROP_SHOW_LOGS_ON_CRASH, value, error);
 }
 
 const char *

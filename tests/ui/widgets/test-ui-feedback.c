@@ -42,12 +42,14 @@ test_error_widgets (void)
       return;
     }
 
-  g_autoptr (GtkWidget) banner = g_object_ref_sink (adw_banner_new (""));
+  g_autoptr (GtkWidget) label = g_object_ref_sink (gtk_label_new (NULL));
+  gtk_widget_set_visible (label, FALSE);
   g_autoptr (GError) error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED,
                                                   "<b>literal diagnostic</b>");
-  nuvashalauncher_ui_error_banner (ADW_BANNER (banner), error);
-  g_assert_true (adw_banner_get_revealed (ADW_BANNER (banner)));
-  g_assert_false (adw_banner_get_use_markup (ADW_BANNER (banner)));
+  nuvashalauncher_ui_error_label (GTK_LABEL (label), error);
+  g_assert_true (gtk_widget_get_visible (label));
+  g_assert_false (gtk_label_get_use_markup (GTK_LABEL (label)));
+  g_assert_cmpstr (gtk_widget_get_tooltip_text (label), ==, error->message);
 
   g_autoptr (NuvashaLauncherOfflineAccountDialog) dialog = g_object_ref_sink (
     nuvashalauncher_offline_account_dialog_new ());

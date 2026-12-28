@@ -86,7 +86,6 @@ Use the shared helpers instead of building error widgets by hand (`src/ui/widget
 - `nuvashalauncher_ui_show_error()` for a modal alert.
 - `nuvashalauncher_ui_error_toast()` for a transient failure.
 - `nuvashalauncher_ui_error_label()` for an inline message; it keeps the raw diagnostic as a tooltip.
-- `nuvashalauncher_ui_error_banner()` for a persistent banner.
 - `nuvashalauncher_ui_cancel_dialog()` as the Cancel handler.
 - `nuvashalauncher_dialog_add_content_margin_breakpoint()` for responsive dialog margins.
 

@@ -340,21 +340,6 @@ nuvashalauncher_launch_build_arguments_internal (
   return g_steal_pointer (&argv);
 }
 
-GPtrArray *
-nuvashalauncher_launch_build_arguments_with_memory (
-  const NuvashaLauncherResolvedVersion *resolved,
-  const NuvashaLauncherLaunchSession   *session,
-  const char                           *java_executable,
-  const char                           *game_directory,
-  const char                           *jvm_args,
-  guint                                 memory_mib,
-  GError                              **error)
-{
-  return nuvashalauncher_launch_build_arguments_internal (
-    resolved, session, java_executable, game_directory, jvm_args,
-    memory_mib, 0, 0, 0, TRUE, FALSE, NULL, error);
-}
-
 /* g_shell_quote() quotes every word, which is what a terminal needs and
    what a log does not. An argument made only of characters a shell never
    treats specially is written the way it is; an empty one is quoted, or

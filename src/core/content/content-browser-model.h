@@ -73,8 +73,6 @@ gboolean nuvashalauncher_content_browser_model_has_more (
 void nuvashalauncher_content_browser_model_set_query (
   NuvashaLauncherContentBrowserModel *model,
   const char                         *query);
-GCancellable *nuvashalauncher_content_browser_model_reset_cancellable (
-  NuvashaLauncherContentBrowserModel *model);
 
 G_END_DECLS
 
