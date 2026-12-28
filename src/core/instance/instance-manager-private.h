@@ -60,10 +60,6 @@ gboolean instance_directory_is_used (NuvashaLauncherInstanceManager *self,
                                      const char *directory);
 gboolean remove_instance_and_save (NuvashaLauncherInstanceManager *self,
                                    NuvashaLauncherInstance *instance, GError **error);
-NuvashaLauncherTaskScope *copy_tree_async (GFile *source, GFile *destination,
-                               GAsyncReadyCallback callback,
-                               gpointer user_data);
-gboolean copy_tree_finish (GAsyncResult *result, GError **error);
 void check_instance_directories_async (NuvashaLauncherInstanceManager *self);
 gboolean instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
                                       GError **error);

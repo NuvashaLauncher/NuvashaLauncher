@@ -987,16 +987,3 @@ check_instance_directories_async (NuvashaLauncherInstanceManager *self)
   g_task_set_task_data (task, work, dir_check_work_free);
   g_task_run_in_thread (task, dir_check_worker_thread);
 }
-
-NuvashaLauncherTaskScope *
-copy_tree_async (GFile *source, GFile *destination,
-                 GAsyncReadyCallback callback, gpointer user_data)
-{
-  return nuvashalauncher_fs_copy_tree_async (source, destination, callback, user_data);
-}
-
-gboolean
-copy_tree_finish (GAsyncResult *result, GError **error)
-{
-  return nuvashalauncher_fs_copy_tree_finish (result, error);
-}

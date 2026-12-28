@@ -115,18 +115,11 @@ nuvashalauncher_cache_get_java_file (void)
   return cache_directory ("java-cache.json");
 }
 
-static NuvashaLauncherTaskScope *
-cache_clear_async (const char *path, GAsyncReadyCallback callback,
-                   gpointer user_data)
-{
-  return nuvashalauncher_fs_remove_tree_async (path, callback, user_data);
-}
-
 NuvashaLauncherTaskScope *
 nuvashalauncher_cache_clear_all_async (GAsyncReadyCallback callback, gpointer user_data)
 {
   g_autofree char *path = nuvashalauncher_cache_get_root_directory ();
-  return cache_clear_async (path, callback, user_data);
+  return nuvashalauncher_fs_remove_tree_async (path, callback, user_data);
 }
 
 typedef struct

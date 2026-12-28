@@ -240,45 +240,75 @@ test_remove_instance_command (void)
   g_print ("ok - the instance CLI command removes metadata and files\n");
 }
 
+static char *
+read_cli_file (const char *root, const char *relative)
+{
+  g_autofree char *path = g_build_filename (root, relative, NULL);
+  g_autoptr (GError) error = NULL;
+  char *text = NULL;
+  if (!g_file_get_contents (path, &text, NULL, &error))
+    g_error ("%s", error->message);
+  return text;
+}
+
 static void
 check_cli_documentation (const char *help)
 {
-  /* Every --flag documented in --help must appear in data/completions/nuvashalauncher.bash
-   * and in the man page data/man/nuvashalauncher.1. */
-  g_autofree char *bash_path =
-    g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "completions", "nuvashalauncher.bash", NULL);
-  g_autofree char *bash_text = NULL;
-  g_autoptr (GError) bash_err = NULL;
-  g_assert_true (g_file_get_contents (bash_path, &bash_text, NULL, &bash_err));
-  g_assert_no_error (bash_err);
+  g_autofree char *source = read_cli_file (NUVASHALAUNCHER_SRC_DIR, "cli/cli.c");
+  g_autofree char *bash = read_cli_file (NUVASHALAUNCHER_SOURCE_DATA_DIR,
+                                         "completions/nuvashalauncher.bash");
+  g_autofree char *roff = read_cli_file (NUVASHALAUNCHER_SOURCE_DATA_DIR, "man/nuvashalauncher.1");
+  /* A comment mentioning --version must not count as documentation. */
+  g_auto (GStrv) lines = g_strsplit (roff, "\n", -1);
+  for (guint i = 0; lines[i]; i++)
+    if (g_str_has_prefix (lines[i], ".\\\""))
+      lines[i][0] = '\0';
+  g_autofree char *body = g_strjoinv ("\n", lines);
+  g_auto (GStrv) parts = g_strsplit (body, "\\-", -1);
+  g_autofree char *man = g_strjoinv ("-", parts);
 
-  g_autofree char *man_path =
-    g_build_filename (NUVASHALAUNCHER_SOURCE_DATA_DIR, "man", "nuvashalauncher.1", NULL);
-  g_autofree char *man_text = NULL;
-  g_autoptr (GError) man_err = NULL;
-  g_assert_true (g_file_get_contents (man_path, &man_text, NULL, &man_err));
-  g_assert_no_error (man_err);
-
-  const char *p = help;
-  while ((p = strstr (p, "--")) != NULL)
+  /* Check public declarations even if a flag disappears from --help. */
+  const char *table = strstr (source, "cli_option_templates[]");
+  g_assert_nonnull (table);
+  const char *end = strstr (table, "};");
+  g_assert_nonnull (end);
+  g_autoptr (GRegex) entry = g_regex_new ("\\{\\s*\"([a-z0-9-]+)\"\\s*,[^,]+,\\s*([^,]+),",
+                                         0, 0, NULL);
+  g_autoptr (GMatchInfo) match = NULL;
+  g_autoptr (GHashTable) flags = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  g_regex_match_full (entry, table, end - table, 0, 0, &match, NULL);
+  while (g_match_info_matches (match))
     {
-      const char *start = p;
-      p += 2;
-      if (!g_ascii_isalpha (*p))
-        continue;
-      while (g_ascii_isalnum (*p) || *p == '-')
-        p++;
-      g_autofree char *flag = g_strndup (start, (gsize) (p - start));
-      if (g_strcmp0 (flag, "--list-") == 0)
-        continue;
-      if (strstr (bash_text, flag) == NULL)
-        g_error ("CLI flag \"%s\" is missing from data/completions/nuvashalauncher.bash", flag);
+      g_autofree char *attributes = g_match_info_fetch (match, 2);
+      if (!strstr (attributes, "G_OPTION_FLAG_HIDDEN"))
+        g_hash_table_add (flags, g_match_info_fetch (match, 1));
+      g_match_info_next (match, NULL);
+    }
+  g_assert_cmpuint (g_hash_table_size (flags), >=, 20);
 
-      /* In roff source every hyphen is written as \- */
-      g_auto (GStrv) parts = g_strsplit (flag, "-", -1);
-      g_autofree char *roff_flag = g_strjoinv ("\\-", parts);
-      if (strstr (man_text, roff_flag) == NULL)
-        g_error ("CLI flag \"%s\" is missing from data/man/nuvashalauncher.1", flag);
+  /* Include flags referenced in descriptions, excluding the --list- prefix. */
+  g_clear_pointer (&match, g_match_info_free);
+  g_autoptr (GRegex) option = g_regex_new ("--([a-zA-Z][a-zA-Z0-9-]*)", 0, 0, NULL);
+  g_regex_match (option, help, 0, &match);
+  while (g_match_info_matches (match))
+    {
+      g_autofree char *name = g_match_info_fetch (match, 1);
+      if (!g_str_equal (name, "list-"))
+        g_hash_table_add (flags, g_steal_pointer (&name));
+      g_match_info_next (match, NULL);
+    }
+
+  GHashTableIter iter;
+  gpointer key;
+  g_hash_table_iter_init (&iter, flags);
+  while (g_hash_table_iter_next (&iter, &key, NULL))
+    {
+      const char *name = key;
+      g_autofree char *pattern = g_strdup_printf ("(?<![\\w-])--%s(?![\\w-])", name);
+      if (!g_regex_match_simple (pattern, bash, 0, 0))
+        g_error ("Missing --%s in Bash completion", name);
+      if (!g_regex_match_simple (pattern, man, 0, 0))
+        g_error ("Missing --%s in the manual", name);
     }
 }
 

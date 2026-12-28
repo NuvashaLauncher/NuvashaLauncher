@@ -242,12 +242,6 @@ nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *instance,
   return TRUE;
 }
 
-static char *
-portal_shortcuts_registry_path (void)
-{
-  return nuvashalauncher_data_get_portal_shortcuts_file ();
-}
-
 static int
 cmp_shortcut_key (gconstpointer a, gconstpointer b)
 {
@@ -360,7 +354,7 @@ portal_shortcuts_record (const char *instance_id, const char *desktop_file_id)
       desktop_file_id == NULL || *desktop_file_id == '\0')
     return;
 
-  g_autofree char *path = portal_shortcuts_registry_path ();
+  g_autofree char *path = nuvashalauncher_data_get_portal_shortcuts_file ();
   g_autoptr (GHashTable) map = portal_shortcuts_load_map (path);
 
   GPtrArray *ids = g_hash_table_lookup (map, instance_id);
@@ -385,7 +379,7 @@ portal_shortcuts_record (const char *instance_id, const char *desktop_file_id)
 static guint
 portal_shortcuts_remove_for_instance (const char *instance_id)
 {
-  g_autofree char *path = portal_shortcuts_registry_path ();
+  g_autofree char *path = nuvashalauncher_data_get_portal_shortcuts_file ();
   if (!g_file_test (path, G_FILE_TEST_EXISTS))
     return 0;
 

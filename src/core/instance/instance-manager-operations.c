@@ -62,7 +62,7 @@ duplicate_copy_ready (GObject *source G_GNUC_UNUSED,
   g_autofree char *copy_dir = instance_directory (data->copy);
   g_autofree char *copy_name = instance_name (data->copy);
 
-  if (!copy_tree_finish (result, &error))
+  if (!nuvashalauncher_fs_copy_tree_finish (result, &error))
     {
       duplicate_data_return_error (data, g_steal_pointer (&error));
       return;
@@ -689,7 +689,7 @@ move_copy_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   MoveData *data = user_data;
   g_autoptr (GError) error = NULL;
 
-  if (!copy_tree_finish (result, &error))
+  if (!nuvashalauncher_fs_copy_tree_finish (result, &error))
     {
       move_undo (data, FALSE, g_steal_pointer (&error));
       return;
@@ -842,8 +842,8 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
   {
     g_autoptr (GFile) source = g_file_new_for_path (data->old_directory);
 
-    data->copy_scope = copy_tree_async (source, data->destination,
-                                        move_copy_ready, data);
+    data->copy_scope = nuvashalauncher_fs_copy_tree_async (
+      source, data->destination, move_copy_ready, data);
     nuvashalauncher_task_scope_follow_cancellable (
       data->copy_scope, nuvashalauncher_task_scope_get_cancellable (task_scope));
   }
