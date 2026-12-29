@@ -8,6 +8,9 @@ on:
         required: false
         type: string
         default: ""
+      test-only:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       ref:
@@ -44,7 +47,7 @@ jobs:
       - name: Install Flatpak tooling
         run: |
           dnf install -y --setopt=install_weak_deps=False \
-            ca-certificates elfutils flatpak flatpak-builder git meson
+            ca-certificates elfutils flatpak flatpak-builder git meson ostree
           flatpak remote-add --user --if-not-exists flathub \
             https://flathub.org/repo/flathub.flatpakrepo
 
@@ -56,32 +59,46 @@ jobs:
           restore-keys: |
             flatpak-builder-${{ matrix.arch }}-
 
-      - name: Build Flatpak bundle
+      - name: Build standalone and repository Flatpaks
         run: |
           flatpak-builder --user --arch=${{ matrix.arch }} --default-branch=stable \
             --force-clean --disable-rofiles-fuse \
             --install-deps-from=flathub --repo=flatpak-repo \
             flatpak-build packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml
-          flatpak build-bundle --arch=${{ matrix.arch }} flatpak-repo \
-            "nuvashalauncher-${{ matrix.arch }}.flatpak" \
-            io.github.nuvashalauncher.nuvashalauncher stable
+          bash build-aux/package-flatpak.sh
 
-      - name: Install Flatpak bundle
+      - name: Test standalone installation without a locale extension
         run: |
-          flatpak install --user --noninteractive "nuvashalauncher-${{ matrix.arch }}.flatpak"
+          flatpak install --user --noninteractive dist/nuvashalauncher-${{ matrix.arch }}.flatpak
+          bash build-aux/test-flatpak-runtime.sh es
+          flatpak uninstall --user --noninteractive io.github.nuvashalauncher.nuvashalauncher
 
-      - name: Run Flatpak smoke test
-        run: bash build-aux/test-flatpak-runtime.sh
-
-      - name: Stage Flatpak bundle
+      - name: Test repository installation with Spanish selected
         run: |
-          mkdir -p dist
-          mv "nuvashalauncher-${{ matrix.arch }}.flatpak" \
-            "dist/nuvashalauncher-${{ matrix.arch }}.flatpak"
+          ostree init --mode=archive-z2 --repo=test-repo
+          for bundle in repo-bundles/*.flatpak; do
+            flatpak build-import-bundle test-repo "$bundle"
+          done
+          flatpak build-update-repo test-repo
+          flatpak remote-add --user --no-gpg-verify test-repo "file://$PWD/test-repo"
+          flatpak config --user --set languages es
+          app=io.github.nuvashalauncher.nuvashalauncher
+          flatpak install --user --noninteractive test-repo "$app//stable"
+          flatpak info --user "$app.Locale"
+          bash build-aux/test-flatpak-runtime.sh es
 
       - name: Upload Flatpak artifact
+        if: ${{ !inputs.test-only }}
         uses: actions/upload-artifact@v7
         with:
           name: flatpak-${{ matrix.arch }}
           path: dist/*.flatpak
+          if-no-files-found: error
+
+      - name: Upload repository refs
+        if: ${{ !inputs.test-only }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ostree-${{ matrix.arch }}
+          path: repo-bundles/*.flatpak
           if-no-files-found: error

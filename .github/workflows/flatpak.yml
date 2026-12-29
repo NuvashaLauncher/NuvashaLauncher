@@ -9,49 +9,6 @@ permissions:
 
 jobs:
   build:
-    name: ${{ matrix.arch }}
-    runs-on: ${{ matrix.runner }}
-    container:
-      image: fedora:45
-      options: --privileged
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x86_64
-            runner: ubuntu-26.04
-          - arch: aarch64
-            runner: ubuntu-26.04-arm
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v7
-
-      - name: Install Flatpak tooling
-        run: |
-          dnf install -y --setopt=install_weak_deps=False \
-            ca-certificates elfutils flatpak flatpak-builder git meson
-          flatpak remote-add --user --if-not-exists flathub \
-            https://flathub.org/repo/flathub.flatpakrepo
-
-      - name: Cache flatpak-builder state
-        uses: actions/cache@v6
-        with:
-          path: .flatpak-builder
-          key: flatpak-builder-${{ runner.arch }}-${{ hashFiles('packaging/flatpak/**') }}
-          restore-keys: |
-            flatpak-builder-${{ runner.arch }}-
-
-      - name: Build Flatpak bundle
-        run: |
-          flatpak-builder --user --default-branch=stable --force-clean --disable-rofiles-fuse \
-            --install-deps-from=flathub --repo=flatpak-repo \
-            flatpak-build packaging/flatpak/io.github.nuvashalauncher.nuvashalauncher.yml
-          flatpak build-bundle flatpak-repo nuvashalauncher.flatpak \
-            io.github.nuvashalauncher.nuvashalauncher stable
-
-      - name: Install Flatpak bundle
-        run: |
-          flatpak install --user --noninteractive nuvashalauncher.flatpak
-
-      - name: Run Flatpak smoke test
-        run: bash build-aux/test-flatpak-runtime.sh
+    uses: ./.github/workflows/release-flatpak.yml
+    with:
+      test-only: true

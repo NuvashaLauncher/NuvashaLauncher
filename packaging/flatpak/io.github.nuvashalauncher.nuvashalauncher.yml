@@ -3,7 +3,6 @@ runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
 command: nuvashalauncher
-separate-locales: false
 finish-args:
   - --share=ipc
   - --share=network
@@ -47,6 +46,15 @@ modules:
     config-opts:
       - -Dflatpak=true
       - -Dtests=false
+    # Flatpak Builder splits gettext catalogs but leaves Mallard pages in the app.
+    post-install:
+      - |
+        for dir in /app/share/help/*; do
+          lang=${dir##*/}
+          [ "$lang" != C ] || continue
+          mv "$dir" "/app/share/locale/$lang/help"
+          ln -s "../locale/$lang/help" "$dir"
+        done
     sources:
       - type: dir
         path: ../..

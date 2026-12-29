@@ -266,7 +266,7 @@ jobs:
       - name: Download package artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: '{deb-*,arch-repo,flatpak-*,rpm-ready}'
+          pattern: '{deb-*,arch-repo,ostree-*,rpm-ready}'
           path: dist
           merge-multiple: true
 
@@ -306,6 +306,7 @@ jobs:
           done
           for arch in x86_64 aarch64; do
             ostree --repo=website/build/flatpak/repo rev-parse "app/$FLATPAK_APP_ID/$arch/$FLATPAK_BRANCH"
+            ostree --repo=website/build/flatpak/repo rev-parse "runtime/$FLATPAK_APP_ID.Locale/$arch/$FLATPAK_BRANCH"
             flatpak build-commit-from \
               --gpg-sign="$KEY_ID" \
               --no-update-summary \

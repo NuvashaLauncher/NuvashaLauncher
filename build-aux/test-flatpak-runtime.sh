@@ -2,7 +2,7 @@
 # Copyright (C) 2026 aKpobzwviq
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# Runtime smoke test for the installed Flatpak bundle.
+# Runtime smoke test for the installed Flatpak.
 
 set -euo pipefail
 
@@ -27,12 +27,15 @@ fi
 
 flatpak run --command=sh io.github.nuvashalauncher.nuvashalauncher -c '
   set -eu
-  test -f /app/share/locale/es/LC_MESSAGES/nuvashalauncher.mo
+  if [ "$1" = es ]; then
+    test -s /app/share/locale/es/LC_MESSAGES/nuvashalauncher.mo
+    grep -q "xml:lang=\"es\"" /app/share/help/es/io.github.nuvashalauncher.nuvashalauncher/index.page
+  fi
   test -w "$XDG_DATA_HOME"
   probe="$XDG_DATA_HOME/.runtime-smoke"
   printf flatpak-runtime > "$probe"
   test "$(cat "$probe")" = flatpak-runtime
   rm -f "$probe"
-  ! test -e "$HOME/.local/share/nuvashalauncher/accounts.json"'
+  ! test -e "$HOME/.local/share/nuvashalauncher/accounts.json"' sh "${1:-}"
 
 echo "PASS Flatpak runtime smoke test"
