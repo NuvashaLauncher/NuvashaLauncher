@@ -122,27 +122,6 @@
   padding: 8px 12px;
 }
 
-.nuvashalauncher-server-dot-online {
-  background-color: var(--success-bg-color);
-  border-radius: 9999px;
-  min-width: 8px;
-  min-height: 8px;
-}
-
-.nuvashalauncher-server-dot-offline {
-  background-color: var(--error-bg-color);
-  border-radius: 9999px;
-  min-width: 8px;
-  min-height: 8px;
-}
-
-.nuvashalauncher-server-dot-checking {
-  background-color: alpha(currentColor, 0.25);
-  border-radius: 9999px;
-  min-width: 8px;
-  min-height: 8px;
-}
-
 .nuvashalauncher-reorder-target:drop(active),
 .nuvashalauncher-reorder-list:drop(active),
 .nuvashalauncher-reorder-list > row:drop(active) {

@@ -4,9 +4,91 @@
 
 /* NuvashaLauncherSettings: desktop preferences backed by GSettings. */
 
+#include "config.h"
 #include "settings.h"
+#include "util/fs.h"
 
+#include <libsecret/secret.h>
 #include <unistd.h>
+
+static const SecretSchema curseforge_api_key_schema = {
+  .name = NUVASHALAUNCHER_APP_ID ".CurseForgeApiKey",
+  .flags = SECRET_SCHEMA_NONE,
+  .attributes = {
+    { "kind", SECRET_SCHEMA_ATTRIBUTE_STRING },
+    { NULL, 0 }
+  }
+};
+
+static char *
+curseforge_key_fallback_path (void)
+{
+  return g_build_filename (g_get_user_data_dir (), "nuvashalauncher", ".curseforge-api-key", NULL);
+}
+
+static gboolean
+use_secret_service_for_api_key (void)
+{
+#ifdef NUVASHALAUNCHER_TEST_BUILD
+  return FALSE;
+#else
+  return g_getenv ("DBUS_SESSION_BUS_ADDRESS") != NULL;
+#endif
+}
+
+static char *
+load_curseforge_api_key_secret (void)
+{
+  if (use_secret_service_for_api_key ())
+    {
+      g_autoptr (GError) err = NULL;
+      char *secret = secret_password_lookup_sync (&curseforge_api_key_schema, NULL, &err,
+                                                  "kind", "curseforge-api-key", NULL);
+      if (secret != NULL)
+        {
+          char *copy = g_strdup (secret);
+          secret_password_free (secret);
+          return copy;
+        }
+    }
+
+  g_autofree char *path = curseforge_key_fallback_path ();
+  g_autofree char *contents = NULL;
+  if (nuvashalauncher_fs_get_contents_within (path, 4096, &contents, NULL, NULL))
+    return g_steal_pointer (&contents);
+  return NULL;
+}
+
+static gboolean
+save_curseforge_api_key_secret (const char *value, GError **error)
+{
+  g_autofree char *path = curseforge_key_fallback_path ();
+  if (value == NULL || *value == '\0')
+    {
+      if (use_secret_service_for_api_key ())
+        secret_password_clear_sync (&curseforge_api_key_schema, NULL, NULL,
+                                    "kind", "curseforge-api-key", NULL);
+      nuvashalauncher_fs_unlink (path, NULL);
+      return TRUE;
+    }
+
+  if (use_secret_service_for_api_key ())
+    {
+      g_autoptr (GError) err = NULL;
+      if (secret_password_store_sync (&curseforge_api_key_schema, SECRET_COLLECTION_DEFAULT,
+                                      "Nuvasha Launcher CurseForge API Key", value, NULL, &err,
+                                      "kind", "curseforge-api-key", NULL))
+        {
+          nuvashalauncher_fs_unlink (path, NULL);
+          return TRUE;
+        }
+    }
+
+  g_autofree char *dir = g_path_get_dirname (path);
+  if (!nuvashalauncher_fs_make_directory (dir, 0700, error))
+    return FALSE;
+  return nuvashalauncher_fs_replace_contents (path, value, -1, 0600, error);
+}
 
 /* The keys stored by the desktop settings schema. */
 #define SHOW_UNSTABLE_VERSIONS_KEY "show-unstable-versions"
@@ -213,14 +295,28 @@ load (NuvashaLauncherSettings *self)
       g_free (self->log_paste_service);
       self->log_paste_service = g_strdup (log_paste_service_is_valid (svc) ? svc : "mclogs");
     }
-  if (has_schema_key (self, CURSEFORGE_API_KEY))
-    {
-      g_autofree char *raw = g_settings_get_string (self->desktop_settings, CURSEFORGE_API_KEY);
-      g_clear_pointer (&self->curseforge_api_key, g_free);
-      g_strstrip (raw);
-      if (*raw != '\0' && api_key_is_valid (raw))
-        self->curseforge_api_key = g_steal_pointer (&raw);
-    }
+  {
+    g_clear_pointer (&self->curseforge_api_key, g_free);
+    g_autofree char *secret = load_curseforge_api_key_secret ();
+    if (secret != NULL)
+      {
+        g_strstrip (secret);
+        if (*secret != '\0' && api_key_is_valid (secret))
+          self->curseforge_api_key = g_steal_pointer (&secret);
+      }
+    if (has_schema_key (self, CURSEFORGE_API_KEY))
+      {
+        g_autofree char *legacy = g_settings_get_string (self->desktop_settings, CURSEFORGE_API_KEY);
+        g_strstrip (legacy);
+        if (*legacy != '\0')
+          {
+            if (self->curseforge_api_key == NULL && api_key_is_valid (legacy) &&
+                save_curseforge_api_key_secret (legacy, NULL))
+              self->curseforge_api_key = g_steal_pointer (&legacy);
+            g_settings_set_string (self->desktop_settings, CURSEFORGE_API_KEY, "");
+          }
+      }
+  }
 }
 
 static gboolean
@@ -904,8 +1000,10 @@ nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
       return FALSE;
     }
 
-  if (!save_value (self, CURSEFORGE_API_KEY, g_variant_new_string (trimmed), error))
+  if (!save_curseforge_api_key_secret (trimmed, error))
     return FALSE;
+  if (has_schema_key (self, CURSEFORGE_API_KEY))
+    g_settings_set_string (self->desktop_settings, CURSEFORGE_API_KEY, "");
 
   g_free (self->curseforge_api_key);
   self->curseforge_api_key = g_steal_pointer (&trimmed);

@@ -211,6 +211,15 @@ test_settings_all_properties (void)
   g_assert_true (nuvashalauncher_settings_set_curseforge_api_key (settings, "  $2a$10$testkey  ", &error));
   g_assert_no_error (error);
   g_assert_cmpstr (nuvashalauncher_settings_get_curseforge_api_key (settings), ==, "$2a$10$testkey");
+  {
+    /* Verify the key is not stored in plain GSettings. */
+    g_autoptr (GSettings) raw = nuvashalauncher_settings_open_gsettings ();
+    if (raw != NULL)
+      {
+        g_autofree char *plain = g_settings_get_string (raw, "curseforge-api-key");
+        g_assert_cmpstr (plain, ==, "");
+      }
+  }
   g_assert_false (nuvashalauncher_settings_set_curseforge_api_key (settings, "bad\nkey", &error));
   g_assert_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID);
   g_clear_error (&error);

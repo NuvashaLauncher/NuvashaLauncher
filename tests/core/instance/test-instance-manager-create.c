@@ -447,6 +447,43 @@ test_corrupt_file (void)
   g_print ("ok - corrupt per-instance metadata is quarantined\n");
 }
 
+static void
+test_corrupt_recovers_from_backup (void)
+{
+  g_autofree char *data_dir = make_tmp_dir ();
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherInstanceManager) manager =
+    nuvashalauncher_instance_manager_new (data_dir);
+  g_autoptr (NuvashaLauncherInstance) inst =
+    nuvashalauncher_instance_manager_create (manager, "BackupTest", NULL, "1.21.4",
+                                             NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (inst);
+  /* Second save produces instance.json.bak from the first valid file. */
+  g_assert_true (nuvashalauncher_instance_manager_save (manager, &error));
+  g_assert_no_error (error);
+
+  g_autofree char *inst_dir = NULL;
+  g_object_get (inst, "directory", &inst_dir, NULL);
+  g_autofree char *meta_path = g_build_filename (inst_dir, "instance.json", NULL);
+  g_autofree char *bak_path = g_strconcat (meta_path, ".bak", NULL);
+  g_autofree char *corrupt_path = g_strconcat (meta_path, ".corrupt", NULL);
+  g_assert_true (g_file_test (bak_path, G_FILE_TEST_IS_REGULAR));
+
+  /* Corrupt instance.json and reload: must quarantine .corrupt and recover from .bak. */
+  write_file (meta_path, "{corrupt json");
+  g_autoptr (NuvashaLauncherInstanceManager) reloaded =
+    nuvashalauncher_instance_manager_new (data_dir);
+  g_assert_true (nuvashalauncher_instance_manager_load (reloaded, &error));
+  g_assert_no_error (error);
+  g_assert_cmpuint (manager_count (reloaded), ==, 1);
+  g_assert_true (g_file_test (corrupt_path, G_FILE_TEST_IS_REGULAR));
+  g_assert_true (g_file_test (meta_path, G_FILE_TEST_IS_REGULAR));
+
+  remove_recursive (data_dir);
+  g_print ("ok - corrupt instance.json recovers from .bak while keeping .corrupt\n");
+}
+
 
 static void
 assert_invalid_metadata_quarantined (const char *name, const char *text)
@@ -722,6 +759,7 @@ main (int argc, char **argv)
   test_load_missing_file ();
   test_load_removes_missing_directory ();
   test_corrupt_file ();
+  test_corrupt_recovers_from_backup ();
   test_invalid_external_registry ();
   test_missing_field_file ();
   test_version_mismatch ();

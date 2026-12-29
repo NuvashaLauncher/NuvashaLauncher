@@ -16,6 +16,7 @@
 
 #define EXTERNAL_REGISTRY_SCHEMA_VERSION 1
 #define CORRUPT_SUFFIX ".corrupt"
+#define BACKUP_SUFFIX ".bak"
 #define SAVE_DEBOUNCE_MS 200
 
 typedef struct {
@@ -141,6 +142,22 @@ build_save_batch (NuvashaLauncherInstanceManager *self, GError **error)
   return batch;
 }
 
+static void
+backup_previous_valid_file (const char *path, int mode)
+{
+  g_autofree char *contents = NULL;
+  gsize length = 0;
+
+  if (!g_file_test (path, G_FILE_TEST_IS_REGULAR))
+    return;
+  if (!nuvashalauncher_fs_get_contents_within (path,
+                                               NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
+                                               &contents, &length, NULL))
+    return;
+  g_autofree char *backup_path = g_strconcat (path, BACKUP_SUFFIX, NULL);
+  nuvashalauncher_fs_replace_contents (backup_path, contents, (gssize) length, mode, NULL);
+}
+
 static gboolean
 write_save_batch_disk (NuvashaLauncherInstanceManager *self,
                        const SaveBatch                *batch,
@@ -181,6 +198,7 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
           return FALSE;
         }
       g_autofree char *path = g_build_filename (item->directory, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
+      backup_previous_valid_file (path, 0644);
       if (!nuvashalauncher_fs_replace_contents (path, item->json, -1, 0644, &local_error))
         {
           g_mutex_unlock (&self->save_io_mutex);
@@ -194,6 +212,7 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
     {
       if (batch->external_json != NULL)
         {
+          backup_previous_valid_file (batch->external_path, 0600);
           if (!nuvashalauncher_fs_replace_contents (batch->external_path, batch->external_json,
                                                     -1, 0600, &local_error))
             {
@@ -447,7 +466,8 @@ quarantine_corrupt_file (const char *path)
 }
 
 static JsonNode *
-load_versioned_metadata (const char *path, gint64 schema_version, gboolean *out_unsupported)
+parse_versioned_metadata_file (const char *path, gint64 schema_version,
+                               gboolean *out_unsupported, gboolean *out_corrupt)
 {
   g_autofree char *contents = NULL;
   gsize length = 0;
@@ -455,6 +475,8 @@ load_versioned_metadata (const char *path, gint64 schema_version, gboolean *out_
 
   if (out_unsupported != NULL)
     *out_unsupported = FALSE;
+  if (out_corrupt != NULL)
+    *out_corrupt = FALSE;
 
   if (!nuvashalauncher_fs_get_contents_within (path,
                                                NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
@@ -470,7 +492,8 @@ load_versioned_metadata (const char *path, gint64 schema_version, gboolean *out_
         g_message ("corrupt %s: %s", path, error->message);
       else
         g_message ("invalid %s: root is not an object", path);
-      quarantine_corrupt_file (path);
+      if (out_corrupt != NULL)
+        *out_corrupt = TRUE;
       return NULL;
     }
 
@@ -479,7 +502,8 @@ load_versioned_metadata (const char *path, gint64 schema_version, gboolean *out_
       json_node_get_value_type (version) != G_TYPE_INT64)
     {
       g_message ("invalid %s: missing or non-integer schema_version", path);
-      quarantine_corrupt_file (path);
+      if (out_corrupt != NULL)
+        *out_corrupt = TRUE;
       return NULL;
     }
 
@@ -496,12 +520,48 @@ load_versioned_metadata (const char *path, gint64 schema_version, gboolean *out_
   return g_steal_pointer (&root);
 }
 
+static JsonNode *
+recover_from_backup (const char *path, gint64 schema_version, int mode)
+{
+  g_autofree char *backup_path = g_strconcat (path, BACKUP_SUFFIX, NULL);
+  gboolean unsupported = FALSE;
+  gboolean corrupt = FALSE;
+  g_autoptr (JsonNode) root =
+    parse_versioned_metadata_file (backup_path, schema_version, &unsupported, &corrupt);
+  if (root == NULL)
+    return NULL;
+
+  g_autofree char *contents = NULL;
+  gsize length = 0;
+  if (nuvashalauncher_fs_get_contents_within (backup_path,
+                                              NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
+                                              &contents, &length, NULL))
+    {
+      nuvashalauncher_fs_replace_contents (path, contents, (gssize) length, mode, NULL);
+      g_message ("recovered %s from previous valid backup %s", path, backup_path);
+    }
+  return g_steal_pointer (&root);
+}
+
+static JsonNode *
+load_versioned_metadata (const char *path, gint64 schema_version, int mode,
+                         gboolean *out_unsupported)
+{
+  gboolean corrupt = FALSE;
+  JsonNode *root = parse_versioned_metadata_file (path, schema_version, out_unsupported, &corrupt);
+  if (root != NULL || !corrupt)
+    return root;
+
+  quarantine_corrupt_file (path);
+  return recover_from_backup (path, schema_version, mode);
+}
+
 static NuvashaLauncherInstance *
 load_single_instance_json (const char *dir, gboolean *out_unsupported)
 {
   g_autofree char *path = g_build_filename (dir, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
   g_autoptr (JsonNode) root =
-    load_versioned_metadata (path, INSTANCE_SCHEMA_VERSION, out_unsupported);
+    load_versioned_metadata (path, INSTANCE_SCHEMA_VERSION, 0644, out_unsupported);
   g_autoptr (GError) local_error = NULL;
   if (root == NULL)
     return NULL;
@@ -512,7 +572,10 @@ load_single_instance_json (const char *dir, gboolean *out_unsupported)
     {
       g_message ("invalid %s: %s", path, local_error != NULL ? local_error->message : "unknown");
       quarantine_corrupt_file (path);
-      return NULL;
+      g_autoptr (JsonNode) backup_root = recover_from_backup (path, INSTANCE_SCHEMA_VERSION, 0644);
+      if (backup_root != NULL)
+        inst = nuvashalauncher_instance_new_from_json_in_dir (backup_root, dir, NULL);
+      return inst;
     }
 
   return inst;
@@ -525,7 +588,7 @@ collect_external_directories (const char *external_path,
                               gboolean   *out_unsupported)
 {
   g_autoptr (JsonNode) root =
-    load_versioned_metadata (external_path, EXTERNAL_REGISTRY_SCHEMA_VERSION, out_unsupported);
+    load_versioned_metadata (external_path, EXTERNAL_REGISTRY_SCHEMA_VERSION, 0600, out_unsupported);
   if (root == NULL)
     return;
 
