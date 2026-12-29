@@ -6,6 +6,7 @@
  * It exposes loading and retry states and returns no selection until a
  * version has been chosen. */
 
+#include "config.h"
 #include "version-row.h"
 #include "ui-feedback.h"
 #include "util/i18n.h"
@@ -327,6 +328,7 @@ nuvashalauncher_version_row_dispose (GObject *object)
   g_clear_object (&self->cancellable);
   g_clear_object (&self->settings);
   self->retry = NULL;
+  gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_VERSION_ROW);
 
   G_OBJECT_CLASS (nuvashalauncher_version_row_parent_class)->dispose (object);
 }
@@ -346,9 +348,13 @@ static void
 nuvashalauncher_version_row_class_init (NuvashaLauncherVersionRowClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
 
   object_class->dispose = nuvashalauncher_version_row_dispose;
   object_class->finalize = nuvashalauncher_version_row_finalize;
+  gtk_widget_class_set_template_from_resource (
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/version-row.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherVersionRow, retry);
 }
 
 static void
@@ -356,25 +362,16 @@ nuvashalauncher_version_row_init (NuvashaLauncherVersionRow *self)
 {
   g_autoptr (GPtrArray) ids = g_ptr_array_new_with_free_func (g_free);
 
-  /* A Minecraft version is a name from Mojang, not markup. */
-  adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (self), FALSE);
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self),
-                                  _("Minecraft version"));
+  gtk_widget_init_template (GTK_WIDGET (self));
   g_autoptr (GtkExpression) expression =
     gtk_property_expression_new (GTK_TYPE_STRING_OBJECT, NULL, "string");
   adw_combo_row_set_expression (ADW_COMBO_ROW (self), expression);
-  adw_combo_row_set_enable_search (ADW_COMBO_ROW (self), TRUE);
 
   /* Nothing to choose until a load fills the list. */
   self->ready = FALSE;
   set_entries (self, g_steal_pointer (&ids), GTK_INVALID_LIST_POSITION);
-  gtk_widget_set_sensitive (GTK_WIDGET (self), FALSE);
 
-  self->retry = GTK_BUTTON (gtk_button_new_with_label (_("Retry")));
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->retry), _("Retry"));
-  gtk_widget_set_valign (GTK_WIDGET (self->retry), GTK_ALIGN_CENTER);
-  gtk_widget_set_visible (GTK_WIDGET (self->retry), FALSE);
   g_signal_connect_object (self->retry, "clicked", G_CALLBACK (on_retry_clicked),
                            self, 0);
-  adw_action_row_add_suffix (ADW_ACTION_ROW (self), GTK_WIDGET (self->retry));
 }

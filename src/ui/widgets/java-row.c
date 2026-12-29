@@ -8,6 +8,7 @@
 /* realpath() is provided by glibc; nuvashalauncher targets Linux. */
 #define _GNU_SOURCE
 
+#include "config.h"
 #include "java-row-private.h"
 #include "java/java.h"
 #include "ui-feedback.h"
@@ -456,6 +457,7 @@ nuvashalauncher_java_row_dispose (GObject *object)
   g_clear_object (&self->cancellable);
   self->retry = NULL;
   self->add_button = NULL;
+  gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_JAVA_ROW);
 
   G_OBJECT_CLASS (nuvashalauncher_java_row_parent_class)->dispose (object);
 }
@@ -478,26 +480,29 @@ static void
 nuvashalauncher_java_row_class_init (NuvashaLauncherJavaRowClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
 
   object_class->dispose = nuvashalauncher_java_row_dispose;
   object_class->finalize = nuvashalauncher_java_row_finalize;
+  gtk_widget_class_set_template_from_resource (
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/java-row.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherJavaRow, retry);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherJavaRow, add_button);
 }
 
 static void
 nuvashalauncher_java_row_init (NuvashaLauncherJavaRow *self)
 {
-  /* A Java path is a file name and may hold an "&": it is plain text. */
-  adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (self), FALSE);
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self), _("Java runtime"));
+  gtk_widget_init_template (GTK_WIDGET (self));
 
-   self->ready = FALSE;
+  self->ready = FALSE;
   self->javas = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_java_free);
   self->ids = g_ptr_array_new_with_free_func (g_free);
-   self->names = g_ptr_array_new_with_free_func (g_free);
-   self->required_major = 0;
-   self->automatic_selection = FALSE;
-   self->add_index = GTK_INVALID_LIST_POSITION;
-   self->restore = 0;
+  self->names = g_ptr_array_new_with_free_func (g_free);
+  self->required_major = 0;
+  self->automatic_selection = FALSE;
+  self->add_index = GTK_INVALID_LIST_POSITION;
+  self->restore = 0;
 
   {
     g_autoptr (GtkListItemFactory) factory = gtk_signal_list_item_factory_new ();
@@ -507,26 +512,17 @@ nuvashalauncher_java_row_init (NuvashaLauncherJavaRow *self)
     adw_combo_row_set_list_factory (ADW_COMBO_ROW (self), factory);
   }
 
-    self->retry = GTK_BUTTON (gtk_button_new_with_label (_("Retry")));
-   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->retry), _("Retry"));
-  gtk_widget_set_valign (GTK_WIDGET (self->retry), GTK_ALIGN_CENTER);
-  gtk_widget_set_visible (GTK_WIDGET (self->retry), FALSE);
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->retry), _("Retry"));
   g_signal_connect_object (self->retry, "clicked",
                            G_CALLBACK (nuvashalauncher_java_row_on_retry_clicked),
                            self, 0);
-  adw_action_row_add_suffix (ADW_ACTION_ROW (self), GTK_WIDGET (self->retry));
 
   /* First, so the entry that asks for a runtime can put the selection
      back before whoever uses the row sees it. */
   g_signal_connect_object (self, "notify::selected",
                            G_CALLBACK (nuvashalauncher_java_row_on_picked), self, 0);
 
-  self->add_button = GTK_BUTTON (gtk_button_new_with_label (_("Add")));
-  gtk_widget_set_valign (GTK_WIDGET (self->add_button), GTK_ALIGN_CENTER);
-  gtk_widget_set_visible (GTK_WIDGET (self->add_button), FALSE);
   g_signal_connect_object (self->add_button, "clicked",
                            G_CALLBACK (nuvashalauncher_java_row_on_add_clicked),
                            self, 0);
-   adw_action_row_add_suffix (ADW_ACTION_ROW (self),
-                              GTK_WIDGET (self->add_button));
 }

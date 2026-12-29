@@ -358,6 +358,40 @@ omit_update_file (GHashTable *omit, const char *relative)
 }
 
 static gboolean
+ensure_target_dir (GFile *target, GFileType target_type, const char *relative,
+                   GCancellable *cancellable, GError **error)
+{
+  if (target == NULL || target_type == G_FILE_TYPE_DIRECTORY)
+    return TRUE;
+  if (target_type == G_FILE_TYPE_UNKNOWN)
+    return g_file_make_directory (target, cancellable, error);
+
+  g_set_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS,
+               "modpack file conflicts with directory %s", relative);
+  return FALSE;
+}
+
+static gboolean
+merge_tree_file (GFile *child, GFile *target, GFileType target_type,
+                 const char *relative, GCancellable *cancellable, GError **error)
+{
+  if (target_type == G_FILE_TYPE_UNKNOWN)
+    return nuvashalauncher_fs_copy_file (child, target, G_FILE_COPY_NOFOLLOW_SYMLINKS,
+                                         cancellable, error);
+  if (!is_personal_path (relative))
+    return TRUE;
+
+  if (target_type == G_FILE_TYPE_DIRECTORY)
+    {
+      g_autofree char *target_path = g_file_get_path (target);
+      nuvashalauncher_fs_remove_tree (target_path);
+    }
+  return nuvashalauncher_fs_copy_file (child, target,
+                                       G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
+                                       cancellable, error);
+}
+
+static gboolean
 visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
             GHashTable *omit, GFile *destination, guint depth,
             GCancellable *cancellable, GError **error)
@@ -396,40 +430,14 @@ visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
 
       if (type == G_FILE_TYPE_DIRECTORY)
         {
-          if (target && target_type == G_FILE_TYPE_UNKNOWN)
-            {
-              if (!g_file_make_directory (target, cancellable, error))
-                return FALSE;
-            }
-          else if (target && target_type != G_FILE_TYPE_DIRECTORY)
-            {
-              g_set_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS,
-                           "modpack file conflicts with directory %s", relative);
-              return FALSE;
-            }
-          if (!visit_tree (child, relative, inventory, omit, target, depth + 1, cancellable, error))
+          if (!ensure_target_dir (target, target_type, relative, cancellable, error) ||
+              !visit_tree (child, relative, inventory, omit, target, depth + 1, cancellable, error))
             return FALSE;
         }
       else if (inventory != NULL)
         g_ptr_array_add (inventory, g_steal_pointer (&relative));
-      else if (target_type == G_FILE_TYPE_UNKNOWN)
-        {
-          if (!nuvashalauncher_fs_copy_file (child, target, G_FILE_COPY_NOFOLLOW_SYMLINKS,
-                                             cancellable, error))
-            return FALSE;
-        }
-      else if (is_personal_path (relative))
-        {
-          if (target_type == G_FILE_TYPE_DIRECTORY)
-            {
-              g_autofree char *target_path = g_file_get_path (target);
-              nuvashalauncher_fs_remove_tree (target_path);
-            }
-          if (!nuvashalauncher_fs_copy_file (child, target,
-                                             G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
-                                             cancellable, error))
-            return FALSE;
-        }
+      else if (!merge_tree_file (child, target, target_type, relative, cancellable, error))
+        return FALSE;
     }
 
   return FALSE;

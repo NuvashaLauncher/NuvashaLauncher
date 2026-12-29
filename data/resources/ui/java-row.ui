@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="libadwaita" version="1.0"/>
+  <template class="NuvashaLauncherJavaRow" parent="AdwComboRow">
+    <property name="use-markup">false</property>
+    <property name="title" translatable="yes">Java runtime</property>
+    <child type="suffix">
+      <object class="GtkButton" id="retry">
+        <property name="label" translatable="yes">Retry</property>
+        <property name="valign">center</property>
+        <property name="visible">false</property>
+        <property name="tooltip-text" translatable="yes">Retry</property>
+      </object>
+    </child>
+    <child type="suffix">
+      <object class="GtkButton" id="add_button">
+        <property name="label" translatable="yes">Add</property>
+        <property name="valign">center</property>
+        <property name="visible">false</property>
+      </object>
+    </child>
+  </template>
+</interface>

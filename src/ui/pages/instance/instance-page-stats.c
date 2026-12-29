@@ -296,9 +296,10 @@ on_instance_stat_changed (GObject *object G_GNUC_UNUSED,
                           GParamSpec *pspec G_GNUC_UNUSED,
                           gpointer user_data)
 {
-  StatsState *state = user_data;
+  StatsState *state = g_object_get_data (G_OBJECT (user_data),
+                                         "nuvashalauncher-stats-state");
 
-  if (state->alive)
+  if (state != NULL && state->alive)
     refresh_stats (state);
 }
 
@@ -368,6 +369,9 @@ create_stats_page (NuvashaLauncherInstancePage *self)
 
   refresh_stats (state);
 
+  g_object_set_data_full (G_OBJECT (page), "nuvashalauncher-stats-state", state,
+                          (GDestroyNotify) stats_state_free);
+
   {
     static const char *props[] = {
       "notify::play-seconds",
@@ -377,12 +381,9 @@ create_stats_page (NuvashaLauncherInstancePage *self)
     };
 
     for (guint i = 0; i < G_N_ELEMENTS (props); i++)
-      g_signal_connect (self->instance, props[i],
-                        G_CALLBACK (on_instance_stat_changed), state);
+      g_signal_connect_object (self->instance, props[i],
+                               G_CALLBACK (on_instance_stat_changed), page, 0);
   }
-
-  g_object_set_data_full (G_OBJECT (page), "nuvashalauncher-stats-state", state,
-                          (GDestroyNotify) stats_state_free);
   g_signal_connect (page, "map", G_CALLBACK (on_stats_map), state);
   g_signal_connect (page, "unmap", G_CALLBACK (on_stats_unmap), state);
 

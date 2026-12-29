@@ -770,30 +770,52 @@ nuvashalauncher_instance_manager_set_recovery_hooks (
   self->recovery_clear_func = clear_func;
 }
 
+static GPtrArray *
+recover_loaded_instances (NuvashaLauncherInstanceManager *self, GPtrArray *instances)
+{
+  GPtrArray *recovered = g_ptr_array_new ();
+
+  if (self->recovery_func == NULL || instances == NULL)
+    return recovered;
+
+  for (guint i = 0; i < instances->len; i++)
+    {
+      NuvashaLauncherInstance *instance = g_ptr_array_index (instances, i);
+      g_autoptr (GError) error = NULL;
+      gboolean changed = FALSE;
+
+      if (!self->recovery_func (instance, &changed, &error))
+        {
+          g_warning ("Could not recover modpack update: %s", error->message);
+          nuvashalauncher_instance_set_updating_modpack (instance, TRUE);
+        }
+      else if (changed)
+        g_ptr_array_add (recovered, instance);
+    }
+
+  return recovered;
+}
+
+static void
+replace_preserved_external_dirs (NuvashaLauncherInstanceManager *self, GPtrArray *dirs)
+{
+  g_clear_pointer (&self->preserved_external_dirs, g_ptr_array_unref);
+  if (dirs == NULL || dirs->len == 0)
+    return;
+
+  self->preserved_external_dirs = g_ptr_array_new_with_free_func (g_free);
+  for (guint i = 0; i < dirs->len; i++)
+    g_ptr_array_add (self->preserved_external_dirs,
+                     g_strdup (g_ptr_array_index (dirs, i)));
+}
+
 static void
 apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult *res)
 {
   if (self->instances == NULL)
     return;
 
-  g_autoptr (GPtrArray) recovered = g_ptr_array_new ();
-  if (self->recovery_func != NULL)
-    {
-      for (guint i = 0; res->instances != NULL && i < res->instances->len; i++)
-        {
-          NuvashaLauncherInstance *instance = g_ptr_array_index (res->instances, i);
-          g_autoptr (GError) error = NULL;
-          gboolean changed = FALSE;
-          if (!self->recovery_func (instance, &changed, &error))
-            {
-              g_warning ("Could not recover modpack update: %s", error->message);
-              nuvashalauncher_instance_set_updating_modpack (instance, TRUE);
-            }
-          else if (changed)
-            g_ptr_array_add (recovered, instance);
-        }
-    }
-
+  g_autoptr (GPtrArray) recovered = recover_loaded_instances (self, res->instances);
   guint existing = g_list_model_get_n_items (G_LIST_MODEL (self->instances));
 
   if (res->instances == NULL || res->instances->len == 0)
@@ -808,14 +830,7 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
     }
 
   self->external_registry_unsupported = res->external_registry_unsupported;
-  g_clear_pointer (&self->preserved_external_dirs, g_ptr_array_unref);
-  if (res->preserved_external_dirs != NULL && res->preserved_external_dirs->len > 0)
-    {
-      self->preserved_external_dirs = g_ptr_array_new_with_free_func (g_free);
-      for (guint i = 0; i < res->preserved_external_dirs->len; i++)
-        g_ptr_array_add (self->preserved_external_dirs,
-                         g_strdup (g_ptr_array_index (res->preserved_external_dirs, i)));
-    }
+  replace_preserved_external_dirs (self, res->preserved_external_dirs);
 
   if (res->needs_resave || recovered->len > 0)
     {

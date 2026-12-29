@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="libadwaita" version="1.0"/>
+  <template class="NuvashaLauncherVersionRow" parent="AdwComboRow">
+    <property name="use-markup">false</property>
+    <property name="title" translatable="yes">Minecraft version</property>
+    <property name="enable-search">true</property>
+    <property name="sensitive">false</property>
+    <child type="suffix">
+      <object class="GtkButton" id="retry">
+        <property name="label" translatable="yes">Retry</property>
+        <property name="valign">center</property>
+        <property name="visible">false</property>
+        <property name="tooltip-text" translatable="yes">Retry</property>
+      </object>
+    </child>
+  </template>
+</interface>
