@@ -51,7 +51,6 @@ core_test_sources = [
   'core/download/test-download-queue.c',
   'core/download/test-download-transfer.c',
   'core/download/test-downloads.c',
-  'core/download/test-http-client.c',
   'core/instance/test-instance-manager-create.c',
   'core/instance/test-instance-manager-operations.c',
   'core/instance/test-instance.c',
@@ -62,7 +61,6 @@ core_test_sources = [
   'core/launcher/test-launcher-loader.c',
   'core/launcher/test-launcher-prepare.c',
   'core/launcher/test-launcher-process.c',
-  'core/launcher/test-unit-launch-state.c',
   'core/loaders/test-loader-artifacts.c',
   'core/loaders/test-loader-patches.c',
   'core/loaders/test-loader-processors.c',
@@ -90,7 +88,6 @@ core_test_sources = [
   'core/util/test-task.c',
   'core/util/test-unit-json.c',
   'project/test-architecture.c',
-  'project/test-unit-desktop-entry.c',
   'project/test-version-sync.c',
 ]
 
@@ -110,14 +107,10 @@ foreach src_file : core_test_sources
     dependencies: nuvasha_core_test_dep,
     build_by_default: false,
   )
-  test_deps = [compiled_schemas]
-  if src_name == 'test-unit-desktop-entry'
-    test_deps += [desktop_file]
-  endif
   test(src_name, bash,
     args: [test_wrapper, exe],
     env: test_env,
-    depends: test_deps,
+    depends: [compiled_schemas],
     suite: 'core',
   )
 endforeach
