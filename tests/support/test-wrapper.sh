@@ -14,9 +14,8 @@ if [ "${1:-}" = "--headless" ]; then
   shift
 fi
 
-SCHEMA_DIR="$1"
-BIN="$2"
-shift 2
+BIN="$1"
+shift 1
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/nuvasha-test-XXXXXX")"
 DISPLAY_PID=""
@@ -33,19 +32,13 @@ trap cleanup EXIT
 mkdir -p "$WORK/config" "$WORK/data" "$WORK/cache" "$WORK/state" "$WORK/runtime"
 chmod 700 "$WORK/runtime"
 
-export NUVASHALAUNCHER_TEST_SECRET_STORE=1
 export NUVASHALAUNCHER_TEST_SECRET_STORE_FILE="$WORK/secrets.json"
-export NUVASHALAUNCHER_TEST_FAST_TIMERS=1
-export NUVASHALAUNCHER_TEST_OFFLINE=1
 export TMPDIR="$WORK"
 export XDG_CONFIG_HOME="$WORK/config"
 export XDG_DATA_HOME="$WORK/data"
 export XDG_CACHE_HOME="$WORK/cache"
 export XDG_STATE_HOME="$WORK/state"
 export XDG_RUNTIME_DIR="$WORK/runtime"
-export GSETTINGS_SCHEMA_DIR="$SCHEMA_DIR"
-export GSETTINGS_BACKEND=memory
-export GTK_A11Y=none
 
 unset DISPLAY WAYLAND_DISPLAY BROADWAY_DISPLAY GDK_BACKEND
 

@@ -16,6 +16,14 @@ test_c_args = [
 test_wrapper = meson.project_source_root() / 'tests/support/test-wrapper.sh'
 schema_dir = meson.project_build_root() / 'data/schemas'
 
+test_env = environment()
+test_env.set('GSETTINGS_SCHEMA_DIR', schema_dir)
+test_env.set('GSETTINGS_BACKEND', 'memory')
+test_env.set('GTK_A11Y', 'none')
+test_env.set('NUVASHALAUNCHER_TEST_SECRET_STORE', '1')
+test_env.set('NUVASHALAUNCHER_TEST_FAST_TIMERS', '1')
+test_env.set('NUVASHALAUNCHER_TEST_OFFLINE', '1')
+
 if get_option('b_sanitize').contains('address')
   add_test_setup('asan',
     env: {
@@ -103,9 +111,14 @@ foreach src_file : core_test_sources
     dependencies: nuvasha_core_test_dep,
     build_by_default: false,
   )
+  test_deps = [compiled_schemas]
+  if src_name == 'test-unit-desktop-entry'
+    test_deps += [desktop_file]
+  endif
   test(src_name, bash,
-    args: [test_wrapper, schema_dir, exe.full_path()],
-    depends: [exe, compiled_schemas, desktop_file],
+    args: [test_wrapper, exe],
+    env: test_env,
+    depends: test_deps,
     suite: 'core',
   )
 endforeach
@@ -147,8 +160,9 @@ foreach src_file : ui_test_sources
     build_by_default: false,
   )
   test(src_name, bash,
-    args: [test_wrapper, '--headless', schema_dir, exe.full_path()],
-    depends: [exe, compiled_schemas, desktop_file, nuvashalauncher_test_exe],
+    args: [test_wrapper, '--headless', exe],
+    env: test_env,
+    depends: [compiled_schemas, nuvashalauncher_test_exe],
     suite: 'ui',
   )
 endforeach
