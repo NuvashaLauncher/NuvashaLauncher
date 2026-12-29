@@ -22,6 +22,7 @@ struct _NuvashaLauncherDownloadService {
   gboolean prefer_interactive;
   NuvashaLauncherSettings *cache_settings;
   NuvashaLauncherDownloadRedirectFunc redirect_validator;
+  GHashTable *host_cooldowns; /* lowercase host -> gint64* monotonic deadline (us) */
 };
 
 typedef struct _DownloadRequest
@@ -108,6 +109,12 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_verify_file_hashes_async (
   gpointer user_data);
 gboolean nuvashalauncher_download_verify_file_hashes_finish (GAsyncResult *result,
                                                              GError **error);
+void nuvashalauncher_download_service_note_cooldown (NuvashaLauncherDownloadService *service,
+                                                     const char                     *url,
+                                                     guint                           delay_ms);
+guint nuvashalauncher_download_service_cooldown_ms (NuvashaLauncherDownloadService *service,
+                                                    const char                     *url);
+
 NuvashaLauncherSettings *nuvashalauncher_download_get_cache_settings (DownloadRequest *request);
 NuvashaLauncherCacheProvider nuvashalauncher_download_cache_provider_for_url (const char *url);
 char *nuvashalauncher_download_api_cache_path (DownloadRequest *request);

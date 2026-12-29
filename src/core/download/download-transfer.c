@@ -785,6 +785,9 @@ attempt_failed (DownloadRequest *request, GError *error)
       guint delay_ms = retry_delay (request, error->code);
       if (delay_ms > 1 && nuvashalauncher_task_use_fast_timers ())
         delay_ms = 1;
+      if (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED ||
+          (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP && request->http_status == 503))
+        nuvashalauncher_download_service_note_cooldown (request->service, request->url, delay_ms);
       nuvashalauncher_download_discard_temporary (request);
       nuvashalauncher_download_release_slot (request);
       g_clear_error (&error);
@@ -949,6 +952,24 @@ start_attempt (DownloadRequest *request)
     {
       request->begin = start_attempt;
       nuvashalauncher_download_start_transfer (request);
+      return;
+    }
+
+  guint cooldown_ms = nuvashalauncher_download_service_cooldown_ms (request->service, request->url);
+  if (cooldown_ms > 0)
+    {
+      if (cooldown_ms > 1 && nuvashalauncher_task_use_fast_timers ())
+        cooldown_ms = 1;
+      nuvashalauncher_download_release_slot (request);
+      nuvashalauncher_task_scope_set_state (request->scope, NUVASHALAUNCHER_TASK_STATE_RETRYING);
+      GSource *timer = g_timeout_source_new (cooldown_ms);
+      g_source_set_callback (timer, retry_when_due, request, NULL);
+      g_source_set_name (timer, "nuvashalauncher-download-cooldown");
+      request->retry_source = g_source_attach (timer, g_task_get_context (request->task));
+      g_source_unref (timer);
+      nuvashalauncher_task_scope_track_source (request->scope, request->retry_source);
+      request->retry_cancel_source =
+        nuvashalauncher_cancellable_watch (cancellable, retry_cancelled, request, NULL);
       return;
     }
 

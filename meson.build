@@ -114,17 +114,17 @@ if get_option('launcher')
   math_dep = cc.find_library('m', required: false)
 
   core_deps = [
-    dependency('gio-2.0', include_type: 'system'),
-    dependency('gio-unix-2.0', include_type: 'system'),
+    dependency('gio-2.0', version: '>= 2.80', include_type: 'system'),
+    dependency('gio-unix-2.0', version: '>= 2.80', include_type: 'system'),
     dependency('json-glib-1.0', include_type: 'system'),
-    dependency('libsoup-3.0', include_type: 'system'),
+    dependency('libsoup-3.0', version: '>= 3.0', include_type: 'system'),
     dependency('libarchive', include_type: 'system'),
     dependency('libsecret-1', include_type: 'system'),
     math_dep,
   ]
 
   ui_deps = [
-    dependency('gtk4', include_type: 'system'),
+    dependency('gtk4', version: '>= 4.18', include_type: 'system'),
     dependency('libadwaita-1', version: '>= 1.8', include_type: 'system'),
     dependency('epoxy', include_type: 'system'),
     dependency('md4c-html', include_type: 'system'),

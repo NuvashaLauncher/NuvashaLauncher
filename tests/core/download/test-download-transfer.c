@@ -296,6 +296,39 @@ test_redirects (void)
   g_print ("ok - each redirect is validated before the request is sent\n");
 }
 
+#include "download/download-private.h"
+
+static void
+test_shared_host_cooldown (void)
+{
+  NuvashaLauncherDownloadService *service = nuvashalauncher_downloads_get_service ();
+
+  nuvashalauncher_download_service_note_cooldown (service, "https://API.Modrinth.com/v2/test", 500);
+  g_assert_cmpuint (
+    nuvashalauncher_download_service_cooldown_ms (service, "https://api.modrinth.com/v2/other"),
+    >, 0);
+  g_assert_cmpuint (
+    nuvashalauncher_download_service_cooldown_ms (service, "https://api.curseforge.com/v1/mods"),
+    ==, 0);
+
+  /* A request to a host currently in cooldown waits and then succeeds. */
+  g_autofree char *dir = make_test_dir ();
+  g_autofree char *dest = g_build_filename (dir, "cooled.bin", NULL);
+  g_autofree char *url = server_url ("/file");
+  AsyncRun run = { 0 };
+  AsyncCall call = { 0 };
+
+  clear_global_file_cache ();
+  nuvashalauncher_download_service_note_cooldown (service, url, 25);
+  async_run_init (&run);
+  call_file (&run, &call, url, dest, NULL, G_CHECKSUM_SHA256);
+  async_run_wait (&run);
+  g_assert_no_error (call.error);
+  g_assert_true (call.success);
+  clear_download_test (&call, &run, dir);
+  g_print ("ok - host cooldowns are shared per host without blocking other hosts\n");
+}
+
 int
 main (void)
 {
@@ -308,6 +341,7 @@ main (void)
   test_file_failures ();
   test_malformed_json_is_not_retried ();
   test_redirects ();
+  test_shared_host_cooldown ();
   finish_download_tests (root);
   return EXIT_SUCCESS;
 }

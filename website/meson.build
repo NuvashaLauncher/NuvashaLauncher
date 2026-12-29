@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 website_deps = [
-  dependency('gio-2.0', include_type: 'system'),
+  dependency('gio-2.0', version: '>= 2.80', include_type: 'system'),
   dependency('libxml-2.0', include_type: 'system'),
   dependency('md4c-html', include_type: 'system'),
 ]

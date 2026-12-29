@@ -99,6 +99,7 @@ nuvashalauncher_download_service_new (void)
   g_queue_init (&service->interactive_waiting);
   g_queue_init (&service->bulk_waiting);
   service->prefer_interactive = TRUE;
+  service->host_cooldowns = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
   return service;
 }
 
@@ -120,7 +121,70 @@ nuvashalauncher_download_service_unref (NuvashaLauncherDownloadService *service)
     soup_session_abort (service->session);
   g_clear_object (&service->session);
   g_clear_object (&service->cache_settings);
+  g_clear_pointer (&service->host_cooldowns, g_hash_table_unref);
   g_free (service);
+}
+
+static char *
+cooldown_host_key (const char *url)
+{
+  if (url == NULL || *url == '\0')
+    return NULL;
+  g_autoptr (GUri) uri = g_uri_parse (url, G_URI_FLAGS_NONE, NULL);
+  const char *host = uri != NULL ? g_uri_get_host (uri) : NULL;
+  if (host == NULL || *host == '\0')
+    return NULL;
+  return g_ascii_strdown (host, -1);
+}
+
+void
+nuvashalauncher_download_service_note_cooldown (NuvashaLauncherDownloadService *service,
+                                                const char                     *url,
+                                                guint                           delay_ms)
+{
+  if (service == NULL || service->host_cooldowns == NULL || delay_ms == 0)
+    return;
+  g_autofree char *host = cooldown_host_key (url);
+  if (host == NULL)
+    return;
+
+  gint64 until = g_get_monotonic_time () + (gint64) delay_ms * G_TIME_SPAN_MILLISECOND;
+  gint64 *existing = g_hash_table_lookup (service->host_cooldowns, host);
+  if (existing != NULL)
+    {
+      if (until > *existing)
+        *existing = until;
+      return;
+    }
+
+  gint64 *stored = g_new (gint64, 1);
+  *stored = until;
+  g_hash_table_insert (service->host_cooldowns, g_steal_pointer (&host), stored);
+}
+
+guint
+nuvashalauncher_download_service_cooldown_ms (NuvashaLauncherDownloadService *service,
+                                              const char                     *url)
+{
+  if (service == NULL || service->host_cooldowns == NULL)
+    return 0;
+  g_autofree char *host = cooldown_host_key (url);
+  if (host == NULL)
+    return 0;
+
+  gint64 *until = g_hash_table_lookup (service->host_cooldowns, host);
+  if (until == NULL)
+    return 0;
+
+  gint64 now = g_get_monotonic_time ();
+  if (now >= *until)
+    {
+      g_hash_table_remove (service->host_cooldowns, host);
+      return 0;
+    }
+
+  gint64 remaining_us = *until - now;
+  return (guint) ((remaining_us + G_TIME_SPAN_MILLISECOND - 1) / G_TIME_SPAN_MILLISECOND);
 }
 
 void
