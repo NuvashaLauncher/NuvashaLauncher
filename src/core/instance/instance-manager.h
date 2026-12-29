@@ -178,38 +178,22 @@ gboolean nuvashalauncher_instance_manager_set_loader (NuvashaLauncherInstanceMan
                                           const char *version,
                                           GError **error);
 
-/* Check whether @directory may become the directory of @instance, and
- * puts the canonical form of it in @canonical when that is not NULL.
- *
- * It must be absolute, must not contain "..", must be neither the
- * filesystem root nor the directory the instance already has, must not
- * be, contain or lie inside the directory of any other instance, must
- * not exist yet, and the directory it hangs off must exist. This is the
- * all checks happen before any file is touched. */
+/* Validate the full destination path before moving any files. */
 gboolean nuvashalauncher_instance_manager_check_new_directory (NuvashaLauncherInstanceManager *self,
                                                    NuvashaLauncherInstance *instance,
                                                    const char *directory,
                                                    char **canonical,
                                                    GError **error);
 
-/* Moves the files of @instance to @directory and stores the new path.
- *
- * The files are copied first and the metadata is written whole only once
- * they are all in place, so a failure at any point leaves the old
- * directory and the stored path as they were; whatever reached the new
- * directory is removed again. The old directory is deleted last, and
- * failing to delete it leaves a leftover rather than taking anything
- * away, so it does not undo the change.
- *
- * An instance whose old directory does not exist has nothing to move: the
- * stored path is changed and saved, and that is all. */
-NuvashaLauncherTaskScope *nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstanceManager *self,
+/* Move the instance folder into an existing @parent, keeping its basename.
+ * Never merge with a folder already present there. */
+NuvashaLauncherTaskScope *nuvashalauncher_instance_manager_move_into_async (NuvashaLauncherInstanceManager *self,
                                                             NuvashaLauncherInstance *instance,
-                                                            const char *directory,
+                                                            const char *parent,
                                                             GAsyncReadyCallback callback,
                                                             gpointer user_data);
 
-gboolean nuvashalauncher_instance_manager_change_directory_finish (NuvashaLauncherInstanceManager *self,
+gboolean nuvashalauncher_instance_manager_move_into_finish (NuvashaLauncherInstanceManager *self,
                                                         GAsyncResult *result,
                                                         GError **error);
 

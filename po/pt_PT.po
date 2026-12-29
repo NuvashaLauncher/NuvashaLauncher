@@ -651,6 +651,10 @@ msgstr "Diretório"
 msgid "Choose a Folder"
 msgstr "Escolha uma pasta"
 
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Move Here"
+msgstr "Mover para aqui"
+
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/dialogs/offline-account-dialog.c
 #: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui

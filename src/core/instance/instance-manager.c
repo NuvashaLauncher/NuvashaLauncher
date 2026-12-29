@@ -376,13 +376,11 @@ check_instance_directory (NuvashaLauncherInstanceManager  *self,
       g_autofree char *other_name = instance_name (other);
       g_autofree char *other_directory = instance_directory (other);
 
-      if (other == moved)
-        continue;
-
+      /* A move must also stay outside its own source tree. */
       if (path_contains (path, other_directory) ||
           path_contains (other_directory, path))
         {
-          if (g_strcmp0 (path, other_directory) == 0)
+          if (other != moved && g_strcmp0 (path, other_directory) == 0)
             g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                          NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE,
                          "the directory is already used by instance \"%s\"",

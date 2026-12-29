@@ -12,4 +12,5 @@
   <p>To find all the default instances, open <file>instances</file> in the Nuvasha data folder. For Flatpak, the data folder is <file>~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher</file>. Other installations use <file>~/.local/share/nuvashalauncher</file> unless you changed <code>XDG_DATA_HOME</code>.</p>
   <p>To keep imported skins, copy <file>skins</file> from the data folder. An instance backup leaves out accounts and global preferences.</p>
   <p>To restore a missing instance, close Nuvasha and copy its folder back into <file>instances</file>. Avoid overwriting an existing folder. Reopen Nuvasha and check your worlds before deleting the backup.</p>
+  <p>To move an instance, close Minecraft and choose <gui>Change the Directory</gui> in the instance’s <gui>Settings</gui>. Select the folder that should contain the instance, then choose <gui>Move Here</gui>. Nuvasha keeps the instance folder’s name. If that name is already taken, choose another location.</p>
 </page>

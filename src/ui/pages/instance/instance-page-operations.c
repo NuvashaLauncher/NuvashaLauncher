@@ -502,7 +502,7 @@ on_change_directory_ready (GObject *source, GAsyncResult *result,
   NuvashaLauncherInstancePage *self = wait->page;
   g_autoptr (GError) error = NULL;
 
-  if (nuvashalauncher_instance_manager_change_directory_finish (
+  if (nuvashalauncher_instance_manager_move_into_finish (
         NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &error))
     {
       /* The instance stores the new path; the row reads it from there, so
@@ -540,31 +540,20 @@ on_directory_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
       return;
     }
 
-  {
-    g_autofree char *path = g_file_get_path (file);
-    g_autofree char *canonical = NULL;
+  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
+    {
+      instance_page_show_toast (self, _("The game is running; stop it before moving its "
+                                      "directory"));
+      g_object_unref (self);
+      return;
+    }
 
-    /* Said before anything is touched, so a path that cannot work is
-       refused with its reason and the instance stays as it was. */
-    if (!nuvashalauncher_instance_manager_check_new_directory (self->manager,
-                                                   self->instance, path,
-                                                   &canonical, &error))
-      {
-        instance_page_show_error (self, error);
-        g_object_unref (self);
-        return;
-      }
-
-    set_moving (self, TRUE);
-
-    ChangeDirectoryWait *wait = g_new0 (ChangeDirectoryWait, 1);
-    wait->page = g_object_ref (self);
-    wait->operation = nuvashalauncher_instance_manager_change_directory_async (
-      self->manager, self->instance, canonical, on_change_directory_ready,
-      wait);
-  }
-
-  g_object_unref (self);
+  g_autofree char *parent = g_file_get_path (file);
+  set_moving (self, TRUE);
+  ChangeDirectoryWait *wait = g_new0 (ChangeDirectoryWait, 1);
+  wait->page = self;
+  wait->operation = nuvashalauncher_instance_manager_move_into_async (
+    self->manager, self->instance, parent, on_change_directory_ready, wait);
 }
 
 void
@@ -575,17 +564,8 @@ on_change_directory_clicked (GtkButton *button G_GNUC_UNUSED,
   GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (self));
   g_autoptr (GtkFileDialog) dialog = gtk_file_dialog_new ();
 
-  /* A game that is running has its files where the instance says they
-     are; moving them out from under it would break the game and the move
-     at the same time. */
-  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (self->launcher)))
-    {
-      instance_page_show_toast (self, _("The game is running; stop it before moving its "
-                          "directory"));
-      return;
-    }
-
   gtk_file_dialog_set_title (dialog, _("Choose a Folder"));
+  gtk_file_dialog_set_accept_label (dialog, _("Move Here"));
   g_autoptr (GFile) home = g_file_new_for_path (g_get_home_dir ());
   gtk_file_dialog_set_initial_folder (dialog, home);
   gtk_file_dialog_select_folder (dialog,

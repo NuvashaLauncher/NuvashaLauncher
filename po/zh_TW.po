@@ -640,6 +640,10 @@ msgstr "目錄"
 msgid "Choose a Folder"
 msgstr "選擇一個資料夾"
 
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Move Here"
+msgstr "移動到這裡"
+
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/dialogs/offline-account-dialog.c
 #: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui

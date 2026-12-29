@@ -58,7 +58,7 @@ change_directory_finished (GObject *source, GAsyncResult *result,
                             gpointer user_data)
 {
   AsyncCall *call = user_data;
-  call->success = nuvashalauncher_instance_manager_change_directory_finish (
+  call->success = nuvashalauncher_instance_manager_move_into_finish (
     NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &call->error);
   nuvashalauncher_task_scope_unref (call->operation);
   call->operation = NULL;
@@ -513,6 +513,14 @@ test_change_directory_validation (void)
     }
   }
 
+  /* Selecting the source itself must never start a recursive copy. */
+  g_autofree char *nested = g_build_filename (first_directory, "child", NULL);
+  g_assert_false (nuvashalauncher_instance_manager_check_new_directory (
+    manager, first, nested, NULL, &error));
+  g_assert_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH);
+  g_clear_error (&error);
+
   /* A path whose parent does not exist is refused before a copy is
      started, not halfway through one. */
   {
@@ -569,21 +577,38 @@ test_change_directory_moves_files (void)
 
   g_autofree char *parent =
     g_build_filename (data_dir, "elsewhere", NULL);
-  g_autofree char *new_directory =
-    g_build_filename (parent, "moved", NULL);
+  g_autofree char *basename = g_path_get_basename (old_directory);
+  g_autofree char *new_directory = g_build_filename (parent, basename, NULL);
 
   g_assert_cmpint (g_mkdir_with_parents (parent, 0755), ==, 0);
 
   AsyncCall call = { 0 };
   call.loop = g_main_loop_new (NULL, FALSE);
 
-   call.operation = nuvashalauncher_instance_manager_change_directory_async (
-     manager, instance, new_directory, change_directory_finished, &call);
+  call.operation = nuvashalauncher_instance_manager_move_into_async (
+    manager, instance, parent, change_directory_finished, &call);
   async_call_run (&call);
 
   g_assert_no_error (call.error);
   g_assert_true (call.success);
   async_call_clear (&call);
+
+  g_assert_false (g_file_test (old_directory, G_FILE_TEST_EXISTS));
+
+  /* Moving back must not merge with a replacement at the old location. */
+  g_autofree char *original_parent = g_path_get_dirname (old_directory);
+  g_autofree char *marker = g_build_filename (old_directory, "keep", NULL);
+  write_file (marker, "unrelated");
+  call.loop = g_main_loop_new (NULL, FALSE);
+  call.operation = nuvashalauncher_instance_manager_move_into_async (
+    manager, instance, original_parent, change_directory_finished, &call);
+  async_call_run (&call);
+  g_assert_error (call.error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH);
+  async_call_clear (&call);
+  g_autofree char *contents = read_file (marker);
+  g_assert_cmpstr (contents, ==, "unrelated");
+  remove_recursive (old_directory);
 
   /* The stored path is the new one. */
   {
@@ -610,9 +635,6 @@ test_change_directory_moves_files (void)
       g_assert_cmpuint (st_after.st_ino, ==, st_before.st_ino);
     }
   }
-
-  /* The old directory is gone, so the instance exists in one place. */
-  g_assert_false (g_file_test (old_directory, G_FILE_TEST_EXISTS));
 
   /* And the per-instance metadata moved with it while external-instances.json points to the new path. */
   {
@@ -662,8 +684,8 @@ test_change_directory_failure_keeps_everything (void)
   /* A destination that cannot be written to: the copy fails on its first
      file, which is as early as a failure can happen. */
   g_autofree char *parent = g_build_filename (data_dir, "locked", NULL);
-  g_autofree char *new_directory =
-    g_build_filename (parent, "moved", NULL);
+  g_autofree char *basename = g_path_get_basename (old_directory);
+  g_autofree char *new_directory = g_build_filename (parent, basename, NULL);
 
   g_assert_cmpint (g_mkdir_with_parents (parent, 0755), ==, 0);
   g_assert_cmpint (g_chmod (parent, 0500), ==, 0);
@@ -682,8 +704,8 @@ test_change_directory_failure_keeps_everything (void)
   AsyncCall call = { 0 };
   call.loop = g_main_loop_new (NULL, FALSE);
 
-   call.operation = nuvashalauncher_instance_manager_change_directory_async (
-     manager, instance, new_directory, change_directory_finished, &call);
+  call.operation = nuvashalauncher_instance_manager_move_into_async (
+    manager, instance, parent, change_directory_finished, &call);
   async_call_run (&call);
 
   g_assert_nonnull (call.error);

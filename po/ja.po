@@ -628,6 +628,10 @@ msgstr "フォルダー"
 msgid "Choose a Folder"
 msgstr "フォルダーを選択"
 
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Move Here"
+msgstr "ここに移動"
+
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/dialogs/offline-account-dialog.c
 #: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui

@@ -513,12 +513,8 @@ nuvashalauncher_instance_manager_delete_finish (NuvashaLauncherInstanceManager *
 /* ---------------------------------------------------------- *
  * Change directory
  *
- * The files are copied to the new place first and the metadata is
- * written only once they are all there, so a move that fails leaves the
- * old directory and the stored path exactly as they were. The old copy is
- * removed at the very end: a directory that outlives the change is a
- * leftover, while a directory that went before the metadata did would be
- * files with nothing pointing at them.
+ * Rename on the same filesystem. For a copy, save the new path before
+ * removing the old files.
  * ---------------------------------------------------------- */
 
 gboolean
@@ -529,7 +525,6 @@ nuvashalauncher_instance_manager_check_new_directory (NuvashaLauncherInstanceMan
                                           GError             **error)
 {
   g_autofree char *path = NULL;
-  g_autofree char *current = NULL;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), FALSE);
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), FALSE);
@@ -541,21 +536,9 @@ nuvashalauncher_instance_manager_check_new_directory (NuvashaLauncherInstanceMan
   if (!check_instance_directory (self, directory, instance, &path, error))
     return FALSE;
 
-  g_object_get (instance, "directory", &current, NULL);
-
-  /* The directory it already has is not a change, and asking for it
-     would move a directory onto itself. */
-  if (g_strcmp0 (path, current) == 0)
-    {
-      g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
-                   "the directory is already \"%s\"", path);
-      return FALSE;
-    }
-
   /* An existing directory is not touched: something else put it there
      and the files of this instance must not land on top of it. */
-  if (g_file_test (path, G_FILE_TEST_EXISTS))
+  if (g_file_test (path, G_FILE_TEST_EXISTS | G_FILE_TEST_IS_SYMLINK))
     {
       g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                    NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
@@ -563,20 +546,14 @@ nuvashalauncher_instance_manager_check_new_directory (NuvashaLauncherInstanceMan
       return FALSE;
     }
 
-  /* The directory the new one hangs off has to be there already. Left to
-     find out during the copy, this would be reported as a file that
-     cannot be written, which says nothing about why. */
-  {
-    g_autofree char *parent = g_path_get_dirname (path);
-
-    if (!g_file_test (parent, G_FILE_TEST_IS_DIR))
-      {
-        g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                     NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
-                     "the directory \"%s\" does not exist", parent);
-        return FALSE;
-      }
-  }
+  g_autofree char *parent = g_path_get_dirname (path);
+  if (!g_file_test (parent, G_FILE_TEST_IS_DIR))
+    {
+      g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
+                   "the directory \"%s\" does not exist", parent);
+      return FALSE;
+    }
 
   if (canonical != NULL)
     *canonical = g_steal_pointer (&path);
@@ -756,9 +733,9 @@ finish_local_move (MoveData *data, gboolean renamed)
 }
 
 NuvashaLauncherTaskScope *
-nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstanceManager *self,
+nuvashalauncher_instance_manager_move_into_async (NuvashaLauncherInstanceManager *self,
                                              NuvashaLauncherInstance *instance,
-                                             const char *directory,
+                                             const char *parent,
                                              GAsyncReadyCallback callback,
                                              gpointer user_data)
 {
@@ -769,17 +746,17 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
     return task_scope;
 
   g_autofree char *path = NULL;
-  g_autofree char *old_directory = NULL;
+  g_autofree char *old_directory = instance_directory (instance);
+  g_autofree char *basename = g_path_get_basename (old_directory);
+  g_autofree char *destination = parent ? g_build_filename (parent, basename, NULL) : NULL;
   g_autoptr (GError) local_error = NULL;
 
-  if (!nuvashalauncher_instance_manager_check_new_directory (self, instance, directory,
-                                                 &path, &local_error))
+  if (!nuvashalauncher_instance_manager_check_new_directory (
+        self, instance, destination, &path, &local_error))
     {
-       nuvashalauncher_task_scope_return_error (task_scope, g_steal_pointer (&local_error));
-       return task_scope;
+      nuvashalauncher_task_scope_return_error (task_scope, g_steal_pointer (&local_error));
+      return task_scope;
     }
-
-  g_object_get (instance, "directory", &old_directory, NULL);
 
   MoveData *data = g_new0 (MoveData, 1);
   data->self = g_object_ref (self);
@@ -851,7 +828,7 @@ nuvashalauncher_instance_manager_change_directory_async (NuvashaLauncherInstance
 }
 
 gboolean
-nuvashalauncher_instance_manager_change_directory_finish (NuvashaLauncherInstanceManager *self,
+nuvashalauncher_instance_manager_move_into_finish (NuvashaLauncherInstanceManager *self,
                                                GAsyncResult *result,
                                                GError **error)
 {

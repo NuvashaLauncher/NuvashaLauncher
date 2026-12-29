@@ -648,6 +648,10 @@ msgstr "Папка"
 msgid "Choose a Folder"
 msgstr "Выберите папку"
 
+#: src/ui/pages/instance/instance-page-operations.c
+msgid "Move Here"
+msgstr "Переместить сюда"
+
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/dialogs/offline-account-dialog.c
 #: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
