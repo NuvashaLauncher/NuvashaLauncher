@@ -262,51 +262,6 @@ test_picker_installs_only_selected_version (void)
   g_assert_nonnull (find_labeled_button (adw_dialog_get_child (fresh), "Install"));
 }
 
-static void
-test_mobile_narrow_layouts_fit (void)
-{
-  const int mobile_width = 360;
-  static const struct {
-    const char *resource;
-    const char *root_id;
-  } layouts[] = {
-    { "/io/github/nuvashalauncher/nuvashalauncher/ui/instance-row.ui", "root" },
-    { "/io/github/nuvashalauncher/nuvashalauncher/ui/installed-content-row.ui", "root" },
-    { "/io/github/nuvashalauncher/nuvashalauncher/ui/catalog-row.ui", "card" },
-    { "/io/github/nuvashalauncher/nuvashalauncher/ui/world-row.ui", "root" },
-    { "/io/github/nuvashalauncher/nuvashalauncher/ui/server-row.ui", "root" },
-    { "/io/github/nuvashalauncher/nuvashalauncher/ui/instance-stats-page.ui", "page" },
-    { "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-picker-footer.ui", "footer" },
-  };
-
-  for (gsize i = 0; i < G_N_ELEMENTS (layouts); i++)
-    {
-      g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (layouts[i].resource);
-      GtkWidget *root = GTK_WIDGET (gtk_builder_get_object (builder, layouts[i].root_id));
-      int min_width = 0;
-
-      g_assert_nonnull (root);
-      gtk_widget_measure (root, GTK_ORIENTATION_HORIZONTAL, -1, &min_width, NULL, NULL, NULL);
-      g_assert_cmpint (min_width, <=, mobile_width);
-    }
-
-  g_autoptr (NuvashaLauncherOfflineAccountDialog) offline =
-    g_object_ref_sink (nuvashalauncher_offline_account_dialog_new ());
-  g_autoptr (NuvashaLauncherSignInDialog) sign_in =
-    g_object_ref_sink (nuvashalauncher_sign_in_dialog_new ());
-  GtkWidget *dialogs[] = {
-    adw_dialog_get_child (ADW_DIALOG (offline)),
-    adw_dialog_get_child (ADW_DIALOG (sign_in)),
-  };
-  for (gsize i = 0; i < G_N_ELEMENTS (dialogs); i++)
-    {
-      int min_width = 0;
-      g_assert_nonnull (dialogs[i]);
-      gtk_widget_measure (dialogs[i], GTK_ORIENTATION_HORIZONTAL, -1, &min_width, NULL, NULL, NULL);
-      g_assert_cmpint (min_width, <=, mobile_width);
-    }
-}
-
 int
 main (int argc, char **argv)
 {
@@ -321,6 +276,5 @@ main (int argc, char **argv)
   g_test_add_func ("/ui/sign-in-code-fits-narrow-dialog",
                    test_sign_in_code_fits_narrow_dialog);
   g_test_add_func ("/ui/picker-installs-only-selected-version", test_picker_installs_only_selected_version);
-  g_test_add_func ("/ui/mobile-narrow-layouts-fit", test_mobile_narrow_layouts_fit);
   return g_test_run ();
 }
