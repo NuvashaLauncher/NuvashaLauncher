@@ -198,14 +198,48 @@ on_help_opened (GObject *source, GAsyncResult *result, gpointer user_data)
   gtk_uri_launcher_launch (web, window, NULL, NULL, NULL);
 }
 
+static char *
+resolve_local_help_dir (const char *help_dirs)
+{
+  if (help_dirs == NULL || *help_dirs == '\0')
+    return NULL;
+
+  g_auto (GStrv) roots = g_strsplit (help_dirs, ":", -1);
+  const char *const *langs = g_get_language_names ();
+
+  for (guint l = 0; langs != NULL && langs[l] != NULL; l++)
+    {
+      for (guint r = 0; roots[r] != NULL; r++)
+        {
+          if (!g_path_is_absolute (roots[r]))
+            continue;
+          g_autofree char *candidate = g_build_filename (roots[r], langs[l], NULL);
+          g_autofree char *index_page = g_build_filename (candidate, "index.page", NULL);
+          if (g_file_test (index_page, G_FILE_TEST_IS_REGULAR))
+            return g_steal_pointer (&candidate);
+        }
+    }
+
+  for (guint r = 0; roots[r] != NULL; r++)
+    {
+      if (!g_path_is_absolute (roots[r]))
+        continue;
+      g_autofree char *index_page = g_build_filename (roots[r], "index.page", NULL);
+      if (g_file_test (index_page, G_FILE_TEST_IS_REGULAR))
+        return g_strdup (roots[r]);
+    }
+
+  return NULL;
+}
+
 static void
 on_help (GSimpleAction *action G_GNUC_UNUSED,
          GVariant      *parameter G_GNUC_UNUSED,
          gpointer       user_data)
 {
-  /* Yelp can open the source directory before the manual is installed. */
-  const char *dir = g_getenv ("NUVASHALAUNCHER_HELP_DIR");
-  g_autofree char *local = dir && g_path_is_absolute (dir)
+  /* Yelp can open the built or source help directory before installation. */
+  g_autofree char *dir = resolve_local_help_dir (g_getenv ("NUVASHALAUNCHER_HELP_DIR"));
+  g_autofree char *local = dir != NULL
     ? g_uri_join (G_URI_FLAGS_NONE, "ghelp", NULL, NULL, -1, dir, NULL, NULL)
     : NULL;
   g_autoptr (GtkUriLauncher) help =

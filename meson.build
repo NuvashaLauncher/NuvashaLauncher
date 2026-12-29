@@ -136,7 +136,8 @@ if get_option('launcher')
   devenv = environment()
   devenv.set('GSETTINGS_SCHEMA_DIR', meson.project_build_root() / 'data/schemas')
   devenv.set('NUVASHALAUNCHER_LOCALE_DIR', meson.project_build_root() / 'po')
-  devenv.set('NUVASHALAUNCHER_HELP_DIR', meson.project_source_root() / 'help/C')
+  devenv.set('NUVASHALAUNCHER_HELP_DIR',
+             meson.project_build_root() / 'help' + ':' + meson.project_source_root() / 'help')
   devenv.prepend('PATH', meson.project_build_root() / 'src')
   meson.add_devenv(devenv)
 
