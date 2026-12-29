@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Compile and test
+    name: Build and test
     uses: ./.github/workflows/build.yml
 
   sanitizers:
