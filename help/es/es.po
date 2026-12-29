@@ -99,7 +99,7 @@ msgstr "Para restaurar una instancia, cierra Nuvasha y vuelve a copiar su carpet
 #. (itstool) path: page/p
 #: ../help/C/backups.page:15
 msgid "To move an instance, close Minecraft and choose <gui>Change the Directory</gui> in the instance’s <gui>Settings</gui>. Select the folder that should contain the instance, then choose <gui>Move Here</gui>. Nuvasha keeps the instance folder’s name. If that name is already taken, choose another location."
-msgstr "Para mover una instancia a otra ubicación, cierra Minecraft, entra en los <gui>Ajustes</gui> de la instancia y elige <gui>Cambiar directorio</gui>. Selecciona la carpeta de destino y pulsa <gui>Mover aquí</gui>. Nuvasha mantendrá el nombre original de la carpeta; si ya existe otra con ese nombre, elige otro destino."
+msgstr "Para mover una instancia a otra ubicación, cierra Minecraft, entra en los <gui>Ajustes</gui> de la instancia y elige <gui>Cambiar carpeta</gui>. Selecciona la carpeta de destino y pulsa <gui>Mover aquí</gui>. Nuvasha mantendrá el nombre original de la carpeta; si ya existe otra con ese nombre, elige otro destino."
 
 #. (itstool) path: info/desc
 #: ../help/C/content.page:4
@@ -139,7 +139,7 @@ msgstr "Usa <gui>Buscar actualizaciones</gui> para mantener al día tus proyecto
 #. (itstool) path: page/p
 #: ../help/C/content.page:12
 msgid "To include beta and alpha releases in bulk updates, turn on <gui>Allow update all to use unstable releases</gui> in <gui>Preferences</gui>. This is separate from the Minecraft and loader version lists."
-msgstr "Si quieres que las actualizaciones en lote incluyan versiones beta o alfa, activa <gui>Permitir que Actualizar todo use versiones inestables</gui> en <gui>Preferencias</gui>. Este ajuste es independiente de las versiones inestables de Minecraft o de los cargadores."
+msgstr "Si quieres que las actualizaciones en lote incluyan versiones beta o alfa, activa <gui>Permitir versiones inestables al actualizar todo</gui> en <gui>Preferencias</gui>. Este ajuste es independiente de las versiones inestables de Minecraft o de los cargadores."
 
 #. (itstool) path: info/desc
 #: ../help/C/custom-loaders.page:4
@@ -204,7 +204,7 @@ msgstr "Si Nuvasha no reconoce el archivo, comprueba que hayas descargado el <li
 #. (itstool) path: page/p
 #: ../help/C/download-errors.page:9
 msgid "If a pack exceeds a size limit, check the size and available space before changing <gui>Preferences</gui>. <gui>Per-file limit (GiB)</gui> applies to one file. <gui>Extraction limit (GiB)</gui> applies to the unpacked archive."
-msgstr "Si un modpack supera los límites de tamaño, verifica cuánto ocupa y cuánto espacio libre tienes antes de subirlos en <gui>Preferencias</gui>. <gui>Límite por archivo (GiB)</gui> controla el tamaño máximo de cada archivo individual, mientras que <gui>Límite de extracción (GiB)</gui> limita el tamaño total al descomprimir."
+msgstr "Si un modpack supera los límites de tamaño, verifica cuánto ocupa y cuánto espacio libre tienes antes de subirlos en <gui>Preferencias</gui>. <gui>Límite por archivo (GiB)</gui> controla el tamaño máximo de cada archivo individual, mientras que <gui>Límite de descompresión (GiB)</gui> limita el tamaño total al descomprimir."
 
 #. (itstool) path: page/p
 #: ../help/C/download-errors.page:10
@@ -254,7 +254,7 @@ msgstr "Pulsa <gui>Jugar</gui> con conexión a internet para que Nuvasha descarg
 #. (itstool) path: note/p
 #: ../help/C/first-game.page:13
 msgid "If you choose a custom <gui>Directory</gui>, pick an empty folder just for this instance. Nuvasha uses that folder directly. Deleting the instance removes the whole folder."
-msgstr "Si eliges un <gui>Directorio</gui> personalizado, usa una carpeta vacía exclusiva para esta instancia. Nuvasha la usará directamente, así que si eliminas la instancia se borrará todo su contenido."
+msgstr "Si eliges un <gui>Carpeta</gui> personalizado, usa una carpeta vacía exclusiva para esta instancia. Nuvasha la usará directamente, así que si eliminas la instancia se borrará todo su contenido."
 
 #. (itstool) path: page/p
 #: ../help/C/first-game.page:14
@@ -359,7 +359,7 @@ msgstr "Cierra Minecraft, abre los <gui>Ajustes</gui> de la instancia y pulsa <g
 #. (itstool) path: item/p
 #: ../help/C/instances.page:10
 msgid "Select <gui>Worlds (saves)</gui> to include your worlds. To keep your mod setup, include <gui>Mods</gui> and <gui>Configs and game settings</gui> too."
-msgstr "Marca <gui>Mundos (partidas guardadas)</gui> si quieres copiar tus mundos, y añade <gui>Mods</gui> y <gui>Configuraciones y ajustes del juego</gui> para conservar tu configuración de mods."
+msgstr "Marca <gui>Mundos (partidas)</gui> si quieres copiar tus mundos, y añade <gui>Mods</gui> y <gui>Configuración y ajustes del juego</gui> para conservar tu configuración de mods."
 
 #. (itstool) path: item/p
 #: ../help/C/instances.page:11
@@ -394,7 +394,7 @@ msgstr "Entra en los <gui>Ajustes</gui> de la instancia y ve a <gui>Java</gui>. 
 #. (itstool) path: page/p
 #: ../help/C/java.page:8
 msgid "Already have Java? Choose <gui>Add Java runtime</gui> and select the executable, usually <file>bin/java</file> inside the installation folder. Point to an entry to check its location."
-msgstr "¿Ya tienes Java instalado? Pulsa <gui>Añadir entorno Java</gui> y busca el ejecutable (normalmente <file>bin/java</file> dentro de su carpeta). Puedes pasar el ratón por encima de cualquier entrada para ver su ruta."
+msgstr "¿Ya tienes Java instalado? Pulsa <gui>Añadir entorno de ejecución de Java</gui> y busca el ejecutable (normalmente <file>bin/java</file> dentro de su carpeta). Puedes pasar el ratón por encima de cualquier entrada para ver su ruta."
 
 #. (itstool) path: page/p
 #: ../help/C/java.page:9
@@ -584,7 +584,7 @@ msgstr "Elige una instancia con la versión de Minecraft y los mods que pide el 
 #. (itstool) path: page/p
 #: ../help/C/servers.page:8
 msgid "If the server requires a resource pack you previously refused, choose <gui>Edit</gui> from its menu. Set <gui>Resource packs</gui> to <gui>Ask to download</gui> or <gui>Always download</gui> for that server."
-msgstr "Si el servidor necesita un paquete de recursos que rechazaste anteriormente, abre su menú, elige <gui>Editar</gui> y cambia <gui>Paquetes de recursos</gui> a <gui>Preguntar al descargar</gui> o <gui>Descargar siempre</gui>."
+msgstr "Si el servidor necesita un paquete de recursos que rechazaste anteriormente, abre su menú, elige <gui>Editar</gui> y cambia <gui>Paquetes de recursos</gui> a <gui>Preguntar antes de descargar</gui> o <gui>Descargar siempre</gui>."
 
 #. (itstool) path: page/p
 #: ../help/C/servers.page:9
