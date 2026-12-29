@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:57-0300\n"
+"POT-Creation-Date: 2026-12-29 15:02-0300\n"
 "PO-Revision-Date: 2026-12-29 11:57-0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -47,36 +47,50 @@ msgstr ""
 msgid "launcher"
 msgstr ""
 
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:46
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:45
 msgid "Main menu (light theme)"
 msgstr ""
 
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:50
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:49
 msgid "Skin and cape manager (light theme)"
 msgstr ""
 
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:54
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:53
 msgid "Instance settings (light theme)"
 msgstr ""
 
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:58
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:57
 msgid "Modpack browser and downloader (light theme)"
 msgstr ""
 
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:62
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:61
 msgid "Main menu (dark theme)"
 msgstr ""
 
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:66
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:65
 msgid "Skin and cape manager (dark theme)"
 msgstr ""
 
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:70
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:69
 msgid "Instance settings (dark theme)"
 msgstr ""
 
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:74
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:73
 msgid "Modpack browser and downloader (dark theme)"
+msgstr ""
+
+#: data/resources/ui/catalog-row.ui:44
+msgid "Select"
+msgstr ""
+
+#: data/resources/ui/catalog-row.ui:51 data/resources/ui/catalog-row.ui:53
+#: data/resources/ui/preferences-dialog.ui:188
+#: src/ui/widgets/modrinth-browser-ui.c:612
+msgid "Versions"
+msgstr ""
+
+#: data/resources/ui/catalog-row.ui:64 data/resources/ui/catalog-row.ui:66
+msgid "View project details"
 msgstr ""
 
 #: data/resources/ui/content-page-views.ui:25
@@ -101,14 +115,15 @@ msgstr ""
 
 #: data/resources/ui/content-page-views.ui:114
 #: data/resources/ui/java-downloader-dialog.ui:57
+#: data/resources/ui/java-row.ui:10 data/resources/ui/java-row.ui:13
 #: data/resources/ui/modpack-browser-states.ui:41
-#: data/resources/ui/modpack-error.ui:26
+#: data/resources/ui/modpack-error.ui:26 data/resources/ui/version-row.ui:12
+#: data/resources/ui/version-row.ui:15
 #: src/ui/dialogs/modpack/download-modpack-browser.c:155
 #: src/ui/dialogs/modpack/download-modpack-browser.c:438
 #: src/ui/pages/content/content-page-browser.c:790
-#: src/ui/widgets/java-row.c:510 src/ui/widgets/java-row.c:511
-#: src/ui/widgets/loader-row.c:510 src/ui/widgets/loader-row.c:511
-#: src/ui/widgets/modrinth-project.c:870 src/ui/widgets/version-row.c:373
+#: src/ui/widgets/java-row.c:515 src/ui/widgets/loader-row.c:510
+#: src/ui/widgets/loader-row.c:511 src/ui/widgets/modrinth-project.c:870
 #: src/ui/widgets/version-row.c:374
 msgid "Retry"
 msgstr ""
@@ -118,7 +133,7 @@ msgstr ""
 #: data/resources/ui/modpack-optional.ui:17
 #: src/ui/dialogs/java-downloader-dialog.c:65
 #: src/ui/dialogs/modpack/download-modpack-browser.c:944
-#: src/ui/widgets/modrinth-browser-ui.c:736 src/ui/widgets/ui-feedback.c:440
+#: src/ui/widgets/modrinth-browser-ui.c:722 src/ui/widgets/ui-feedback.c:440
 msgid "Install"
 msgstr ""
 
@@ -137,7 +152,7 @@ msgstr ""
 #: data/resources/ui/content-page.ui:63
 #: src/ui/dialogs/java-downloader-dialog.c:406
 #: src/ui/pages/content/content-page-ui.c:128
-#: src/ui/widgets/modrinth-browser-ui.c:811
+#: src/ui/widgets/modrinth-browser-ui.c:797
 msgid "Installed"
 msgstr ""
 
@@ -154,6 +169,7 @@ msgstr ""
 #: src/ui/dialogs/create-instance-dialog.c:268
 #: src/ui/dialogs/offline-account-dialog.c:143
 #: src/ui/pages/content/content-page-actions.c:141
+#: src/ui/pages/instance/instance-page-modpack.c:202
 #: src/ui/pages/instance/instance-page-operations.c:420
 #: src/ui/pages/instance/instance-page-operations.c:440
 #: src/ui/pages/instance/instance-page-operations.c:715
@@ -202,6 +218,58 @@ msgstr ""
 msgid "Version ID"
 msgstr ""
 
+#: data/resources/ui/installed-content-row.ui:50
+#: src/ui/pages/content/content-page-installed.c:537
+msgid "Disabled"
+msgstr ""
+
+#: data/resources/ui/installed-file-details-dialog.ui:10
+#: data/resources/ui/instance-settings-page.ui:197
+#: data/resources/ui/server-row.ui:51 data/resources/ui/server-row.ui:53
+#: data/resources/ui/world-row.ui:52 data/resources/ui/world-row.ui:54
+msgid "Actions"
+msgstr ""
+
+#: data/resources/ui/installed-file-details-dialog.ui:13
+msgid "Enable mod"
+msgstr ""
+
+#: data/resources/ui/installed-file-details-dialog.ui:14
+msgid "Load this mod when launching the game"
+msgstr ""
+
+#: data/resources/ui/installed-file-details-dialog.ui:20
+msgid "Lock updates"
+msgstr ""
+
+#: data/resources/ui/installed-file-details-dialog.ui:21
+msgid "Skip this item when checking for updates"
+msgstr ""
+
+#: data/resources/ui/installed-file-details-dialog.ui:27
+msgid "Project page"
+msgstr ""
+
+#: data/resources/ui/installed-file-details-dialog.ui:40
+msgid "Open folder"
+msgstr ""
+
+#: data/resources/ui/installed-file-details-dialog.ui:53
+#: src/ui/pages/content/content-page-installed.c:675
+#: src/ui/widgets/modrinth-project.c:566 src/ui/widgets/modrinth-project.c:591
+msgid "Details"
+msgstr ""
+
+#: data/resources/ui/installed-file-details-dialog.ui:60
+#: data/resources/ui/server-row.ui:84 data/resources/ui/skin-content.ui:59
+#: data/resources/ui/world-row.ui:112
+#: src/ui/pages/content/content-page-installed-delete.c:242
+#: src/ui/users/users-popover-skin-actions.c:300
+#: src/ui/users/users-popover-skin.c:478 src/ui/users/users-popover-skin.c:491
+#: src/ui/users/users-popover.c:313 src/ui/widgets/ui-feedback.c:14
+msgid "Delete"
+msgstr ""
+
 #: data/resources/ui/instance-page.ui:29 data/resources/ui/instance-page.ui:31
 #: src/ui/dialogs/modpack/download-modpack-details.c:205
 #: src/ui/dialogs/modpack/download-modpack-direct.c:352
@@ -216,7 +284,7 @@ msgstr ""
 #: src/ui/pages/content/content-page-ui.c:204
 #: src/ui/pages/instance/instance-page-settings-search.c:229
 #: src/ui/pages/instance/instance-page.c:821 src/ui/pages/logs-page.c:647
-#: src/ui/widgets/reorder-list.c:96 src/ui/window/main-window-actions.c:241
+#: src/ui/widgets/reorder-list.c:61 src/ui/window/main-window-actions.c:241
 msgid "Search"
 msgstr ""
 
@@ -225,12 +293,12 @@ msgid "Show Sidebar"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:33
-#: data/resources/ui/preferences-dialog.ui:98
+#: data/resources/ui/preferences-dialog.ui:93
 msgid "Maximum RAM (MiB)"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:42
-#: data/resources/ui/preferences-dialog.ui:108
+#: data/resources/ui/preferences-dialog.ui:103
 msgid "Minimum RAM (MiB)"
 msgstr ""
 
@@ -239,7 +307,7 @@ msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:52
-#: data/resources/ui/preferences-dialog.ui:119
+#: data/resources/ui/preferences-dialog.ui:114
 msgid "PermGen (MiB)"
 msgstr ""
 
@@ -249,7 +317,7 @@ msgid ""
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:62
-#: data/resources/ui/preferences-dialog.ui:130
+#: data/resources/ui/preferences-dialog.ui:125
 msgid "JVM Arguments"
 msgstr ""
 
@@ -280,65 +348,91 @@ msgid "Minecraft"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:117
-#: data/resources/ui/preferences-dialog.ui:68
+#: data/resources/ui/preferences-dialog.ui:63
 msgid "Java"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:124
 #: data/resources/ui/java-downloader-dialog.ui:4
-#: data/resources/ui/preferences-dialog.ui:85
+#: data/resources/ui/preferences-dialog.ui:80
 msgid "Java Downloader"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:128
-#: data/resources/ui/preferences-dialog.ui:89 src/ui/pages/logs-page.c:452
+#: data/resources/ui/preferences-dialog.ui:84 src/ui/pages/logs-page.c:452
 msgid "Open"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:139
-#: data/resources/ui/preferences-dialog.ui:139
+#: data/resources/ui/preferences-dialog.ui:134
 msgid "Window"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:146
-#: data/resources/ui/preferences-dialog.ui:143
+#: data/resources/ui/preferences-dialog.ui:138
 msgid "Window width"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:154
-#: data/resources/ui/preferences-dialog.ui:152
+#: data/resources/ui/preferences-dialog.ui:147
 msgid "Window height"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:162
-#: data/resources/ui/preferences-dialog.ui:161
+#: data/resources/ui/preferences-dialog.ui:156
 msgid "Start in fullscreen"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:170
-#: data/resources/ui/preferences-dialog.ui:169
+#: data/resources/ui/preferences-dialog.ui:164
 msgid "Performance"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:177
-#: data/resources/ui/preferences-dialog.ui:173
+#: data/resources/ui/preferences-dialog.ui:168
 msgid "Use dedicated GPU"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:183
-#: data/resources/ui/preferences-dialog.ui:179
+#: data/resources/ui/preferences-dialog.ui:174
 msgid "Use GameMode"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:189
-#: data/resources/ui/preferences-dialog.ui:185
+#: data/resources/ui/preferences-dialog.ui:180
 msgid "Use MangoHud"
 msgstr ""
 
-#: data/resources/ui/instance-settings-page.ui:197
-#: src/ui/pages/content/content-page-installed.c:706
-#: src/ui/widgets/reorder-list.c:68 src/ui/widgets/reorder-list.c:70
-msgid "Actions"
+#: data/resources/ui/instance-stats-page.ui:12
+msgid "Activity"
+msgstr ""
+
+#: data/resources/ui/instance-stats-page.ui:19
+msgid "Time played"
+msgstr ""
+
+#: data/resources/ui/instance-stats-page.ui:34
+msgid "Last played"
+msgstr ""
+
+#: data/resources/ui/instance-stats-page.ui:49
+msgid "Total launches"
+msgstr ""
+
+#: data/resources/ui/instance-stats-page.ui:65
+msgid "Total crashes"
+msgstr ""
+
+#: data/resources/ui/instance-stats-page.ui:82
+msgid "Instance"
+msgstr ""
+
+#: data/resources/ui/instance-stats-page.ui:89
+msgid "Total size"
+msgstr ""
+
+#: data/resources/ui/instance-stats-page.ui:105
+msgid "Created on"
 msgstr ""
 
 #: data/resources/ui/java-downloader-dialog.ui:42
@@ -353,8 +447,17 @@ msgstr ""
 msgid "Could not load Java releases"
 msgstr ""
 
+#: data/resources/ui/java-row.ui:7
+msgid "Java runtime"
+msgstr ""
+
+#: data/resources/ui/java-row.ui:18 src/ui/dialogs/offline-account-dialog.c:144
+#: src/ui/window/main-window-ui.c:42
+msgid "Add"
+msgstr ""
+
 #: data/resources/ui/logs-page.ui:15
-#: data/resources/ui/preferences-dialog.ui:229
+#: data/resources/ui/preferences-dialog.ui:230
 #: src/ui/pages/instance/instance-page.c:499
 #: src/ui/pages/instance/instance-page.c:586
 msgid "Logs"
@@ -426,81 +529,74 @@ msgstr ""
 msgid "Preferences"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:54
-msgid "Interface language"
-msgstr ""
-
-#: data/resources/ui/preferences-dialog.ui:60
+#: data/resources/ui/preferences-dialog.ui:55
 msgid "Hide launcher while game is running"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:71
+#: data/resources/ui/preferences-dialog.ui:66
 msgid "Java download provider"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:109
+#: data/resources/ui/preferences-dialog.ui:104
 msgid "Initial heap allocation (-Xms). Set to 0 to omit."
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:120
+#: data/resources/ui/preferences-dialog.ui:115
 msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:193
-#: src/ui/widgets/modrinth-browser-ui.c:432
-#: src/ui/widgets/modrinth-browser-ui.c:434
-#: src/ui/widgets/modrinth-browser-ui.c:626
-msgid "Versions"
-msgstr ""
-
-#: data/resources/ui/preferences-dialog.ui:197
+#: data/resources/ui/preferences-dialog.ui:192
 msgid "Show unstable Minecraft versions"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:203
+#: data/resources/ui/preferences-dialog.ui:198
 msgid "Show unstable mod loader versions"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:214
+#: data/resources/ui/preferences-dialog.ui:209
 msgid "Allow update all to use unstable releases"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:220
+#: data/resources/ui/preferences-dialog.ui:215
 msgid "Ask for export metadata"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:221
+#: data/resources/ui/preferences-dialog.ui:216
 msgid "Show name, summary and version fields before exporting."
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:233
+#: data/resources/ui/preferences-dialog.ui:221
+msgid "CurseForge API key (optional)"
+msgstr ""
+
+#: data/resources/ui/preferences-dialog.ui:234
 msgid "Line limit"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:242
+#: data/resources/ui/preferences-dialog.ui:243
 msgid "Show logs on crash"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:248
+#: data/resources/ui/preferences-dialog.ui:249
 msgid "Log paste service"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:265
+#: data/resources/ui/preferences-dialog.ui:266
 msgid "Cache"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:269
+#: data/resources/ui/preferences-dialog.ui:270
 msgid "Cache API responses"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:275
+#: data/resources/ui/preferences-dialog.ui:276
 msgid "Cache expiration"
 msgstr ""
 
-#: data/resources/ui/preferences-dialog.ui:281
-#: data/resources/ui/preferences-dialog.ui:285
-#: data/resources/ui/preferences-dialog.ui:287
-#: src/ui/window/main-window-settings.c:510
+#: data/resources/ui/preferences-dialog.ui:282
+#: data/resources/ui/preferences-dialog.ui:286
+#: data/resources/ui/preferences-dialog.ui:288
+#: src/ui/window/main-window-settings.c:454
 msgid "Clear cache"
 msgstr ""
 
@@ -515,6 +611,16 @@ msgstr ""
 #: data/resources/ui/server-dialog.ui:44
 #: src/ui/pages/instance/instance-page-operations.c:693
 msgid "Resource packs"
+msgstr ""
+
+#: data/resources/ui/server-row.ui:66
+msgid "Edit"
+msgstr ""
+
+#: data/resources/ui/server-row.ui:75 data/resources/ui/world-row.ui:103
+#: src/ui/pages/instance/instance-page-operations.c:964
+#: src/ui/pages/instance/instance-page-settings.c:398
+msgid "Create Shortcut"
 msgstr ""
 
 #: data/resources/ui/servers-page.ui:23 data/resources/ui/servers-page.ui:25
@@ -563,16 +669,6 @@ msgstr ""
 msgid "Open Folder"
 msgstr ""
 
-#: data/resources/ui/skin-content.ui:59
-#: src/ui/pages/content/content-page-installed-delete.c:242
-#: src/ui/pages/content/content-page-installed.c:746
-#: src/ui/pages/servers-page-rows.c:430 src/ui/pages/worlds-page-rows.c:411
-#: src/ui/users/users-popover-skin-actions.c:300
-#: src/ui/users/users-popover-skin.c:478 src/ui/users/users-popover-skin.c:491
-#: src/ui/users/users-popover.c:313 src/ui/widgets/ui-feedback.c:14
-msgid "Delete"
-msgstr ""
-
 #: data/resources/ui/users-popover.ui:30
 msgid "Add Microsoft account"
 msgstr ""
@@ -580,6 +676,28 @@ msgstr ""
 #: data/resources/ui/users-popover.ui:45
 #: src/ui/dialogs/offline-account-dialog.c:74 src/ui/users/users-popover.c:421
 msgid "Add a Microsoft account first to create offline accounts."
+msgstr ""
+
+#: data/resources/ui/version-row.ui:7
+msgid "Minecraft version"
+msgstr ""
+
+#: data/resources/ui/world-row.ui:67 src/ui/pages/worlds-page-actions.c:186
+msgid "Rename"
+msgstr ""
+
+#: data/resources/ui/world-row.ui:76
+#: src/ui/pages/instance/instance-page-operations.c:716
+#: src/ui/pages/instance/instance-page-settings.c:402
+msgid "Duplicate"
+msgstr ""
+
+#: data/resources/ui/world-row.ui:85 src/ui/pages/worlds-page.c:231
+msgid "Datapacks"
+msgstr ""
+
+#: data/resources/ui/world-row.ui:94
+msgid "Copy seed"
 msgstr ""
 
 #: data/resources/ui/worlds-page.ui:13
@@ -796,7 +914,7 @@ msgstr ""
 #: src/ui/dialogs/modpack/download-modpack-install.c:426
 #: src/ui/dialogs/modpack/download-modpack-install.c:599
 #: src/ui/pages/instance/instance-page-modpack-curseforge.c:507
-#: src/ui/pages/instance/instance-page-modpack.c:199
+#: src/ui/pages/instance/instance-page-modpack.c:296
 msgid "Pack could not be fetched"
 msgstr ""
 
@@ -867,26 +985,26 @@ msgid "Copy of %s"
 msgstr ""
 
 #: src/core/instance/instance-manager-settings.c:31
-#: src/core/instance/instance-manager.c:646
+#: src/core/instance/instance-manager.c:647
 #, c-format
 msgid "the instance name is empty"
 msgstr ""
 
 #: src/core/instance/instance-manager-settings.c:33
-#: src/core/instance/instance-manager.c:648
+#: src/core/instance/instance-manager.c:649
 #, c-format
 msgid "Instances cannot contain %s in their name"
 msgstr ""
 
 #: src/core/instance/instance-manager-settings.c:34
-#: src/core/instance/instance-manager.c:649
+#: src/core/instance/instance-manager.c:650
 #, c-format
 msgid "the instance name cannot be used as a directory name"
 msgstr ""
 
 #: src/core/launcher/launcher-control.c:170
 #: src/ui/pages/instance/instance-page-operations.c:868
-#: src/ui/window/main-window.c:261
+#: src/ui/window/main-window.c:268
 msgid "Sign in with a Microsoft account to play."
 msgstr ""
 
@@ -923,7 +1041,7 @@ msgid "No compatible Java runtime was found."
 msgstr ""
 
 #: src/core/launcher/launcher-prepare.c:98
-#: src/ui/pages/instance/instance-page-settings-handlers.c:445
+#: src/ui/pages/instance/instance-page-settings-handlers.c:467
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
 msgstr ""
@@ -1020,7 +1138,7 @@ msgid "Cartoon"
 msgstr ""
 
 #: src/core/modrinth/modrinth-categories.c:41
-#: src/ui/widgets/modrinth-browser-ui.c:45
+#: src/ui/widgets/modrinth-browser-ui.c:46
 msgid "Categories"
 msgstr ""
 
@@ -1236,10 +1354,6 @@ msgstr ""
 msgid "No compatible version found for Minecraft %s."
 msgstr ""
 
-#: src/core/util/i18n.c:14
-msgid "System default"
-msgstr ""
-
 #: src/ui/dialogs/create-instance-dialog.c:142
 msgid "Pick a Minecraft version from the list."
 msgstr ""
@@ -1273,7 +1387,7 @@ msgid "Remove"
 msgstr ""
 
 #: src/ui/dialogs/java-downloader-dialog.c:65
-#: src/ui/widgets/modrinth-browser-ui.c:736
+#: src/ui/widgets/modrinth-browser-ui.c:722
 msgid "Installing…"
 msgstr ""
 
@@ -1411,8 +1525,8 @@ msgstr ""
 #: src/ui/pages/content/content-page-details.c:171
 #: src/ui/pages/content/content-page-install-plan.c:436
 #: src/ui/pages/content/content-page-updates.c:287
-#: src/ui/pages/instance/instance-page-modpack.c:533
-#: src/ui/pages/instance/instance-page-modpack.c:569
+#: src/ui/pages/instance/instance-page-modpack.c:615
+#: src/ui/pages/instance/instance-page-modpack.c:651
 msgid "Could not load versions. Try again."
 msgstr ""
 
@@ -1433,7 +1547,7 @@ msgstr ""
 #: src/ui/dialogs/modpack/download-modpack-install.c:122
 #: src/ui/dialogs/modpack/download-modpack-install.c:267
 #: src/ui/pages/instance/instance-page-modpack-curseforge.c:487
-#: src/ui/window/main-window.c:132
+#: src/ui/window/main-window.c:133
 msgid "Extracting files"
 msgstr ""
 
@@ -1509,11 +1623,6 @@ msgstr ""
 
 #: src/ui/dialogs/offline-account-dialog.c:93
 msgid "An offline account with this name already exists."
-msgstr ""
-
-#: src/ui/dialogs/offline-account-dialog.c:144 src/ui/widgets/java-row.c:524
-#: src/ui/window/main-window-ui.c:42
-msgid "Add"
 msgstr ""
 
 #. Status message shown while waiting for the user in the browser.
@@ -1647,7 +1756,7 @@ msgid "the next page could not be loaded"
 msgstr ""
 
 #: src/ui/pages/content/content-page-details.c:23
-#: src/ui/pages/content/content-page-installed.c:664
+#: src/ui/pages/content/content-page-installed.c:646
 msgid "File"
 msgstr ""
 
@@ -1807,75 +1916,40 @@ msgid ""
 "%s"
 msgstr ""
 
-#: src/ui/pages/content/content-page-installed.c:383
+#: src/ui/pages/content/content-page-installed.c:384
 msgid "The file cannot be renamed"
 msgstr ""
 
-#: src/ui/pages/content/content-page-installed.c:536
+#: src/ui/pages/content/content-page-installed.c:537
 msgid "Enabled"
 msgstr ""
 
-#: src/ui/pages/content/content-page-installed.c:536
-#: src/ui/pages/content/content-page-installed.c:797
-msgid "Disabled"
-msgstr ""
-
-#: src/ui/pages/content/content-page-installed.c:634
-msgid "Project page"
-msgstr ""
-
-#: src/ui/pages/content/content-page-installed.c:647
-#: src/ui/pages/content/content-page-installed.c:691
-#: src/ui/widgets/modrinth-project.c:566 src/ui/widgets/modrinth-project.c:591
-msgid "Details"
-msgstr ""
-
-#: src/ui/pages/content/content-page-installed.c:650
+#: src/ui/pages/content/content-page-installed.c:632
 msgid "Provider"
 msgstr ""
 
-#: src/ui/pages/content/content-page-installed.c:651
+#: src/ui/pages/content/content-page-installed.c:633
 msgid "Version"
 msgstr ""
 
-#: src/ui/pages/content/content-page-installed.c:654
+#: src/ui/pages/content/content-page-installed.c:636
 msgid "Authors"
 msgstr ""
 
-#: src/ui/pages/content/content-page-installed.c:655
+#: src/ui/pages/content/content-page-installed.c:637
 msgid "License"
 msgstr ""
 
-#: src/ui/pages/content/content-page-installed.c:656
+#: src/ui/pages/content/content-page-installed.c:638
 msgid "Description"
 msgstr ""
 
-#: src/ui/pages/content/content-page-installed.c:678
+#: src/ui/pages/content/content-page-installed.c:660
 msgid "Dependencies"
 msgstr ""
 
-#: src/ui/pages/content/content-page-installed.c:712
-msgid "Enable mod"
-msgstr ""
-
-#: src/ui/pages/content/content-page-installed.c:714
-msgid "Load this mod when launching the game"
-msgstr ""
-
-#: src/ui/pages/content/content-page-installed.c:722
-msgid "Lock updates"
-msgstr ""
-
-#: src/ui/pages/content/content-page-installed.c:724
-msgid "Skip this item when checking for updates"
-msgstr ""
-
-#: src/ui/pages/content/content-page-installed.c:732
+#: src/ui/pages/content/content-page-installed.c:701
 msgid "Local"
-msgstr ""
-
-#: src/ui/pages/content/content-page-installed.c:736
-msgid "Open folder"
 msgstr ""
 
 #: src/ui/pages/content/content-page-ui.c:219
@@ -1976,7 +2050,8 @@ msgstr[1] ""
 msgstr[2] ""
 
 #: src/ui/pages/instance/instance-page-modpack-curseforge.c:69
-#: src/ui/pages/instance/instance-page-modpack.c:69
+#: src/ui/pages/instance/instance-page-modpack.c:75
+#: src/ui/pages/instance/instance-page-modpack.c:77
 msgid "Modpack updated"
 msgstr ""
 
@@ -1984,41 +2059,58 @@ msgstr ""
 msgid "Checking files"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-modpack.c:170
-msgid "Preparing modpack update"
+#: src/ui/pages/instance/instance-page-modpack.c:68
+#: src/ui/pages/logs-page.c:370 src/ui/pages/logs-page.c:388
+#: src/ui/users/users-popover.c:40 src/ui/widgets/ui-feedback.c:150
+#: src/ui/window/main-window-settings.c:148
+#: src/ui/window/main-window-settings.c:231
+msgid "Error"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-modpack.c:205
-#: src/ui/pages/instance/instance-page-modpack.c:222
-#: src/ui/pages/instance/instance-page-modpack.c:335
-msgid "Stop Minecraft to change versions."
+#: src/ui/pages/instance/instance-page-modpack.c:187
+msgid "The following existing files will be replaced by the modpack update:"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-modpack.c:210
-msgid "Wait for the current instance operation to finish."
+#: src/ui/pages/instance/instance-page-modpack.c:200
+msgid "Overwrite existing files?"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-modpack.c:334
-#: src/ui/widgets/modrinth-browser-ui.c:735
-msgid "Updating…"
-msgstr ""
-
-#: src/ui/pages/instance/instance-page-modpack.c:334
-#: src/ui/widgets/modrinth-browser-ui.c:735
+#: src/ui/pages/instance/instance-page-modpack.c:203
+#: src/ui/pages/instance/instance-page-modpack.c:431
+#: src/ui/widgets/modrinth-browser-ui.c:721
 msgid "Update"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-modpack.c:426
+#: src/ui/pages/instance/instance-page-modpack.c:267
+msgid "Preparing modpack update"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-modpack.c:302
+#: src/ui/pages/instance/instance-page-modpack.c:319
+#: src/ui/pages/instance/instance-page-modpack.c:432
+msgid "Stop Minecraft to change versions."
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-modpack.c:307
+msgid "Wait for the current instance operation to finish."
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-modpack.c:431
+#: src/ui/widgets/modrinth-browser-ui.c:721
+msgid "Updating…"
+msgstr ""
+
+#: src/ui/pages/instance/instance-page-modpack.c:523
 msgctxt "modpack version"
 msgid "Installed"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-modpack.c:533
-#: src/ui/pages/instance/instance-page-modpack.c:569
+#: src/ui/pages/instance/instance-page-modpack.c:615
+#: src/ui/pages/instance/instance-page-modpack.c:651
 msgid "No versions available"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-modpack.c:629
+#: src/ui/pages/instance/instance-page-modpack.c:711
 msgid "Modpack Versions"
 msgstr ""
 
@@ -2130,12 +2222,6 @@ msgstr ""
 msgid "Playtime and statistics"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-operations.c:716
-#: src/ui/pages/instance/instance-page-settings.c:402
-#: src/ui/pages/worlds-page-rows.c:403
-msgid "Duplicate"
-msgstr ""
-
 #: src/ui/pages/instance/instance-page-operations.c:813
 #: src/ui/pages/instance/instance-page-operations.c:861
 msgid "This instance is already running"
@@ -2163,45 +2249,39 @@ msgid "Launch"
 msgstr ""
 
 #: src/ui/pages/instance/instance-page-operations.c:931
-#: src/ui/pages/servers-page-rows.c:359 src/ui/pages/worlds-page-rows.c:337
+#: src/ui/pages/servers-page-rows.c:359 src/ui/pages/worlds-page-rows.c:338
 msgid "Shortcut created"
-msgstr ""
-
-#: src/ui/pages/instance/instance-page-operations.c:964
-#: src/ui/pages/instance/instance-page-settings.c:398
-#: src/ui/pages/servers-page-rows.c:428 src/ui/pages/worlds-page-rows.c:409
-msgid "Create Shortcut"
 msgstr ""
 
 #: src/ui/pages/instance/instance-page-operations.c:967
 msgid "Shortcut name"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c:423
+#: src/ui/pages/instance/instance-page-settings-handlers.c:445
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c:429
+#: src/ui/pages/instance/instance-page-settings-handlers.c:451
 #, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c:612
+#: src/ui/pages/instance/instance-page-settings-handlers.c:634
 msgid "Default"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c:635
+#: src/ui/pages/instance/instance-page-settings-handlers.c:657
 msgid "The icon must be a file on this computer"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c:663
+#: src/ui/pages/instance/instance-page-settings-handlers.c:685
 #: src/ui/pages/instance/instance-page-settings.c:472
 msgid "Choose an Icon"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c:664
+#: src/ui/pages/instance/instance-page-settings-handlers.c:686
 msgid "Images"
 msgstr ""
 
@@ -2236,7 +2316,7 @@ msgstr ""
 
 #: src/ui/pages/instance/instance-page-settings.c:353
 #: src/ui/pages/instance/instance-page-settings.c:361
-#: src/ui/window/main-window-settings.c:310
+#: src/ui/window/main-window-settings.c:291
 msgid "Not installed"
 msgstr ""
 
@@ -2276,67 +2356,35 @@ msgstr ""
 msgid "Open Patches Folder"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-stats.c:54
+#: src/ui/pages/instance/instance-page-stats.c:55
 msgid "Less than a minute"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-stats.c:56
+#: src/ui/pages/instance/instance-page-stats.c:57
 #, c-format
 msgid "%llu min"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-stats.c:58
+#: src/ui/pages/instance/instance-page-stats.c:59
 #, c-format
 msgid "%llu h %llu min"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-stats.c:81
+#: src/ui/pages/instance/instance-page-stats.c:82
 #, c-format
 msgid "Today, %s"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-stats.c:139
+#: src/ui/pages/instance/instance-page-stats.c:140
 msgid "Not played yet"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-stats.c:142
+#: src/ui/pages/instance/instance-page-stats.c:143
 msgid "Never"
 msgstr ""
 
-#: src/ui/pages/instance/instance-page-stats.c:252
+#: src/ui/pages/instance/instance-page-stats.c:253
 msgid "Calculating…"
-msgstr ""
-
-#: src/ui/pages/instance/instance-page-stats.c:359
-msgid "Activity"
-msgstr ""
-
-#: src/ui/pages/instance/instance-page-stats.c:360
-msgid "Time played"
-msgstr ""
-
-#: src/ui/pages/instance/instance-page-stats.c:361
-msgid "Last played"
-msgstr ""
-
-#: src/ui/pages/instance/instance-page-stats.c:362
-msgid "Total launches"
-msgstr ""
-
-#: src/ui/pages/instance/instance-page-stats.c:363
-msgid "Total crashes"
-msgstr ""
-
-#: src/ui/pages/instance/instance-page-stats.c:365
-msgid "Instance"
-msgstr ""
-
-#: src/ui/pages/instance/instance-page-stats.c:366
-msgid "Total size"
-msgstr ""
-
-#: src/ui/pages/instance/instance-page-stats.c:367
-msgid "Created on"
 msgstr ""
 
 #: src/ui/pages/instance/instance-page.c:467
@@ -2365,14 +2413,6 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/ui/pages/logs-page.c:370 src/ui/pages/logs-page.c:388
-#: src/ui/users/users-popover.c:40 src/ui/widgets/ui-feedback.c:150
-#: src/ui/window/main-window-settings.c:133
-#: src/ui/window/main-window-settings.c:167
-#: src/ui/window/main-window-settings.c:250
-msgid "Error"
-msgstr ""
-
 #: src/ui/pages/logs-page.c:435
 msgid "Upload Failed"
 msgstr ""
@@ -2390,7 +2430,7 @@ msgstr ""
 
 #. State and detail labels are not shown on the logs page.
 #: src/ui/pages/logs-page.c:596 src/ui/pages/logs-page.c:622
-#: src/ui/widgets/filter-entry.c:25 src/ui/window/main-window-settings.c:227
+#: src/ui/widgets/filter-entry.c:26 src/ui/window/main-window-settings.c:208
 msgid "Clear"
 msgstr ""
 
@@ -2439,28 +2479,20 @@ msgstr ""
 msgid "Remove server"
 msgstr ""
 
-#: src/ui/pages/servers-page-rows.c:426
-msgid "Edit"
-msgstr ""
-
 #: src/ui/pages/worlds-page-actions.c:178
 msgid "Rename world"
-msgstr ""
-
-#: src/ui/pages/worlds-page-actions.c:186 src/ui/pages/worlds-page-rows.c:401
-msgid "Rename"
 msgstr ""
 
 #: src/ui/pages/worlds-page-actions.c:330
 msgid "Seed copied to clipboard"
 msgstr ""
 
-#: src/ui/pages/worlds-page-actions.c:399
+#: src/ui/pages/worlds-page-actions.c:391
 #, c-format
 msgid "Delete world “%s”? This cannot be undone."
 msgstr ""
 
-#: src/ui/pages/worlds-page-actions.c:400
+#: src/ui/pages/worlds-page-actions.c:392
 msgid "Delete world"
 msgstr ""
 
@@ -2488,19 +2520,11 @@ msgstr ""
 msgid "Add World"
 msgstr ""
 
-#: src/ui/pages/worlds-page-rows.c:405 src/ui/pages/worlds-page.c:231
-msgid "Datapacks"
-msgstr ""
-
-#: src/ui/pages/worlds-page-rows.c:407
-msgid "Copy seed"
-msgstr ""
-
-#: src/ui/pages/worlds-page-rows.c:435
+#: src/ui/pages/worlds-page-rows.c:445
 msgid "Hardcore"
 msgstr ""
 
-#: src/ui/pages/worlds-page-rows.c:437
+#: src/ui/pages/worlds-page-rows.c:447
 msgid "Cheats"
 msgstr ""
 
@@ -2577,22 +2601,18 @@ msgstr ""
 msgid "Choose Java executable"
 msgstr ""
 
-#: src/ui/widgets/java-row.c:106 src/ui/widgets/loader-row.c:203
-#: src/ui/widgets/version-row.c:76
+#: src/ui/widgets/java-row.c:107 src/ui/widgets/loader-row.c:203
+#: src/ui/widgets/version-row.c:77
 msgid "Loading…"
 msgstr ""
 
-#: src/ui/widgets/java-row.c:132
+#: src/ui/widgets/java-row.c:133
 #, c-format
 msgid "Custom: %s"
 msgstr ""
 
-#: src/ui/widgets/java-row.c:234
+#: src/ui/widgets/java-row.c:235
 msgid "Add Java runtime"
-msgstr ""
-
-#: src/ui/widgets/java-row.c:491
-msgid "Java runtime"
 msgstr ""
 
 #. Said when a load fails without anything to say: the versions are gone
@@ -2623,32 +2643,23 @@ msgstr ""
 msgid "Loader version"
 msgstr ""
 
-#: src/ui/widgets/modrinth-browser-ui.c:63
+#: src/ui/widgets/modrinth-browser-ui.c:64
 msgid "Other"
 msgstr ""
 
-#: src/ui/widgets/modrinth-browser-ui.c:101
+#: src/ui/widgets/modrinth-browser-ui.c:102
 msgid "Release"
 msgstr ""
 
-#: src/ui/widgets/modrinth-browser-ui.c:107
+#: src/ui/widgets/modrinth-browser-ui.c:108
 msgid "Beta"
 msgstr ""
 
-#: src/ui/widgets/modrinth-browser-ui.c:113
+#: src/ui/widgets/modrinth-browser-ui.c:114
 msgid "Alpha"
 msgstr ""
 
-#: src/ui/widgets/modrinth-browser-ui.c:424
-msgid "Select"
-msgstr ""
-
-#: src/ui/widgets/modrinth-browser-ui.c:442
-#: src/ui/widgets/modrinth-browser-ui.c:444
-msgid "View project details"
-msgstr ""
-
-#: src/ui/widgets/modrinth-browser-ui.c:822
+#: src/ui/widgets/modrinth-browser-ui.c:808
 msgid "Manual download"
 msgstr ""
 
@@ -2728,10 +2739,6 @@ msgstr ""
 msgid "Cancel download"
 msgstr ""
 
-#: src/ui/widgets/version-row.c:362
-msgid "Minecraft version"
-msgstr ""
-
 #: src/ui/window/main-window-actions.c:73
 msgid "The selected modpack file is not local."
 msgstr ""
@@ -2800,63 +2807,59 @@ msgstr ""
 msgid "Import Modpack…"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:191
+#: src/ui/window/main-window-settings.c:172
 msgid "Cache cleared"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:194
+#: src/ui/window/main-window-settings.c:175
 msgid "Cache cleanup failed"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:226
+#: src/ui/window/main-window-settings.c:207
 msgid "Clear cache?"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:265
+#: src/ui/window/main-window-settings.c:246
 msgid "Per-file limit (GiB)"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:266
+#: src/ui/window/main-window-settings.c:247
 msgid "Maximum size of each file downloaded during a modpack installation."
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:269
+#: src/ui/window/main-window-settings.c:250
 msgid "Extraction limit (GiB)"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:270
+#: src/ui/window/main-window-settings.c:251
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:331
+#: src/ui/window/main-window-settings.c:312
 msgid "Could not save setting"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:351
+#: src/ui/window/main-window-settings.c:332
 msgid "Could not save API key"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:375
+#: src/ui/window/main-window-settings.c:346
 msgid "Mods & modpacks"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:431
-msgid "CurseForge API key (optional)"
-msgstr ""
-
-#: src/ui/window/main-window-settings.c:469
+#: src/ui/window/main-window-settings.c:413
 msgid "1 hour"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:469
+#: src/ui/window/main-window-settings.c:413
 msgid "6 hours"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:469
+#: src/ui/window/main-window-settings.c:413
 msgid "1 day"
 msgstr ""
 
-#: src/ui/window/main-window-settings.c:469
+#: src/ui/window/main-window-settings.c:413
 msgid "7 days"
 msgstr ""
 
@@ -2879,20 +2882,14 @@ msgstr ""
 msgid "Create a new instance or import a modpack to get started."
 msgstr ""
 
-#: src/ui/window/main-window.c:102
+#: src/ui/window/main-window.c:103
 msgid "Prism/MultiMC instance imported."
 msgstr ""
 
-#: src/ui/window/main-window.c:253
+#: src/ui/window/main-window.c:254
 msgid "Minecraft crashed"
 msgstr ""
 
-#: src/ui/window/main-window.c:257
+#: src/ui/window/main-window.c:261
 msgid "Minecraft could not start"
-msgstr ""
-
-msgid "Overwrite existing files?"
-msgstr ""
-
-msgid "The following existing files will be replaced by the modpack update:"
 msgstr ""

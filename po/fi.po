@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 16:06-0300\n"
+"POT-Creation-Date: 2026-12-29 15:02-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,32 +12,888 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:6
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:4
+#: src/ui/window/main-window-actions.c:144
+#, fuzzy
+msgid "Nuvasha Launcher"
+msgstr "Nuvasha Launcher"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:7
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:5
+#, fuzzy
+msgid "Simple, powerful Minecraft launcher"
+msgstr "Yksinkertainen ja tehokas Minecraft-käynnistin"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:8
+#, fuzzy
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:13
+#, fuzzy
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr ""
+"Nuvasha on vapaa ja avoimen lähdekoodin käynnistin Minecraft: Java "
+"Editionille Linuxissa."
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:26
+#, fuzzy
+msgid "modpack"
+msgstr "modipaketti"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:30
+#, fuzzy
+msgid "launcher"
+msgstr "käynnistin"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:45
+#, fuzzy
+msgid "Main menu (light theme)"
+msgstr "Päävalikko (vaalea teema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:49
+#, fuzzy
+msgid "Skin and cape manager (light theme)"
+msgstr "Skini- ja viittahallinta (vaalea teema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:53
+#, fuzzy
+msgid "Instance settings (light theme)"
+msgstr "Instanssin asetukset (vaalea teema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:57
+#, fuzzy
+msgid "Modpack browser and downloader (light theme)"
+msgstr "Modipakettiselain ja -lataaja (vaalea teema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:61
+#, fuzzy
+msgid "Main menu (dark theme)"
+msgstr "Päävalikko (tumma teema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:65
+#, fuzzy
+msgid "Skin and cape manager (dark theme)"
+msgstr "Skini- ja viittahallinta (tumma teema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:69
+#, fuzzy
+msgid "Instance settings (dark theme)"
+msgstr "Instanssin asetukset (tumma teema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:73
+#, fuzzy
+msgid "Modpack browser and downloader (dark theme)"
+msgstr "Modipakettiselain ja -lataaja (tumma teema)"
+
+#: data/resources/ui/catalog-row.ui:44
+#, fuzzy
+msgid "Select"
+msgstr "Valitse"
+
+#: data/resources/ui/catalog-row.ui:51 data/resources/ui/catalog-row.ui:53
+#: data/resources/ui/preferences-dialog.ui:188
+#: src/ui/widgets/modrinth-browser-ui.c:612
+#, fuzzy
+msgid "Versions"
+msgstr "Versiot"
+
+#: data/resources/ui/catalog-row.ui:64 data/resources/ui/catalog-row.ui:66
+#, fuzzy
+msgid "View project details"
+msgstr "Näytä projektin tiedot"
+
+#: data/resources/ui/content-page-views.ui:25
+#, fuzzy
+msgid "Nothing installed yet"
+msgstr "Mitään ei ole vielä asennettu"
+
+#: data/resources/ui/content-page-views.ui:28
+#: data/resources/ui/content-page.ui:73
+#: src/ui/pages/content/content-page-ui.c:265
+#, fuzzy
+msgid "Browse"
+msgstr "Selaa"
+
+#: data/resources/ui/content-page-views.ui:52
+#: data/resources/ui/content-page-views.ui:54
+#, fuzzy
+msgid "Search installed"
+msgstr "Hae asennetuista"
+
+#: data/resources/ui/content-page-views.ui:84
+#: data/resources/ui/modpack-browser-states.ui:18
+#, fuzzy
+msgid "Nothing to show yet"
+msgstr "Ei vielä mitään näytettävää"
+
+#: data/resources/ui/content-page-views.ui:114
+#: data/resources/ui/java-downloader-dialog.ui:57
+#: data/resources/ui/java-row.ui:10 data/resources/ui/java-row.ui:13
+#: data/resources/ui/modpack-browser-states.ui:41
+#: data/resources/ui/modpack-error.ui:26 data/resources/ui/version-row.ui:12
+#: data/resources/ui/version-row.ui:15
+#: src/ui/dialogs/modpack/download-modpack-browser.c:155
+#: src/ui/dialogs/modpack/download-modpack-browser.c:438
+#: src/ui/pages/content/content-page-browser.c:790
+#: src/ui/widgets/java-row.c:515 src/ui/widgets/loader-row.c:510
+#: src/ui/widgets/loader-row.c:511 src/ui/widgets/modrinth-project.c:870
+#: src/ui/widgets/version-row.c:374
+#, fuzzy
+msgid "Retry"
+msgstr "Yritä uudelleen"
+
+#: data/resources/ui/content-page-views.ui:134
+#: data/resources/ui/java-downloader-dialog.ui:111
+#: data/resources/ui/modpack-optional.ui:17
+#: src/ui/dialogs/java-downloader-dialog.c:65
+#: src/ui/dialogs/modpack/download-modpack-browser.c:944
+#: src/ui/widgets/modrinth-browser-ui.c:722 src/ui/widgets/ui-feedback.c:440
+#, fuzzy
+msgid "Install"
+msgstr "Asentaa"
+
+#: data/resources/ui/content-page.ui:11
+#, fuzzy
+msgid "No mod loader"
+msgstr "Ei mod loaderia"
+
+#: data/resources/ui/content-page.ui:14
+#, fuzzy
+msgid "Choose"
+msgstr "Valitse"
+
+#: data/resources/ui/content-page.ui:33
+#, fuzzy
+msgid "Dismiss"
+msgstr "Hylkää"
+
+#: data/resources/ui/content-page.ui:63
+#: src/ui/dialogs/java-downloader-dialog.c:406
+#: src/ui/pages/content/content-page-ui.c:128
+#: src/ui/widgets/modrinth-browser-ui.c:797
+#, fuzzy
+msgid "Installed"
+msgstr "Asennettu"
+
+#: data/resources/ui/create-instance.ui:4
+#: src/ui/window/main-window-actions.c:230
+#: src/ui/window/main-window-actions.c:263 src/ui/window/main-window-ui.c:130
+#, fuzzy
+msgid "Create Instance"
+msgstr "Luo ilmentymä"
+
+#: data/resources/ui/download-row.ui:53 data/resources/ui/download-row.ui:55
+#: data/resources/ui/export-modpack-dialog.ui:16
+#: data/resources/ui/modpack-optional.ui:12
+#: data/resources/ui/server-dialog.ui:15
+#: src/ui/dialogs/create-instance-dialog.c:268
+#: src/ui/dialogs/offline-account-dialog.c:143
+#: src/ui/pages/content/content-page-actions.c:141
+#: src/ui/pages/instance/instance-page-modpack.c:202
+#: src/ui/pages/instance/instance-page-operations.c:420
+#: src/ui/pages/instance/instance-page-operations.c:440
+#: src/ui/pages/instance/instance-page-operations.c:715
+#: src/ui/pages/instance/instance-page-operations.c:887
+#: src/ui/pages/instance/instance-page-operations.c:972
+#: src/ui/pages/worlds-page-actions.c:185 src/ui/widgets/download-row.c:51
+#: src/ui/widgets/ui-feedback.c:454
+#, fuzzy
+msgid "Cancel"
+msgstr "Peruuttaa"
+
+#: data/resources/ui/export-modpack-dialog.ui:4
+#, fuzzy
+msgid "Export Modpack Metadata"
+msgstr "Vie modpack-metatiedot"
+
+#: data/resources/ui/export-modpack-dialog.ui:21
+#, fuzzy
+msgid "Export"
+msgstr "Viedä"
+
+#: data/resources/ui/export-modpack-dialog.ui:38
+#, fuzzy
+msgid "Pack information"
+msgstr "Pakkauksen tiedot"
+
+#: data/resources/ui/export-modpack-dialog.ui:41
+#, fuzzy
+msgid "Format"
+msgstr "Muoto"
+
+#: data/resources/ui/export-modpack-dialog.ui:50
+#: src/ui/pages/instance/instance-page-operations.c:422
+#, fuzzy
+msgid "Modrinth (.mrpack)"
+msgstr "Modrinth (.mrpack)"
+
+#: data/resources/ui/export-modpack-dialog.ui:56
+#: src/ui/pages/instance/instance-page-operations.c:421
+#, fuzzy
+msgid "CurseForge (.zip)"
+msgstr "CurseForge (.zip)"
+
+#: data/resources/ui/export-modpack-dialog.ui:66
+#, fuzzy
+msgid "Pack name"
+msgstr "Pakkauksen nimi"
+
+#: data/resources/ui/export-modpack-dialog.ui:72
+#, fuzzy
+msgid "Summary"
+msgstr "Yhteenveto"
+
+#: data/resources/ui/export-modpack-dialog.ui:78
+#, fuzzy
+msgid "Version ID"
+msgstr "Version tunnus"
+
+#: data/resources/ui/installed-content-row.ui:50
+#: src/ui/pages/content/content-page-installed.c:537
+#, fuzzy
+msgid "Disabled"
+msgstr "Ei käytössä"
+
+#: data/resources/ui/installed-file-details-dialog.ui:10
+#: data/resources/ui/instance-settings-page.ui:197
+#: data/resources/ui/server-row.ui:51 data/resources/ui/server-row.ui:53
+#: data/resources/ui/world-row.ui:52 data/resources/ui/world-row.ui:54
+#, fuzzy
+msgid "Actions"
+msgstr "Toiminnot"
+
+#: data/resources/ui/installed-file-details-dialog.ui:13
+#, fuzzy
+msgid "Enable mod"
+msgstr "Ota modi käyttöön"
+
+#: data/resources/ui/installed-file-details-dialog.ui:14
+#, fuzzy
+msgid "Load this mod when launching the game"
+msgstr "Lataa tämä modi peliä käynnistettäessä"
+
+#: data/resources/ui/installed-file-details-dialog.ui:20
+#, fuzzy
+msgid "Lock updates"
+msgstr "Lukitse päivitykset"
+
+#: data/resources/ui/installed-file-details-dialog.ui:21
+#, fuzzy
+msgid "Skip this item when checking for updates"
+msgstr "Ohita tämä kohde päivityksiä tarkistettaessa"
+
+#: data/resources/ui/installed-file-details-dialog.ui:27
+#, fuzzy
+msgid "Project page"
+msgstr "Projektisivu"
+
+#: data/resources/ui/installed-file-details-dialog.ui:40
+#, fuzzy
+msgid "Open folder"
+msgstr "Avaa kansio"
+
+#: data/resources/ui/installed-file-details-dialog.ui:53
+#: src/ui/pages/content/content-page-installed.c:675
+#: src/ui/widgets/modrinth-project.c:566 src/ui/widgets/modrinth-project.c:591
+#, fuzzy
+msgid "Details"
+msgstr "Tiedot"
+
+#: data/resources/ui/installed-file-details-dialog.ui:60
+#: data/resources/ui/server-row.ui:84 data/resources/ui/skin-content.ui:59
+#: data/resources/ui/world-row.ui:112
+#: src/ui/pages/content/content-page-installed-delete.c:242
+#: src/ui/users/users-popover-skin-actions.c:300
+#: src/ui/users/users-popover-skin.c:478 src/ui/users/users-popover-skin.c:491
+#: src/ui/users/users-popover.c:313 src/ui/widgets/ui-feedback.c:14
+#, fuzzy
+msgid "Delete"
+msgstr "Poistaa"
+
+#: data/resources/ui/instance-page.ui:29 data/resources/ui/instance-page.ui:31
+#: src/ui/dialogs/modpack/download-modpack-details.c:205
+#: src/ui/dialogs/modpack/download-modpack-direct.c:352
+#: src/ui/pages/content/content-page-install.c:467 src/ui/pages/logs-page.c:451
+#: src/ui/widgets/ui-feedback.c:122
+#, fuzzy
+msgid "Close"
+msgstr "Lähellä"
+
+#: data/resources/ui/instance-page.ui:40 data/resources/ui/instance-page.ui:42
+#: src/ui/pages/content/content-page-ui.c:98
+#: src/ui/pages/content/content-page-ui.c:106
+#: src/ui/pages/content/content-page-ui.c:204
+#: src/ui/pages/instance/instance-page-settings-search.c:229
+#: src/ui/pages/instance/instance-page.c:821 src/ui/pages/logs-page.c:647
+#: src/ui/widgets/reorder-list.c:61 src/ui/window/main-window-actions.c:241
+#, fuzzy
+msgid "Search"
+msgstr "Haku"
+
+#: data/resources/ui/instance-page.ui:96 data/resources/ui/instance-page.ui:98
+#, fuzzy
+msgid "Show Sidebar"
+msgstr "Näytä sivupalkki"
+
+#: data/resources/ui/instance-settings-page.ui:33
+#: data/resources/ui/preferences-dialog.ui:93
+#, fuzzy
+msgid "Maximum RAM (MiB)"
+msgstr "Enimmäis-RAM (MiB)"
+
+#: data/resources/ui/instance-settings-page.ui:42
+#: data/resources/ui/preferences-dialog.ui:103
+#, fuzzy
+msgid "Minimum RAM (MiB)"
+msgstr "Vähimmäis-RAM (MiB)"
+
+#: data/resources/ui/instance-settings-page.ui:43
+#, fuzzy
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr ""
+"Alkuperäinen muistivaraus (-Xms). Aseta 0 käyttääksesi yleistä oletusta."
+
+#: data/resources/ui/instance-settings-page.ui:52
+#: data/resources/ui/preferences-dialog.ui:114
+#, fuzzy
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: data/resources/ui/instance-settings-page.ui:53
+#, fuzzy
+msgid ""
+"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
+msgstr ""
+"Vanhan Java 7:n PermGen-koko (-XX:MaxPermSize). Aseta arvoon 0 käyttääksesi "
+"yleistä oletusarvoa."
+
+#: data/resources/ui/instance-settings-page.ui:62
+#: data/resources/ui/preferences-dialog.ui:125
+#, fuzzy
+msgid "JVM Arguments"
+msgstr "JVM:n argumentit"
+
+#: data/resources/ui/instance-settings-page.ui:74
+#: data/resources/ui/preferences-dialog.ui:51
+#: src/ui/window/main-window-actions.c:226
+#, fuzzy
+msgid "General"
+msgstr "Kenraali"
+
+#: data/resources/ui/instance-settings-page.ui:81
+#: data/resources/ui/server-dialog.ui:34
+#: src/ui/dialogs/create-instance-dialog.c:267
+#: src/ui/dialogs/offline-account-dialog.c:135
+#, fuzzy
+msgid "Name"
+msgstr "Nimi"
+
+#: data/resources/ui/instance-settings-page.ui:88
+#, fuzzy
+msgid "Icon"
+msgstr "Kuvake"
+
+#: data/resources/ui/instance-settings-page.ui:94
+#: src/ui/dialogs/create-instance-dialog.c:252
+#, fuzzy
+msgid "Directory"
+msgstr "Hakemisto"
+
+#: data/resources/ui/instance-settings-page.ui:108
+#, fuzzy
+msgid "Minecraft"
+msgstr "Minecraft"
+
+#: data/resources/ui/instance-settings-page.ui:117
+#: data/resources/ui/preferences-dialog.ui:63
+#, fuzzy
+msgid "Java"
+msgstr "Java"
+
+#: data/resources/ui/instance-settings-page.ui:124
+#: data/resources/ui/java-downloader-dialog.ui:4
+#: data/resources/ui/preferences-dialog.ui:80
+#, fuzzy
+msgid "Java Downloader"
+msgstr "Javan lataaja"
+
+#: data/resources/ui/instance-settings-page.ui:128
+#: data/resources/ui/preferences-dialog.ui:84 src/ui/pages/logs-page.c:452
+#, fuzzy
+msgid "Open"
+msgstr "Avaa"
+
+#: data/resources/ui/instance-settings-page.ui:139
+#: data/resources/ui/preferences-dialog.ui:134
+#, fuzzy
+msgid "Window"
+msgstr "Ikkuna"
+
+#: data/resources/ui/instance-settings-page.ui:146
+#: data/resources/ui/preferences-dialog.ui:138
+#, fuzzy
+msgid "Window width"
+msgstr "Ikkunan leveys"
+
+#: data/resources/ui/instance-settings-page.ui:154
+#: data/resources/ui/preferences-dialog.ui:147
+#, fuzzy
+msgid "Window height"
+msgstr "Ikkunan korkeus"
+
+#: data/resources/ui/instance-settings-page.ui:162
+#: data/resources/ui/preferences-dialog.ui:156
+#, fuzzy
+msgid "Start in fullscreen"
+msgstr "Käynnistä koko näytössä"
+
+#: data/resources/ui/instance-settings-page.ui:170
+#: data/resources/ui/preferences-dialog.ui:164
+#, fuzzy
+msgid "Performance"
+msgstr "Suorituskyky"
+
+#: data/resources/ui/instance-settings-page.ui:177
+#: data/resources/ui/preferences-dialog.ui:168
+#, fuzzy
+msgid "Use dedicated GPU"
+msgstr "Käytä erillistä näytönohjainta"
+
+#: data/resources/ui/instance-settings-page.ui:183
+#: data/resources/ui/preferences-dialog.ui:174
+#, fuzzy
+msgid "Use GameMode"
+msgstr "Käytä GameModea"
+
+#: data/resources/ui/instance-settings-page.ui:189
+#: data/resources/ui/preferences-dialog.ui:180
+#, fuzzy
+msgid "Use MangoHud"
+msgstr "Käytä MangoHudia"
+
+#: data/resources/ui/instance-stats-page.ui:12
+#, fuzzy
+msgid "Activity"
+msgstr "Toiminta"
+
+#: data/resources/ui/instance-stats-page.ui:19
+#, fuzzy
+msgid "Time played"
+msgstr "Pelattu aika"
+
+#: data/resources/ui/instance-stats-page.ui:34
+#, fuzzy
+msgid "Last played"
+msgstr "Viimeksi pelattu"
+
+#: data/resources/ui/instance-stats-page.ui:49
+#, fuzzy
+msgid "Total launches"
+msgstr "Käynnistykset yhteensä"
+
+#: data/resources/ui/instance-stats-page.ui:65
+#, fuzzy
+msgid "Total crashes"
+msgstr "Kaatumiset yhteensä"
+
+#: data/resources/ui/instance-stats-page.ui:82
+#, fuzzy
+msgid "Instance"
+msgstr "Instanssi"
+
+#: data/resources/ui/instance-stats-page.ui:89
+#, fuzzy
+msgid "Total size"
+msgstr "Kokonaiskoko"
+
+#: data/resources/ui/instance-stats-page.ui:105
+#, fuzzy
+msgid "Created on"
+msgstr "Luotu"
+
+#: data/resources/ui/java-downloader-dialog.ui:42
+#, fuzzy
+msgid "No Java releases found"
+msgstr "Java-julkaisuja ei löytynyt"
+
+#: data/resources/ui/java-downloader-dialog.ui:43
+#, fuzzy
+msgid "No Java builds are available for this system."
+msgstr "Tälle järjestelmälle ei ole saatavilla Java-versioita."
+
+#: data/resources/ui/java-downloader-dialog.ui:54
+#, fuzzy
+msgid "Could not load Java releases"
+msgstr "Java-julkaisujen lataaminen epäonnistui"
+
+#: data/resources/ui/java-row.ui:7
+#, fuzzy
+msgid "Java runtime"
+msgstr "Java-ajoympäristö"
+
+#: data/resources/ui/java-row.ui:18 src/ui/dialogs/offline-account-dialog.c:144
+#: src/ui/window/main-window-ui.c:42
+#, fuzzy
+msgid "Add"
+msgstr "Lisätä"
+
+#: data/resources/ui/logs-page.ui:15
+#: data/resources/ui/preferences-dialog.ui:230
+#: src/ui/pages/instance/instance-page.c:499
+#: src/ui/pages/instance/instance-page.c:586
+#, fuzzy
+msgid "Logs"
+msgstr "Lokit"
+
+#: data/resources/ui/logs-page.ui:34 data/resources/ui/logs-page.ui:36
+#, fuzzy
+msgid "Search log"
+msgstr "Hae lokista"
+
+#: data/resources/ui/logs-page.ui:72 src/ui/pages/logs-page.c:652
+#, fuzzy
+msgid "Search the log"
+msgstr "Etsi lokista"
+
+#: data/resources/ui/logs-page.ui:85 data/resources/ui/logs-page.ui:87
+#, fuzzy
+msgid "Clear search"
+msgstr "Tyhjennä haku"
+
+#: data/resources/ui/logs-page.ui:129 data/resources/ui/logs-page.ui:131
+#: src/ui/pages/logs-page.c:640
+#, fuzzy
+msgid "Previous match"
+msgstr "Edellinen osuma"
+
+#: data/resources/ui/logs-page.ui:139 data/resources/ui/logs-page.ui:141
+#: src/ui/pages/logs-page.c:644
+#, fuzzy
+msgid "Next match"
+msgstr "Seuraava osuma"
+
+#: data/resources/ui/modpack-browser-states.ui:19
+#, fuzzy
+msgid "No modpack matches what was asked for. Try another word."
+msgstr ""
+"Yhtään modpakettia ei löytynyt haetun mukaisena. Kokeile toista hakusanaa."
+
+#: data/resources/ui/modpack-browser-states.ui:31
+#, fuzzy
+msgid "Loading more…"
+msgstr "Ladataan lisää…"
+
+#: data/resources/ui/modpack-browser-toolbar.ui:11
+#: data/resources/ui/modpack-dialog.ui:4
+#: src/ui/window/main-window-actions.c:264
+#, fuzzy
+msgid "Download Modpack"
+msgstr "Lataa Modpack"
+
+#: data/resources/ui/modpack-error.ui:4
+#, fuzzy
+msgid "Could not install"
+msgstr "Asennusta ei voitu suorittaa"
+
+#: data/resources/ui/modpack-error.ui:32 src/ui/pages/worlds-page.c:283
+#, fuzzy
+msgid "Back"
+msgstr "Takaisin"
+
+#: data/resources/ui/modpack-import.ui:4 src/ui/window/main-window-actions.c:99
+#, fuzzy
+msgid "Import Modpack"
+msgstr "Tuo Modpack"
+
+#: data/resources/ui/modpack-import.ui:14
+#, fuzzy
+msgid "Importing modpack…"
+msgstr "Tuodaan modpackia…"
+
+#: data/resources/ui/modpack-optional.ui:4
+#, fuzzy
+msgid "Choose Files"
+msgstr "Valitse tiedostot"
+
+#: data/resources/ui/offline-account.ui:4 data/resources/ui/users-popover.ui:43
+#, fuzzy
+msgid "Add offline account"
+msgstr "Lisää offline-tili"
+
+#: data/resources/ui/preferences-dialog.ui:41
+#: src/ui/window/main-window-actions.c:232
+#: src/ui/window/main-window-actions.c:277
+#, fuzzy
+msgid "Preferences"
+msgstr "Asetukset"
+
+#: data/resources/ui/preferences-dialog.ui:55
+#, fuzzy
+msgid "Hide launcher while game is running"
+msgstr "Piilota käynnistin pelin ollessa käynnissä"
+
+#: data/resources/ui/preferences-dialog.ui:66
+#, fuzzy
+msgid "Java download provider"
+msgstr "Javan latauslähde"
+
+#: data/resources/ui/preferences-dialog.ui:104
+#, fuzzy
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Alkuperäinen keon varaus (-Xms). Aseta 0 jättääksesi pois."
+
+#: data/resources/ui/preferences-dialog.ui:115
+#, fuzzy
+msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr ""
+"Vanhan Java 7:n PermGen-koko (-XX:MaxPermSize). Aseta arvoon 0 poistaaksesi "
+"käytöstä."
+
+#: data/resources/ui/preferences-dialog.ui:192
+#, fuzzy
+msgid "Show unstable Minecraft versions"
+msgstr "Näytä epävakaat Minecraft-versiot"
+
+#: data/resources/ui/preferences-dialog.ui:198
+#, fuzzy
+msgid "Show unstable mod loader versions"
+msgstr "Näytä epävakaat Mod Loader -versiot"
+
+#: data/resources/ui/preferences-dialog.ui:209
+#, fuzzy
+msgid "Allow update all to use unstable releases"
+msgstr "Salli epävakaat versiot, kun kaikki päivitetään"
+
+#: data/resources/ui/preferences-dialog.ui:215
+#, fuzzy
+msgid "Ask for export metadata"
+msgstr "Pyydä viemään metatietoja"
+
+#: data/resources/ui/preferences-dialog.ui:216
+#, fuzzy
+msgid "Show name, summary and version fields before exporting."
+msgstr "Näytä nimi-, yhteenveto- ja versiokentät ennen vientiä."
+
+#: data/resources/ui/preferences-dialog.ui:221
+#, fuzzy
+msgid "CurseForge API key (optional)"
+msgstr "CurseForge-API-avain (valinnainen)"
+
+#: data/resources/ui/preferences-dialog.ui:234
+#, fuzzy
+msgid "Line limit"
+msgstr "Linjarajoitus"
+
+#: data/resources/ui/preferences-dialog.ui:243
+#, fuzzy
+msgid "Show logs on crash"
+msgstr "Näytä lokit kaatumisen yhteydessä"
+
+#: data/resources/ui/preferences-dialog.ui:249
+#, fuzzy
+msgid "Log paste service"
+msgstr "Lokin jakopalvelu"
+
+#: data/resources/ui/preferences-dialog.ui:266
+#, fuzzy
+msgid "Cache"
+msgstr "Välimuisti"
+
+#: data/resources/ui/preferences-dialog.ui:270
+#, fuzzy
+msgid "Cache API responses"
+msgstr "Tallenna API-vastaukset välimuistiin"
+
+#: data/resources/ui/preferences-dialog.ui:276
+#, fuzzy
+msgid "Cache expiration"
+msgstr "Välimuistin vanheneminen"
+
+#: data/resources/ui/preferences-dialog.ui:282
+#: data/resources/ui/preferences-dialog.ui:286
+#: data/resources/ui/preferences-dialog.ui:288
+#: src/ui/window/main-window-settings.c:454
+#, fuzzy
+msgid "Clear cache"
+msgstr "Tyhjennä Nuvasha Launchern välimuisti"
+
+#: data/resources/ui/server-dialog.ui:20
+#, fuzzy
+msgid "Save"
+msgstr "Tallenna"
+
+#: data/resources/ui/server-dialog.ui:39
+#, fuzzy
+msgid "Address"
+msgstr "Osoite"
+
+#: data/resources/ui/server-dialog.ui:44
+#: src/ui/pages/instance/instance-page-operations.c:693
+#, fuzzy
+msgid "Resource packs"
+msgstr "Resurssipaketit"
+
+#: data/resources/ui/server-row.ui:66
+#, fuzzy
+msgid "Edit"
+msgstr "Muokkaa"
+
+#: data/resources/ui/server-row.ui:75 data/resources/ui/world-row.ui:103
+#: src/ui/pages/instance/instance-page-operations.c:964
+#: src/ui/pages/instance/instance-page-settings.c:398
+#, fuzzy
+msgid "Create Shortcut"
+msgstr "Luo pikakuvake"
+
+#: data/resources/ui/servers-page.ui:23 data/resources/ui/servers-page.ui:25
+#, fuzzy
+msgid "Add server"
+msgstr "Lisää palvelin"
+
+#: data/resources/ui/servers-page.ui:60
+#, fuzzy
+msgid "No servers"
+msgstr "Ei palvelimia"
+
+#: data/resources/ui/servers-page.ui:63 src/ui/pages/servers-page-dialogs.c:170
+#: src/ui/pages/servers-page.c:372
+#, fuzzy
+msgid "Add Server"
+msgstr "Lisää palvelin"
+
+#: data/resources/ui/sign-in.ui:4
+#, fuzzy
+msgid "Sign in"
+msgstr "Kirjaudu sisään"
+
+#: data/resources/ui/skin-content.ui:17
+#, fuzzy
+msgid "Classic model"
+msgstr "Klassinen malli"
+
+#: data/resources/ui/skin-content.ui:18
+#, fuzzy
+msgid "Slim model"
+msgstr "Ohut malli"
+
+#: data/resources/ui/skin-content.ui:30
+#, fuzzy
+msgid "No skins"
+msgstr "Ei ulkoasuja"
+
+#: data/resources/ui/skin-content.ui:34
+#, fuzzy
+msgid "Add skin"
+msgstr "Lisää ulkoasu"
+
+#: data/resources/ui/skin-content.ui:57 src/ui/users/users-popover-skin.c:476
+#: src/ui/users/users-popover-skin.c:485
+#, fuzzy
+msgid "Import skin…"
+msgstr "Tuo iho…"
+
+#: data/resources/ui/skin-content.ui:58
+#: src/ui/pages/content/content-page-actions.c:215
+#: src/ui/pages/instance/instance-page-settings.c:405
+#: src/ui/pages/logs-page.c:630 src/ui/users/users-popover-skin.c:477
+#: src/ui/users/users-popover-skin.c:488
+#, fuzzy
+msgid "Open Folder"
+msgstr "Avaa kansio"
+
+#: data/resources/ui/users-popover.ui:30
+#, fuzzy
+msgid "Add Microsoft account"
+msgstr "Lisää Microsoft-tili"
+
+#: data/resources/ui/users-popover.ui:45
+#: src/ui/dialogs/offline-account-dialog.c:74 src/ui/users/users-popover.c:421
+#, fuzzy
+msgid "Add a Microsoft account first to create offline accounts."
+msgstr "Lisää ensin Microsoft-tili luodaksesi offline-tilejä."
+
+#: data/resources/ui/version-row.ui:7
+#, fuzzy
+msgid "Minecraft version"
+msgstr "Minecraft versio"
+
+#: data/resources/ui/world-row.ui:67 src/ui/pages/worlds-page-actions.c:186
+#, fuzzy
+msgid "Rename"
+msgstr "Nimeä uudelleen"
+
+#: data/resources/ui/world-row.ui:76
+#: src/ui/pages/instance/instance-page-operations.c:716
+#: src/ui/pages/instance/instance-page-settings.c:402
+#, fuzzy
+msgid "Duplicate"
+msgstr "Kopioi"
+
+#: data/resources/ui/world-row.ui:85 src/ui/pages/worlds-page.c:231
+#, fuzzy
+msgid "Datapacks"
+msgstr "Datapaketit"
+
+#: data/resources/ui/world-row.ui:94
+#, fuzzy
+msgid "Copy seed"
+msgstr "Kopioi siemen"
+
+#: data/resources/ui/worlds-page.ui:13
+#: src/ui/pages/instance/instance-page.c:487
+#: src/ui/pages/instance/instance-page.c:584
+#, fuzzy
+msgid "Worlds"
+msgstr "Maailmat"
+
+#: data/resources/ui/worlds-page.ui:31 data/resources/ui/worlds-page.ui:33
+#, fuzzy
+msgid "Import world"
+msgstr "Tuo maailma"
+
+#: data/resources/ui/worlds-page.ui:68
+#, fuzzy
+msgid "No worlds"
+msgstr "Ei maailmoja"
+
+#: data/resources/ui/worlds-page.ui:71 src/ui/pages/worlds-page.c:269
+#, fuzzy
+msgid "Add World…"
+msgstr "Lisää maailma…"
+
+#: src/core/accounts/account.c:82
+#: src/ui/pages/instance/instance-page-settings.c:221
 #, fuzzy
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#: src/core/accounts/account.c:82
+#: src/ui/pages/instance/instance-page-settings.c:221
 #, fuzzy
 msgid "Offline"
 msgstr "Offline"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/account.c:118
 #, fuzzy
 msgid "A name cannot be empty."
 msgstr "nimi ei voi olla tyhjä."
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/account.c:126
 #, fuzzy
 msgid "A name has to be 3 to 16 characters long."
 msgstr "Nimen on oltava 3–16 merkkiä pitkä."
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/account.c:135
 #, fuzzy
 msgid "A name can only hold letters, digits and underscores."
 msgstr "nimi voi sisältää vain kirjaimia, numeroita ja alaviivoja."
 
-#: src/core/accounts/auth-microsoft-json.c
+#. The Microsoft account has never been an Xbox one.
+#: src/core/accounts/auth-microsoft-json.c:269
 #, fuzzy
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
@@ -46,7 +902,8 @@ msgstr ""
 "Tähän Microsoft-tiliin ei ole vielä liitetty Xbox-profiilia: kirjaudu sillä "
 "kerran sisään osoitteessa xbox.com ja kirjaudu sitten uudelleen sisään täällä"
 
-#: src/core/accounts/auth-microsoft-json.c
+#. A child account, which the services do not serve.
+#: src/core/accounts/auth-microsoft-json.c:275
 #, fuzzy
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
@@ -55,14 +912,14 @@ msgstr ""
 "Tämä on lapsitili: aikuisen on lisättävä se Microsoft-perheeseen, ennen kuin "
 "lapsi voi pelata"
 
-#: src/core/accounts/auth-microsoft-json.c
+#: src/core/accounts/auth-microsoft-json.c:281
 #, fuzzy
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Xbox Live ei ole käytettävissä siinä maassa, johon tämä tili on rekisteröity"
 
-#: src/core/accounts/auth-microsoft-json.c
+#: src/core/accounts/auth-microsoft-json.c:287
 #, fuzzy
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
@@ -71,732 +928,921 @@ msgstr ""
 "Tämä tili vaatii aikuisen vahvistuksen ennen kuin sillä voi pelata, mikä on "
 "sama menettely kuin Etelä-Korean tileillä"
 
-#: src/core/accounts/auth-microsoft.c
+#: src/core/accounts/auth-microsoft.c:485
 #, fuzzy
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft ei antanut koodia, jolla olisi voinut kirjautua sisään"
 
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-install.c
+# Minecraft Services API errors
+#: src/core/accounts/minecraft-services.c:101
+#, fuzzy, c-format
+msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
+msgstr "Minecraft Services hylkäsi pyynnön (HTTP %u)%s%s"
+
+#. Keep message IDs untranslated until a domain and code have matched.
+#: src/core/app/errors.c:35
 #, fuzzy
-msgid "The file could not be installed"
-msgstr "Tiedostoa ei voitu asentaa"
+msgid "The connection failed. Check your internet connection and try again."
+msgstr "Yhteys epäonnistui. Tarkista internetyhteys ja yritä uudelleen."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:36
+#: src/ui/dialogs/modpack/download-modpack-browser.c:725
 #, fuzzy
-msgid "Could not open file"
-msgstr "Tiedostoa ei voitu avata"
+msgid "The service returned an invalid response. Try again later."
+msgstr "Palvelu palautti virheellisen vastauksen. Yritä myöhemmin."
 
-#: src/ui/pages/content/content-page-actions.c
-#, c-format, fuzzy
-msgid "Choose a %s file."
-msgstr "Valitse %s-tiedosto."
-
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:37
 #, fuzzy
-msgid "Add from File"
-msgstr "Lisää tiedostosta"
+msgid "The service rejected the request. Try again later."
+msgstr "Palvelu hylkäsi pyynnön. Yritä myöhemmin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:38
 #, fuzzy
-msgid "The mod list changed. Try again."
-msgstr "Modiluettelo muuttui. Yritä uudelleen."
+msgid "Too many requests. Wait a moment and try again."
+msgstr "Liikaa pyyntöjä. Odota hetki ja yritä uudelleen."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:39
 #, fuzzy
-msgid "Enable all mods?"
-msgstr "Otetaanko kaikki modit käyttöön?"
+msgid ""
+"Could not read or write files. Check the location, permissions, and free "
+"disk space."
+msgstr ""
+"Tiedostoja ei voitu lukea tai kirjoittaa. Tarkista sijainti, oikeudet ja "
+"vapaa levytila."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:40
 #, fuzzy
-msgid "Disable all mods?"
-msgstr "Poistetaanko kaikki modit käytöstä?"
+msgid ""
+"The downloaded file failed verification. It was not installed. Try "
+"downloading it again."
+msgstr ""
+"Ladattu tiedosto ei läpäissyt tarkistusta eikä sitä asennettu. Lataa se "
+"uudelleen."
 
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/download-row.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/window/main-window-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
-#: resources/ui/server-dialog.ui
+#: src/core/app/errors.c:41
 #, fuzzy
-msgid "Cancel"
-msgstr "Peruuttaa"
+msgid ""
+"The archive is invalid or unsafe. Download it again from a trusted source."
+msgstr ""
+"Arkisto on virheellinen tai turvaton. Lataa se uudelleen luotetusta "
+"lähteestä."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:42
 #, fuzzy
-msgid "Enable All"
-msgstr "Ota kaikki käyttöön"
+msgid "The operation failed. Check the logs for more information."
+msgstr "Toiminto epäonnistui. Katso lisätietoja lokeista."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:43
 #, fuzzy
-msgid "Disable All"
-msgstr "Poista kaikki käytöstä"
+msgid "Access was denied. Check the folder permissions."
+msgstr "Käyttö estetty. Tarkista kansion oikeudet."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:44
 #, fuzzy
-msgid "Add from File…"
-msgstr "Lisää tiedostosta…"
+msgid "There is not enough free disk space."
+msgstr "Vapaata levytilaa ei ole riittävästi."
 
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
+#: src/core/app/errors.c:45
 #, fuzzy
-msgid "Open Folder"
-msgstr "Avaa kansio"
+msgid "The file or folder was not found. Check its location."
+msgstr "Tiedostoa tai kansiota ei löytynyt. Tarkista sijainti."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:46
 #, fuzzy
-msgid "Refresh"
-msgstr "Päivitä"
+msgid "The destination already exists. Choose another location."
+msgstr "Kohde on jo olemassa. Valitse toinen sijainti."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:47 src/ui/widgets/java-row-discovery.c:131
 #, fuzzy
-msgid "Check for Updates"
-msgstr "Tarkista päivitykset"
+msgid "The Java executable could not be used. Select a working Java runtime."
+msgstr "Java-ohjelmaa ei voitu käyttää. Valitse toimiva Java-ympäristö."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:48
+#: src/ui/dialogs/modpack/download-modpack-details.c:305
 #, fuzzy
-msgid "Installed actions"
-msgstr "Asennettujen toiminnot"
+msgid "The requested file, project, or compatible version was not found."
+msgstr "Pyydettyä tiedostoa, projektia tai yhteensopivaa versiota ei löytynyt."
 
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u mod selected"
-msgid_plural "%u mods selected"
-msgstr[0] "%u modi valittu"
-msgstr[1] "%u modia valittu"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u resource pack selected"
-msgid_plural "%u resource packs selected"
-msgstr[0] "%u resurssipaketti valittu"
-msgstr[1] "%u resurssipakettia valittu"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u shader selected"
-msgid_plural "%u shaders selected"
-msgstr[0] "%u varjostin valittu"
-msgstr[1] "%u varjostinta valittu"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u datapack selected"
-msgid_plural "%u datapacks selected"
-msgstr[0] "%u datapaketti valittu"
-msgstr[1] "%u datapakettia valittu"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u item selected"
-msgid_plural "%u items selected"
-msgstr[0] "%u kohde valittu"
-msgstr[1] "%u kohdetta valittu"
-
-#: src/ui/pages/content/content-page-browser.c
+#: src/core/app/errors.c:49 src/core/launcher/launcher-loader.c:544
 #, fuzzy
-msgid "the next page could not be loaded"
-msgstr "seuraavaa sivua ei voitu ladata"
+msgid ""
+"Could not install this mod loader. Choose another version or check the logs."
+msgstr ""
+"Modilataajaa ei voitu asentaa. Valitse toinen versio tai tarkista lokit."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:50
 #, fuzzy
-msgid "Could not search Modrinth"
-msgstr "Modrinthia ei löytynyt"
+msgid ""
+"The game metadata is invalid or unavailable. Refresh the version list and "
+"try again."
+msgstr ""
+"Pelin metatiedot ovat virheelliset tai eivät ole saatavilla. Päivitä "
+"versioluettelo ja yritä uudelleen."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:51
 #, fuzzy
-msgid "Could not search CurseForge"
-msgstr "CurseForge-haku epäonnistui"
+msgid "Choose another instance name or directory."
+msgstr "Valitse toinen instanssin nimi tai kansio."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/window/main-window-ui.c
+#: src/core/app/errors.c:80
 #, fuzzy
-msgid "Downloads"
-msgstr "Lataukset"
+msgid "The sign-in request expired. Start again to get a new code."
+msgstr "Kirjautumispyyntö vanheni. Aloita alusta saadaksesi uuden koodin."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:81 src/core/launcher/launcher-control.c:88
+#: src/core/launcher/launcher-control.c:91
 #, fuzzy
-msgid "Relevance"
-msgstr "Osuvuus"
+msgid "Your saved sign-in is no longer valid. Sign in again."
+msgstr "Tallennettu kirjautuminen ei ole enää voimassa. Kirjaudu uudelleen."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:82
 #, fuzzy
-msgid "Newest"
-msgstr "Uusimmat"
+msgid "Sign-in was declined. Start again if you want to sign in."
+msgstr "Kirjautuminen hylättiin. Aloita uudelleen, jos haluat kirjautua."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:83
 #, fuzzy
-msgid "Recently updated"
-msgstr "Äskettäin päivitetyt"
+msgid "This account does not own Minecraft: Java Edition."
+msgstr "Tämä tili ei omista Minecraft: Java Editionia."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:84
 #, fuzzy
-msgid "Followers"
-msgstr "Seuraajat"
+msgid ""
+"Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
+msgstr ""
+"Luo Minecraft: Java Edition -profiili osoitteessa minecraft.net ja yritä "
+"uudelleen."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/widgets/loader-row.c
+#: src/core/app/errors.c:85
 #, fuzzy
-msgid "Loader"
-msgstr "Lataaja"
+msgid "Microsoft sign-in is not configured in this build. Update the launcher."
+msgstr ""
+"Microsoft-kirjautumista ei ole määritetty tässä koosteessa. Päivitä "
+"käynnistin."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:86
 #, fuzzy
-msgid "Other"
-msgstr "Muut"
+msgid ""
+"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
+"with it, then sign in here again."
+msgstr ""
+"Tällä Microsoft-tilillä ei ole vielä Xbox-profiilia. Kirjaudu sillä kerran "
+"osoitteeseen xbox.com ja kirjaudu sitten tänne uudelleen."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:87
 #, fuzzy
-msgid "Could not load categories"
-msgstr "Kategorioita ei voitu ladata"
+msgid ""
+"This is a child account. It must be added to a Microsoft family by an adult "
+"before it can play."
+msgstr ""
+"Tämä on lapsen tili. Aikuisen on lisättävä se Microsoft-perheeseen ennen "
+"pelaamista."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
-#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
-#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
-#: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
+#: src/core/app/errors.c:88
 #, fuzzy
-msgid "Retry"
-msgstr "Yritä uudelleen"
+msgid ""
+"Xbox Live is not available for the country this account is registered in."
+msgstr "Xbox Live ei ole saatavilla maassa, johon tämä tili on rekisteröity."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/core/modrinth/modrinth-categories.c
+#: src/core/app/errors.c:89
+#, fuzzy
+msgid "This account needs an adult to verify it before it can play."
+msgstr "Aikuisen on vahvistettava tämä tili ennen pelaamista."
+
+#: src/core/app/errors.c:98
+#, fuzzy
+msgid "The download is too large."
+msgstr "Lataus on liian suuri."
+
+#: src/core/app/errors.c:106
+#, fuzzy
+msgid ""
+"No CurseForge API key is configured. Set one in Preferences or build with "
+"CURSEFORGE_API_KEY."
+msgstr ""
+"CurseForge API-avainta ei ole määritetty. Aseta se Asetuksissa tai käännä "
+"lipulla CURSEFORGE_API_KEY."
+
+#: src/core/app/errors.c:125
+#: src/ui/dialogs/modpack/download-modpack-install.c:426
+#: src/ui/dialogs/modpack/download-modpack-install.c:599
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:507
+#: src/ui/pages/instance/instance-page-modpack.c:296
+#, fuzzy
+msgid "Pack could not be fetched"
+msgstr "Pakettia ei voitu hakea."
+
+#: src/core/app/errors.c:126
+#, fuzzy
+msgid "Modpack download limit reached. You can raise it in Preferences."
+msgstr "Modipaketin latausraja saavutettiin. Voit nostaa rajaa asetuksissa."
+
+#: src/core/app/errors.c:131
+#, fuzzy
+msgid ""
+"This system architecture is not supported by the selected Java provider."
+msgstr "Valittu Java-toimittaja ei tue tämän järjestelmän arkkitehtuuria."
+
+#: src/core/app/errors.c:145
+#, fuzzy
+msgid "This instance is no longer available. Refresh the instance list."
+msgstr "Tämä instanssi ei ole enää saatavilla. Päivitä instanssiluettelo."
+
+#: src/core/app/errors.c:149
+#, fuzzy
+msgid "One or more settings are invalid. Check your preferences and try again."
+msgstr ""
+"Yksi tai useampi asetus on virheellinen. Tarkista asetukset ja yritä "
+"uudelleen."
+
+#: src/core/app/errors.c:153
+#, fuzzy
+msgid "Close the game before refreshing this account."
+msgstr "Sulje peli ennen tämän tilin istunnon uusimista."
+
+#: src/core/app/errors.c:154
+#, fuzzy
+msgid ""
+"Could not access the account store. Check your system keyring and file "
+"permissions."
+msgstr ""
+"Tilisäilöä ei voitu käyttää. Tarkista järjestelmän avainnippu ja tiedosto-"
+"oikeudet."
+
+#: src/core/app/errors.c:155 src/core/launcher/launcher-control.c:148
+#: src/core/launcher/launcher-control.c:195
+#: src/core/launcher/launcher-prepare.c:243
+#, fuzzy
+msgid "The selected account was not found."
+msgstr "Valittua tiliä ei löytynyt."
+
+#: src/core/app/errors.c:156
+#, fuzzy
+msgid "The account details are invalid."
+msgstr "Tilin tiedot ovat virheelliset."
+
+#: src/core/app/errors.c:165
+#, fuzzy
+msgid ""
+"Secure connection failed. Check your system clock and network connection."
+msgstr ""
+"Suojattu yhteys epäonnistui. Tarkista järjestelmäkello ja verkkoyhteys."
+
+#: src/core/app/errors.c:171
+#, fuzzy
+msgid "Microsoft sign-in failed. Try again."
+msgstr "Kirjautuminen Microsoft-tilillä epäonnistui. Yritä uudelleen."
+
+#: src/core/app/errors.c:183 src/core/launcher/launcher-loader.c:546
+#, fuzzy
+msgid ""
+"Your instance settings are invalid. Check the selected version and JVM "
+"arguments."
+msgstr ""
+"Instanssin asetukset ovat virheelliset. Tarkista valittu versio ja JVM-"
+"argumentit."
+
+#: src/core/app/errors.c:197
+#, fuzzy
+msgid "The operation was cancelled."
+msgstr "Toiminto peruttiin."
+
+#: src/core/download/downloads.c:311
+#, fuzzy
+msgid "Download"
+msgstr "Lataa"
+
+#: src/core/instance/instance-manager-operations.c:251
+#: src/ui/pages/instance/instance-page-operations.c:670
+#, fuzzy, c-format
+msgid "Copy of %s"
+msgstr "Kopio %s:sta"
+
+#: src/core/instance/instance-manager-settings.c:31
+#: src/core/instance/instance-manager.c:647
+#, fuzzy, c-format
+msgid "the instance name is empty"
+msgstr "instanssin nimi on tyhjä"
+
+#: src/core/instance/instance-manager-settings.c:33
+#: src/core/instance/instance-manager.c:649
+#, fuzzy, c-format
+msgid "Instances cannot contain %s in their name"
+msgstr "Nimissä ei saa esiintyä %s"
+
+#: src/core/instance/instance-manager-settings.c:34
+#: src/core/instance/instance-manager.c:650
+#, fuzzy, c-format
+msgid "the instance name cannot be used as a directory name"
+msgstr "instanssin nimeä ei voi käyttää hakemiston nimenä"
+
+#: src/core/launcher/launcher-control.c:170
+#: src/ui/pages/instance/instance-page-operations.c:868
+#: src/ui/window/main-window.c:268
+#, fuzzy
+msgid "Sign in with a Microsoft account to play."
+msgstr "Kirjaudu sisään Microsoft-tilillä pelataksesi."
+
+#: src/core/launcher/launcher-finish.c:91
+#, fuzzy
+msgid "A new crash report was created. Open the logs for details."
+msgstr "Uusi kaatumisraportti luotiin. Avaa lokit nähdäksesi lisätiedot."
+
+#: src/core/launcher/launcher-finish.c:131
+#, fuzzy, c-format
+msgid "the game was stopped by signal %d"
+msgstr "peli pysäytettiin signaalilla %d"
+
+#: src/core/launcher/launcher-finish.c:134
+#, fuzzy, c-format
+msgid "the game exited with code %d"
+msgstr "peli poistui koodilla %d"
+
+#: src/core/launcher/launcher-loader.c:85
+#, fuzzy, c-format
+msgid "Minecraft %s"
+msgstr "Minecraft %s"
+
+#: src/core/launcher/launcher-loader.c:95
+#, fuzzy
+msgid "Preparing files…"
+msgstr "Valmistellaan tiedostoja…"
+
+#: src/core/launcher/launcher-prepare.c:87
+#, fuzzy, c-format
+msgid "No compatible Java %d runtime was found."
+msgstr "Yhteensopivaa Java %d -ajoympäristöä ei löytynyt."
+
+#: src/core/launcher/launcher-prepare.c:88
+#, fuzzy
+msgid "No compatible Java runtime was found."
+msgstr "Yhteensopivaa Java-ajoympäristöä ei löytynyt."
+
+#: src/core/launcher/launcher-prepare.c:98
+#: src/ui/pages/instance/instance-page-settings-handlers.c:467
+#, fuzzy
+msgid ""
+"Select a Java runtime with desktop support, not a headless installation."
+msgstr ""
+"Valitse työpöytätuella varustettu Java-ympäristö, ei headless-asennusta."
+
+#: src/core/launcher/launcher-prepare.c:353
+#, fuzzy
+msgid "The server address is invalid."
+msgstr "Palvelimen osoite on virheellinen."
+
+#: src/core/launcher/launcher-prepare.c:755
+#, fuzzy
+msgid "Downloading assets…"
+msgstr "Ladataan resursseja…"
+
+#: src/core/launcher/launcher-prepare.c:756
+#, fuzzy
+msgid "Downloading dependencies…"
+msgstr "Ladataan riippuvuuksia…"
+
+#: src/core/launcher/log-upload.c:34
+#, fuzzy
+msgid "The paste service rejected the log upload."
+msgstr "Jakopalvelu hylkäsi lokin latauksen."
+
+#: src/core/launcher/log-upload.c:48
+#, fuzzy
+msgid "mclo.gs rejected the log upload."
+msgstr "mclo.gs hylkäsi lokin lähetyksen."
+
+#: src/core/loaders/loader-versions.c:65 src/core/loaders/loader-versions.c:83
+#, fuzzy
+msgid "Vanilla"
+msgstr "Vanilla"
+
+#: src/core/loaders/loader-versions.c:68
+#, fuzzy
+msgid "Fabric"
+msgstr "Fabric"
+
+#: src/core/loaders/loader-versions.c:71
+#, fuzzy
+msgid "Quilt"
+msgstr "Quilt"
+
+#: src/core/loaders/loader-versions.c:74
+#, fuzzy
+msgid "Forge"
+msgstr "Forge"
+
+#: src/core/loaders/loader-versions.c:77
+#, fuzzy
+msgid "NeoForge"
+msgstr "NeoForge"
+
+#: src/core/loaders/loader-versions.c:80
+#, fuzzy
+msgid "Custom"
+msgstr "Mukautettu"
+
+#: src/core/modpack/modpack-curseforge.c:590
+#: src/core/modpack/modpack-curseforge.c:853
+#: src/core/modpack/modpack-curseforge.c:861
+#: src/core/modpack/modpack-export.c:187 src/core/modpack/modpack-export.c:636
+#: src/core/modpack/modpack-export.c:683
+#, fuzzy
+msgid "Writing archive"
+msgstr "Kirjoitusarkisto"
+
+#: src/core/modpack/modpack-export.c:716
+#, fuzzy
+msgid "Export complete"
+msgstr "Vienti valmis"
+
+#: src/core/modpack/modpack-install.c:477
+#, fuzzy, c-format
+msgid "the loader cannot be resolved: %s"
+msgstr "lataajaa ei voida ratkaista: %s"
+
+#: src/core/modpack/modpack-install.c:853
+#, fuzzy
+msgid ""
+"There is not enough space for the modpack downloads on the destination drive."
+msgstr "Kohdeasemalla ei ole tarpeeksi tilaa modipaketin lataamiseen."
+
+#: src/core/modrinth/modrinth-categories.c:35
+#: src/ui/pages/worlds-page-import.c:21
+#, fuzzy
+msgid "Adventure"
+msgstr "Seikkailu"
+
+#: src/core/modrinth/modrinth-categories.c:36
+#, fuzzy
+msgid "Atmosphere"
+msgstr "Tunnelma"
+
+#: src/core/modrinth/modrinth-categories.c:37
+#, fuzzy
+msgid "Audio"
+msgstr "Ääni"
+
+#: src/core/modrinth/modrinth-categories.c:38
+#, fuzzy
+msgid "Blocks"
+msgstr "Palikat"
+
+#: src/core/modrinth/modrinth-categories.c:39
+#, fuzzy
+msgid "Bloom"
+msgstr "Hohto"
+
+#: src/core/modrinth/modrinth-categories.c:40
+#, fuzzy
+msgid "Cartoon"
+msgstr "Sarjakuvamainen"
+
+#: src/core/modrinth/modrinth-categories.c:41
+#: src/ui/widgets/modrinth-browser-ui.c:46
 #, fuzzy
 msgid "Categories"
 msgstr "Luokat"
 
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/core/modrinth/modrinth-categories.c:42
 #, fuzzy
-msgid "Could not load versions. Try again."
-msgstr "Versioita ei voitu ladata. Yritä uudelleen."
+msgid "Colored lighting"
+msgstr "Värillinen valaistus"
 
-#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format, fuzzy
+#: src/core/modrinth/modrinth-categories.c:43
+#, fuzzy
+msgid "Combat"
+msgstr "Taistelu"
+
+#: src/core/modrinth/modrinth-categories.c:44
+#, fuzzy
+msgid "Core shaders"
+msgstr "Peruspelin varjostimet"
+
+#: src/core/modrinth/modrinth-categories.c:45
+#, fuzzy
+msgid "Cursed"
+msgstr "Omituiset"
+
+#: src/core/modrinth/modrinth-categories.c:46
+#, fuzzy
+msgid "Decoration"
+msgstr "Koristelu"
+
+#: src/core/modrinth/modrinth-categories.c:47
+#, fuzzy
+msgid "Economy"
+msgstr "Talous"
+
+#: src/core/modrinth/modrinth-categories.c:48
+#, fuzzy
+msgid "Entities"
+msgstr "Entiteetit"
+
+#: src/core/modrinth/modrinth-categories.c:49
+#, fuzzy
+msgid "Environment"
+msgstr "Ympäristö"
+
+#: src/core/modrinth/modrinth-categories.c:50
+#, fuzzy
+msgid "Equipment"
+msgstr "Varusteet"
+
+#: src/core/modrinth/modrinth-categories.c:51
+#, fuzzy
+msgid "Fantasy"
+msgstr "Fantasia"
+
+#: src/core/modrinth/modrinth-categories.c:52
+#, fuzzy
+msgid "Features"
+msgstr "Ominaisuudet"
+
+#: src/core/modrinth/modrinth-categories.c:53
+#, fuzzy
+msgid "Foliage"
+msgstr "Kasvillisuus"
+
+#: src/core/modrinth/modrinth-categories.c:54
+#, fuzzy
+msgid "Fonts"
+msgstr "Fontit"
+
+#: src/core/modrinth/modrinth-categories.c:55
+#, fuzzy
+msgid "Food"
+msgstr "Ruoka"
+
+#: src/core/modrinth/modrinth-categories.c:56
+#, fuzzy
+msgid "Game mechanics"
+msgstr "Pelimekaniikat"
+
+#: src/core/modrinth/modrinth-categories.c:57
+#, fuzzy
+msgid "Interface"
+msgstr "Käyttöliittymä"
+
+#: src/core/modrinth/modrinth-categories.c:58
+#, fuzzy
+msgid "High"
+msgstr "Suuri"
+
+#: src/core/modrinth/modrinth-categories.c:59
+#, fuzzy
+msgid "Items"
+msgstr "Esineet"
+
+#: src/core/modrinth/modrinth-categories.c:60
+#, fuzzy
+msgid "Library"
+msgstr "Kirjasto"
+
+#: src/core/modrinth/modrinth-categories.c:61
+#, fuzzy
+msgid "Language"
+msgstr "Kieli"
+
+#: src/core/modrinth/modrinth-categories.c:62
+#, fuzzy
+msgid "Low"
+msgstr "Pieni"
+
+#: src/core/modrinth/modrinth-categories.c:63
+#, fuzzy
+msgid "Magic"
+msgstr "Taikuus"
+
+#: src/core/modrinth/modrinth-categories.c:64
+#, fuzzy
+msgid "Management"
+msgstr "Hallinta"
+
+#: src/core/modrinth/modrinth-categories.c:65
+#, fuzzy
+msgid "Medium"
+msgstr "Keskitaso"
+
+#: src/core/modrinth/modrinth-categories.c:66
+#, fuzzy
+msgid "Minigame"
+msgstr "Minipeli"
+
+#: src/core/modrinth/modrinth-categories.c:67
+#, fuzzy
+msgid "Mobs"
+msgstr "Olennot"
+
+#: src/core/modrinth/modrinth-categories.c:68
+#, fuzzy
+msgid "Modded"
+msgstr "Modeille"
+
+#: src/core/modrinth/modrinth-categories.c:69
+#, fuzzy
+msgid "Models"
+msgstr "Mallit"
+
+#: src/core/modrinth/modrinth-categories.c:70
+#, fuzzy
+msgid "Optimization"
+msgstr "Optimointi"
+
+#: src/core/modrinth/modrinth-categories.c:71
+#, fuzzy
+msgid "Path tracing"
+msgstr "Polunseuranta"
+
+#: src/core/modrinth/modrinth-categories.c:72
+#, fuzzy
+msgid "Performance impact"
+msgstr "Vaikutus suorituskykyyn"
+
+#: src/core/modrinth/modrinth-categories.c:73
+#, fuzzy
+msgid "Potato"
+msgstr "Erittäin heikoille tietokoneille"
+
+#: src/core/modrinth/modrinth-categories.c:74
+#, fuzzy
+msgid "Realistic"
+msgstr "Realistinen"
+
+#: src/core/modrinth/modrinth-categories.c:75
+#, fuzzy
+msgid "Reflections"
+msgstr "Heijastukset"
+
+#: src/core/modrinth/modrinth-categories.c:76
+#, fuzzy
+msgid "Resolutions"
+msgstr "Tarkkuudet"
+
+#: src/core/modrinth/modrinth-categories.c:77
+#, fuzzy
+msgid "Screenshot"
+msgstr "Kuvakaappaus"
+
+#: src/core/modrinth/modrinth-categories.c:78
+#, fuzzy
+msgid "Semi-realistic"
+msgstr "Puolirealistinen"
+
+#: src/core/modrinth/modrinth-categories.c:79
+#, fuzzy
+msgid "Shadows"
+msgstr "Varjot"
+
+#: src/core/modrinth/modrinth-categories.c:80
+#, fuzzy
+msgid "Simplistic"
+msgstr "Yksinkertainen"
+
+#: src/core/modrinth/modrinth-categories.c:81
+#, fuzzy
+msgid "Social"
+msgstr "Sosiaalinen"
+
+#: src/core/modrinth/modrinth-categories.c:82
+#, fuzzy
+msgid "Storage"
+msgstr "Varastointi"
+
+#: src/core/modrinth/modrinth-categories.c:83
+#, fuzzy
+msgid "Technology"
+msgstr "Teknologia"
+
+#: src/core/modrinth/modrinth-categories.c:84
+#, fuzzy
+msgid "Themed"
+msgstr "Teemallinen"
+
+#: src/core/modrinth/modrinth-categories.c:85
+#, fuzzy
+msgid "Transportation"
+msgstr "Kuljetus"
+
+#: src/core/modrinth/modrinth-categories.c:86
+#, fuzzy
+msgid "Tweaks"
+msgstr "Hienosäädöt"
+
+#: src/core/modrinth/modrinth-categories.c:87
+#, fuzzy
+msgid "Utility"
+msgstr "Apuvälineet"
+
+#: src/core/modrinth/modrinth-categories.c:88
+#, fuzzy
+msgid "Vanilla-like"
+msgstr "Peruspelin kaltainen"
+
+#: src/core/modrinth/modrinth-categories.c:89
+#, fuzzy
+msgid "World generation"
+msgstr "Maailman luonti"
+
+#: src/core/modrinth/modrinth-requests.c:345
+#, fuzzy
+msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
+msgstr ""
+"Modrinth pyytää Nuvasha Launchera hidastamaan vauhtia, pyyntöjä on liikaa"
+
+#: src/core/modrinth/modrinth-requests.c:420
+#: src/core/modrinth/modrinth-requests.c:481
+#, fuzzy
+msgid "Modrinth does not know this file"
+msgstr "Modrinth ei tunne tätä tiedostoa"
+
+#: src/core/modrinth/modrinth.c:943
+#, fuzzy, c-format
+msgid "No compatible version found for Minecraft %s and %s."
+msgstr "Minecraftille %s ja %s ei löytynyt yhteensopivaa versiota."
+
+#: src/core/modrinth/modrinth.c:946
+#: src/ui/pages/content/content-page-details.c:179
+#, fuzzy, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "Minecraftille %s ei löytynyt yhteensopivaa versiota."
 
-#: src/ui/pages/content/content-page-identify.c
-#, fuzzy
-msgid "The folder cannot be read"
-msgstr "Kansiota ei voi lukea"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u mod is being installed"
-msgid_plural "%u mods are being installed"
-msgstr[0] "Asennetaan %u modi"
-msgstr[1] "Asennetaan %u modia"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u resource pack is being installed"
-msgid_plural "%u resource packs are being installed"
-msgstr[0] "Asennetaan %u resurssipaketti"
-msgstr[1] "Asennetaan %u resurssipakettia"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u shader is being installed"
-msgid_plural "%u shaders are being installed"
-msgstr[0] "Asennetaan %u varjostin"
-msgstr[1] "Asennetaan %u varjostinta"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u datapack is being installed"
-msgid_plural "%u datapacks are being installed"
-msgstr[0] "%u datapakettia asennetaan"
-msgstr[1] "%u datapakettia asennetaan"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u item is being installed"
-msgid_plural "%u items are being installed"
-msgstr[0] "Asennetaan %u kohde"
-msgstr[1] "Asennetaan %u kohdetta"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following mod?"
-msgid_plural "Install the following mods?"
-msgstr[0] "Asennetaanko seuraava modi?"
-msgstr[1] "Asennetaanko seuraavat modit?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following resource pack?"
-msgid_plural "Install the following resource packs?"
-msgstr[0] "Asennetaanko seuraava resurssipaketti?"
-msgstr[1] "Asennetaanko seuraavat resurssipaketit?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following shader?"
-msgid_plural "Install the following shaders?"
-msgstr[0] "Asennetaanko seuraava varjostin?"
-msgstr[1] "Asennetaanko seuraavat varjostimet?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following datapack?"
-msgid_plural "Install the following datapacks?"
-msgstr[0] "Asennetaanko seuraava datapaketti?"
-msgstr[1] "Asennetaanko seuraavat datapaketit?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following item?"
-msgid_plural "Install the following items?"
-msgstr[0] "Asennetaanko seuraava kohde?"
-msgstr[1] "Asennetaanko seuraavat kohteet?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "Dependencies:"
-msgstr "Riippuvuudet:"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
-#: resources/ui/modpack-optional.ui
-#, fuzzy
-msgid "Install"
-msgstr "Asentaa"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "The requested dependency versions conflict."
-msgstr "Riippuvuuksien vaaditut versiot ovat ristiriidassa keskenään."
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "The required dependency version is unavailable for this instance."
-msgstr "Riippuvuuden vaadittu versio ei ole saatavilla tälle instanssille."
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "This project publishes nothing that fits this instance."
-msgstr "Tämä projekti ei julkaise mitään, mikä sopii tähän tapaukseen."
-
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format, fuzzy
-msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "Tiedoston kaksoiskappaletta ”%s” ei voitu poistaa: %s"
-
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format, fuzzy
-msgid "The replaced file “%s” could not be removed"
-msgstr "Korvattua tiedostoa ”%s” ei voitu poistaa"
-
-#: src/ui/pages/content/content-page-install.c
-#, fuzzy
-msgid "The folder cannot be created"
-msgstr "Kansiota ei voi luoda"
-
-#: src/ui/pages/content/content-page-install.c
-#, c-format, fuzzy
-msgid ""
-"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
-"it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
-"Kohteen \"%s\" tekijä on estänyt kolmannen osapuolen lataukset "
-"CurseForgessa. Lataa se käsin CurseForgesta ja pudota instanssikansioosi."
-
-#: src/ui/pages/content/content-page-install.c
-#, c-format, fuzzy
-msgid ""
-"The authors of these projects disabled third-party downloads on CurseForge: "
-"%s. Download them manually from CurseForge and drop the files into your "
-"instance folder."
-msgstr ""
-"Näiden projektien tekijät ovat estäneet kolmannen osapuolen lataukset "
-"CurseForgessa: %s. Lataa ne manuaalisesti CurseForgesta ja pudota tiedostot "
-"instanssikansioon."
-
-#: src/ui/pages/content/content-page-install.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Manual Download Required"
-msgstr "Manuaalinen lataus vaaditaan"
-
-#: src/ui/pages/content/content-page-install.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-#, fuzzy
-msgid "Close"
-msgstr "Lähellä"
-
-#: src/ui/pages/content/content-page-install.c
-#, fuzzy
-msgid "Content"
-msgstr "Sisältö"
-
-#: src/ui/pages/content/content-page-install.c
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Installing"
-msgstr "Asennus"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#, fuzzy
-msgid "Deleted"
-msgstr "Poistettu"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#, fuzzy
-msgid "The file cannot be deleted"
-msgstr "Tiedostoa ei voi poistaa"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Delete “%s”?"
-msgstr "Poistetaanko “%s”?"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#, c-format, fuzzy
-msgid ""
-"The following mods depend on %s:\n"
-"%s"
-msgstr ""
-"Seuraavat modit riippuvat %s:sta:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page-rows.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
-#: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
-#: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
-#, fuzzy
-msgid "Delete"
-msgstr "Poistaa"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "The file cannot be renamed"
-msgstr "Tiedostoa ei voi nimetä uudelleen"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Enabled"
-msgstr "Käytössä"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Disabled"
-msgstr "Ei käytössä"
-
-#: src/ui/pages/content/content-page-installed.c
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Details"
-msgstr "Tiedot"
-
-#: src/ui/pages/content/content-page-installed.c
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Actions"
-msgstr "Toiminnot"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Enable mod"
-msgstr "Ota modi käyttöön"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Load this mod when launching the game"
-msgstr "Lataa tämä modi peliä käynnistettäessä"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Lock updates"
-msgstr "Lukitse päivitykset"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Skip this item when checking for updates"
-msgstr "Ohita tämä kohde päivityksiä tarkistettaessa"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Project page"
-msgstr "Projektisivu"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Open folder"
-msgstr "Avaa kansio"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Local"
-msgstr "Paikallinen"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Provider"
-msgstr "Tarjoaja"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Version"
-msgstr "Versio"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Authors"
-msgstr "Tekijät"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "License"
-msgstr "Lisenssi"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Description"
-msgstr "Kuvaus"
-
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "File"
-msgstr "Tiedosto"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Dependencies"
-msgstr "Riippuvuudet"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/instance/instance-page-settings-search.c
-#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
-#, fuzzy
-msgid "Search"
-msgstr "Haku"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "Installed"
-msgstr "Asennettu"
-
-#: src/ui/pages/content/content-page-ui.c
-#, fuzzy
-msgid "Filter by category"
-msgstr "Suodata luokan mukaan"
-
-#: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
-#: resources/ui/content-page-views.ui
-#, fuzzy
-msgid "Browse"
-msgstr "Selaa"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Fetching updates"
-msgstr "Haetaan päivityksiä"
-
-#: src/ui/pages/content/content-page-updates.c
-#, c-format, fuzzy
-msgid "Updated %u item"
-msgid_plural "Updated %u items"
-msgstr[0] "Päivitetty %u kohdetta"
-msgstr[1] "Päivitetty %u kohdetta"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid ""
-"Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr ""
-"Määritä CurseForge API-avain Asetuksissa tarkistaaksesi CurseForge-"
-"päivitykset."
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Updates are available on CurseForge but require manual download."
-msgstr ""
-"CurseForgessa on saatavilla päivityksiä, mutta ne vaativat manuaalisen "
-"latauksen."
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Everything is up to date"
-msgstr "Kaikki on ajan tasalla"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following mod?"
-msgid_plural "Update the following mods?"
-msgstr[0] "Päivitetäänkö seuraava modi?"
-msgstr[1] "Päivitetäänkö seuraavat modit?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following resource pack?"
-msgid_plural "Update the following resource packs?"
-msgstr[0] "Päivitetäänkö seuraava resurssipaketti?"
-msgstr[1] "Päivitetäänkö seuraavat resurssipaketit?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following datapack?"
-msgid_plural "Update the following datapacks?"
-msgstr[0] "Päivitetäänkö seuraava datapaketti?"
-msgstr[1] "Päivitetäänkö seuraavat datapaketit?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following shader pack?"
-msgid_plural "Update the following shader packs?"
-msgstr[0] "Päivitetäänkö seuraava varjostinpaketti?"
-msgstr[1] "Päivitetäänkö seuraavat varjostinpaketit?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following item?"
-msgid_plural "Update the following items?"
-msgstr[0] "Päivitetäänkö seuraava kohde?"
-msgstr[1] "Päivitetäänkö seuraavat kohteet?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Confirm"
-msgstr "Vahvistaa"
-
-#: src/ui/pages/content/content-page.c src/core/util/i18n.c
-#, c-format, fuzzy
-msgid "The folder could not be opened: %s"
-msgstr "Kansiota ei voitu avata: %s"
-
-#: src/ui/pages/content/content-page.c
-#, c-format, fuzzy
-msgid "Cannot create “%s”: %s"
-msgstr "Ei voida luoda “%s”: %s"
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "The instance is updating its modpack."
-msgstr "Tämän instanssin modipakettia päivitetään."
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Stop Minecraft before changing this world."
-msgstr "Sulje Minecraft ennen tämän maailman muuttamista."
-
-#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/create-instance-dialog.c:142
 #, fuzzy
 msgid "Pick a Minecraft version from the list."
 msgstr "Valitse Minecraft-versio luettelosta."
 
-#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/create-instance-dialog.c:150
 #, fuzzy
 msgid "Pick a version of the loader, or pick another loader."
 msgstr "Valitse latausohjelman versio tai valitse toinen latausohjelma."
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Directory"
-msgstr "Hakemisto"
-
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/create-instance-dialog.c:257
+#: src/ui/pages/instance/instance-page-operations.c:567
 #, fuzzy
 msgid "Choose a Folder"
 msgstr "Valitse kansio"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Move Here"
-msgstr "Siirrä tänne"
-
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/dialogs/offline-account-dialog.c
-#: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Name"
-msgstr "Nimi"
-
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/create-instance-dialog.c:269
+#: src/ui/pages/instance/instance-page-operations.c:973
 #, fuzzy
 msgid "Create"
 msgstr "Luoda"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, c-format, fuzzy
+#: src/ui/dialogs/java-downloader-dialog.c:58
+#, fuzzy, c-format
+msgid "Provider: %s"
+msgstr "Tarjoaja: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c:64
+#, fuzzy
+msgid "Removing…"
+msgstr "Poistetaan…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:64
+#: src/ui/dialogs/java-downloader-dialog.c:339 src/ui/users/users-popover.c:243
+#, fuzzy
+msgid "Remove"
+msgstr "Poistaa"
+
+#: src/ui/dialogs/java-downloader-dialog.c:65
+#: src/ui/widgets/modrinth-browser-ui.c:722
+#, fuzzy
+msgid "Installing…"
+msgstr "Asennetaan…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:152
+#: src/ui/dialogs/java-downloader-dialog.c:357
+#, fuzzy
+msgid "Downloading…"
+msgstr "Ladataan…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:160
+#, fuzzy
+msgid "Installing Java…"
+msgstr "Asennetaan Javaa…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:194
+#, fuzzy, c-format
+msgid "Installed %s %d."
+msgstr "%s %d asennettu."
+
+#: src/ui/dialogs/java-downloader-dialog.c:281
+#, fuzzy
+msgid "Stop Minecraft before removing Java."
+msgstr "Sulje Minecraft ennen Javan poistamista."
+
+#: src/ui/dialogs/java-downloader-dialog.c:336 src/ui/users/users-popover.c:235
+#, fuzzy, c-format
+msgid "Remove %s?"
+msgstr "Poista %s?"
+
+#: src/ui/dialogs/java-downloader-dialog.c:384
+#, fuzzy, c-format
+msgid "Java %d (LTS) (recommended)"
+msgstr "Java %d (LTS) (suositeltu)"
+
+#: src/ui/dialogs/java-downloader-dialog.c:386
+#, fuzzy, c-format
+msgid "Java %d (LTS)"
+msgstr "Java %d (LTS)"
+
+#: src/ui/dialogs/java-downloader-dialog.c:388
+#, fuzzy, c-format
+msgid "Java %d (recommended)"
+msgstr "Java %d (suositeltu)"
+
+#: src/ui/dialogs/java-downloader-dialog.c:390
+#, fuzzy, c-format
+msgid "Java %d"
+msgstr "Java %d"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:150
+#: src/ui/pages/content/content-page-browser.c:784
+#, fuzzy
+msgid "Could not load categories"
+msgstr "Kategorioita ei voitu ladata"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:377
+#, fuzzy, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u modipaketti valittu"
 msgstr[1] "%u modipakettia valittu"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:681
+#: src/ui/pages/content/content-page-browser.c:346
+#: src/ui/pages/content/content-page-browser.c:349
 #, fuzzy
-msgid "The service returned an invalid response. Try again later."
-msgstr "Palvelu palautti virheellisen vastauksen. Yritä myöhemmin."
+msgid "Could not search CurseForge"
+msgstr "CurseForge-haku epäonnistui"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:712
+#: src/ui/pages/content/content-page-browser.c:288
+#: src/ui/pages/content/content-page-browser.c:289
+#, fuzzy
+msgid "Could not search Modrinth"
+msgstr "Modrinthia ei löytynyt"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:776
 #, fuzzy
 msgid "Search modpacks"
 msgstr "Etsi modpackeja"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:788
 #, fuzzy
 msgid "All versions"
 msgstr "Kaikki versiot"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#: src/ui/window/main-window-ui.c:73
+#, fuzzy
+msgid "Downloads"
+msgstr "Lataukset"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#, fuzzy
+msgid "Relevance"
+msgstr "Osuvuus"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#, fuzzy
+msgid "Newest"
+msgstr "Uusimmat"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#, fuzzy
+msgid "Recently updated"
+msgstr "Äskettäin päivitetyt"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:793
+#: src/ui/pages/content/content-page-browser.c:694
+#, fuzzy
+msgid "Followers"
+msgstr "Seuraajat"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:827
+#: src/ui/pages/content/content-page-browser.c:731
+#: src/ui/widgets/loader-row.c:491
+#, fuzzy
+msgid "Loader"
+msgstr "Lataaja"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:860
 #, fuzzy
 msgid "Filter modpacks"
 msgstr "Suodata modipaketteja"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:969
 #, fuzzy
 msgid "Browse modpacks"
 msgstr "Selaa modpaketteja"
 
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#, c-format, fuzzy
+#: src/ui/dialogs/modpack/download-modpack-details.c:201
+#, fuzzy, c-format
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
@@ -805,89 +1851,55 @@ msgstr ""
 "CurseForgessa. Lataa modipaketin ZIP-tiedosto manuaalisesti CurseForgesta ja "
 "tuo se Nuvasha Launcheriin."
 
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-details.c:204
+#: src/ui/dialogs/modpack/download-modpack-direct.c:351
+#: src/ui/pages/content/content-page-install.c:466
 #, fuzzy
-msgid "The requested file, project, or compatible version was not found."
-msgstr "Pyydettyä tiedostoa, projektia tai yhteensopivaa versiota ei löytynyt."
+msgid "Manual Download Required"
+msgstr "Manuaalinen lataus vaaditaan"
 
-#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c:285
+#: src/ui/dialogs/modpack/download-modpack-details.c:296
+#: src/ui/pages/content/content-page-details.c:171
+#: src/ui/pages/content/content-page-install-plan.c:436
+#: src/ui/pages/content/content-page-updates.c:287
+#: src/ui/pages/instance/instance-page-modpack.c:615
+#: src/ui/pages/instance/instance-page-modpack.c:651
+#, fuzzy
+msgid "Could not load versions. Try again."
+msgstr "Versioita ei voitu ladata. Yritä uudelleen."
+
+#: src/ui/dialogs/modpack/download-modpack-details.c:526
 #, fuzzy
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "Asennetaanko seuraava modipaketti?"
 msgstr[1] "Asennetaanko seuraavat modipaketit?"
 
-#: src/ui/dialogs/modpack/download-modpack-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-dialog.c:256
 #, fuzzy
 msgid "Reading modpack"
 msgstr "Modpackin lukeminen"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:96
+#: src/ui/dialogs/modpack/download-modpack-direct.c:175
+#: src/ui/dialogs/modpack/download-modpack-direct.c:692
+#: src/ui/dialogs/modpack/download-modpack-install.c:122
+#: src/ui/dialogs/modpack/download-modpack-install.c:267
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:487
+#: src/ui/window/main-window.c:133
 #, fuzzy
 msgid "Extracting files"
 msgstr "Tiedostojen purkaminen"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Could not install the modpack"
-msgstr "Modpakettia ei voitu asentaa"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
-#, fuzzy
-msgid "Could not copy the instance icon"
-msgstr "Instanssin kuvaketta ei voitu kopioida"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:174
+#: src/ui/dialogs/modpack/download-modpack-install.c:266
 #, fuzzy
 msgid "Downloading files"
 msgstr "Tiedostojen lataaminen"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Optional files"
-msgstr "Valinnaiset tiedostot"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid ""
-"The pack lists these files but says they are not needed. Nothing of them is "
-"installed unless you ask. Default is off"
-msgstr ""
-"Paketissa luetellaan nämä tiedostot, mutta sanotaan, että niitä ei tarvita. "
-"Mitään niistä ei asenneta, ellet pyydä. Oletus on pois päältä"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Pack could not be fetched"
-msgstr "Pakettia ei voitu hakea."
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Invalid pack"
-msgstr "Virheellinen paketti"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "This version has no pack file"
-msgstr "Tässä versiossa ei ole pakettitiedostoa"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "This project publishes no pack file Nuvasha Launcher can install."
-msgstr ""
-"Tämä projekti ei julkaise mitään pakettitiedostoa, jonka Nuvasha Launcher "
-"voisi asentaa."
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Downloading modpack"
-msgstr "Ladataan Modpackia"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, c-format, fuzzy
+#: src/ui/dialogs/modpack/download-modpack-direct.c:341
+#, fuzzy, c-format
 msgid ""
 "%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
@@ -901,812 +1913,545 @@ msgstr[1] ""
 "%u modia paketissa ”%s” on estänyt kolmannen osapuolen lataukset "
 "CurseForgessa ja ne on ladattava manuaalisesti."
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:408
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:236
 #, fuzzy
 msgid "Finalizing instance"
 msgstr "Viimeistellään instanssia"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:520
+#: src/ui/dialogs/modpack/download-modpack-direct.c:567
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:350
 #, fuzzy
 msgid "Downloading mods"
 msgstr "Ladataan modeja"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:681
 #, fuzzy
 msgid "Resolving mods"
 msgstr "Selvitetään modeja"
 
-#: src/core/download/downloads.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:776
+#: src/ui/dialogs/modpack/download-modpack-install.c:581
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:527
 #, fuzzy
-msgid "Download"
-msgstr "Lataa"
+msgid "Downloading modpack"
+msgstr "Ladataan Modpackia"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:169
+#: src/ui/dialogs/modpack/download-modpack-install.c:173
+#: src/ui/dialogs/modpack/download-modpack-install.c:482
 #, fuzzy
-msgid "The connection failed. Check your internet connection and try again."
-msgstr "Yhteys epäonnistui. Tarkista internetyhteys ja yritä uudelleen."
+msgid "Could not install the modpack"
+msgstr "Modpakettia ei voitu asentaa"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:194
 #, fuzzy
-msgid "The service rejected the request. Try again later."
-msgstr "Palvelu hylkäsi pyynnön. Yritä myöhemmin."
+msgid "Could not copy the instance icon"
+msgstr "Instanssin kuvaketta ei voitu kopioida"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:303
 #, fuzzy
-msgid "Too many requests. Wait a moment and try again."
-msgstr "Liikaa pyyntöjä. Odota hetki ja yritä uudelleen."
+msgid "Optional files"
+msgstr "Valinnaiset tiedostot"
 
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Could not read or write files. Check the location, permissions, and free "
-"disk space."
-msgstr ""
-"Tiedostoja ei voitu lukea tai kirjoittaa. Tarkista sijainti, oikeudet ja "
-"vapaa levytila."
-
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:306
 #, fuzzy
 msgid ""
-"The downloaded file failed verification. It was not installed. Try "
-"downloading it again."
+"The pack lists these files but says they are not needed. Nothing of them is "
+"installed unless you ask. Default is off"
 msgstr ""
-"Ladattu tiedosto ei läpäissyt tarkistusta eikä sitä asennettu. Lataa se "
-"uudelleen."
+"Paketissa luetellaan nämä tiedostot, mutta sanotaan, että niitä ei tarvita. "
+"Mitään niistä ei asenneta, ellet pyydä. Oletus on pois päältä"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:463
+#, fuzzy
+msgid "Invalid pack"
+msgstr "Virheellinen paketti"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c:553
+#, fuzzy
+msgid "This version has no pack file"
+msgstr "Tässä versiossa ei ole pakettitiedostoa"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c:554
+#, fuzzy
+msgid "This project publishes no pack file Nuvasha Launcher can install."
+msgstr ""
+"Tämä projekti ei julkaise mitään pakettitiedostoa, jonka Nuvasha Launcher "
+"voisi asentaa."
+
+#: src/ui/dialogs/offline-account-dialog.c:93
+#, fuzzy
+msgid "An offline account with this name already exists."
+msgstr "Samanniminen offline-tili on jo olemassa."
+
+#. Status message shown while waiting for the user in the browser.
+#: src/ui/dialogs/sign-in-dialog.c:16
+#, fuzzy
+msgid "Waiting for sign-in in browser…"
+msgstr "odottaa sisäänkirjautumista selaimessa…"
+
+#: src/ui/dialogs/sign-in-dialog.c:133
+#, fuzzy
+msgid "Could not open the browser. Open the displayed address manually."
+msgstr "Selainta ei voitu avata. Avaa näytetty osoite käsin."
+
+#: src/ui/dialogs/sign-in-dialog.c:150
 #, fuzzy
 msgid ""
-"The archive is invalid or unsafe. Download it again from a trusted source."
+"Microsoft returned an unsafe sign-in address. Update the launcher before "
+"trying again."
 msgstr ""
-"Arkisto on virheellinen tai turvaton. Lataa se uudelleen luotetusta "
-"lähteestä."
+"Microsoft palautti turvattoman kirjautumisosoitteen. Päivitä käynnistin "
+"ennen uutta yritystä."
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/sign-in-dialog.c:339
 #, fuzzy
-msgid "The operation failed. Check the logs for more information."
-msgstr "Toiminto epäonnistui. Katso lisätietoja lokeista."
+msgid "Open the page in your browser, then enter this code:"
+msgstr "Avaa sivu selaimessasi ja kirjoita tämä koodi:"
 
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The operation was cancelled."
-msgstr "Toiminto peruttiin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Secure connection failed. Check your system clock and network connection."
-msgstr ""
-"Suojattu yhteys epäonnistui. Tarkista järjestelmäkello ja verkkoyhteys."
-
-#: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
-#, fuzzy
-msgid "The Java executable could not be used. Select a working Java runtime."
-msgstr "Java-ohjelmaa ei voitu käyttää. Valitse toimiva Java-ympäristö."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Access was denied. Check the folder permissions."
-msgstr "Käyttö estetty. Tarkista kansion oikeudet."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "There is not enough free disk space."
-msgstr "Vapaata levytilaa ei ole riittävästi."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The file or folder was not found. Check its location."
-msgstr "Tiedostoa tai kansiota ei löytynyt. Tarkista sijainti."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The destination already exists. Choose another location."
-msgstr "Kohde on jo olemassa. Valitse toinen sijainti."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The sign-in request expired. Start again to get a new code."
-msgstr "Kirjautumispyyntö vanheni. Aloita alusta saadaksesi uuden koodin."
-
-#: src/core/util/errors.c src/core/launcher/launcher-control.c
-#, fuzzy
-msgid "Your saved sign-in is no longer valid. Sign in again."
-msgstr "Tallennettu kirjautuminen ei ole enää voimassa. Kirjaudu uudelleen."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Sign-in was declined. Start again if you want to sign in."
-msgstr "Kirjautuminen hylättiin. Aloita uudelleen, jos haluat kirjautua."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "This account does not own Minecraft: Java Edition."
-msgstr "Tämä tili ei omista Minecraft: Java Editionia."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
-msgstr ""
-"Luo Minecraft: Java Edition -profiili osoitteessa minecraft.net ja yritä "
-"uudelleen."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Microsoft sign-in is not configured in this build. Update the launcher."
-msgstr ""
-"Microsoft-kirjautumista ei ole määritetty tässä koosteessa. Päivitä "
-"käynnistin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
-"with it, then sign in here again."
-msgstr ""
-"Tällä Microsoft-tilillä ei ole vielä Xbox-profiilia. Kirjaudu sillä kerran "
-"osoitteeseen xbox.com ja kirjaudu sitten tänne uudelleen."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"This is a child account. It must be added to a Microsoft family by an adult "
-"before it can play."
-msgstr ""
-"Tämä on lapsen tili. Aikuisen on lisättävä se Microsoft-perheeseen ennen "
-"pelaamista."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Xbox Live is not available for the country this account is registered in."
-msgstr "Xbox Live ei ole saatavilla maassa, johon tämä tili on rekisteröity."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "This account needs an adult to verify it before it can play."
-msgstr "Aikuisen on vahvistettava tämä tili ennen pelaamista."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Microsoft sign-in failed. Try again."
-msgstr "Kirjautuminen Microsoft-tilillä epäonnistui. Yritä uudelleen."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The download is too large."
-msgstr "Lataus on liian suuri."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"No CurseForge API key is configured. Set one in Preferences or build with "
-"CURSEFORGE_API_KEY."
-msgstr ""
-"CurseForge API-avainta ei ole määritetty. Aseta se Asetuksissa tai käännä "
-"lipulla CURSEFORGE_API_KEY."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Modpack download limit reached. You can raise it in Preferences."
-msgstr "Modipaketin latausraja saavutettiin. Voit nostaa rajaa asetuksissa."
-
-#: src/core/util/errors.c src/core/launcher/launcher-loader.c
-#, fuzzy
-msgid ""
-"Could not install this mod loader. Choose another version or check the logs."
-msgstr ""
-"Modilataajaa ei voitu asentaa. Valitse toinen versio tai tarkista lokit."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"This system architecture is not supported by the selected Java provider."
-msgstr "Valittu Java-toimittaja ei tue tämän järjestelmän arkkitehtuuria."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"The game metadata is invalid or unavailable. Refresh the version list and "
-"try again."
-msgstr ""
-"Pelin metatiedot ovat virheelliset tai eivät ole saatavilla. Päivitä "
-"versioluettelo ja yritä uudelleen."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "This instance is no longer available. Refresh the instance list."
-msgstr "Tämä instanssi ei ole enää saatavilla. Päivitä instanssiluettelo."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Choose another instance name or directory."
-msgstr "Valitse toinen instanssin nimi tai kansio."
-
-#: src/core/util/errors.c src/core/launcher/launcher-loader.c
-#, fuzzy
-msgid ""
-"Your instance settings are invalid. Check the selected version and JVM "
-"arguments."
-msgstr ""
-"Instanssin asetukset ovat virheelliset. Tarkista valittu versio ja JVM-"
-"argumentit."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "One or more settings are invalid. Check your preferences and try again."
-msgstr ""
-"Yksi tai useampi asetus on virheellinen. Tarkista asetukset ja yritä "
-"uudelleen."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Close the game before refreshing this account."
-msgstr "Sulje peli ennen tämän tilin istunnon uusimista."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Could not access the account store. Check your system keyring and file "
-"permissions."
-msgstr ""
-"Tilisäilöä ei voitu käyttää. Tarkista järjestelmän avainnippu ja tiedosto-"
-"oikeudet."
-
-#: src/core/util/errors.c src/core/launcher/launcher-control.c
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "The selected account was not found."
-msgstr "Valittua tiliä ei löytynyt."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The account details are invalid."
-msgstr "Tilin tiedot ovat virheelliset."
-
-#: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-settings.c
-#, fuzzy
-msgid "Clear"
-msgstr "Selkeä"
-
-#: src/core/util/i18n.c resources/ui/sign-in.ui
-#, fuzzy
-msgid "Sign in"
-msgstr "Kirjaudu sisään"
-
-#: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c:395
 #, fuzzy
 msgid "Open in browser"
 msgstr "Avaa selaimessa"
 
-#: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c:404
 #, fuzzy
 msgid "Try again"
 msgstr "Yritä uudelleen"
 
-#: src/core/util/i18n.c resources/ui/offline-account.ui
-#: resources/ui/users-popover.ui
+#: src/ui/pages/content/content-page-actions.c:32
+#: src/ui/pages/content/content-page-actions.c:76
+#: src/ui/pages/content/content-page-install-plan.c:255
+#: src/ui/pages/content/content-page-install-plan.c:496
+#: src/ui/pages/content/content-page-install.c:269
 #, fuzzy
-msgid "Add offline account"
-msgstr "Lisää offline-tili"
+msgid "The file could not be installed"
+msgstr "Tiedostoa ei voitu asentaa"
 
-#: src/core/util/i18n.c src/ui/widgets/java-row.c
-#: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
+#: src/ui/pages/content/content-page-actions.c:54
 #, fuzzy
-msgid "Add"
-msgstr "Lisätä"
+msgid "Could not open file"
+msgstr "Tiedostoa ei voitu avata"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
-#, fuzzy
-msgid "Create Instance"
-msgstr "Luo ilmentymä"
-
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-#, fuzzy
-msgid "Download Modpack"
-msgstr "Lataa Modpack"
-
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#: resources/ui/modpack-import.ui
-#, fuzzy
-msgid "Import Modpack"
-msgstr "Tuo Modpack"
-
-#: src/core/util/i18n.c resources/ui/modpack-import.ui
-#, fuzzy
-msgid "Importing modpack…"
-msgstr "Tuodaan modpackia…"
-
-#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
-#, fuzzy
-msgid "Loading more…"
-msgstr "Ladataan lisää…"
-
-#: src/core/util/i18n.c resources/ui/content-page-views.ui
-#: resources/ui/modpack-browser-states.ui
-#, fuzzy
-msgid "Nothing to show yet"
-msgstr "Ei vielä mitään näytettävää"
-
-#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
-#, fuzzy
-msgid "No modpack matches what was asked for. Try another word."
-msgstr ""
-"Yhtään modpakettia ei löytynyt haetun mukaisena. Kokeile toista hakusanaa."
-
-#: src/core/util/i18n.c resources/ui/modpack-optional.ui
-#, fuzzy
-msgid "Choose Files"
-msgstr "Valitse tiedostot"
-
-#: src/core/util/i18n.c resources/ui/modpack-error.ui
-#, fuzzy
-msgid "Could not install"
-msgstr "Asennusta ei voitu suorittaa"
-
-#: src/core/util/i18n.c src/ui/pages/worlds-page.c
-#: resources/ui/modpack-error.ui
-#, fuzzy
-msgid "Back"
-msgstr "Takaisin"
-
-#: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
-#, fuzzy
-msgid "Search the log"
-msgstr "Etsi lokista"
-
-#: src/core/util/i18n.c resources/ui/skin-content.ui
-#, fuzzy
-msgid "Classic model"
-msgstr "Klassinen malli"
-
-#: src/core/util/i18n.c resources/ui/skin-content.ui
-#, fuzzy
-msgid "Slim model"
-msgstr "Ohut malli"
-
-#: src/core/util/i18n.c src/ui/users/users-popover.c
-#, fuzzy
-msgid "Customize"
-msgstr "Mukauta"
-
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Import skin…"
-msgstr "Tuo iho…"
-
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#, fuzzy
-msgid "Minecraft Services error"
-msgstr "Minecraft Services -virhe"
-
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#, fuzzy
-msgid "The selected modpack file is not local."
-msgstr "Valittua modipakettitiedostoa ei ole tallennettu paikallisesti."
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "System default"
-msgstr "Järjestelmän oletusasetus"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "English"
-msgstr "English"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Español"
-msgstr "Español"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Español (Argentina)"
-msgstr "Español (Argentina)"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Español (España)"
-msgstr "Español (España)"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Português"
-msgstr "Português"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Português (Brasil)"
-msgstr "Português (Brasil)"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Português (Portugal)"
-msgstr "Português (Portugal)"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Français"
-msgstr "Français"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Deutsch"
-msgstr "Deutsch"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Italiano"
-msgstr "Italiano"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "日本語"
-msgstr "日本語"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "한국어"
-msgstr "한국어"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "简体中文"
-msgstr "简体中文"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "繁體中文"
-msgstr "繁體中文"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Русский"
-msgstr "Русский"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Polski"
-msgstr "Polski"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Čeština"
-msgstr "Čeština"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Magyar"
-msgstr "Magyar"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Українська"
-msgstr "Українська"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Türkçe"
-msgstr "Türkçe"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Nederlands"
-msgstr "Nederlands"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Svenska"
-msgstr "Svenska"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Dansk"
-msgstr "Dansk"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Suomi"
-msgstr "Suomi"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Norsk (bokmål)"
-msgstr "Norsk (bokmål)"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Română"
-msgstr "Română"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Tiếng Việt"
-msgstr "Tiếng Việt"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Bahasa Indonesia"
-msgstr "Bahasa Indonesia"
-
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "العربية"
-msgstr "العربية"
-
-#: src/core/instance/instance-manager-operations.c
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Copy of %s"
-msgstr "Kopio %s:sta"
-
-#: src/core/instance/instance-manager-settings.c
-#: src/core/instance/instance-manager.c
-#, fuzzy
-msgid "the instance name is empty"
-msgstr "instanssin nimi on tyhjä"
-
-#: src/core/instance/instance-manager-settings.c
-#: src/core/instance/instance-manager.c
-#, c-format, fuzzy
-msgid "Instances cannot contain %s in their name"
-msgstr "Nimissä ei saa esiintyä %s"
-
-#: src/core/instance/instance-manager-settings.c
-#: src/core/instance/instance-manager.c
-#, fuzzy
-msgid "the instance name cannot be used as a directory name"
-msgstr "instanssin nimeä ei voi käyttää hakemiston nimenä"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Modpack exported"
-msgstr "Modpack vietiin"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "CurseForge modpack exported"
-msgstr "CurseForge-modipaketti viety"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "The export location is not a local file"
-msgstr "Vientisijainti ei ole paikallinen tiedosto"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Modpack export"
-msgstr "Modpack vienti"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Exporting modpack"
-msgstr "Viedään modpack"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Export Modpack"
-msgstr "Vie Modpack"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "CurseForge modpacks (*.zip)"
-msgstr "CurseForge-modipaketit (*.zip)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Modrinth modpacks (*.mrpack)"
-msgstr "Modrinth-modipaketit (*.mrpack)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Export Format"
-msgstr "Vientimuoto"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Choose the modpack format to export."
-msgstr "Valitse vietävän modipaketin muoto."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "CurseForge (.zip)"
-msgstr "CurseForge (.zip)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Modrinth (.mrpack)"
-msgstr "Modrinth (.mrpack)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Include extra files?"
-msgstr "Sisällytä lisätiedostot?"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid ""
-"Includes worlds, server lists, logs, screenshots, and other local files."
-msgstr ""
-"Sisältää maailmat, palvelinluettelot, lokit, kuvakaappaukset ja muut "
-"paikalliset tiedostot."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Include extra files"
-msgstr "Sisällytä lisätiedostot"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "The game is running; stop it before moving its directory"
-msgstr "Peli on käynnissä; pysäytä se ennen hakemiston siirtämistä"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Duplicated to “%s”"
-msgstr "Kopioitu kohteeseen “%s”"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Duplicate “%s”"
-msgstr "Monista ”%s”"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "New instance name"
-msgstr "Uuden instanssin nimi"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Worlds (saves)"
-msgstr "Maailmat (tallennukset)"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Screenshots"
-msgstr "Kuvakaappaukset"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page.c
-#, fuzzy
-msgid "Mods"
-msgstr "Modit"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Resource packs"
-msgstr "Resurssipaketit"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Shader packs"
-msgstr "Varjostinpaketit"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Configs and game settings"
-msgstr "Asetukset ja peliasetukset"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Logs and crash reports"
-msgstr "Lokit ja kaatumisraportit"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Playtime and statistics"
-msgstr "Peliaika ja tilastot"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Duplicate"
-msgstr "Kopioi"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "This instance is already running"
-msgstr "Tämä instanssi on jo käynnissä"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid ""
-"Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr ""
-"Käyttäjänimen on oltava 1–16 merkkiä (vain kirjaimia, numeroita ja "
-"alaviivoja)."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-#, fuzzy
-msgid "Sign in with a Microsoft account to play."
-msgstr "Kirjaudu sisään Microsoft-tilillä pelataksesi."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Launch Offline"
-msgstr "Käynnistä offline-tilassa"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Enter a one-shot offline username for this session."
-msgstr "Syötä kertaluonteinen offline-käyttäjänimi tälle istunnolle."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Username"
-msgstr "Käyttäjänimi"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Launch"
-msgstr "Käynnistä"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Shortcut created"
-msgstr "Pikakuvake luotu"
+#: src/ui/pages/content/content-page-actions.c:64
+#, fuzzy, c-format
+msgid "Choose a %s file."
+msgstr "Valitse %s-tiedosto."
 
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+#: src/ui/pages/content/content-page-actions.c:104
 #, fuzzy
-msgid "Create Shortcut"
-msgstr "Luo pikakuvake"
+msgid "Add from File"
+msgstr "Lisää tiedostosta"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-actions.c:121
 #, fuzzy
-msgid "Shortcut name"
-msgstr "Pikakuvakkeen nimi"
+msgid "The mod list changed. Try again."
+msgstr "Modiluettelo muuttui. Yritä uudelleen."
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/content/content-page-actions.c:138
 #, fuzzy
-msgid "Modpack updated"
-msgstr "Modipaketti päivitetty"
+msgid "Enable all mods?"
+msgstr "Otetaanko kaikki modit käyttöön?"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/content/content-page-actions.c:138
 #, fuzzy
-msgid "Preparing modpack update"
-msgstr "Valmistellaan modipaketin päivitystä"
+msgid "Disable all mods?"
+msgstr "Poistetaanko kaikki modit käytöstä?"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/content/content-page-actions.c:142
+#: src/ui/pages/content/content-page-actions.c:218
 #, fuzzy
-msgid "Stop Minecraft to change versions."
-msgstr "Sulje Minecraft, jos haluat vaihtaa versiota."
+msgid "Enable All"
+msgstr "Ota kaikki käyttöön"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/content/content-page-actions.c:142
+#: src/ui/pages/content/content-page-actions.c:219
 #, fuzzy
-msgid "Wait for the current instance operation to finish."
-msgstr "Odota, että instanssin käynnissä oleva toiminto päättyy."
+msgid "Disable All"
+msgstr "Poista kaikki käytöstä"
 
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
+#: src/ui/pages/content/content-page-actions.c:214
 #, fuzzy
-msgid "Updating…"
-msgstr "Päivitetään…"
+msgid "Add from File…"
+msgstr "Lisää tiedostosta…"
 
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
+#: src/ui/pages/content/content-page-actions.c:216
 #, fuzzy
-msgid "Update"
+msgid "Refresh"
 msgstr "Päivitä"
 
-#: src/ui/pages/instance/instance-page-modpack.c
-#, c-format, fuzzy
+#: src/ui/pages/content/content-page-actions.c:217
+#, fuzzy
+msgid "Check for Updates"
+msgstr "Tarkista päivitykset"
+
+#: src/ui/pages/content/content-page-actions.c:247
+#, fuzzy
+msgid "Installed actions"
+msgstr "Asennettujen toiminnot"
+
+#: src/ui/pages/content/content-page-browser.c:80
+#, fuzzy, c-format
+msgid "%u mod selected"
+msgid_plural "%u mods selected"
+msgstr[0] "%u modi valittu"
+msgstr[1] "%u modia valittu"
+
+#: src/ui/pages/content/content-page-browser.c:82
+#, fuzzy, c-format
+msgid "%u resource pack selected"
+msgid_plural "%u resource packs selected"
+msgstr[0] "%u resurssipaketti valittu"
+msgstr[1] "%u resurssipakettia valittu"
+
+#: src/ui/pages/content/content-page-browser.c:84
+#, fuzzy, c-format
+msgid "%u shader selected"
+msgid_plural "%u shaders selected"
+msgstr[0] "%u varjostin valittu"
+msgstr[1] "%u varjostinta valittu"
+
+#: src/ui/pages/content/content-page-browser.c:86
+#, fuzzy, c-format
+msgid "%u datapack selected"
+msgid_plural "%u datapacks selected"
+msgstr[0] "%u datapaketti valittu"
+msgstr[1] "%u datapakettia valittu"
+
+#: src/ui/pages/content/content-page-browser.c:88
+#, fuzzy, c-format
+msgid "%u item selected"
+msgid_plural "%u items selected"
+msgstr[0] "%u kohde valittu"
+msgstr[1] "%u kohdetta valittu"
+
+#: src/ui/pages/content/content-page-browser.c:268
+#, fuzzy
+msgid "the next page could not be loaded"
+msgstr "seuraavaa sivua ei voitu ladata"
+
+#: src/ui/pages/content/content-page-details.c:23
+#: src/ui/pages/content/content-page-installed.c:646
+#, fuzzy
+msgid "File"
+msgstr "Tiedosto"
+
+#: src/ui/pages/content/content-page-identify.c:766
+#, fuzzy
+msgid "The folder cannot be read"
+msgstr "Kansiota ei voi lukea"
+
+#: src/ui/pages/content/content-page-install-batch.c:377
+#, fuzzy, c-format
+msgid "%u mod is being installed"
+msgid_plural "%u mods are being installed"
+msgstr[0] "Asennetaan %u modi"
+msgstr[1] "Asennetaan %u modia"
+
+#: src/ui/pages/content/content-page-install-batch.c:379
+#, fuzzy, c-format
+msgid "%u resource pack is being installed"
+msgid_plural "%u resource packs are being installed"
+msgstr[0] "Asennetaan %u resurssipaketti"
+msgstr[1] "Asennetaan %u resurssipakettia"
+
+#: src/ui/pages/content/content-page-install-batch.c:381
+#, fuzzy, c-format
+msgid "%u shader is being installed"
+msgid_plural "%u shaders are being installed"
+msgstr[0] "Asennetaan %u varjostin"
+msgstr[1] "Asennetaan %u varjostinta"
+
+#: src/ui/pages/content/content-page-install-batch.c:383
+#, fuzzy, c-format
+msgid "%u datapack is being installed"
+msgid_plural "%u datapacks are being installed"
+msgstr[0] "%u datapakettia asennetaan"
+msgstr[1] "%u datapakettia asennetaan"
+
+#: src/ui/pages/content/content-page-install-batch.c:385
+#, fuzzy, c-format
+msgid "%u item is being installed"
+msgid_plural "%u items are being installed"
+msgstr[0] "Asennetaan %u kohde"
+msgstr[1] "Asennetaan %u kohdetta"
+
+#: src/ui/pages/content/content-page-install-batch.c:435
+#, fuzzy
+msgid "Install the following mod?"
+msgid_plural "Install the following mods?"
+msgstr[0] "Asennetaanko seuraava modi?"
+msgstr[1] "Asennetaanko seuraavat modit?"
+
+#: src/ui/pages/content/content-page-install-batch.c:437
+#, fuzzy
+msgid "Install the following resource pack?"
+msgid_plural "Install the following resource packs?"
+msgstr[0] "Asennetaanko seuraava resurssipaketti?"
+msgstr[1] "Asennetaanko seuraavat resurssipaketit?"
+
+#: src/ui/pages/content/content-page-install-batch.c:439
+#, fuzzy
+msgid "Install the following shader?"
+msgid_plural "Install the following shaders?"
+msgstr[0] "Asennetaanko seuraava varjostin?"
+msgstr[1] "Asennetaanko seuraavat varjostimet?"
+
+#: src/ui/pages/content/content-page-install-batch.c:441
+#, fuzzy
+msgid "Install the following datapack?"
+msgid_plural "Install the following datapacks?"
+msgstr[0] "Asennetaanko seuraava datapaketti?"
+msgstr[1] "Asennetaanko seuraavat datapaketit?"
+
+#: src/ui/pages/content/content-page-install-batch.c:443
+#, fuzzy
+msgid "Install the following item?"
+msgid_plural "Install the following items?"
+msgstr[0] "Asennetaanko seuraava kohde?"
+msgstr[1] "Asennetaanko seuraavat kohteet?"
+
+#: src/ui/pages/content/content-page-install-batch.c:463
+#, fuzzy
+msgid "Dependencies:"
+msgstr "Riippuvuudet:"
+
+#: src/ui/pages/content/content-page-install-plan.c:166
+#: src/ui/pages/content/content-page-install-plan.c:271
+#: src/ui/pages/content/content-page-install-plan.c:348
+#, fuzzy
+msgid "The requested dependency versions conflict."
+msgstr "Riippuvuuksien vaaditut versiot ovat ristiriidassa keskenään."
+
+#: src/ui/pages/content/content-page-install-plan.c:437
+#, fuzzy
+msgid "The required dependency version is unavailable for this instance."
+msgstr "Riippuvuuden vaadittu versio ei ole saatavilla tälle instanssille."
+
+#: src/ui/pages/content/content-page-install-plan.c:438
+#, fuzzy
+msgid "This project publishes nothing that fits this instance."
+msgstr "Tämä projekti ei julkaise mitään, mikä sopii tähän tapaukseen."
+
+#: src/ui/pages/content/content-page-install.c:138
+#, fuzzy, c-format
+msgid "The duplicate file “%s” could not be removed: %s"
+msgstr "Tiedoston kaksoiskappaletta ”%s” ei voitu poistaa: %s"
+
+#: src/ui/pages/content/content-page-install.c:391
+#, fuzzy, c-format
+msgid "The replaced file “%s” could not be removed"
+msgstr "Korvattua tiedostoa ”%s” ei voitu poistaa"
+
+#: src/ui/pages/content/content-page-install.c:453
+#, fuzzy, c-format
+msgid ""
+"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
+"it manually from CurseForge and drop the file into your instance folder."
+msgstr ""
+"Kohteen \"%s\" tekijä on estänyt kolmannen osapuolen lataukset "
+"CurseForgessa. Lataa se käsin CurseForgesta ja pudota instanssikansioosi."
+
+#: src/ui/pages/content/content-page-install.c:462
+#, fuzzy, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr ""
+"Näiden projektien tekijät ovat estäneet kolmannen osapuolen lataukset "
+"CurseForgessa: %s. Lataa ne manuaalisesti CurseForgesta ja pudota tiedostot "
+"instanssikansioon."
+
+#: src/ui/pages/content/content-page-install.c:500
+#, fuzzy
+msgid "The folder cannot be created"
+msgstr "Kansiota ei voi luoda"
+
+#: src/ui/pages/content/content-page-install.c:599
+#, fuzzy
+msgid "Content"
+msgstr "Sisältö"
+
+#: src/ui/pages/content/content-page-install.c:606
+#: src/ui/pages/content/content-page-updates.c:241
+#, fuzzy
+msgid "Installing"
+msgstr "Asennus"
+
+#: src/ui/pages/content/content-page-installed-delete.c:143
+#, fuzzy
+msgid "Deleted"
+msgstr "Poistettu"
+
+#: src/ui/pages/content/content-page-installed-delete.c:166
+#, fuzzy
+msgid "The file cannot be deleted"
+msgstr "Tiedostoa ei voi poistaa"
+
+#: src/ui/pages/content/content-page-installed-delete.c:233
+#: src/ui/pages/instance/instance-page-operations.c:778
+#, fuzzy, c-format
+msgid "Delete “%s”?"
+msgstr "Poistetaanko “%s”?"
+
+#: src/ui/pages/content/content-page-installed-delete.c:236
+#, fuzzy, c-format
+msgid ""
+"The following mods depend on %s:\n"
+"%s"
+msgstr ""
+"Seuraavat modit riippuvat %s:sta:\n"
+"%s"
+
+#: src/ui/pages/content/content-page-installed.c:384
+#, fuzzy
+msgid "The file cannot be renamed"
+msgstr "Tiedostoa ei voi nimetä uudelleen"
+
+#: src/ui/pages/content/content-page-installed.c:537
+#, fuzzy
+msgid "Enabled"
+msgstr "Käytössä"
+
+#: src/ui/pages/content/content-page-installed.c:632
+#, fuzzy
+msgid "Provider"
+msgstr "Tarjoaja"
+
+#: src/ui/pages/content/content-page-installed.c:633
+#, fuzzy
+msgid "Version"
+msgstr "Versio"
+
+#: src/ui/pages/content/content-page-installed.c:636
+#, fuzzy
+msgid "Authors"
+msgstr "Tekijät"
+
+#: src/ui/pages/content/content-page-installed.c:637
+#, fuzzy
+msgid "License"
+msgstr "Lisenssi"
+
+#: src/ui/pages/content/content-page-installed.c:638
+#, fuzzy
+msgid "Description"
+msgstr "Kuvaus"
+
+#: src/ui/pages/content/content-page-installed.c:660
+#, fuzzy
+msgid "Dependencies"
+msgstr "Riippuvuudet"
+
+#: src/ui/pages/content/content-page-installed.c:701
+#, fuzzy
+msgid "Local"
+msgstr "Paikallinen"
+
+#: src/ui/pages/content/content-page-ui.c:219
+#, fuzzy
+msgid "Filter by category"
+msgstr "Suodata luokan mukaan"
+
+#: src/ui/pages/content/content-page-updates.c:121
+#, fuzzy
+msgid "Fetching updates"
+msgstr "Haetaan päivityksiä"
+
+#: src/ui/pages/content/content-page-updates.c:190
+#, fuzzy, c-format
+msgid "Updated %u item"
+msgid_plural "Updated %u items"
+msgstr[0] "Päivitetty %u kohdetta"
+msgstr[1] "Päivitetty %u kohdetta"
+
+#: src/ui/pages/content/content-page-updates.c:264
+#, fuzzy
+msgid "Update the following mod?"
+msgid_plural "Update the following mods?"
+msgstr[0] "Päivitetäänkö seuraava modi?"
+msgstr[1] "Päivitetäänkö seuraavat modit?"
+
+#: src/ui/pages/content/content-page-updates.c:266
+#, fuzzy
+msgid "Update the following resource pack?"
+msgid_plural "Update the following resource packs?"
+msgstr[0] "Päivitetäänkö seuraava resurssipaketti?"
+msgstr[1] "Päivitetäänkö seuraavat resurssipaketit?"
+
+#: src/ui/pages/content/content-page-updates.c:268
+#, fuzzy
+msgid "Update the following shader pack?"
+msgid_plural "Update the following shader packs?"
+msgstr[0] "Päivitetäänkö seuraava varjostinpaketti?"
+msgstr[1] "Päivitetäänkö seuraavat varjostinpaketit?"
+
+#: src/ui/pages/content/content-page-updates.c:270
+#, fuzzy
+msgid "Update the following datapack?"
+msgid_plural "Update the following datapacks?"
+msgstr[0] "Päivitetäänkö seuraava datapaketti?"
+msgstr[1] "Päivitetäänkö seuraavat datapaketit?"
+
+#: src/ui/pages/content/content-page-updates.c:272
+#, fuzzy
+msgid "Update the following item?"
+msgid_plural "Update the following items?"
+msgstr[0] "Päivitetäänkö seuraava kohde?"
+msgstr[1] "Päivitetäänkö seuraavat kohteet?"
+
+#: src/ui/pages/content/content-page-updates.c:289
+#, fuzzy
+msgid ""
+"Configure a CurseForge API key in Preferences to check CurseForge updates."
+msgstr ""
+"Määritä CurseForge API-avain Asetuksissa tarkistaaksesi CurseForge-"
+"päivitykset."
+
+#: src/ui/pages/content/content-page-updates.c:291
+#, fuzzy
+msgid "Updates are available on CurseForge but require manual download."
+msgstr ""
+"CurseForgessa on saatavilla päivityksiä, mutta ne vaativat manuaalisen "
+"latauksen."
+
+#: src/ui/pages/content/content-page-updates.c:293
+#, fuzzy
+msgid "Everything is up to date"
+msgstr "Kaikki on ajan tasalla"
+
+#: src/ui/pages/content/content-page-updates.c:317
+#, fuzzy
+msgid "Confirm"
+msgstr "Vahvistaa"
+
+#: src/ui/pages/content/content-page.c:71
+#, fuzzy, c-format
+msgid "The folder could not be opened: %s"
+msgstr "Kansiota ei voitu avata: %s"
+
+#: src/ui/pages/content/content-page.c:92
+#, fuzzy, c-format
+msgid "Cannot create “%s”: %s"
+msgstr "Ei voida luoda “%s”: %s"
+
+#: src/ui/pages/content/content-page.c:141
+#: src/ui/pages/worlds-page-actions.c:25
+#, fuzzy
+msgid "The instance is updating its modpack."
+msgstr "Tämän instanssin modipakettia päivitetään."
+
+#: src/ui/pages/content/content-page.c:149
+#: src/ui/pages/worlds-page-actions.c:34
+#, fuzzy
+msgid "Stop Minecraft before changing this world."
+msgstr "Sulje Minecraft ennen tämän maailman muuttamista."
+
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:62
+#, fuzzy, c-format
 msgid "Modpack updated (%u mod requires manual download from CurseForge)"
 msgid_plural ""
 "Modpack updated (%u mods require manual download from CurseForge)"
@@ -1715,28 +2460,263 @@ msgstr[0] ""
 msgstr[1] ""
 "Modipaketti päivitetty (%u modia vaatii manuaalisen latauksen CurseForgesta)"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:69
+#: src/ui/pages/instance/instance-page-modpack.c:75
+#: src/ui/pages/instance/instance-page-modpack.c:77
+#, fuzzy
+msgid "Modpack updated"
+msgstr "Modipaketti päivitetty"
+
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:357
 #, fuzzy
 msgid "Checking files"
 msgstr "Tarkistetaan tiedostoja"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack.c:68
+#: src/ui/pages/logs-page.c:370 src/ui/pages/logs-page.c:388
+#: src/ui/users/users-popover.c:40 src/ui/widgets/ui-feedback.c:150
+#: src/ui/window/main-window-settings.c:148
+#: src/ui/window/main-window-settings.c:231
+#, fuzzy
+msgid "Error"
+msgstr "Virhe"
+
+#: src/ui/pages/instance/instance-page-modpack.c:187
+#, fuzzy
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "Seuraavat olemassa olevat tiedostot korvataan modpack-päivityksessä:"
+
+#: src/ui/pages/instance/instance-page-modpack.c:200
+#, fuzzy
+msgid "Overwrite existing files?"
+msgstr "Korvataanko olemassa olevat tiedostot?"
+
+#: src/ui/pages/instance/instance-page-modpack.c:203
+#: src/ui/pages/instance/instance-page-modpack.c:431
+#: src/ui/widgets/modrinth-browser-ui.c:721
+#, fuzzy
+msgid "Update"
+msgstr "Päivitä"
+
+#: src/ui/pages/instance/instance-page-modpack.c:267
+#, fuzzy
+msgid "Preparing modpack update"
+msgstr "Valmistellaan modipaketin päivitystä"
+
+#: src/ui/pages/instance/instance-page-modpack.c:302
+#: src/ui/pages/instance/instance-page-modpack.c:319
+#: src/ui/pages/instance/instance-page-modpack.c:432
+#, fuzzy
+msgid "Stop Minecraft to change versions."
+msgstr "Sulje Minecraft, jos haluat vaihtaa versiota."
+
+#: src/ui/pages/instance/instance-page-modpack.c:307
+#, fuzzy
+msgid "Wait for the current instance operation to finish."
+msgstr "Odota, että instanssin käynnissä oleva toiminto päättyy."
+
+#: src/ui/pages/instance/instance-page-modpack.c:431
+#: src/ui/widgets/modrinth-browser-ui.c:721
+#, fuzzy
+msgid "Updating…"
+msgstr "Päivitetään…"
+
+#: src/ui/pages/instance/instance-page-modpack.c:523
 #, fuzzy
 msgctxt "modpack version"
 msgid "Installed"
 msgstr "Asennettu"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack.c:615
+#: src/ui/pages/instance/instance-page-modpack.c:651
 #, fuzzy
 msgid "No versions available"
 msgstr "Versioita ei ole saatavilla"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack.c:711
 #, fuzzy
 msgid "Modpack Versions"
 msgstr "Modipaketin versiot"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-operations.c:110
+#, fuzzy
+msgid "Modpack exported"
+msgstr "Modpack vietiin"
+
+#: src/ui/pages/instance/instance-page-operations.c:129
+#, fuzzy
+msgid "CurseForge modpack exported"
+msgstr "CurseForge-modipaketti viety"
+
+#: src/ui/pages/instance/instance-page-operations.c:163
+#, fuzzy
+msgid "The export location is not a local file"
+msgstr "Vientisijainti ei ole paikallinen tiedosto"
+
+#: src/ui/pages/instance/instance-page-operations.c:170
+#, fuzzy
+msgid "Modpack export"
+msgstr "Modpack vienti"
+
+#: src/ui/pages/instance/instance-page-operations.c:171
+#: src/ui/pages/instance/instance-page-operations.c:405
+#, fuzzy
+msgid "Exporting modpack"
+msgstr "Viedään modpack"
+
+#: src/ui/pages/instance/instance-page-operations.c:203
+#: src/ui/pages/instance/instance-page-operations.c:441
+#: src/ui/pages/instance/instance-page-settings.c:409
+#, fuzzy
+msgid "Export Modpack"
+msgstr "Vie Modpack"
+
+#: src/ui/pages/instance/instance-page-operations.c:207
+#, fuzzy
+msgid "CurseForge modpacks (*.zip)"
+msgstr "CurseForge-modipaketit (*.zip)"
+
+#: src/ui/pages/instance/instance-page-operations.c:212
+#, fuzzy
+msgid "Modrinth modpacks (*.mrpack)"
+msgstr "Modrinth-modipaketit (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c:418
+#, fuzzy
+msgid "Export Format"
+msgstr "Vientimuoto"
+
+#: src/ui/pages/instance/instance-page-operations.c:419
+#, fuzzy
+msgid "Choose the modpack format to export."
+msgstr "Valitse vietävän modipaketin muoto."
+
+#: src/ui/pages/instance/instance-page-operations.c:435
+#, fuzzy
+msgid "Include extra files?"
+msgstr "Sisällytä lisätiedostot?"
+
+#: src/ui/pages/instance/instance-page-operations.c:436
+#, fuzzy
+msgid ""
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr ""
+"Sisältää maailmat, palvelinluettelot, lokit, kuvakaappaukset ja muut "
+"paikalliset tiedostot."
+
+#: src/ui/pages/instance/instance-page-operations.c:442
+#, fuzzy
+msgid "Include extra files"
+msgstr "Sisällytä lisätiedostot"
+
+#: src/ui/pages/instance/instance-page-operations.c:545
+#, fuzzy
+msgid "The game is running; stop it before moving its directory"
+msgstr "Peli on käynnissä; pysäytä se ennen hakemiston siirtämistä"
+
+#: src/ui/pages/instance/instance-page-operations.c:568
+#, fuzzy
+msgid "Move Here"
+msgstr "Siirrä tänne"
+
+#: src/ui/pages/instance/instance-page-operations.c:594
+#, fuzzy, c-format
+msgid "Duplicated to “%s”"
+msgstr "Kopioitu kohteeseen “%s”"
+
+#: src/ui/pages/instance/instance-page-operations.c:669
+#, fuzzy, c-format
+msgid "Duplicate “%s”"
+msgstr "Monista ”%s”"
+
+#: src/ui/pages/instance/instance-page-operations.c:676
+#, fuzzy
+msgid "New instance name"
+msgstr "Uuden instanssin nimi"
+
+#: src/ui/pages/instance/instance-page-operations.c:681
+#, fuzzy
+msgid "Worlds (saves)"
+msgstr "Maailmat (tallennukset)"
+
+#: src/ui/pages/instance/instance-page-operations.c:685
+#, fuzzy
+msgid "Screenshots"
+msgstr "Kuvakaappaukset"
+
+#: src/ui/pages/instance/instance-page-operations.c:689
+#: src/ui/pages/instance/instance-page.c:481
+#: src/ui/pages/instance/instance-page.c:583
+#, fuzzy
+msgid "Mods"
+msgstr "Modit"
+
+#: src/ui/pages/instance/instance-page-operations.c:697
+#, fuzzy
+msgid "Shader packs"
+msgstr "Varjostinpaketit"
+
+#: src/ui/pages/instance/instance-page-operations.c:701
+#, fuzzy
+msgid "Configs and game settings"
+msgstr "Asetukset ja peliasetukset"
+
+#: src/ui/pages/instance/instance-page-operations.c:705
+#, fuzzy
+msgid "Logs and crash reports"
+msgstr "Lokit ja kaatumisraportit"
+
+#: src/ui/pages/instance/instance-page-operations.c:709
+#, fuzzy
+msgid "Playtime and statistics"
+msgstr "Peliaika ja tilastot"
+
+#: src/ui/pages/instance/instance-page-operations.c:813
+#: src/ui/pages/instance/instance-page-operations.c:861
+#, fuzzy
+msgid "This instance is already running"
+msgstr "Tämä instanssi on jo käynnissä"
+
+#: src/ui/pages/instance/instance-page-operations.c:825
+#, fuzzy
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr ""
+"Käyttäjänimen on oltava 1–16 merkkiä (vain kirjaimia, numeroita ja "
+"alaviivoja)."
+
+#: src/ui/pages/instance/instance-page-operations.c:873
+#, fuzzy
+msgid "Launch Offline"
+msgstr "Käynnistä offline-tilassa"
+
+#: src/ui/pages/instance/instance-page-operations.c:874
+#, fuzzy
+msgid "Enter a one-shot offline username for this session."
+msgstr "Syötä kertaluonteinen offline-käyttäjänimi tälle istunnolle."
+
+#: src/ui/pages/instance/instance-page-operations.c:877
+#, fuzzy
+msgid "Username"
+msgstr "Käyttäjänimi"
+
+#: src/ui/pages/instance/instance-page-operations.c:888
+#, fuzzy
+msgid "Launch"
+msgstr "Käynnistä"
+
+#: src/ui/pages/instance/instance-page-operations.c:931
+#: src/ui/pages/servers-page-rows.c:359 src/ui/pages/worlds-page-rows.c:338
+#, fuzzy
+msgid "Shortcut created"
+msgstr "Pikakuvake luotu"
+
+#: src/ui/pages/instance/instance-page-operations.c:967
+#, fuzzy
+msgid "Shortcut name"
+msgstr "Pikakuvakkeen nimi"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c:445
 #, fuzzy
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
@@ -1745,543 +2725,190 @@ msgstr ""
 "Määritettyä Javaa ei havaittu; varmista, että se on edelleen käyttökelpoinen "
 "Java-suoritettava tiedosto"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-settings-handlers.c:451
+#, fuzzy, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "Tämä peli vaatii Java %d tai uudemman, valittu Java on %d"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#: src/core/launcher/launcher-prepare.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:634
 #, fuzzy
-msgid ""
-"Select a Java runtime with desktop support, not a headless installation."
-msgstr ""
-"Valitse työpöytätuella varustettu Java-ympäristö, ei headless-asennusta."
+msgid "Default"
+msgstr "Oletus"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:657
 #, fuzzy
 msgid "The icon must be a file on this computer"
 msgstr "Kuvakkeen on oltava tällä tietokoneella oleva tiedosto"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:685
+#: src/ui/pages/instance/instance-page-settings.c:472
 #, fuzzy
 msgid "Choose an Icon"
 msgstr "Valitse kuvake"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:686
 #, fuzzy
 msgid "Images"
 msgstr "Kuvat"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:97
+#: src/ui/pages/instance/instance-page-settings.c:571
 #, fuzzy
 msgid "Add Patch File"
 msgstr "Lisää paikkatiedosto"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:98
 #, fuzzy
 msgid "JSON patches (*.json)"
 msgstr "JSON-paikat (*.json)"
 
-#: src/ui/pages/instance/instance-page-settings.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-settings.c:149
+#, fuzzy, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
 msgstr[0] "%u paikka käytössä"
 msgstr[1] "%u paikkaa käytössä"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:151
 #, fuzzy
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
 msgstr "Ohita tai korvaa modilataaja Prism/MultiMC JSON-paikoilla"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:169
 #, fuzzy
 msgid "Remove Patch"
 msgstr "Poista paikka"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:210
 #, fuzzy
 msgid "Use active account"
 msgstr "Käytä aktiivista tiliä"
 
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Change the Directory"
-msgstr "Muuta hakemistoa"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Account"
-msgstr "Tili"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Account used when launching this instance"
-msgstr "Tämän instanssin käynnistyksessä käytettävä tili"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Custom Patches"
-msgstr "Mukautetut paikat"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Open Patches Folder"
-msgstr "Avaa paikkakansio"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:353
+#: src/ui/pages/instance/instance-page-settings.c:361
+#: src/ui/window/main-window-settings.c:291
 #, fuzzy
 msgid "Not installed"
 msgstr "Ei asennettu"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:394
 #, fuzzy
 msgid "Launch Offline…"
 msgstr "Käynnistä offline-tilassa…"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:395
 #, fuzzy
 msgid "Start once in offline mode with a custom username"
 msgstr "Käynnistä kerran offline-tilassa mukautetulla käyttäjänimellä"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:399
 #, fuzzy
 msgid "Add a .desktop launcher to your application menu or desktop"
 msgstr "Lisää .desktop-käynnistin sovellusvalikkoon tai työpöydälle"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:413
 #, fuzzy
 msgid "Delete Instance"
 msgstr "Poista ilmentymä"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-settings.c:489
+#, fuzzy
+msgid "Change the Directory"
+msgstr "Muuta hakemistoa"
+
+#: src/ui/pages/instance/instance-page-settings.c:509
+#, fuzzy
+msgid "Account"
+msgstr "Tili"
+
+#: src/ui/pages/instance/instance-page-settings.c:511
+#, fuzzy
+msgid "Account used when launching this instance"
+msgstr "Tämän instanssin käynnistyksessä käytettävä tili"
+
+#: src/ui/pages/instance/instance-page-settings.c:566
+#, fuzzy
+msgid "Custom Patches"
+msgstr "Mukautetut paikat"
+
+#: src/ui/pages/instance/instance-page-settings.c:579
+#, fuzzy
+msgid "Open Patches Folder"
+msgstr "Avaa paikkakansio"
+
+#: src/ui/pages/instance/instance-page-stats.c:55
 #, fuzzy
 msgid "Less than a minute"
 msgstr "Alle minuutti"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-stats.c:57
+#, fuzzy, c-format
 msgid "%llu min"
 msgstr "%llu min"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-stats.c:59
+#, fuzzy, c-format
 msgid "%llu h %llu min"
 msgstr "%llu t %llu min"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-stats.c:82
+#, fuzzy, c-format
 msgid "Today, %s"
 msgstr "Tänään, %s"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c:140
 #, fuzzy
 msgid "Not played yet"
 msgstr "Ei vielä pelattu"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c:143
 #, fuzzy
 msgid "Never"
 msgstr "Ei koskaan"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c:253
 #, fuzzy
 msgid "Calculating…"
 msgstr "Lasketaan…"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Activity"
-msgstr "Toiminta"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Time played"
-msgstr "Pelattu aika"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Last played"
-msgstr "Viimeksi pelattu"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Total launches"
-msgstr "Käynnistykset yhteensä"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Total crashes"
-msgstr "Kaatumiset yhteensä"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Instance"
-msgstr "Instanssi"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Total size"
-msgstr "Kokonaiskoko"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Created on"
-msgstr "Luotu"
-
-#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Unknown"
-msgstr "Tuntematon"
-
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:467
+#: src/ui/pages/instance/instance-page.c:581
 #, fuzzy
 msgid "Resource Packs"
 msgstr "Resurssipaketit"
 
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:474
+#: src/ui/pages/instance/instance-page.c:582
 #, fuzzy
 msgid "Shader Packs"
 msgstr "Shader-paketit"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
-#, fuzzy
-msgid "Worlds"
-msgstr "Maailmat"
-
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:493
+#: src/ui/pages/instance/instance-page.c:585
 #, fuzzy
 msgid "Servers"
 msgstr "Palvelimet"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Logs"
-msgstr "Lokit"
-
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:505
+#: src/ui/pages/instance/instance-page.c:590
 #, fuzzy
 msgid "Stats"
 msgstr "Tilastot"
 
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:580
+#: src/ui/pages/instance/instance-page.c:789
+#: src/ui/pages/instance/instance-page.c:800
 #, fuzzy
 msgid "Settings"
 msgstr "Asetukset"
 
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Provider: %s"
-msgstr "Tarjoaja: %s"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Removing…"
-msgstr "Poistetaan…"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
-#, fuzzy
-msgid "Remove"
-msgstr "Poistaa"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Installing…"
-msgstr "Asennetaan…"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Downloading…"
-msgstr "Ladataan…"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Installing Java…"
-msgstr "Asennetaan Javaa…"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Installed %s %d."
-msgstr "%s %d asennettu."
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Stop Minecraft before removing Java."
-msgstr "Sulje Minecraft ennen Javan poistamista."
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
-#, c-format, fuzzy
-msgid "Remove %s?"
-msgstr "Poista %s?"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d (LTS) (recommended)"
-msgstr "Java %d (LTS) (suositeltu)"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d (LTS)"
-msgstr "Java %d (LTS)"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d (recommended)"
-msgstr "Java %d (suositeltu)"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d"
-msgstr "Java %d"
-
-#: src/ui/widgets/java-row-discovery.c
-#, fuzzy
-msgid "the chosen file does not report a Java version"
-msgstr "valittu tiedosto ei ilmoita Java-versiota"
-
-#: src/ui/widgets/java-row-discovery.c
-#, fuzzy
-msgid "Choose Java executable"
-msgstr "Valitse Java-suoritettava tiedosto"
-
-#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/version-row.c
-#, fuzzy
-msgid "Loading…"
-msgstr "Ladataan…"
-
-#: src/ui/widgets/java-row.c
-#, c-format, fuzzy
-msgid "Custom: %s"
-msgstr "Mukautettu: %s"
-
-#: src/ui/widgets/java-row.c
-#, fuzzy
-msgid "Add Java runtime"
-msgstr "Lisää Java Runtime"
-
-#: src/ui/widgets/java-row.c
-#, fuzzy
-msgid "Java runtime"
-msgstr "Java-ajoympäristö"
-
-#: src/core/launcher/launcher-finish.c
-#, fuzzy
-msgid "A new crash report was created. Open the logs for details."
-msgstr "Uusi kaatumisraportti luotiin. Avaa lokit nähdäksesi lisätiedot."
-
-#: src/core/launcher/launcher-finish.c
-#, c-format, fuzzy
-msgid "the game was stopped by signal %d"
-msgstr "peli pysäytettiin signaalilla %d"
-
-#: src/core/launcher/launcher-finish.c
-#, c-format, fuzzy
-msgid "the game exited with code %d"
-msgstr "peli poistui koodilla %d"
-
-#: src/core/launcher/launcher-loader.c
-#, c-format, fuzzy
-msgid "Minecraft %s"
-msgstr "Minecraft %s"
-
-#: src/core/launcher/launcher-loader.c
-#, fuzzy
-msgid "Preparing files…"
-msgstr "Valmistellaan tiedostoja…"
-
-#: src/core/launcher/launcher-prepare.c
-#, c-format, fuzzy
-msgid "No compatible Java %d runtime was found."
-msgstr "Yhteensopivaa Java %d -ajoympäristöä ei löytynyt."
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "No compatible Java runtime was found."
-msgstr "Yhteensopivaa Java-ajoympäristöä ei löytynyt."
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "The server address is invalid."
-msgstr "Palvelimen osoite on virheellinen."
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "Downloading assets…"
-msgstr "Ladataan resursseja…"
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "Downloading dependencies…"
-msgstr "Ladataan riippuvuuksia…"
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "the versions of this loader could not be read"
-msgstr "tämän latausohjelman versioita ei voitu lukea"
-
-#: src/ui/widgets/loader-row.c
-#, c-format, fuzzy
-msgid "%s (unstable)"
-msgstr "%s (epävakaa)"
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "None"
-msgstr "Ei mitään"
-
-#: src/ui/widgets/loader-row.c
-#, c-format, fuzzy
-msgid "No compatible %s version found for Minecraft %s."
-msgstr "Minecraftille %s ei löytynyt yhteensopivaa %s-versiota."
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "Pick a Minecraft version first"
-msgstr "Valitse ensin Minecraft-versio"
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "Loader version"
-msgstr "Loader-versio"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Release"
-msgstr "Julkaisu"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Beta"
-msgstr "Beeta"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Alpha"
-msgstr "Alfa"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Select"
-msgstr "Valitse"
-
-#: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Versions"
-msgstr "Versiot"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "View project details"
-msgstr "Näytä projektin tiedot"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Manual download"
-msgstr "Manuaalinen lataus"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Watch on YouTube"
-msgstr "Katso YouTubessa"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "View image"
-msgstr "Näytä kuva"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Source"
-msgstr "Lähdekoodi"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Issues"
-msgstr "Virheraportit"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Wiki"
-msgstr "Wiki"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Could not load project details."
-msgstr "Projektin tietoja ei voitu ladata."
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Project details"
-msgstr "Projektin tiedot"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Open on CurseForge"
-msgstr "Avaa CurseForgessa"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Open on Modrinth"
-msgstr "Avaa Modrinthissa"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Vanilla"
-msgstr "Vanilla"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Fabric"
-msgstr "Fabric"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Quilt"
-msgstr "Quilt"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Forge"
-msgstr "Forge"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "NeoForge"
-msgstr "NeoForge"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Custom"
-msgstr "Mukautettu"
-
-#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
-#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
-#, fuzzy
-msgid "Error"
-msgstr "Virhe"
-
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:435
 #, fuzzy
 msgid "Upload Failed"
 msgstr "Lähetys epäonnistui"
 
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "The paste service rejected the log upload."
-msgstr "Jakopalvelu hylkäsi lokin latauksen."
-
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "mclo.gs rejected the log upload."
-msgstr "mclo.gs hylkäsi lokin lähetyksen."
-
-#: src/ui/pages/logs-page.c
-#, c-format, fuzzy
+#: src/ui/pages/logs-page.c:448
+#, fuzzy, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
@@ -2289,82 +2916,420 @@ msgstr ""
 "Linkki kopioitiin leikepöydälle:\n"
 "%s"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:449
 #, fuzzy
 msgid "Log Uploaded"
 msgstr "Loki lähetetty"
 
-#: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
-#: resources/ui/preferences-dialog.ui
+#. State and detail labels are not shown on the logs page.
+#: src/ui/pages/logs-page.c:596 src/ui/pages/logs-page.c:622
+#: src/ui/widgets/filter-entry.c:26 src/ui/window/main-window-settings.c:208
 #, fuzzy
-msgid "Open"
-msgstr "Avaa"
+msgid "Clear"
+msgstr "Selkeä"
 
-#: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+#: src/ui/pages/logs-page.c:621 src/ui/pages/worlds-page-actions.c:312
 #, fuzzy
 msgid "Copy"
 msgstr "Kopioi"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:625
 #, fuzzy
 msgid "Upload Log"
 msgstr "Lataa loki"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:629
 #, fuzzy
 msgid "Upload to…"
 msgstr "Lataa palveluun…"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:637
 #, fuzzy
 msgid "Log Actions"
 msgstr "Lokitoiminnot"
 
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "Previous match"
-msgstr "Edellinen osuma"
-
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "Next match"
-msgstr "Seuraava osuma"
-
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:654
 #, fuzzy
 msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr ""
 "Siirry seuraavaan osumaan painamalla Enteriä ja edelliseen painamalla "
 "vaihto+Enteriä."
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/pages/servers-page-dialogs.c:170
+#, fuzzy
+msgid "Edit Server"
+msgstr "Muokkaa palvelinta"
+
+#: src/ui/pages/servers-page-dialogs.c:177
+#, fuzzy
+msgid "Ask to download"
+msgstr "Kysy ennen lataamista"
+
+#: src/ui/pages/servers-page-dialogs.c:178
+#, fuzzy
+msgid "Always download"
+msgstr "Lataa aina"
+
+#: src/ui/pages/servers-page-dialogs.c:179
+#, fuzzy
+msgid "Never download"
+msgstr "Älä lataa koskaan"
+
+#: src/ui/pages/servers-page-dialogs.c:237
+#, fuzzy, c-format
+msgid "Remove server “%s”?"
+msgstr "Poistetaanko palvelin “%s”?"
+
+#: src/ui/pages/servers-page-dialogs.c:238
+#, fuzzy
+msgid "Remove server"
+msgstr "Poista palvelin"
+
+#: src/ui/pages/worlds-page-actions.c:178
+#, fuzzy
+msgid "Rename world"
+msgstr "Nimeä maailma uudelleen"
+
+#: src/ui/pages/worlds-page-actions.c:330
+#, fuzzy
+msgid "Seed copied to clipboard"
+msgstr "Siemen kopioitu leikepöydälle"
+
+#: src/ui/pages/worlds-page-actions.c:391
+#, fuzzy, c-format
+msgid "Delete world “%s”? This cannot be undone."
+msgstr "Poistetaanko maailma “%s”? Tätä ei voi kumota."
+
+#: src/ui/pages/worlds-page-actions.c:392
+#, fuzzy
+msgid "Delete world"
+msgstr "Poista maailma"
+
+#: src/ui/pages/worlds-page-import.c:17
+#, fuzzy
+msgid "Survival"
+msgstr "Selviytyminen"
+
+#: src/ui/pages/worlds-page-import.c:19
+#, fuzzy
+msgid "Creative"
+msgstr "Luova"
+
+#: src/ui/pages/worlds-page-import.c:23
+#, fuzzy
+msgid "Spectator"
+msgstr "Katsoja"
+
+#: src/ui/pages/worlds-page-import.c:25
+#, fuzzy
+msgid "Unknown"
+msgstr "Tuntematon"
+
+#: src/ui/pages/worlds-page-import.c:131
+#, fuzzy
+msgid "World archives (*.zip)"
+msgstr "Maailma-arkistot (*.zip)"
+
+#: src/ui/pages/worlds-page-import.c:135
+#, fuzzy
+msgid "Add World"
+msgstr "Lisää maailma"
+
+#: src/ui/pages/worlds-page-rows.c:445
+#, fuzzy
+msgid "Hardcore"
+msgstr "Hardcore"
+
+#: src/ui/pages/worlds-page-rows.c:447
+#, fuzzy
+msgid "Cheats"
+msgstr "Huijaukset"
+
+#: src/ui/users/users-popover-skin-actions.c:61
+#: src/ui/users/users-popover-skin-actions.c:71
+#, fuzzy
+msgid "Invalid skin"
+msgstr "Virheellinen iho"
+
+#: src/ui/users/users-popover-skin-actions.c:62
+#: src/ui/users/users-popover-skin-actions.c:98
+#: src/ui/users/users-popover-skin-actions.c:113
+#, fuzzy
+msgid "Skin images must be 64x64 or 64x32 PNG files"
+msgstr "Skin kuvien tulee olla 64 x 64 tai 64 x 32 PNG-tiedostoja"
+
+#: src/ui/users/users-popover-skin-actions.c:65
+#, fuzzy
+msgid "OK"
+msgstr "Selvä"
+
+#: src/ui/users/users-popover-skin-actions.c:211
+#, fuzzy
+msgid "PNG skin texture"
+msgstr "PNG-kuvan pintarakenne"
+
+#: src/ui/users/users-popover-skin-actions.c:298
+#, fuzzy
+msgid "Delete skin?"
+msgstr "Poista iho?"
+
+#: src/ui/users/users-popover-skin-actions.c:299
+#, fuzzy
+msgid "This skin will be removed from the skin library."
+msgstr "Tämä iho poistetaan ihokirjastosta."
+
+#: src/ui/users/users-popover-skin-library.c:37
+#: src/ui/users/users-popover-skin-profile.c:106
+#: src/ui/users/users-popover-skin-profile.c:125
+#: src/ui/users/users-popover-skin.c:497
+#, fuzzy
+msgid "Skin"
+msgstr "Iho"
+
+#: src/ui/users/users-popover-skin-profile.c:502
+#: src/ui/users/users-popover-skin-profile.c:652
+#, fuzzy
+msgid "Cape"
+msgstr "Viitta"
+
+#: src/ui/users/users-popover-skin.c:122
+#, fuzzy
+msgid "Minecraft Services error"
+msgstr "Minecraft Services -virhe"
+
+#: src/ui/users/users-popover-skin.c:337
+#, fuzzy
+msgid "No cape"
+msgstr "Ei viitta"
+
+#: src/ui/users/users-popover.c:238
+#, fuzzy
+msgid "this account"
+msgstr "tämä tili"
+
+#: src/ui/users/users-popover.c:241
+#, fuzzy
+msgid ""
+"The account is removed from Nuvasha Launcher and its saved sign-in is "
+"forgotten. The game itself is not touched."
+msgstr ""
+"Tili poistetaan Nuvasha Launchersta ja sen tallennetut kirjautumistiedot "
+"nollataan. Itse peliin ei tehdä muutoksia."
+
+#: src/ui/users/users-popover.c:280
+#, fuzzy
+msgid "Microsoft · Needs sign-in"
+msgstr "Microsoft · Kirjautuminen vaaditaan"
+
+#: src/ui/users/users-popover.c:304
+#, fuzzy
+msgid "Customize"
+msgstr "Mukauta"
+
+#: src/ui/widgets/java-row-discovery.c:207
+#, fuzzy
+msgid "the chosen file does not report a Java version"
+msgstr "valittu tiedosto ei ilmoita Java-versiota"
+
+#: src/ui/widgets/java-row-discovery.c:223
+#, fuzzy
+msgid "Choose Java executable"
+msgstr "Valitse Java-suoritettava tiedosto"
+
+#: src/ui/widgets/java-row.c:107 src/ui/widgets/loader-row.c:203
+#: src/ui/widgets/version-row.c:77
+#, fuzzy
+msgid "Loading…"
+msgstr "Ladataan…"
+
+#: src/ui/widgets/java-row.c:133
+#, fuzzy, c-format
+msgid "Custom: %s"
+msgstr "Mukautettu: %s"
+
+#: src/ui/widgets/java-row.c:235
+#, fuzzy
+msgid "Add Java runtime"
+msgstr "Lisää Java Runtime"
+
+#. Said when a load fails without anything to say: the versions are gone
+#. and the row has to tell the user that in words.
+#: src/ui/widgets/loader-row.c:13
+#, fuzzy
+msgid "the versions of this loader could not be read"
+msgstr "tämän latausohjelman versioita ei voitu lukea"
+
+#: src/ui/widgets/loader-row.c:175
+#, fuzzy, c-format
+msgid "%s (unstable)"
+msgstr "%s (epävakaa)"
+
+#: src/ui/widgets/loader-row.c:231 src/ui/widgets/loader-row.c:260
+#, fuzzy
+msgid "None"
+msgstr "Ei mitään"
+
+#: src/ui/widgets/loader-row.c:273 src/ui/widgets/loader-row.c:308
+#, fuzzy, c-format
+msgid "No compatible %s version found for Minecraft %s."
+msgstr "Minecraftille %s ei löytynyt yhteensopivaa %s-versiota."
+
+#: src/ui/widgets/loader-row.c:454
+#, fuzzy
+msgid "Pick a Minecraft version first"
+msgstr "Valitse ensin Minecraft-versio"
+
+#: src/ui/widgets/loader-row.c:504
+#, fuzzy
+msgid "Loader version"
+msgstr "Loader-versio"
+
+#: src/ui/widgets/modrinth-browser-ui.c:64
+#, fuzzy
+msgid "Other"
+msgstr "Muut"
+
+#: src/ui/widgets/modrinth-browser-ui.c:102
+#, fuzzy
+msgid "Release"
+msgstr "Julkaisu"
+
+#: src/ui/widgets/modrinth-browser-ui.c:108
+#, fuzzy
+msgid "Beta"
+msgstr "Beeta"
+
+#: src/ui/widgets/modrinth-browser-ui.c:114
+#, fuzzy
+msgid "Alpha"
+msgstr "Alfa"
+
+#: src/ui/widgets/modrinth-browser-ui.c:808
+#, fuzzy
+msgid "Manual download"
+msgstr "Manuaalinen lataus"
+
+#: src/ui/widgets/modrinth-project.c:290 src/ui/widgets/modrinth-project.c:672
+#, fuzzy
+msgid "Watch on YouTube"
+msgstr "Katso YouTubessa"
+
+#: src/ui/widgets/modrinth-project.c:290
+#, fuzzy
+msgid "View image"
+msgstr "Näytä kuva"
+
+#: src/ui/widgets/modrinth-project.c:852
+#, fuzzy
+msgid "Source"
+msgstr "Lähdekoodi"
+
+#: src/ui/widgets/modrinth-project.c:853
+#, fuzzy
+msgid "Issues"
+msgstr "Virheraportit"
+
+#: src/ui/widgets/modrinth-project.c:854
+#, fuzzy
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c:869
+#, fuzzy
+msgid "Could not load project details."
+msgstr "Projektin tietoja ei voitu ladata."
+
+#: src/ui/widgets/modrinth-project.c:987
+#, fuzzy
+msgid "Project details"
+msgstr "Projektin tiedot"
+
+#: src/ui/widgets/modrinth-project.c:1005
+#, fuzzy
+msgid "Open on CurseForge"
+msgstr "Avaa CurseForgessa"
+
+#: src/ui/widgets/modrinth-project.c:1005
+#, fuzzy
+msgid "Open on Modrinth"
+msgstr "Avaa Modrinthissa"
+
+#: src/ui/widgets/ui-feedback.c:254 src/ui/widgets/ui-feedback.c:258
+#: src/ui/widgets/ui-feedback.c:400
+#, fuzzy
+msgid "Stop"
+msgstr "Pysähdy"
+
+#: src/ui/widgets/ui-feedback.c:254 src/ui/widgets/ui-feedback.c:258
+#: src/ui/widgets/ui-feedback.c:332 src/ui/widgets/ui-feedback.c:341
+#, fuzzy
+msgid "Play"
+msgstr "Pelata"
+
+#: src/ui/widgets/ui-feedback.c:392
+#, fuzzy, c-format
+msgid "Stop %s?"
+msgstr "Pysähdytäänkö %s?"
+
+#: src/ui/widgets/ui-feedback.c:392
+#, fuzzy
+msgid "the game"
+msgstr "peli"
+
+#: src/ui/widgets/ui-feedback.c:395
+#, fuzzy
+msgid ""
+"The game is running and will close. Progress since the last save is lost."
+msgstr ""
+"Peli on käynnissä ja sulkeutuu. Edistyksesi viimeisimmän tallennuksen "
+"jälkeen menetetään."
+
+#: src/ui/widgets/ui-feedback.c:399
+#, fuzzy
+msgid "Keep playing"
+msgstr "Jatka pelaamista"
+
+#: src/ui/widgets/ui-feedback.c:425
+#, fuzzy
+msgid "Cancel download?"
+msgstr "Perutaanko lataus?"
+
+#: src/ui/widgets/ui-feedback.c:426
+#, fuzzy
+msgid "Keep downloading"
+msgstr "Jatka latausta"
+
+#: src/ui/widgets/ui-feedback.c:427
+#, fuzzy
+msgid "Cancel download"
+msgstr "Peru lataus"
+
+#: src/ui/window/main-window-actions.c:73
+#, fuzzy
+msgid "The selected modpack file is not local."
+msgstr "Valittua modipakettitiedostoa ei ole tallennettu paikallisesti."
+
+#: src/ui/window/main-window-actions.c:102
 #, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
 msgstr "Modipaketit (*.mrpack, *.zip)"
 
-#: src/ui/window/main-window-actions.c
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Nuvasha Launcher"
-msgstr "Nuvasha Launcher"
-
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:150
 #, fuzzy
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:163
 #, fuzzy
 msgid "Services & ecosystem"
 msgstr "Palvelut ja ekosysteemi"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:167
 #, fuzzy
 msgid "Minecraft disclaimer"
 msgstr "Minecraft-vastuuvapauslauseke"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:170
 #, fuzzy
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
@@ -2377,12 +3342,12 @@ msgstr ""
 "\n"
 "Minecraft on Mojang AB:n tavaramerkki."
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:175
 #, fuzzy
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth ja modilataajat"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:178
 #, fuzzy
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
@@ -2397,1131 +3362,144 @@ msgstr ""
 "Modilataajia kehittävät itsenäisesti Fabric-, Quilt-, Forge- ja NeoForge-"
 "projektit."
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:181
+#: src/ui/window/main-window-actions.c:282
 #, fuzzy
 msgid "About Nuvasha Launcher"
 msgstr "Tietoja Nuvasha Launcherista"
 
-#: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "General"
-msgstr "Kenraali"
-
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:227
 #, fuzzy
 msgid "Lists & Search"
 msgstr "Luettelot ja haku"
 
-#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Preferences"
-msgstr "Asetukset"
-
-#: src/ui/window/main-window-actions.c
-#, fuzzy
-msgid "Help"
-msgstr "Ohje"
-
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:234
+#: src/ui/window/main-window-actions.c:280
 #, fuzzy
 msgid "Keyboard Shortcuts"
 msgstr "Pikanäppäimet"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:236
+#: src/ui/window/main-window-actions.c:281
+#, fuzzy
+msgid "Help"
+msgstr "Ohje"
+
+#: src/ui/window/main-window-actions.c:238
 #, fuzzy
 msgid "Quit"
 msgstr "Lopettaa"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:265
 #, fuzzy
 msgid "Import Modpack…"
 msgstr "Tuo Modpack…"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:172
 #, fuzzy
 msgid "Cache cleared"
 msgstr "Välimuisti tyhjennetty"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:175
 #, fuzzy
 msgid "Cache cleanup failed"
 msgstr "Välimuistin puhdistus epäonnistui"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:207
 #, fuzzy
 msgid "Clear cache?"
 msgstr "Tyhjennetäänkö Nuvasha Launchern välimuisti?"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:246
 #, fuzzy
 msgid "Per-file limit (GiB)"
 msgstr "Tiedostokohtainen raja (GiB)"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:247
 #, fuzzy
 msgid "Maximum size of each file downloaded during a modpack installation."
 msgstr ""
 "Modipaketin asennuksessa ladattavan yksittäisen tiedoston enimmäiskoko."
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:250
 #, fuzzy
 msgid "Extraction limit (GiB)"
 msgstr "Purkuraja (GiB)"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:251
 #, fuzzy
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr ".mrpack-arkistosta purettujen tiedostojen yhteenlaskettu enimmäiskoko."
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:312
 #, fuzzy
 msgid "Could not save setting"
 msgstr "Asetusta ei voitu tallentaa"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:332
 #, fuzzy
 msgid "Could not save API key"
 msgstr "API-avainta ei voitu tallentaa"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:346
 #, fuzzy
 msgid "Mods & modpacks"
 msgstr "Modit ja modipaketit"
 
-#: src/ui/window/main-window-settings.c
-#, fuzzy
-msgid "CurseForge API key (optional)"
-msgstr "CurseForge-API-avain (valinnainen)"
-
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "1 hour"
 msgstr "1 tunti"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "6 hours"
 msgstr "6 tuntia"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "1 day"
 msgstr "1 päivä"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "7 days"
 msgstr "7 päivää"
 
-#: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Clear cache"
-msgstr "Tyhjennä Nuvasha Launchern välimuisti"
-
-#: src/ui/window/main-window-ui.c
+#. The child is a box around the avatar, so the menu button does not
+#. recognize it as an icon button and would draw a frame behind it.
+#: src/ui/window/main-window-ui.c:113
 #, fuzzy
 msgid "Accounts"
 msgstr "Tilit"
 
-#: src/ui/window/main-window-ui.c
+#: src/ui/window/main-window-ui.c:118
 #, fuzzy
 msgid "Main menu"
 msgstr "Application menu"
 
-#: src/ui/window/main-window-ui.c
+#. Empty state conforming to GNOME HIG
+#: src/ui/window/main-window-ui.c:126
 #, fuzzy
 msgid "No instances yet"
 msgstr "Ei vielä tapauksia"
 
-#: src/ui/window/main-window-ui.c
+#: src/ui/window/main-window-ui.c:128
 #, fuzzy
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Aloita luomalla uusi instanssi tai tuomalla modipaketti."
 
-#: src/ui/window/main-window.c
+#: src/ui/window/main-window.c:103
 #, fuzzy
 msgid "Prism/MultiMC instance imported."
 msgstr "Prism/MultiMC-instanssi tuotu."
 
-#: src/ui/window/main-window.c
+#: src/ui/window/main-window.c:254
 #, fuzzy
 msgid "Minecraft crashed"
 msgstr "Minecraft kaatui"
 
-#: src/ui/window/main-window.c
+#: src/ui/window/main-window.c:261
 #, fuzzy
 msgid "Minecraft could not start"
 msgstr "Minecraft ei voinut käynnistyä"
-
-# Minecraft Services API errors
-#: src/core/accounts/minecraft-services.c
-#, c-format, fuzzy
-msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
-msgstr "Minecraft Services hylkäsi pyynnön (HTTP %u)%s%s"
-
-#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
-#, fuzzy
-msgid "Writing archive"
-msgstr "Kirjoitusarkisto"
-
-#: src/core/modpack/modpack-export.c
-#, fuzzy
-msgid "Export complete"
-msgstr "Vienti valmis"
-
-#: src/core/modpack/modpack-install.c
-#, c-format, fuzzy
-msgid "the loader cannot be resolved: %s"
-msgstr "lataajaa ei voida ratkaista: %s"
-
-#: src/core/modpack/modpack-install.c
-#, fuzzy
-msgid ""
-"There is not enough space for the modpack downloads on the destination drive."
-msgstr "Kohdeasemalla ei ole tarpeeksi tilaa modipaketin lataamiseen."
-
-#: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Adventure"
-msgstr "Seikkailu"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Atmosphere"
-msgstr "Tunnelma"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Audio"
-msgstr "Ääni"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Blocks"
-msgstr "Palikat"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Bloom"
-msgstr "Hohto"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Cartoon"
-msgstr "Sarjakuvamainen"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Colored lighting"
-msgstr "Värillinen valaistus"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Combat"
-msgstr "Taistelu"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Core shaders"
-msgstr "Peruspelin varjostimet"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Cursed"
-msgstr "Omituiset"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Decoration"
-msgstr "Koristelu"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Economy"
-msgstr "Talous"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Entities"
-msgstr "Entiteetit"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Environment"
-msgstr "Ympäristö"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Equipment"
-msgstr "Varusteet"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Fantasy"
-msgstr "Fantasia"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Features"
-msgstr "Ominaisuudet"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Foliage"
-msgstr "Kasvillisuus"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Fonts"
-msgstr "Fontit"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Food"
-msgstr "Ruoka"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Game mechanics"
-msgstr "Pelimekaniikat"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Interface"
-msgstr "Käyttöliittymä"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "High"
-msgstr "Suuri"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Items"
-msgstr "Esineet"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Library"
-msgstr "Kirjasto"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Language"
-msgstr "Kieli"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Low"
-msgstr "Pieni"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Magic"
-msgstr "Taikuus"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Management"
-msgstr "Hallinta"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Medium"
-msgstr "Keskitaso"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Minigame"
-msgstr "Minipeli"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Mobs"
-msgstr "Olennot"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Modded"
-msgstr "Modeille"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Models"
-msgstr "Mallit"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Optimization"
-msgstr "Optimointi"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Path tracing"
-msgstr "Polunseuranta"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Performance impact"
-msgstr "Vaikutus suorituskykyyn"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Potato"
-msgstr "Erittäin heikoille tietokoneille"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Realistic"
-msgstr "Realistinen"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Reflections"
-msgstr "Heijastukset"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Resolutions"
-msgstr "Tarkkuudet"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Screenshot"
-msgstr "Kuvakaappaus"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Semi-realistic"
-msgstr "Puolirealistinen"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Shadows"
-msgstr "Varjot"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Simplistic"
-msgstr "Yksinkertainen"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Social"
-msgstr "Sosiaalinen"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Storage"
-msgstr "Varastointi"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Technology"
-msgstr "Teknologia"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Themed"
-msgstr "Teemallinen"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Transportation"
-msgstr "Kuljetus"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Tweaks"
-msgstr "Hienosäädöt"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Utility"
-msgstr "Apuvälineet"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Vanilla-like"
-msgstr "Peruspelin kaltainen"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "World generation"
-msgstr "Maailman luonti"
-
-#: src/core/modrinth/modrinth-requests.c
-#, fuzzy
-msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
-msgstr ""
-"Modrinth pyytää Nuvasha Launchera hidastamaan vauhtia, pyyntöjä on liikaa"
-
-#: src/core/modrinth/modrinth-requests.c
-#, fuzzy
-msgid "Modrinth does not know this file"
-msgstr "Modrinth ei tunne tätä tiedostoa"
-
-#: src/core/modrinth/modrinth.c
-#, c-format, fuzzy
-msgid "No compatible version found for Minecraft %s and %s."
-msgstr "Minecraftille %s ja %s ei löytynyt yhteensopivaa versiota."
-
-#: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
-#: resources/ui/users-popover.ui
-#, fuzzy
-msgid "Add a Microsoft account first to create offline accounts."
-msgstr "Lisää ensin Microsoft-tili luodaksesi offline-tilejä."
-
-#: src/ui/dialogs/offline-account-dialog.c
-#, fuzzy
-msgid "An offline account with this name already exists."
-msgstr "Samanniminen offline-tili on jo olemassa."
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Edit Server"
-msgstr "Muokkaa palvelinta"
-
-#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
-#: resources/ui/servers-page.ui
-#, fuzzy
-msgid "Add Server"
-msgstr "Lisää palvelin"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Ask to download"
-msgstr "Kysy ennen lataamista"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Always download"
-msgstr "Lataa aina"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Never download"
-msgstr "Älä lataa koskaan"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, c-format, fuzzy
-msgid "Remove server “%s”?"
-msgstr "Poistetaanko palvelin “%s”?"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Remove server"
-msgstr "Poista palvelin"
-
-#: src/ui/pages/servers-page-rows.c
-#, fuzzy
-msgid "Edit"
-msgstr "Muokkaa"
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid "Waiting for sign-in in browser…"
-msgstr "odottaa sisäänkirjautumista selaimessa…"
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid "Could not open the browser. Open the displayed address manually."
-msgstr "Selainta ei voitu avata. Avaa näytetty osoite käsin."
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid ""
-"Microsoft returned an unsafe sign-in address. Update the launcher before "
-"trying again."
-msgstr ""
-"Microsoft palautti turvattoman kirjautumisosoitteen. Päivitä käynnistin "
-"ennen uutta yritystä."
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid "Open the page in your browser, then enter this code:"
-msgstr "Avaa sivu selaimessasi ja kirjoita tämä koodi:"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Stop"
-msgstr "Pysähdy"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Play"
-msgstr "Pelata"
-
-#: src/ui/widgets/ui-feedback.c
-#, c-format, fuzzy
-msgid "Stop %s?"
-msgstr "Pysähdytäänkö %s?"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "the game"
-msgstr "peli"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid ""
-"The game is running and will close. Progress since the last save is lost."
-msgstr ""
-"Peli on käynnissä ja sulkeutuu. Edistyksesi viimeisimmän tallennuksen "
-"jälkeen menetetään."
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Keep playing"
-msgstr "Jatka pelaamista"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Cancel download?"
-msgstr "Perutaanko lataus?"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Keep downloading"
-msgstr "Jatka latausta"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Cancel download"
-msgstr "Peru lataus"
-
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "Skin images must be 64x64 or 64x32 PNG files"
-msgstr "Skin kuvien tulee olla 64 x 64 tai 64 x 32 PNG-tiedostoja"
-
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "Invalid skin"
-msgstr "Virheellinen iho"
-
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "OK"
-msgstr "Selvä"
-
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "PNG skin texture"
-msgstr "PNG-kuvan pintarakenne"
-
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "Delete skin?"
-msgstr "Poista iho?"
-
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "This skin will be removed from the skin library."
-msgstr "Tämä iho poistetaan ihokirjastosta."
-
-#: src/ui/users/users-popover-skin-library.c
-#: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
-#, fuzzy
-msgid "Skin"
-msgstr "Iho"
-
-#: src/ui/users/users-popover-skin-profile.c
-#, fuzzy
-msgid "Cape"
-msgstr "Viitta"
-
-#: src/ui/users/users-popover-skin.c
-#, fuzzy
-msgid "No cape"
-msgstr "Ei viitta"
-
-#: src/ui/users/users-popover.c
-#, fuzzy
-msgid "this account"
-msgstr "tämä tili"
-
-#: src/ui/users/users-popover.c
-#, fuzzy
-msgid ""
-"The account is removed from Nuvasha Launcher and its saved sign-in is "
-"forgotten. The game itself is not touched."
-msgstr ""
-"Tili poistetaan Nuvasha Launchersta ja sen tallennetut kirjautumistiedot "
-"nollataan. Itse peliin ei tehdä muutoksia."
-
-#: src/ui/users/users-popover.c
-#, fuzzy
-msgid "Microsoft · Needs sign-in"
-msgstr "Microsoft · Kirjautuminen vaaditaan"
-
-#: src/ui/widgets/version-row.c
-#, fuzzy
-msgid "Minecraft version"
-msgstr "Minecraft versio"
-
-#: src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Rename world"
-msgstr "Nimeä maailma uudelleen"
-
-#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Rename"
-msgstr "Nimeä uudelleen"
-
-#: src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Seed copied to clipboard"
-msgstr "Siemen kopioitu leikepöydälle"
-
-#: src/ui/pages/worlds-page-actions.c
-#, c-format, fuzzy
-msgid "Delete world “%s”? This cannot be undone."
-msgstr "Poistetaanko maailma “%s”? Tätä ei voi kumota."
-
-#: src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Delete world"
-msgstr "Poista maailma"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Survival"
-msgstr "Selviytyminen"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Creative"
-msgstr "Luova"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Spectator"
-msgstr "Katsoja"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "World archives (*.zip)"
-msgstr "Maailma-arkistot (*.zip)"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Add World"
-msgstr "Lisää maailma"
-
-#: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
-#, fuzzy
-msgid "Datapacks"
-msgstr "Datapaketit"
-
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Copy seed"
-msgstr "Kopioi siemen"
-
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Hardcore"
-msgstr "Hardcore"
-
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Cheats"
-msgstr "Huijaukset"
-
-#: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-#, fuzzy
-msgid "Add World…"
-msgstr "Lisää maailma…"
-
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "No mod loader"
-msgstr "Ei mod loaderia"
-
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "Choose"
-msgstr "Valitse"
-
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "Dismiss"
-msgstr "Hylkää"
-
-#: resources/ui/content-page-views.ui
-#, fuzzy
-msgid "Nothing installed yet"
-msgstr "Mitään ei ole vielä asennettu"
-
-#: resources/ui/instance-page.ui
-#, fuzzy
-msgid "Show Sidebar"
-msgstr "Näytä sivupalkki"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Maximum RAM (MiB)"
-msgstr "Enimmäis-RAM (MiB)"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Minimum RAM (MiB)"
-msgstr "Vähimmäis-RAM (MiB)"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr ""
-"Alkuperäinen muistivaraus (-Xms). Aseta 0 käyttääksesi yleistä oletusta."
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "PermGen (MiB)"
-msgstr "PermGen (MiB)"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid ""
-"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
-msgstr ""
-"Vanhan Java 7:n PermGen-koko (-XX:MaxPermSize). Aseta arvoon 0 käyttääksesi "
-"yleistä oletusarvoa."
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "JVM Arguments"
-msgstr "JVM:n argumentit"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Icon"
-msgstr "Kuvake"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Minecraft"
-msgstr "Minecraft"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Java"
-msgstr "Java"
-
-#: resources/ui/instance-settings-page.ui
-#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Java Downloader"
-msgstr "Javan lataaja"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Window"
-msgstr "Ikkuna"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Window width"
-msgstr "Ikkunan leveys"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Window height"
-msgstr "Ikkunan korkeus"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Start in fullscreen"
-msgstr "Käynnistä koko näytössä"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Performance"
-msgstr "Suorituskyky"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Use dedicated GPU"
-msgstr "Käytä erillistä näytönohjainta"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Use GameMode"
-msgstr "Käytä GameModea"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Use MangoHud"
-msgstr "Käytä MangoHudia"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Export Modpack Metadata"
-msgstr "Vie modpack-metatiedot"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Export"
-msgstr "Viedä"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Pack information"
-msgstr "Pakkauksen tiedot"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Format"
-msgstr "Muoto"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Pack name"
-msgstr "Pakkauksen nimi"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Summary"
-msgstr "Yhteenveto"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Version ID"
-msgstr "Version tunnus"
-
-#: resources/ui/java-downloader-dialog.ui
-#, fuzzy
-msgid "No Java releases found"
-msgstr "Java-julkaisuja ei löytynyt"
-
-#: resources/ui/java-downloader-dialog.ui
-#, fuzzy
-msgid "No Java builds are available for this system."
-msgstr "Tälle järjestelmälle ei ole saatavilla Java-versioita."
-
-#: resources/ui/java-downloader-dialog.ui
-#, fuzzy
-msgid "Could not load Java releases"
-msgstr "Java-julkaisujen lataaminen epäonnistui"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Interface language"
-msgstr "Käyttöliittymän kieli"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Hide launcher while game is running"
-msgstr "Piilota käynnistin pelin ollessa käynnissä"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Java download provider"
-msgstr "Javan latauslähde"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "Alkuperäinen keon varaus (-Xms). Aseta 0 jättääksesi pois."
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr ""
-"Vanhan Java 7:n PermGen-koko (-XX:MaxPermSize). Aseta arvoon 0 poistaaksesi "
-"käytöstä."
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show unstable Minecraft versions"
-msgstr "Näytä epävakaat Minecraft-versiot"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show unstable mod loader versions"
-msgstr "Näytä epävakaat Mod Loader -versiot"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Allow update all to use unstable releases"
-msgstr "Salli epävakaat versiot, kun kaikki päivitetään"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Ask for export metadata"
-msgstr "Pyydä viemään metatietoja"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show name, summary and version fields before exporting."
-msgstr "Näytä nimi-, yhteenveto- ja versiokentät ennen vientiä."
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Line limit"
-msgstr "Linjarajoitus"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show logs on crash"
-msgstr "Näytä lokit kaatumisen yhteydessä"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Log paste service"
-msgstr "Lokin jakopalvelu"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Cache"
-msgstr "Välimuisti"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Cache API responses"
-msgstr "Tallenna API-vastaukset välimuistiin"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Cache expiration"
-msgstr "Välimuistin vanheneminen"
-
-#: resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Save"
-msgstr "Tallenna"
-
-#: resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Address"
-msgstr "Osoite"
-
-#: resources/ui/servers-page.ui
-#, fuzzy
-msgid "No servers"
-msgstr "Ei palvelimia"
-
-#: resources/ui/skin-content.ui
-#, fuzzy
-msgid "No skins"
-msgstr "Ei ulkoasuja"
-
-#: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add skin"
-msgstr "Lisää ulkoasu"
-
-#: resources/ui/users-popover.ui
-#, fuzzy
-msgid "Add Microsoft account"
-msgstr "Lisää Microsoft-tili"
-
-#: resources/ui/worlds-page.ui
-#, fuzzy
-msgid "No worlds"
-msgstr "Ei maailmoja"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Simple, powerful Minecraft launcher"
-msgstr "Yksinkertainen ja tehokas Minecraft-käynnistin"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#, fuzzy
-msgid "game;minecraft;mc;"
-msgstr "game;minecraft;mc;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid ""
-"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
-"Linux."
-msgstr ""
-"Nuvasha on vapaa ja avoimen lähdekoodin käynnistin Minecraft: Java "
-"Editionille Linuxissa."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "modpack"
-msgstr "modipaketti"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "launcher"
-msgstr "käynnistin"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Main menu (light theme)"
-msgstr "Päävalikko (vaalea teema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Skin and cape manager (light theme)"
-msgstr "Skini- ja viittahallinta (vaalea teema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Instance settings (light theme)"
-msgstr "Instanssin asetukset (vaalea teema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Modpack browser and downloader (light theme)"
-msgstr "Modipakettiselain ja -lataaja (vaalea teema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Main menu (dark theme)"
-msgstr "Päävalikko (tumma teema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Skin and cape manager (dark theme)"
-msgstr "Skini- ja viittahallinta (tumma teema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Instance settings (dark theme)"
-msgstr "Instanssin asetukset (tumma teema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Modpack browser and downloader (dark theme)"
-msgstr "Modipakettiselain ja -lataaja (tumma teema)"
-
-#, fuzzy
-msgid "Import world"
-msgstr "Tuo maailma"
-
-#, fuzzy
-msgid "Search installed"
-msgstr "Hae asennetuista"
-
-#, fuzzy
-msgid "Add server"
-msgstr "Lisää palvelin"
-
-#, fuzzy
-msgid "Search log"
-msgstr "Hae lokista"
-
-#, fuzzy
-msgid "Clear search"
-msgstr "Tyhjennä haku"
-
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#, fuzzy
-msgid "Default"
-msgstr "Oletus"
-
-#, fuzzy
-msgid "Overwrite existing files?"
-msgstr "Korvataanko olemassa olevat tiedostot?"
-
-#, fuzzy
-msgid "The following existing files will be replaced by the modpack update:"
-msgstr "Seuraavat olemassa olevat tiedostot korvataan modpack-päivityksessä:"

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 16:06-0300\n"
+"POT-Creation-Date: 2026-12-29 15:02-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,32 +12,888 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:6
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:4
+#: src/ui/window/main-window-actions.c:144
+#, fuzzy
+msgid "Nuvasha Launcher"
+msgstr "Nuvasha Launcher"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:7
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:5
+#, fuzzy
+msgid "Simple, powerful Minecraft launcher"
+msgstr "간편하고 강력한 Minecraft 런처"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:8
+#, fuzzy
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:13
+#, fuzzy
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr ""
+"Nuvasha는 Linux에서 Minecraft: Java Edition을 실행하는 자유 오픈 소스 런처입"
+"니다."
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:26
+#, fuzzy
+msgid "modpack"
+msgstr "모드팩"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:30
+#, fuzzy
+msgid "launcher"
+msgstr "런처"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:45
+#, fuzzy
+msgid "Main menu (light theme)"
+msgstr "기본 메뉴 (라이트 테마)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:49
+#, fuzzy
+msgid "Skin and cape manager (light theme)"
+msgstr "스킨 및 망토 관리자 (라이트 테마)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:53
+#, fuzzy
+msgid "Instance settings (light theme)"
+msgstr "인스턴스 설정 (라이트 테마)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:57
+#, fuzzy
+msgid "Modpack browser and downloader (light theme)"
+msgstr "모드팩 브라우저 및 다운로더 (라이트 테마)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:61
+#, fuzzy
+msgid "Main menu (dark theme)"
+msgstr "기본 메뉴 (다크 테마)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:65
+#, fuzzy
+msgid "Skin and cape manager (dark theme)"
+msgstr "스킨 및 망토 관리자 (다크 테마)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:69
+#, fuzzy
+msgid "Instance settings (dark theme)"
+msgstr "인스턴스 설정 (다크 테마)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:73
+#, fuzzy
+msgid "Modpack browser and downloader (dark theme)"
+msgstr "모드팩 브라우저 및 다운로더 (다크 테마)"
+
+#: data/resources/ui/catalog-row.ui:44
+#, fuzzy
+msgid "Select"
+msgstr "선택"
+
+#: data/resources/ui/catalog-row.ui:51 data/resources/ui/catalog-row.ui:53
+#: data/resources/ui/preferences-dialog.ui:188
+#: src/ui/widgets/modrinth-browser-ui.c:612
+#, fuzzy
+msgid "Versions"
+msgstr "버전"
+
+#: data/resources/ui/catalog-row.ui:64 data/resources/ui/catalog-row.ui:66
+#, fuzzy
+msgid "View project details"
+msgstr "프로젝트 세부 정보 보기"
+
+#: data/resources/ui/content-page-views.ui:25
+#, fuzzy
+msgid "Nothing installed yet"
+msgstr "아직 아무것도 설치되지 않음"
+
+#: data/resources/ui/content-page-views.ui:28
+#: data/resources/ui/content-page.ui:73
+#: src/ui/pages/content/content-page-ui.c:265
+#, fuzzy
+msgid "Browse"
+msgstr "찾아보기"
+
+#: data/resources/ui/content-page-views.ui:52
+#: data/resources/ui/content-page-views.ui:54
+#, fuzzy
+msgid "Search installed"
+msgstr "설치된 항목 검색"
+
+#: data/resources/ui/content-page-views.ui:84
+#: data/resources/ui/modpack-browser-states.ui:18
+#, fuzzy
+msgid "Nothing to show yet"
+msgstr "보여줄 항목 없음"
+
+#: data/resources/ui/content-page-views.ui:114
+#: data/resources/ui/java-downloader-dialog.ui:57
+#: data/resources/ui/java-row.ui:10 data/resources/ui/java-row.ui:13
+#: data/resources/ui/modpack-browser-states.ui:41
+#: data/resources/ui/modpack-error.ui:26 data/resources/ui/version-row.ui:12
+#: data/resources/ui/version-row.ui:15
+#: src/ui/dialogs/modpack/download-modpack-browser.c:155
+#: src/ui/dialogs/modpack/download-modpack-browser.c:438
+#: src/ui/pages/content/content-page-browser.c:790
+#: src/ui/widgets/java-row.c:515 src/ui/widgets/loader-row.c:510
+#: src/ui/widgets/loader-row.c:511 src/ui/widgets/modrinth-project.c:870
+#: src/ui/widgets/version-row.c:374
+#, fuzzy
+msgid "Retry"
+msgstr "다시 시도"
+
+#: data/resources/ui/content-page-views.ui:134
+#: data/resources/ui/java-downloader-dialog.ui:111
+#: data/resources/ui/modpack-optional.ui:17
+#: src/ui/dialogs/java-downloader-dialog.c:65
+#: src/ui/dialogs/modpack/download-modpack-browser.c:944
+#: src/ui/widgets/modrinth-browser-ui.c:722 src/ui/widgets/ui-feedback.c:440
+#, fuzzy
+msgid "Install"
+msgstr "설치"
+
+#: data/resources/ui/content-page.ui:11
+#, fuzzy
+msgid "No mod loader"
+msgstr "모드 로더 없음"
+
+#: data/resources/ui/content-page.ui:14
+#, fuzzy
+msgid "Choose"
+msgstr "선택"
+
+#: data/resources/ui/content-page.ui:33
+#, fuzzy
+msgid "Dismiss"
+msgstr "닫기"
+
+#: data/resources/ui/content-page.ui:63
+#: src/ui/dialogs/java-downloader-dialog.c:406
+#: src/ui/pages/content/content-page-ui.c:128
+#: src/ui/widgets/modrinth-browser-ui.c:797
+#, fuzzy
+msgid "Installed"
+msgstr "설치됨"
+
+#: data/resources/ui/create-instance.ui:4
+#: src/ui/window/main-window-actions.c:230
+#: src/ui/window/main-window-actions.c:263 src/ui/window/main-window-ui.c:130
+#, fuzzy
+msgid "Create Instance"
+msgstr "인스턴스 생성"
+
+#: data/resources/ui/download-row.ui:53 data/resources/ui/download-row.ui:55
+#: data/resources/ui/export-modpack-dialog.ui:16
+#: data/resources/ui/modpack-optional.ui:12
+#: data/resources/ui/server-dialog.ui:15
+#: src/ui/dialogs/create-instance-dialog.c:268
+#: src/ui/dialogs/offline-account-dialog.c:143
+#: src/ui/pages/content/content-page-actions.c:141
+#: src/ui/pages/instance/instance-page-modpack.c:202
+#: src/ui/pages/instance/instance-page-operations.c:420
+#: src/ui/pages/instance/instance-page-operations.c:440
+#: src/ui/pages/instance/instance-page-operations.c:715
+#: src/ui/pages/instance/instance-page-operations.c:887
+#: src/ui/pages/instance/instance-page-operations.c:972
+#: src/ui/pages/worlds-page-actions.c:185 src/ui/widgets/download-row.c:51
+#: src/ui/widgets/ui-feedback.c:454
+#, fuzzy
+msgid "Cancel"
+msgstr "취소"
+
+#: data/resources/ui/export-modpack-dialog.ui:4
+#, fuzzy
+msgid "Export Modpack Metadata"
+msgstr "내보내기 메타데이터"
+
+#: data/resources/ui/export-modpack-dialog.ui:21
+#, fuzzy
+msgid "Export"
+msgstr "내보내기"
+
+#: data/resources/ui/export-modpack-dialog.ui:38
+#, fuzzy
+msgid "Pack information"
+msgstr "팩 정보"
+
+#: data/resources/ui/export-modpack-dialog.ui:41
+#, fuzzy
+msgid "Format"
+msgstr "형식"
+
+#: data/resources/ui/export-modpack-dialog.ui:50
+#: src/ui/pages/instance/instance-page-operations.c:422
+#, fuzzy
+msgid "Modrinth (.mrpack)"
+msgstr "Modrinth (.mrpack)"
+
+#: data/resources/ui/export-modpack-dialog.ui:56
+#: src/ui/pages/instance/instance-page-operations.c:421
+#, fuzzy
+msgid "CurseForge (.zip)"
+msgstr "CurseForge (.zip)"
+
+#: data/resources/ui/export-modpack-dialog.ui:66
+#, fuzzy
+msgid "Pack name"
+msgstr "팩 이름"
+
+#: data/resources/ui/export-modpack-dialog.ui:72
+#, fuzzy
+msgid "Summary"
+msgstr "요약"
+
+#: data/resources/ui/export-modpack-dialog.ui:78
+#, fuzzy
+msgid "Version ID"
+msgstr "버전 ID"
+
+#: data/resources/ui/installed-content-row.ui:50
+#: src/ui/pages/content/content-page-installed.c:537
+#, fuzzy
+msgid "Disabled"
+msgstr "비활성화됨"
+
+#: data/resources/ui/installed-file-details-dialog.ui:10
+#: data/resources/ui/instance-settings-page.ui:197
+#: data/resources/ui/server-row.ui:51 data/resources/ui/server-row.ui:53
+#: data/resources/ui/world-row.ui:52 data/resources/ui/world-row.ui:54
+#, fuzzy
+msgid "Actions"
+msgstr "작업"
+
+#: data/resources/ui/installed-file-details-dialog.ui:13
+#, fuzzy
+msgid "Enable mod"
+msgstr "모드 활성화"
+
+#: data/resources/ui/installed-file-details-dialog.ui:14
+#, fuzzy
+msgid "Load this mod when launching the game"
+msgstr "게임 실행 시 이 모드 불러오기"
+
+#: data/resources/ui/installed-file-details-dialog.ui:20
+#, fuzzy
+msgid "Lock updates"
+msgstr "업데이트 잠금"
+
+#: data/resources/ui/installed-file-details-dialog.ui:21
+#, fuzzy
+msgid "Skip this item when checking for updates"
+msgstr "업데이트 확인 시 이 항목 건너뛰기"
+
+#: data/resources/ui/installed-file-details-dialog.ui:27
+#, fuzzy
+msgid "Project page"
+msgstr "프로젝트 페이지"
+
+#: data/resources/ui/installed-file-details-dialog.ui:40
+#, fuzzy
+msgid "Open folder"
+msgstr "폴더 열기"
+
+#: data/resources/ui/installed-file-details-dialog.ui:53
+#: src/ui/pages/content/content-page-installed.c:675
+#: src/ui/widgets/modrinth-project.c:566 src/ui/widgets/modrinth-project.c:591
+#, fuzzy
+msgid "Details"
+msgstr "세부 정보"
+
+#: data/resources/ui/installed-file-details-dialog.ui:60
+#: data/resources/ui/server-row.ui:84 data/resources/ui/skin-content.ui:59
+#: data/resources/ui/world-row.ui:112
+#: src/ui/pages/content/content-page-installed-delete.c:242
+#: src/ui/users/users-popover-skin-actions.c:300
+#: src/ui/users/users-popover-skin.c:478 src/ui/users/users-popover-skin.c:491
+#: src/ui/users/users-popover.c:313 src/ui/widgets/ui-feedback.c:14
+#, fuzzy
+msgid "Delete"
+msgstr "삭제"
+
+#: data/resources/ui/instance-page.ui:29 data/resources/ui/instance-page.ui:31
+#: src/ui/dialogs/modpack/download-modpack-details.c:205
+#: src/ui/dialogs/modpack/download-modpack-direct.c:352
+#: src/ui/pages/content/content-page-install.c:467 src/ui/pages/logs-page.c:451
+#: src/ui/widgets/ui-feedback.c:122
+#, fuzzy
+msgid "Close"
+msgstr "닫기"
+
+#: data/resources/ui/instance-page.ui:40 data/resources/ui/instance-page.ui:42
+#: src/ui/pages/content/content-page-ui.c:98
+#: src/ui/pages/content/content-page-ui.c:106
+#: src/ui/pages/content/content-page-ui.c:204
+#: src/ui/pages/instance/instance-page-settings-search.c:229
+#: src/ui/pages/instance/instance-page.c:821 src/ui/pages/logs-page.c:647
+#: src/ui/widgets/reorder-list.c:61 src/ui/window/main-window-actions.c:241
+#, fuzzy
+msgid "Search"
+msgstr "검색"
+
+#: data/resources/ui/instance-page.ui:96 data/resources/ui/instance-page.ui:98
+#, fuzzy
+msgid "Show Sidebar"
+msgstr "사이드바 표시"
+
+#: data/resources/ui/instance-settings-page.ui:33
+#: data/resources/ui/preferences-dialog.ui:93
+#, fuzzy
+msgid "Maximum RAM (MiB)"
+msgstr "최대 RAM (MiB)"
+
+#: data/resources/ui/instance-settings-page.ui:42
+#: data/resources/ui/preferences-dialog.ui:103
+#, fuzzy
+msgid "Minimum RAM (MiB)"
+msgstr "최소 RAM (MiB)"
+
+#: data/resources/ui/instance-settings-page.ui:43
+#, fuzzy
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr "초기 힙 할당 (-Xms). 0으로 설정하면 전역 기본값을 사용합니다."
+
+#: data/resources/ui/instance-settings-page.ui:52
+#: data/resources/ui/preferences-dialog.ui:114
+#, fuzzy
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: data/resources/ui/instance-settings-page.ui:53
+#, fuzzy
+msgid ""
+"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
+msgstr ""
+"레거시 Java 7 PermGen 크기 (-XX:MaxPermSize). 0으로 설정하면 전역 기본값을 사"
+"용합니다."
+
+#: data/resources/ui/instance-settings-page.ui:62
+#: data/resources/ui/preferences-dialog.ui:125
+#, fuzzy
+msgid "JVM Arguments"
+msgstr "JVM 인수"
+
+#: data/resources/ui/instance-settings-page.ui:74
+#: data/resources/ui/preferences-dialog.ui:51
+#: src/ui/window/main-window-actions.c:226
+#, fuzzy
+msgid "General"
+msgstr "일반"
+
+#: data/resources/ui/instance-settings-page.ui:81
+#: data/resources/ui/server-dialog.ui:34
+#: src/ui/dialogs/create-instance-dialog.c:267
+#: src/ui/dialogs/offline-account-dialog.c:135
+#, fuzzy
+msgid "Name"
+msgstr "이름"
+
+#: data/resources/ui/instance-settings-page.ui:88
+#, fuzzy
+msgid "Icon"
+msgstr "아이콘"
+
+#: data/resources/ui/instance-settings-page.ui:94
+#: src/ui/dialogs/create-instance-dialog.c:252
+#, fuzzy
+msgid "Directory"
+msgstr "폴더"
+
+#: data/resources/ui/instance-settings-page.ui:108
+#, fuzzy
+msgid "Minecraft"
+msgstr "마인크래프트"
+
+#: data/resources/ui/instance-settings-page.ui:117
+#: data/resources/ui/preferences-dialog.ui:63
+#, fuzzy
+msgid "Java"
+msgstr "Java"
+
+#: data/resources/ui/instance-settings-page.ui:124
+#: data/resources/ui/java-downloader-dialog.ui:4
+#: data/resources/ui/preferences-dialog.ui:80
+#, fuzzy
+msgid "Java Downloader"
+msgstr "Java 다운로더"
+
+#: data/resources/ui/instance-settings-page.ui:128
+#: data/resources/ui/preferences-dialog.ui:84 src/ui/pages/logs-page.c:452
+#, fuzzy
+msgid "Open"
+msgstr "열기"
+
+#: data/resources/ui/instance-settings-page.ui:139
+#: data/resources/ui/preferences-dialog.ui:134
+#, fuzzy
+msgid "Window"
+msgstr "창"
+
+#: data/resources/ui/instance-settings-page.ui:146
+#: data/resources/ui/preferences-dialog.ui:138
+#, fuzzy
+msgid "Window width"
+msgstr "창 너비"
+
+#: data/resources/ui/instance-settings-page.ui:154
+#: data/resources/ui/preferences-dialog.ui:147
+#, fuzzy
+msgid "Window height"
+msgstr "창 높이"
+
+#: data/resources/ui/instance-settings-page.ui:162
+#: data/resources/ui/preferences-dialog.ui:156
+#, fuzzy
+msgid "Start in fullscreen"
+msgstr "전체 화면으로 시작"
+
+#: data/resources/ui/instance-settings-page.ui:170
+#: data/resources/ui/preferences-dialog.ui:164
+#, fuzzy
+msgid "Performance"
+msgstr "성능"
+
+#: data/resources/ui/instance-settings-page.ui:177
+#: data/resources/ui/preferences-dialog.ui:168
+#, fuzzy
+msgid "Use dedicated GPU"
+msgstr "외장 GPU 사용"
+
+#: data/resources/ui/instance-settings-page.ui:183
+#: data/resources/ui/preferences-dialog.ui:174
+#, fuzzy
+msgid "Use GameMode"
+msgstr "GameMode 사용"
+
+#: data/resources/ui/instance-settings-page.ui:189
+#: data/resources/ui/preferences-dialog.ui:180
+#, fuzzy
+msgid "Use MangoHud"
+msgstr "MangoHud 사용"
+
+#: data/resources/ui/instance-stats-page.ui:12
+#, fuzzy
+msgid "Activity"
+msgstr "활동"
+
+#: data/resources/ui/instance-stats-page.ui:19
+#, fuzzy
+msgid "Time played"
+msgstr "플레이한 시간"
+
+#: data/resources/ui/instance-stats-page.ui:34
+#, fuzzy
+msgid "Last played"
+msgstr "마지막 플레이"
+
+#: data/resources/ui/instance-stats-page.ui:49
+#, fuzzy
+msgid "Total launches"
+msgstr "총 실행 횟수"
+
+#: data/resources/ui/instance-stats-page.ui:65
+#, fuzzy
+msgid "Total crashes"
+msgstr "총 충돌 횟수"
+
+#: data/resources/ui/instance-stats-page.ui:82
+#, fuzzy
+msgid "Instance"
+msgstr "인스턴스"
+
+#: data/resources/ui/instance-stats-page.ui:89
+#, fuzzy
+msgid "Total size"
+msgstr "전체 크기"
+
+#: data/resources/ui/instance-stats-page.ui:105
+#, fuzzy
+msgid "Created on"
+msgstr "생성일"
+
+#: data/resources/ui/java-downloader-dialog.ui:42
+#, fuzzy
+msgid "No Java releases found"
+msgstr "Java 릴리스를 찾을 수 없습니다"
+
+#: data/resources/ui/java-downloader-dialog.ui:43
+#, fuzzy
+msgid "No Java builds are available for this system."
+msgstr "이 시스템에서 사용할 수 있는 Java 빌드가 없습니다."
+
+#: data/resources/ui/java-downloader-dialog.ui:54
+#, fuzzy
+msgid "Could not load Java releases"
+msgstr "Java 릴리스를 불러올 수 없습니다"
+
+#: data/resources/ui/java-row.ui:7
+#, fuzzy
+msgid "Java runtime"
+msgstr "Java 런타임"
+
+#: data/resources/ui/java-row.ui:18 src/ui/dialogs/offline-account-dialog.c:144
+#: src/ui/window/main-window-ui.c:42
+#, fuzzy
+msgid "Add"
+msgstr "추가"
+
+#: data/resources/ui/logs-page.ui:15
+#: data/resources/ui/preferences-dialog.ui:230
+#: src/ui/pages/instance/instance-page.c:499
+#: src/ui/pages/instance/instance-page.c:586
+#, fuzzy
+msgid "Logs"
+msgstr "로그"
+
+#: data/resources/ui/logs-page.ui:34 data/resources/ui/logs-page.ui:36
+#, fuzzy
+msgid "Search log"
+msgstr "로그 검색"
+
+#: data/resources/ui/logs-page.ui:72 src/ui/pages/logs-page.c:652
+#, fuzzy
+msgid "Search the log"
+msgstr "로그 검색"
+
+#: data/resources/ui/logs-page.ui:85 data/resources/ui/logs-page.ui:87
+#, fuzzy
+msgid "Clear search"
+msgstr "검색 지우기"
+
+#: data/resources/ui/logs-page.ui:129 data/resources/ui/logs-page.ui:131
+#: src/ui/pages/logs-page.c:640
+#, fuzzy
+msgid "Previous match"
+msgstr "이전 검색 결과"
+
+#: data/resources/ui/logs-page.ui:139 data/resources/ui/logs-page.ui:141
+#: src/ui/pages/logs-page.c:644
+#, fuzzy
+msgid "Next match"
+msgstr "다음 검색 결과"
+
+#: data/resources/ui/modpack-browser-states.ui:19
+#, fuzzy
+msgid "No modpack matches what was asked for. Try another word."
+msgstr "요청하신 내용과 일치하는 모드팩이 없습니다. 다른 단어를 입력해 보세요."
+
+#: data/resources/ui/modpack-browser-states.ui:31
+#, fuzzy
+msgid "Loading more…"
+msgstr "정보 가져오는 중"
+
+#: data/resources/ui/modpack-browser-toolbar.ui:11
+#: data/resources/ui/modpack-dialog.ui:4
+#: src/ui/window/main-window-actions.c:264
+#, fuzzy
+msgid "Download Modpack"
+msgstr "모드팩 다운로드"
+
+#: data/resources/ui/modpack-error.ui:4
+#, fuzzy
+msgid "Could not install"
+msgstr "설치를 완료할 수 없습니다."
+
+#: data/resources/ui/modpack-error.ui:32 src/ui/pages/worlds-page.c:283
+#, fuzzy
+msgid "Back"
+msgstr "뒤로"
+
+#: data/resources/ui/modpack-import.ui:4 src/ui/window/main-window-actions.c:99
+#, fuzzy
+msgid "Import Modpack"
+msgstr "모드팩 가져오기"
+
+#: data/resources/ui/modpack-import.ui:14
+#, fuzzy
+msgid "Importing modpack…"
+msgstr "모드팩 가져오는 중…"
+
+#: data/resources/ui/modpack-optional.ui:4
+#, fuzzy
+msgid "Choose Files"
+msgstr "파일 선택"
+
+#: data/resources/ui/offline-account.ui:4 data/resources/ui/users-popover.ui:43
+#, fuzzy
+msgid "Add offline account"
+msgstr "오프라인 계정 추가"
+
+#: data/resources/ui/preferences-dialog.ui:41
+#: src/ui/window/main-window-actions.c:232
+#: src/ui/window/main-window-actions.c:277
+#, fuzzy
+msgid "Preferences"
+msgstr "설정"
+
+#: data/resources/ui/preferences-dialog.ui:55
+#, fuzzy
+msgid "Hide launcher while game is running"
+msgstr "게임 실행 중 런처 숨기기"
+
+#: data/resources/ui/preferences-dialog.ui:66
+#, fuzzy
+msgid "Java download provider"
+msgstr "Java 다운로드 공급자"
+
+#: data/resources/ui/preferences-dialog.ui:104
+#, fuzzy
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "초기 힙 할당(-Xms). 생략하려면 0으로 설정하세요."
+
+#: data/resources/ui/preferences-dialog.ui:115
+#, fuzzy
+msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr ""
+"레거시 Java 7 PermGen 크기 (-XX:MaxPermSize). 0으로 설정하면 비활성화됩니다."
+
+#: data/resources/ui/preferences-dialog.ui:192
+#, fuzzy
+msgid "Show unstable Minecraft versions"
+msgstr "불안정한 Minecraft 버전 표시"
+
+#: data/resources/ui/preferences-dialog.ui:198
+#, fuzzy
+msgid "Show unstable mod loader versions"
+msgstr "불안정한 모드 로더 버전 표시"
+
+#: data/resources/ui/preferences-dialog.ui:209
+#, fuzzy
+msgid "Allow update all to use unstable releases"
+msgstr "모두 업데이트할 때 불안정 버전 허용"
+
+#: data/resources/ui/preferences-dialog.ui:215
+#, fuzzy
+msgid "Ask for export metadata"
+msgstr "내보낼 때 메타데이터 묻기"
+
+#: data/resources/ui/preferences-dialog.ui:216
+#, fuzzy
+msgid "Show name, summary and version fields before exporting."
+msgstr "내보내기 전에 이름, 요약, 버전 입력란을 표시합니다."
+
+#: data/resources/ui/preferences-dialog.ui:221
+#, fuzzy
+msgid "CurseForge API key (optional)"
+msgstr "CurseForge API 키 (선택 사항)"
+
+#: data/resources/ui/preferences-dialog.ui:234
+#, fuzzy
+msgid "Line limit"
+msgstr "줄 수 제한"
+
+#: data/resources/ui/preferences-dialog.ui:243
+#, fuzzy
+msgid "Show logs on crash"
+msgstr "충돌 시 로그 표시"
+
+#: data/resources/ui/preferences-dialog.ui:249
+#, fuzzy
+msgid "Log paste service"
+msgstr "로그 업로드 서비스"
+
+#: data/resources/ui/preferences-dialog.ui:266
+#, fuzzy
+msgid "Cache"
+msgstr "캐시"
+
+#: data/resources/ui/preferences-dialog.ui:270
+#, fuzzy
+msgid "Cache API responses"
+msgstr "API 응답 캐시"
+
+#: data/resources/ui/preferences-dialog.ui:276
+#, fuzzy
+msgid "Cache expiration"
+msgstr "캐시 만료"
+
+#: data/resources/ui/preferences-dialog.ui:282
+#: data/resources/ui/preferences-dialog.ui:286
+#: data/resources/ui/preferences-dialog.ui:288
+#: src/ui/window/main-window-settings.c:454
+#, fuzzy
+msgid "Clear cache"
+msgstr "Nuvasha Launcher 캐시 지우기"
+
+#: data/resources/ui/server-dialog.ui:20
+#, fuzzy
+msgid "Save"
+msgstr "저장"
+
+#: data/resources/ui/server-dialog.ui:39
+#, fuzzy
+msgid "Address"
+msgstr "주소"
+
+#: data/resources/ui/server-dialog.ui:44
+#: src/ui/pages/instance/instance-page-operations.c:693
+#, fuzzy
+msgid "Resource packs"
+msgstr "자원 팩"
+
+#: data/resources/ui/server-row.ui:66
+#, fuzzy
+msgid "Edit"
+msgstr "편집"
+
+#: data/resources/ui/server-row.ui:75 data/resources/ui/world-row.ui:103
+#: src/ui/pages/instance/instance-page-operations.c:964
+#: src/ui/pages/instance/instance-page-settings.c:398
+#, fuzzy
+msgid "Create Shortcut"
+msgstr "바로 가기 만들기"
+
+#: data/resources/ui/servers-page.ui:23 data/resources/ui/servers-page.ui:25
+#, fuzzy
+msgid "Add server"
+msgstr "서버 추가"
+
+#: data/resources/ui/servers-page.ui:60
+#, fuzzy
+msgid "No servers"
+msgstr "서버 없음"
+
+#: data/resources/ui/servers-page.ui:63 src/ui/pages/servers-page-dialogs.c:170
+#: src/ui/pages/servers-page.c:372
+#, fuzzy
+msgid "Add Server"
+msgstr "서버 추가"
+
+#: data/resources/ui/sign-in.ui:4
+#, fuzzy
+msgid "Sign in"
+msgstr "로그인"
+
+# UI string
+#: data/resources/ui/skin-content.ui:17
+#, fuzzy
+msgid "Classic model"
+msgstr "클래식 모델"
+
+# UI string
+#: data/resources/ui/skin-content.ui:18
+#, fuzzy
+msgid "Slim model"
+msgstr "슬림 모델"
+
+#: data/resources/ui/skin-content.ui:30
+#, fuzzy
+msgid "No skins"
+msgstr "스킨 없음"
+
+#: data/resources/ui/skin-content.ui:34
+#, fuzzy
+msgid "Add skin"
+msgstr "스킨 추가"
+
+# UI string
+#: data/resources/ui/skin-content.ui:57 src/ui/users/users-popover-skin.c:476
+#: src/ui/users/users-popover-skin.c:485
+#, fuzzy
+msgid "Import skin…"
+msgstr "스킨 가져오기…"
+
+#: data/resources/ui/skin-content.ui:58
+#: src/ui/pages/content/content-page-actions.c:215
+#: src/ui/pages/instance/instance-page-settings.c:405
+#: src/ui/pages/logs-page.c:630 src/ui/users/users-popover-skin.c:477
+#: src/ui/users/users-popover-skin.c:488
+#, fuzzy
+msgid "Open Folder"
+msgstr "폴더 열기"
+
+#: data/resources/ui/users-popover.ui:30
+#, fuzzy
+msgid "Add Microsoft account"
+msgstr "Microsoft 계정 추가"
+
+#: data/resources/ui/users-popover.ui:45
+#: src/ui/dialogs/offline-account-dialog.c:74 src/ui/users/users-popover.c:421
+#, fuzzy
+msgid "Add a Microsoft account first to create offline accounts."
+msgstr "오프라인 계정을 만들려면 먼저 Microsoft 계정을 추가하세요."
+
+#: data/resources/ui/version-row.ui:7
+#, fuzzy
+msgid "Minecraft version"
+msgstr "마인크래프트 버전"
+
+#: data/resources/ui/world-row.ui:67 src/ui/pages/worlds-page-actions.c:186
+#, fuzzy
+msgid "Rename"
+msgstr "이름 바꾸기"
+
+#: data/resources/ui/world-row.ui:76
+#: src/ui/pages/instance/instance-page-operations.c:716
+#: src/ui/pages/instance/instance-page-settings.c:402
+#, fuzzy
+msgid "Duplicate"
+msgstr "복제"
+
+#: data/resources/ui/world-row.ui:85 src/ui/pages/worlds-page.c:231
+#, fuzzy
+msgid "Datapacks"
+msgstr "데이터 팩"
+
+#: data/resources/ui/world-row.ui:94
+#, fuzzy
+msgid "Copy seed"
+msgstr "시드 복사"
+
+#: data/resources/ui/worlds-page.ui:13
+#: src/ui/pages/instance/instance-page.c:487
+#: src/ui/pages/instance/instance-page.c:584
+#, fuzzy
+msgid "Worlds"
+msgstr "월드"
+
+#: data/resources/ui/worlds-page.ui:31 data/resources/ui/worlds-page.ui:33
+#, fuzzy
+msgid "Import world"
+msgstr "월드 가져오기"
+
+#: data/resources/ui/worlds-page.ui:68
+#, fuzzy
+msgid "No worlds"
+msgstr "월드 없음"
+
+#: data/resources/ui/worlds-page.ui:71 src/ui/pages/worlds-page.c:269
+#, fuzzy
+msgid "Add World…"
+msgstr "월드 추가…"
+
+#: src/core/accounts/account.c:82
+#: src/ui/pages/instance/instance-page-settings.c:221
 #, fuzzy
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#: src/core/accounts/account.c:82
+#: src/ui/pages/instance/instance-page-settings.c:221
 #, fuzzy
 msgid "Offline"
 msgstr "오프라인"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/account.c:118
 #, fuzzy
 msgid "A name cannot be empty."
 msgstr "이름을 비워 둘 수 없습니다."
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/account.c:126
 #, fuzzy
 msgid "A name has to be 3 to 16 characters long."
 msgstr "이름은 3~16자여야 합니다."
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/account.c:135
 #, fuzzy
 msgid "A name can only hold letters, digits and underscores."
 msgstr "이름에는 문자, 숫자, 밑줄만 사용할 수 있습니다."
 
-#: src/core/accounts/auth-microsoft-json.c
+#. The Microsoft account has never been an Xbox one.
+#: src/core/accounts/auth-microsoft-json.c:269
 #, fuzzy
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
@@ -46,7 +902,8 @@ msgstr ""
 "이 Microsoft 계정에는 아직 연결된 Xbox 프로필이 없습니다. 해당 계정으로 "
 "xbox.com에 한 번 로그인한 다음, 이곳에서 다시 로그인해 주세요."
 
-#: src/core/accounts/auth-microsoft-json.c
+#. A child account, which the services do not serve.
+#: src/core/accounts/auth-microsoft-json.c:275
 #, fuzzy
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
@@ -55,13 +912,13 @@ msgstr ""
 "이 계정은 자녀 계정입니다. 게임을 하려면 먼저 성인이 이 계정을 Microsoft 가"
 "족 그룹에 추가해야 합니다."
 
-#: src/core/accounts/auth-microsoft-json.c
+#: src/core/accounts/auth-microsoft-json.c:281
 #, fuzzy
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr "이 계정이 등록된 국가에서는 Xbox Live를 이용할 수 없습니다."
 
-#: src/core/accounts/auth-microsoft-json.c
+#: src/core/accounts/auth-microsoft-json.c:287
 #, fuzzy
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
@@ -70,706 +927,912 @@ msgstr ""
 "이 계정은 게임을 시작하기 전에 성인의 인증을 받아야 하는데, 이는 한국 계정의 "
 "경우 반드시 거쳐야 하는 절차입니다."
 
-#: src/core/accounts/auth-microsoft.c
+#: src/core/accounts/auth-microsoft.c:485
 #, fuzzy
 msgid "Microsoft would not give a code to sign in with"
 msgstr "마이크로소프트는 로그인할 수 있는 코드를 제공하지 않았습니다."
 
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-install.c
-#, fuzzy
-msgid "The file could not be installed"
-msgstr "파일을 설치할 수 없습니다"
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "Could not open file"
-msgstr "파일을 열 수 없습니다"
-
-#: src/ui/pages/content/content-page-actions.c
-#, c-format, fuzzy
-msgid "Choose a %s file."
-msgstr "%s 파일을 선택하세요."
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "Add from File"
-msgstr "파일에서 추가"
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "The mod list changed. Try again."
-msgstr "모드 목록이 변경되었습니다. 다시 시도하세요."
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "Enable all mods?"
-msgstr "모든 모드를 활성화할까요?"
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "Disable all mods?"
-msgstr "모든 모드를 비활성화할까요?"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/download-row.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/window/main-window-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
-#: resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Cancel"
-msgstr "취소"
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "Enable All"
-msgstr "모두 활성화"
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "Disable All"
-msgstr "모두 비활성화"
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "Add from File…"
-msgstr "파일에서 추가…"
-
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
-#, fuzzy
-msgid "Open Folder"
-msgstr "폴더 열기"
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "Refresh"
-msgstr "새로 고침"
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "Check for Updates"
-msgstr "업데이트 확인"
-
-#: src/ui/pages/content/content-page-actions.c
-#, fuzzy
-msgid "Installed actions"
-msgstr "설치된 항목 작업"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u mod selected"
-msgid_plural "%u mods selected"
-msgstr[0] "%u개의 모드 선택됨"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u resource pack selected"
-msgid_plural "%u resource packs selected"
-msgstr[0] "%u개의 리소스 팩 선택됨"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u shader selected"
-msgid_plural "%u shaders selected"
-msgstr[0] "%u개의 셰이더 선택됨"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u datapack selected"
-msgid_plural "%u datapacks selected"
-msgstr[0] "데이터 팩 %u개 선택됨"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u item selected"
-msgid_plural "%u items selected"
-msgstr[0] "%u개의 항목 선택됨"
-
-#: src/ui/pages/content/content-page-browser.c
-#, fuzzy
-msgid "the next page could not be loaded"
-msgstr "다음 페이지를 불러오지 못했습니다"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
-msgid "Could not search Modrinth"
-msgstr "Modrinth를 검색할 수 없습니다."
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
-msgid "Could not search CurseForge"
-msgstr "CurseForge에서 검색할 수 없습니다"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/window/main-window-ui.c
-#, fuzzy
-msgid "Downloads"
-msgstr "다운로드"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
-msgid "Relevance"
-msgstr "관련도"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
-msgid "Newest"
-msgstr "최신순"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
-msgid "Recently updated"
-msgstr "최근 업데이트순"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
-msgid "Followers"
-msgstr "팔로워 수"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "Loader"
-msgstr "모드 로더"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
-msgid "Other"
-msgstr "기타"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, fuzzy
-msgid "Could not load categories"
-msgstr "카테고리를 불러올 수 없습니다"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
-#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
-#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
-#: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
-#, fuzzy
-msgid "Retry"
-msgstr "다시 시도"
-
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Categories"
-msgstr "카테고리"
-
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Could not load versions. Try again."
-msgstr "버전을 불러오지 못했습니다. 다시 시도하세요."
-
-#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format, fuzzy
-msgid "No compatible version found for Minecraft %s."
-msgstr "마인크래프트 %s 와 (과) 호환되는 버전을 찾을 수 없습니다."
-
-#: src/ui/pages/content/content-page-identify.c
-#, fuzzy
-msgid "The folder cannot be read"
-msgstr "폴더를 읽을 수 없습니다"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u mod is being installed"
-msgid_plural "%u mods are being installed"
-msgstr[0] "%u개의 모드를 설치하는 중"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u resource pack is being installed"
-msgid_plural "%u resource packs are being installed"
-msgstr[0] "%u개의 리소스 팩을 설치하는 중"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u shader is being installed"
-msgid_plural "%u shaders are being installed"
-msgstr[0] "%u개의 셰이더를 설치하는 중"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u datapack is being installed"
-msgid_plural "%u datapacks are being installed"
-msgstr[0] "데이터 팩 %u개 설치 중"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u item is being installed"
-msgid_plural "%u items are being installed"
-msgstr[0] "%u개의 항목을 설치하는 중"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following mod?"
-msgid_plural "Install the following mods?"
-msgstr[0] "다음 모드를 설치할까요?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following resource pack?"
-msgid_plural "Install the following resource packs?"
-msgstr[0] "다음 리소스 팩을 설치할까요?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following shader?"
-msgid_plural "Install the following shaders?"
-msgstr[0] "다음 셰이더를 설치할까요?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following datapack?"
-msgid_plural "Install the following datapacks?"
-msgstr[0] "다음 데이터 팩을 설치할까요?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following item?"
-msgid_plural "Install the following items?"
-msgstr[0] "다음 항목을 설치할까요?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "Dependencies:"
-msgstr "종속 항목:"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
-#: resources/ui/modpack-optional.ui
-#, fuzzy
-msgid "Install"
-msgstr "설치"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "The requested dependency versions conflict."
-msgstr "필요한 종속 항목의 버전이 서로 충돌합니다."
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "The required dependency version is unavailable for this instance."
-msgstr "이 인스턴스에서 필요한 종속 항목 버전을 사용할 수 없습니다."
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "This project publishes nothing that fits this instance."
-msgstr "이 프로젝트에는 이 인스턴스에 맞는 항목이 없습니다."
-
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format, fuzzy
-msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "중복 파일 “%s”을(를) 삭제할 수 없습니다: %s"
-
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format, fuzzy
-msgid "The replaced file “%s” could not be removed"
-msgstr "교체된 파일 “%s”을(를) 삭제할 수 없습니다"
-
-#: src/ui/pages/content/content-page-install.c
-#, fuzzy
-msgid "The folder cannot be created"
-msgstr "폴더를 만들 수 없습니다"
-
-#: src/ui/pages/content/content-page-install.c
-#, c-format, fuzzy
-msgid ""
-"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
-"it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
-"\"%s\"의 제작자가 CurseForge에서 타사 다운로드를 비활성화했습니다. CurseForge"
-"에서 수동으로 다운로드하여 인스턴스 폴더에 넣으세요."
-
-#: src/ui/pages/content/content-page-install.c
-#, c-format, fuzzy
-msgid ""
-"The authors of these projects disabled third-party downloads on CurseForge: "
-"%s. Download them manually from CurseForge and drop the files into your "
-"instance folder."
-msgstr ""
-"다음 프로젝트의 제작자가 CurseForge에서 서드파티 다운로드를 비활성화했습니"
-"다: %s. CurseForge에서 수동으로 다운로드하여 인스턴스 폴더에 넣어 주세요."
-
-#: src/ui/pages/content/content-page-install.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Manual Download Required"
-msgstr "수동 다운로드 필요"
-
-#: src/ui/pages/content/content-page-install.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-#, fuzzy
-msgid "Close"
-msgstr "닫기"
-
-#: src/ui/pages/content/content-page-install.c
-#, fuzzy
-msgid "Content"
-msgstr "내용"
-
-#: src/ui/pages/content/content-page-install.c
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Installing"
-msgstr "설치"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#, fuzzy
-msgid "Deleted"
-msgstr "삭제됨"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#, fuzzy
-msgid "The file cannot be deleted"
-msgstr "파일을 삭제할 수 없습니다"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Delete “%s”?"
-msgstr "%s 삭제하기"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#, c-format, fuzzy
-msgid ""
-"The following mods depend on %s:\n"
-"%s"
-msgstr ""
-"다음 모드가 %s에 의존합니다:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page-rows.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
-#: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
-#: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
-#, fuzzy
-msgid "Delete"
-msgstr "삭제"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "The file cannot be renamed"
-msgstr "파일 이름을 변경할 수 없습니다"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Enabled"
-msgstr "활성화됨"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Disabled"
-msgstr "비활성화됨"
-
-#: src/ui/pages/content/content-page-installed.c
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Details"
-msgstr "세부 정보"
-
-#: src/ui/pages/content/content-page-installed.c
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Actions"
-msgstr "작업"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Enable mod"
-msgstr "모드 활성화"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Load this mod when launching the game"
-msgstr "게임 실행 시 이 모드 불러오기"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Lock updates"
-msgstr "업데이트 잠금"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Skip this item when checking for updates"
-msgstr "업데이트 확인 시 이 항목 건너뛰기"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Project page"
-msgstr "프로젝트 페이지"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Open folder"
-msgstr "폴더 열기"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Local"
-msgstr "로컬"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Provider"
-msgstr "제공자"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Version"
-msgstr "버전"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Authors"
-msgstr "제작자"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "License"
-msgstr "라이선스"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Description"
-msgstr "설명"
-
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "File"
-msgstr "파일"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Dependencies"
-msgstr "종속성"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/instance/instance-page-settings-search.c
-#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
-#, fuzzy
-msgid "Search"
-msgstr "검색"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "Installed"
-msgstr "설치됨"
-
-#: src/ui/pages/content/content-page-ui.c
-#, fuzzy
-msgid "Filter by category"
-msgstr "카테고리별 필터링"
-
-#: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
-#: resources/ui/content-page-views.ui
-#, fuzzy
-msgid "Browse"
-msgstr "찾아보기"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Fetching updates"
-msgstr "업데이트 가져오는 중"
-
-#: src/ui/pages/content/content-page-updates.c
-#, c-format, fuzzy
-msgid "Updated %u item"
-msgid_plural "Updated %u items"
-msgstr[0] "아이템 %u개 업데이트됨"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid ""
-"Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr ""
-"CurseForge 업데이트를 확인하려면 환경설정에서 CurseForge API 키를 설정하세요."
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Updates are available on CurseForge but require manual download."
-msgstr "CurseForge에 업데이트가 있지만 수동으로 다운로드해야 합니다."
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Everything is up to date"
-msgstr "모두 최신 상태입니다"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following mod?"
-msgid_plural "Update the following mods?"
-msgstr[0] "다음 모드를 업데이트할까요?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following resource pack?"
-msgid_plural "Update the following resource packs?"
-msgstr[0] "다음 리소스 팩을 업데이트할까요?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following datapack?"
-msgid_plural "Update the following datapacks?"
-msgstr[0] "다음 데이터 팩을 업데이트할까요?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following shader pack?"
-msgid_plural "Update the following shader packs?"
-msgstr[0] "다음 셰이더 팩을 업데이트할까요?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following item?"
-msgid_plural "Update the following items?"
-msgstr[0] "다음 항목을 업데이트할까요?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Confirm"
-msgstr "확인"
-
-#: src/ui/pages/content/content-page.c src/core/util/i18n.c
-#, c-format, fuzzy
-msgid "The folder could not be opened: %s"
-msgstr "폴더를 열 수 없습니다: %s"
-
-#: src/ui/pages/content/content-page.c
-#, c-format, fuzzy
-msgid "Cannot create “%s”: %s"
-msgstr "“%s”을(를) 만들 수 없습니다: %s"
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "The instance is updating its modpack."
-msgstr "이 인스턴스의 모드팩을 업데이트하고 있습니다."
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Stop Minecraft before changing this world."
-msgstr "이 월드를 변경하기 전에 Minecraft를 종료하세요."
-
-#: src/ui/dialogs/create-instance-dialog.c
-#, fuzzy
-msgid "Pick a Minecraft version from the list."
-msgstr "목록에서 마인크래프트 버전을 하나 선택하세요."
-
-#: src/ui/dialogs/create-instance-dialog.c
-#, fuzzy
-msgid "Pick a version of the loader, or pick another loader."
-msgstr "로더 버전을 선택하거나 다른 로더를 선택하세요."
-
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Directory"
-msgstr "폴더"
-
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Choose a Folder"
-msgstr "폴더 선택"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Move Here"
-msgstr "여기로 이동"
-
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/dialogs/offline-account-dialog.c
-#: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Name"
-msgstr "이름"
-
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Create"
-msgstr "생성"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, c-format, fuzzy
-msgid "%u modpack selected"
-msgid_plural "%u modpacks selected"
-msgstr[0] "%u개의 모드팩 선택됨"
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
+# Minecraft Services API errors
+#: src/core/accounts/minecraft-services.c:101
+#, fuzzy, c-format
+msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
+msgstr "Minecraft Services가 요청을 거부했습니다 (HTTP %u)%s%s"
+
+#. Keep message IDs untranslated until a domain and code have matched.
+#: src/core/app/errors.c:35
+#, fuzzy
+msgid "The connection failed. Check your internet connection and try again."
+msgstr "연결에 실패했습니다. 인터넷 연결을 확인하고 다시 시도하세요."
+
+#: src/core/app/errors.c:36
+#: src/ui/dialogs/modpack/download-modpack-browser.c:725
 #, fuzzy
 msgid "The service returned an invalid response. Try again later."
 msgstr "서비스가 잘못된 응답을 반환했습니다. 나중에 다시 시도하세요."
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#: src/core/app/errors.c:37
+#, fuzzy
+msgid "The service rejected the request. Try again later."
+msgstr "서비스가 요청을 거부했습니다. 나중에 다시 시도하세요."
+
+#: src/core/app/errors.c:38
+#, fuzzy
+msgid "Too many requests. Wait a moment and try again."
+msgstr "요청이 너무 많습니다. 잠시 기다렸다가 다시 시도하세요."
+
+#: src/core/app/errors.c:39
+#, fuzzy
+msgid ""
+"Could not read or write files. Check the location, permissions, and free "
+"disk space."
+msgstr "파일을 읽거나 쓰지 못했습니다. 위치, 권한, 여유 공간을 확인하세요."
+
+#: src/core/app/errors.c:40
+#, fuzzy
+msgid ""
+"The downloaded file failed verification. It was not installed. Try "
+"downloading it again."
+msgstr ""
+"다운로드한 파일의 검증에 실패하여 설치하지 않았습니다. 다시 다운로드하세요."
+
+#: src/core/app/errors.c:41
+#, fuzzy
+msgid ""
+"The archive is invalid or unsafe. Download it again from a trusted source."
+msgstr ""
+"압축 파일이 잘못되었거나 안전하지 않습니다. 신뢰할 수 있는 출처에서 다시 다운"
+"로드하세요."
+
+#: src/core/app/errors.c:42
+#, fuzzy
+msgid "The operation failed. Check the logs for more information."
+msgstr "작업에 실패했습니다. 자세한 내용은 로그를 확인하세요."
+
+#: src/core/app/errors.c:43
+#, fuzzy
+msgid "Access was denied. Check the folder permissions."
+msgstr "접근이 거부되었습니다. 폴더 권한을 확인하세요."
+
+#: src/core/app/errors.c:44
+#, fuzzy
+msgid "There is not enough free disk space."
+msgstr "디스크 여유 공간이 부족합니다."
+
+#: src/core/app/errors.c:45
+#, fuzzy
+msgid "The file or folder was not found. Check its location."
+msgstr "파일이나 폴더를 찾지 못했습니다. 위치를 확인하세요."
+
+#: src/core/app/errors.c:46
+#, fuzzy
+msgid "The destination already exists. Choose another location."
+msgstr "대상이 이미 있습니다. 다른 위치를 선택하세요."
+
+#: src/core/app/errors.c:47 src/ui/widgets/java-row-discovery.c:131
+#, fuzzy
+msgid "The Java executable could not be used. Select a working Java runtime."
+msgstr ""
+"Java 실행 파일을 사용하지 못했습니다. 정상 작동하는 Java 런타임을 선택하세요."
+
+#: src/core/app/errors.c:48
+#: src/ui/dialogs/modpack/download-modpack-details.c:305
+#, fuzzy
+msgid "The requested file, project, or compatible version was not found."
+msgstr "요청한 파일, 프로젝트 또는 호환 버전을 찾지 못했습니다."
+
+#: src/core/app/errors.c:49 src/core/launcher/launcher-loader.c:544
+#, fuzzy
+msgid ""
+"Could not install this mod loader. Choose another version or check the logs."
+msgstr ""
+"이 모드 로더를 설치할 수 없습니다. 다른 버전을 선택하거나 로그를 확인하세요."
+
+#: src/core/app/errors.c:50
+#, fuzzy
+msgid ""
+"The game metadata is invalid or unavailable. Refresh the version list and "
+"try again."
+msgstr ""
+"게임 메타데이터가 잘못되었거나 사용할 수 없습니다. 버전 목록을 새로고침하고 "
+"다시 시도하세요."
+
+#: src/core/app/errors.c:51
+#, fuzzy
+msgid "Choose another instance name or directory."
+msgstr "다른 인스턴스 이름이나 폴더를 선택하세요."
+
+#: src/core/app/errors.c:80
+#, fuzzy
+msgid "The sign-in request expired. Start again to get a new code."
+msgstr ""
+"로그인 요청이 만료되었습니다. 새 코드를 받으려면 처음부터 다시 시작하세요."
+
+#: src/core/app/errors.c:81 src/core/launcher/launcher-control.c:88
+#: src/core/launcher/launcher-control.c:91
+#, fuzzy
+msgid "Your saved sign-in is no longer valid. Sign in again."
+msgstr "저장된 로그인 정보가 더 이상 유효하지 않습니다. 다시 로그인하세요."
+
+#: src/core/app/errors.c:82
+#, fuzzy
+msgid "Sign-in was declined. Start again if you want to sign in."
+msgstr "로그인이 거부되었습니다. 로그인하려면 처음부터 다시 시작하세요."
+
+#: src/core/app/errors.c:83
+#, fuzzy
+msgid "This account does not own Minecraft: Java Edition."
+msgstr "이 계정은 Minecraft: Java Edition을 소유하지 않습니다."
+
+#: src/core/app/errors.c:84
+#, fuzzy
+msgid ""
+"Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
+msgstr ""
+"minecraft.net에서 Minecraft: Java Edition 프로필을 만든 뒤 다시 시도하세요."
+
+#: src/core/app/errors.c:85
+#, fuzzy
+msgid "Microsoft sign-in is not configured in this build. Update the launcher."
+msgstr ""
+"이 빌드에는 Microsoft 로그인이 구성되지 않았습니다. 런처를 업데이트하세요."
+
+#: src/core/app/errors.c:86
+#, fuzzy
+msgid ""
+"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
+"with it, then sign in here again."
+msgstr ""
+"이 Microsoft 계정에는 아직 Xbox 프로필이 없습니다. xbox.com에 한 번 로그인한 "
+"뒤 여기에서 다시 로그인하세요."
+
+#: src/core/app/errors.c:87
+#, fuzzy
+msgid ""
+"This is a child account. It must be added to a Microsoft family by an adult "
+"before it can play."
+msgstr ""
+"어린이 계정입니다. 플레이하려면 성인이 Microsoft 가족에 추가해야 합니다."
+
+#: src/core/app/errors.c:88
+#, fuzzy
+msgid ""
+"Xbox Live is not available for the country this account is registered in."
+msgstr "이 계정이 등록된 국가에서는 Xbox Live를 사용할 수 없습니다."
+
+#: src/core/app/errors.c:89
+#, fuzzy
+msgid "This account needs an adult to verify it before it can play."
+msgstr "이 계정은 플레이하기 전에 성인의 확인이 필요합니다."
+
+#: src/core/app/errors.c:98
+#, fuzzy
+msgid "The download is too large."
+msgstr "다운로드 용량이 너무 큽니다."
+
+#: src/core/app/errors.c:106
+#, fuzzy
+msgid ""
+"No CurseForge API key is configured. Set one in Preferences or build with "
+"CURSEFORGE_API_KEY."
+msgstr ""
+"구성된 CurseForge API 키가 없습니다. 환경설정에서 설정하거나 "
+"CURSEFORGE_API_KEY로 빌드하세요."
+
+#: src/core/app/errors.c:125
+#: src/ui/dialogs/modpack/download-modpack-install.c:426
+#: src/ui/dialogs/modpack/download-modpack-install.c:599
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:507
+#: src/ui/pages/instance/instance-page-modpack.c:296
+#, fuzzy
+msgid "Pack could not be fetched"
+msgstr "팩을 가져올 수 없습니다."
+
+#: src/core/app/errors.c:126
+#, fuzzy
+msgid "Modpack download limit reached. You can raise it in Preferences."
+msgstr "모드팩 다운로드 한도에 도달했습니다. 설정에서 한도를 높일 수 있습니다."
+
+#: src/core/app/errors.c:131
+#, fuzzy
+msgid ""
+"This system architecture is not supported by the selected Java provider."
+msgstr "선택한 Java 공급자는 이 시스템의 아키텍처를 지원하지 않습니다."
+
+#: src/core/app/errors.c:145
+#, fuzzy
+msgid "This instance is no longer available. Refresh the instance list."
+msgstr ""
+"이 인스턴스를 더 이상 사용할 수 없습니다. 인스턴스 목록을 새로고침하세요."
+
+#: src/core/app/errors.c:149
+#, fuzzy
+msgid "One or more settings are invalid. Check your preferences and try again."
+msgstr ""
+"하나 이상의 설정이 잘못되었습니다. 환경설정을 확인하고 다시 시도하세요."
+
+#: src/core/app/errors.c:153
+#, fuzzy
+msgid "Close the game before refreshing this account."
+msgstr "이 계정의 세션을 갱신하기 전에 게임을 종료하세요."
+
+#: src/core/app/errors.c:154
+#, fuzzy
+msgid ""
+"Could not access the account store. Check your system keyring and file "
+"permissions."
+msgstr ""
+"계정 저장소에 접근할 수 없습니다. 시스템 키링과 파일 권한을 확인하세요."
+
+#: src/core/app/errors.c:155 src/core/launcher/launcher-control.c:148
+#: src/core/launcher/launcher-control.c:195
+#: src/core/launcher/launcher-prepare.c:243
+#, fuzzy
+msgid "The selected account was not found."
+msgstr "선택한 계정을 찾을 수 없습니다."
+
+#: src/core/app/errors.c:156
+#, fuzzy
+msgid "The account details are invalid."
+msgstr "계정 정보가 잘못되었습니다."
+
+#: src/core/app/errors.c:165
+#, fuzzy
+msgid ""
+"Secure connection failed. Check your system clock and network connection."
+msgstr "보안 연결에 실패했습니다. 시스템 시계와 네트워크 연결을 확인하세요."
+
+#: src/core/app/errors.c:171
+#, fuzzy
+msgid "Microsoft sign-in failed. Try again."
+msgstr "Microsoft 로그인에 실패했습니다. 다시 시도하세요."
+
+#: src/core/app/errors.c:183 src/core/launcher/launcher-loader.c:546
+#, fuzzy
+msgid ""
+"Your instance settings are invalid. Check the selected version and JVM "
+"arguments."
+msgstr "인스턴스 설정이 잘못되었습니다. 선택한 버전과 JVM 인수를 확인하세요."
+
+#: src/core/app/errors.c:197
+#, fuzzy
+msgid "The operation was cancelled."
+msgstr "작업이 취소되었습니다."
+
+#: src/core/download/downloads.c:311
+#, fuzzy
+msgid "Download"
+msgstr "다운로드"
+
+#: src/core/instance/instance-manager-operations.c:251
+#: src/ui/pages/instance/instance-page-operations.c:670
+#, fuzzy, c-format
+msgid "Copy of %s"
+msgstr "%s 의 복사"
+
+#: src/core/instance/instance-manager-settings.c:31
+#: src/core/instance/instance-manager.c:647
+#, fuzzy, c-format
+msgid "the instance name is empty"
+msgstr "인스턴스 이름이 비어 있습니다."
+
+#: src/core/instance/instance-manager-settings.c:33
+#: src/core/instance/instance-manager.c:649
+#, fuzzy, c-format
+msgid "Instances cannot contain %s in their name"
+msgstr "인스턴스의 이름에는%s 다음을 포함할 수 없습니다."
+
+#: src/core/instance/instance-manager-settings.c:34
+#: src/core/instance/instance-manager.c:650
+#, fuzzy, c-format
+msgid "the instance name cannot be used as a directory name"
+msgstr "인스턴스 이름을 디렉터리 이름으로 사용할 수 없습니다."
+
+#: src/core/launcher/launcher-control.c:170
+#: src/ui/pages/instance/instance-page-operations.c:868
+#: src/ui/window/main-window.c:268
+#, fuzzy
+msgid "Sign in with a Microsoft account to play."
+msgstr "플레이하려면 Microsoft 계정으로 로그인하세요."
+
+#: src/core/launcher/launcher-finish.c:91
+#, fuzzy
+msgid "A new crash report was created. Open the logs for details."
+msgstr "새 충돌 보고서가 생성되었습니다. 자세한 내용은 로그를 확인하세요."
+
+#: src/core/launcher/launcher-finish.c:131
+#, fuzzy, c-format
+msgid "the game was stopped by signal %d"
+msgstr "%d 신호에 의해 게임이 중지되었습니다"
+
+#: src/core/launcher/launcher-finish.c:134
+#, fuzzy, c-format
+msgid "the game exited with code %d"
+msgstr "%d 코드로 게임을 종료했습니다"
+
+#: src/core/launcher/launcher-loader.c:85
+#, fuzzy, c-format
+msgid "Minecraft %s"
+msgstr "Minecraft %s"
+
+#: src/core/launcher/launcher-loader.c:95
+#, fuzzy
+msgid "Preparing files…"
+msgstr "파일 준비 중…"
+
+#: src/core/launcher/launcher-prepare.c:87
+#, fuzzy, c-format
+msgid "No compatible Java %d runtime was found."
+msgstr "호환되는 Java %d 런타임을 찾을 수 없습니다."
+
+#: src/core/launcher/launcher-prepare.c:88
+#, fuzzy
+msgid "No compatible Java runtime was found."
+msgstr "호환되는 Java 런타임을 찾을 수 없습니다."
+
+#: src/core/launcher/launcher-prepare.c:98
+#: src/ui/pages/instance/instance-page-settings-handlers.c:467
+#, fuzzy
+msgid ""
+"Select a Java runtime with desktop support, not a headless installation."
+msgstr "헤드리스 설치 대신 데스크톱을 지원하는 Java 런타임을 선택하세요."
+
+#: src/core/launcher/launcher-prepare.c:353
+#, fuzzy
+msgid "The server address is invalid."
+msgstr "서버 주소가 올바르지 않습니다."
+
+#: src/core/launcher/launcher-prepare.c:755
+#, fuzzy
+msgid "Downloading assets…"
+msgstr "에셋 다운로드 중…"
+
+#: src/core/launcher/launcher-prepare.c:756
+#, fuzzy
+msgid "Downloading dependencies…"
+msgstr "종속성 다운로드 중…"
+
+#: src/core/launcher/log-upload.c:34
+#, fuzzy
+msgid "The paste service rejected the log upload."
+msgstr "서비스가 로그 업로드를 거부했습니다."
+
+#: src/core/launcher/log-upload.c:48
+#, fuzzy
+msgid "mclo.gs rejected the log upload."
+msgstr "mclo.gs가 로그 업로드를 거부했습니다."
+
+#: src/core/loaders/loader-versions.c:65 src/core/loaders/loader-versions.c:83
+#, fuzzy
+msgid "Vanilla"
+msgstr "Vanilla"
+
+#: src/core/loaders/loader-versions.c:68
+#, fuzzy
+msgid "Fabric"
+msgstr "Fabric"
+
+#: src/core/loaders/loader-versions.c:71
+#, fuzzy
+msgid "Quilt"
+msgstr "Quilt"
+
+#: src/core/loaders/loader-versions.c:74
+#, fuzzy
+msgid "Forge"
+msgstr "Forge"
+
+#: src/core/loaders/loader-versions.c:77
+#, fuzzy
+msgid "NeoForge"
+msgstr "NeoForge"
+
+#: src/core/loaders/loader-versions.c:80
+#, fuzzy
+msgid "Custom"
+msgstr "사용자 지정"
+
+#: src/core/modpack/modpack-curseforge.c:590
+#: src/core/modpack/modpack-curseforge.c:853
+#: src/core/modpack/modpack-curseforge.c:861
+#: src/core/modpack/modpack-export.c:187 src/core/modpack/modpack-export.c:636
+#: src/core/modpack/modpack-export.c:683
+#, fuzzy
+msgid "Writing archive"
+msgstr "압축 파일 작성 중"
+
+#: src/core/modpack/modpack-export.c:716
+#, fuzzy
+msgid "Export complete"
+msgstr "내보내기 완료"
+
+#: src/core/modpack/modpack-install.c:477
+#, fuzzy, c-format
+msgid "the loader cannot be resolved: %s"
+msgstr "모드 로더를 확인할 수 없습니다: %s"
+
+#: src/core/modpack/modpack-install.c:853
+#, fuzzy
+msgid ""
+"There is not enough space for the modpack downloads on the destination drive."
+msgstr "대상 드라이브에 모드팩을 다운로드할 공간이 부족합니다."
+
+#: src/core/modrinth/modrinth-categories.c:35
+#: src/ui/pages/worlds-page-import.c:21
+#, fuzzy
+msgid "Adventure"
+msgstr "모험"
+
+#: src/core/modrinth/modrinth-categories.c:36
+#, fuzzy
+msgid "Atmosphere"
+msgstr "분위기"
+
+#: src/core/modrinth/modrinth-categories.c:37
+#, fuzzy
+msgid "Audio"
+msgstr "오디오"
+
+#: src/core/modrinth/modrinth-categories.c:38
+#, fuzzy
+msgid "Blocks"
+msgstr "블록"
+
+#: src/core/modrinth/modrinth-categories.c:39
+#, fuzzy
+msgid "Bloom"
+msgstr "빛 번짐"
+
+#: src/core/modrinth/modrinth-categories.c:40
+#, fuzzy
+msgid "Cartoon"
+msgstr "만화풍"
+
+#: src/core/modrinth/modrinth-categories.c:41
+#: src/ui/widgets/modrinth-browser-ui.c:46
+#, fuzzy
+msgid "Categories"
+msgstr "카테고리"
+
+#: src/core/modrinth/modrinth-categories.c:42
+#, fuzzy
+msgid "Colored lighting"
+msgstr "색상 조명"
+
+#: src/core/modrinth/modrinth-categories.c:43
+#, fuzzy
+msgid "Combat"
+msgstr "전투"
+
+#: src/core/modrinth/modrinth-categories.c:44
+#, fuzzy
+msgid "Core shaders"
+msgstr "코어 셰이더"
+
+#: src/core/modrinth/modrinth-categories.c:45
+#, fuzzy
+msgid "Cursed"
+msgstr "기괴함"
+
+#: src/core/modrinth/modrinth-categories.c:46
+#, fuzzy
+msgid "Decoration"
+msgstr "장식"
+
+#: src/core/modrinth/modrinth-categories.c:47
+#, fuzzy
+msgid "Economy"
+msgstr "경제"
+
+#: src/core/modrinth/modrinth-categories.c:48
+#, fuzzy
+msgid "Entities"
+msgstr "엔티티"
+
+#: src/core/modrinth/modrinth-categories.c:49
+#, fuzzy
+msgid "Environment"
+msgstr "환경"
+
+#: src/core/modrinth/modrinth-categories.c:50
+#, fuzzy
+msgid "Equipment"
+msgstr "장비"
+
+#: src/core/modrinth/modrinth-categories.c:51
+#, fuzzy
+msgid "Fantasy"
+msgstr "판타지"
+
+#: src/core/modrinth/modrinth-categories.c:52
+#, fuzzy
+msgid "Features"
+msgstr "기능"
+
+#: src/core/modrinth/modrinth-categories.c:53
+#, fuzzy
+msgid "Foliage"
+msgstr "초목"
+
+#: src/core/modrinth/modrinth-categories.c:54
+#, fuzzy
+msgid "Fonts"
+msgstr "글꼴"
+
+#: src/core/modrinth/modrinth-categories.c:55
+#, fuzzy
+msgid "Food"
+msgstr "음식"
+
+#: src/core/modrinth/modrinth-categories.c:56
+#, fuzzy
+msgid "Game mechanics"
+msgstr "게임 시스템"
+
+#: src/core/modrinth/modrinth-categories.c:57
+#, fuzzy
+msgid "Interface"
+msgstr "인터페이스"
+
+#: src/core/modrinth/modrinth-categories.c:58
+#, fuzzy
+msgid "High"
+msgstr "높음"
+
+#: src/core/modrinth/modrinth-categories.c:59
+#, fuzzy
+msgid "Items"
+msgstr "아이템"
+
+#: src/core/modrinth/modrinth-categories.c:60
+#, fuzzy
+msgid "Library"
+msgstr "라이브러리"
+
+#: src/core/modrinth/modrinth-categories.c:61
+#, fuzzy
+msgid "Language"
+msgstr "언어"
+
+#: src/core/modrinth/modrinth-categories.c:62
+#, fuzzy
+msgid "Low"
+msgstr "낮음"
+
+#: src/core/modrinth/modrinth-categories.c:63
+#, fuzzy
+msgid "Magic"
+msgstr "마법"
+
+#: src/core/modrinth/modrinth-categories.c:64
+#, fuzzy
+msgid "Management"
+msgstr "관리"
+
+#: src/core/modrinth/modrinth-categories.c:65
+#, fuzzy
+msgid "Medium"
+msgstr "보통"
+
+#: src/core/modrinth/modrinth-categories.c:66
+#, fuzzy
+msgid "Minigame"
+msgstr "미니게임"
+
+#: src/core/modrinth/modrinth-categories.c:67
+#, fuzzy
+msgid "Mobs"
+msgstr "몹"
+
+#: src/core/modrinth/modrinth-categories.c:68
+#, fuzzy
+msgid "Modded"
+msgstr "모드 지원"
+
+#: src/core/modrinth/modrinth-categories.c:69
+#, fuzzy
+msgid "Models"
+msgstr "모델"
+
+#: src/core/modrinth/modrinth-categories.c:70
+#, fuzzy
+msgid "Optimization"
+msgstr "최적화"
+
+#: src/core/modrinth/modrinth-categories.c:71
+#, fuzzy
+msgid "Path tracing"
+msgstr "패스 트레이싱"
+
+#: src/core/modrinth/modrinth-categories.c:72
+#, fuzzy
+msgid "Performance impact"
+msgstr "성능 영향"
+
+#: src/core/modrinth/modrinth-categories.c:73
+#, fuzzy
+msgid "Potato"
+msgstr "초저사양용"
+
+#: src/core/modrinth/modrinth-categories.c:74
+#, fuzzy
+msgid "Realistic"
+msgstr "사실적"
+
+#: src/core/modrinth/modrinth-categories.c:75
+#, fuzzy
+msgid "Reflections"
+msgstr "반사"
+
+#: src/core/modrinth/modrinth-categories.c:76
+#, fuzzy
+msgid "Resolutions"
+msgstr "해상도"
+
+#: src/core/modrinth/modrinth-categories.c:77
+#, fuzzy
+msgid "Screenshot"
+msgstr "스크린샷"
+
+#: src/core/modrinth/modrinth-categories.c:78
+#, fuzzy
+msgid "Semi-realistic"
+msgstr "반사실적"
+
+#: src/core/modrinth/modrinth-categories.c:79
+#, fuzzy
+msgid "Shadows"
+msgstr "그림자"
+
+#: src/core/modrinth/modrinth-categories.c:80
+#, fuzzy
+msgid "Simplistic"
+msgstr "단순함"
+
+#: src/core/modrinth/modrinth-categories.c:81
+#, fuzzy
+msgid "Social"
+msgstr "소셜"
+
+#: src/core/modrinth/modrinth-categories.c:82
+#, fuzzy
+msgid "Storage"
+msgstr "보관"
+
+#: src/core/modrinth/modrinth-categories.c:83
+#, fuzzy
+msgid "Technology"
+msgstr "기술"
+
+#: src/core/modrinth/modrinth-categories.c:84
+#, fuzzy
+msgid "Themed"
+msgstr "테마형"
+
+#: src/core/modrinth/modrinth-categories.c:85
+#, fuzzy
+msgid "Transportation"
+msgstr "운송"
+
+#: src/core/modrinth/modrinth-categories.c:86
+#, fuzzy
+msgid "Tweaks"
+msgstr "개선"
+
+#: src/core/modrinth/modrinth-categories.c:87
+#, fuzzy
+msgid "Utility"
+msgstr "편의 기능"
+
+#: src/core/modrinth/modrinth-categories.c:88
+#, fuzzy
+msgid "Vanilla-like"
+msgstr "바닐라풍"
+
+#: src/core/modrinth/modrinth-categories.c:89
+#, fuzzy
+msgid "World generation"
+msgstr "세계 생성"
+
+#: src/core/modrinth/modrinth-requests.c:345
+#, fuzzy
+msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
+msgstr ""
+"모드린스는 누바샤에게 속도를 늦춰 달라고 요청하고 있다. 요청이 너무 많기 때문"
+"이다."
+
+#: src/core/modrinth/modrinth-requests.c:420
+#: src/core/modrinth/modrinth-requests.c:481
+#, fuzzy
+msgid "Modrinth does not know this file"
+msgstr "Modrinth는 이 파일을 인식하지 못합니다."
+
+#: src/core/modrinth/modrinth.c:943
+#, fuzzy, c-format
+msgid "No compatible version found for Minecraft %s and %s."
+msgstr "마인크래프트 %s 및 %s 와 (과) 호환되는 버전을 찾을 수 없습니다."
+
+#: src/core/modrinth/modrinth.c:946
+#: src/ui/pages/content/content-page-details.c:179
+#, fuzzy, c-format
+msgid "No compatible version found for Minecraft %s."
+msgstr "마인크래프트 %s 와 (과) 호환되는 버전을 찾을 수 없습니다."
+
+#: src/ui/dialogs/create-instance-dialog.c:142
+#, fuzzy
+msgid "Pick a Minecraft version from the list."
+msgstr "목록에서 마인크래프트 버전을 하나 선택하세요."
+
+#: src/ui/dialogs/create-instance-dialog.c:150
+#, fuzzy
+msgid "Pick a version of the loader, or pick another loader."
+msgstr "로더 버전을 선택하거나 다른 로더를 선택하세요."
+
+#: src/ui/dialogs/create-instance-dialog.c:257
+#: src/ui/pages/instance/instance-page-operations.c:567
+#, fuzzy
+msgid "Choose a Folder"
+msgstr "폴더 선택"
+
+#: src/ui/dialogs/create-instance-dialog.c:269
+#: src/ui/pages/instance/instance-page-operations.c:973
+#, fuzzy
+msgid "Create"
+msgstr "생성"
+
+#: src/ui/dialogs/java-downloader-dialog.c:58
+#, fuzzy, c-format
+msgid "Provider: %s"
+msgstr "공급자: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c:64
+#, fuzzy
+msgid "Removing…"
+msgstr "제거 중…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:64
+#: src/ui/dialogs/java-downloader-dialog.c:339 src/ui/users/users-popover.c:243
+#, fuzzy
+msgid "Remove"
+msgstr "제거"
+
+#: src/ui/dialogs/java-downloader-dialog.c:65
+#: src/ui/widgets/modrinth-browser-ui.c:722
+#, fuzzy
+msgid "Installing…"
+msgstr "설치 중…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:152
+#: src/ui/dialogs/java-downloader-dialog.c:357
+#, fuzzy
+msgid "Downloading…"
+msgstr "다운로드 중…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:160
+#, fuzzy
+msgid "Installing Java…"
+msgstr "Java 설치 중…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:194
+#, fuzzy, c-format
+msgid "Installed %s %d."
+msgstr "%s %d 설치를 완료했습니다."
+
+#: src/ui/dialogs/java-downloader-dialog.c:281
+#, fuzzy
+msgid "Stop Minecraft before removing Java."
+msgstr "Java를 제거하기 전에 Minecraft를 종료하세요."
+
+#: src/ui/dialogs/java-downloader-dialog.c:336 src/ui/users/users-popover.c:235
+#, fuzzy, c-format
+msgid "Remove %s?"
+msgstr "제거할까요%s?"
+
+#: src/ui/dialogs/java-downloader-dialog.c:384
+#, fuzzy, c-format
+msgid "Java %d (LTS) (recommended)"
+msgstr "Java %d (LTS) (권장)"
+
+#: src/ui/dialogs/java-downloader-dialog.c:386
+#, fuzzy, c-format
+msgid "Java %d (LTS)"
+msgstr "Java %d (LTS)"
+
+#: src/ui/dialogs/java-downloader-dialog.c:388
+#, fuzzy, c-format
+msgid "Java %d (recommended)"
+msgstr "Java %d (권장)"
+
+#: src/ui/dialogs/java-downloader-dialog.c:390
+#, fuzzy, c-format
+msgid "Java %d"
+msgstr "Java %d"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:150
+#: src/ui/pages/content/content-page-browser.c:784
+#, fuzzy
+msgid "Could not load categories"
+msgstr "카테고리를 불러올 수 없습니다"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:377
+#, fuzzy, c-format
+msgid "%u modpack selected"
+msgid_plural "%u modpacks selected"
+msgstr[0] "%u개의 모드팩 선택됨"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:681
+#: src/ui/pages/content/content-page-browser.c:346
+#: src/ui/pages/content/content-page-browser.c:349
+#, fuzzy
+msgid "Could not search CurseForge"
+msgstr "CurseForge에서 검색할 수 없습니다"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:712
+#: src/ui/pages/content/content-page-browser.c:288
+#: src/ui/pages/content/content-page-browser.c:289
+#, fuzzy
+msgid "Could not search Modrinth"
+msgstr "Modrinth를 검색할 수 없습니다."
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:776
 #, fuzzy
 msgid "Search modpacks"
 msgstr "모드팩 검색"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:788
 #, fuzzy
 msgid "All versions"
 msgstr "모든 버전"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#: src/ui/window/main-window-ui.c:73
+#, fuzzy
+msgid "Downloads"
+msgstr "다운로드"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#, fuzzy
+msgid "Relevance"
+msgstr "관련도"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#, fuzzy
+msgid "Newest"
+msgstr "최신순"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#, fuzzy
+msgid "Recently updated"
+msgstr "최근 업데이트순"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:793
+#: src/ui/pages/content/content-page-browser.c:694
+#, fuzzy
+msgid "Followers"
+msgstr "팔로워 수"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:827
+#: src/ui/pages/content/content-page-browser.c:731
+#: src/ui/widgets/loader-row.c:491
+#, fuzzy
+msgid "Loader"
+msgstr "모드 로더"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:860
 #, fuzzy
 msgid "Filter modpacks"
 msgstr "모드팩 필터링"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:969
 #, fuzzy
 msgid "Browse modpacks"
 msgstr "모드팩 둘러보기"
 
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#, c-format, fuzzy
+#: src/ui/dialogs/modpack/download-modpack-details.c:201
+#, fuzzy, c-format
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
@@ -777,87 +1840,54 @@ msgstr ""
 "\"%s\"의 제작자가 CurseForge에서 타사 다운로드를 비활성화했습니다. CurseForge"
 "에서 모드팩 ZIP 파일을 수동으로 다운로드한 후 Nuvasha Launcher로 가져오세요."
 
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-details.c:204
+#: src/ui/dialogs/modpack/download-modpack-direct.c:351
+#: src/ui/pages/content/content-page-install.c:466
 #, fuzzy
-msgid "The requested file, project, or compatible version was not found."
-msgstr "요청한 파일, 프로젝트 또는 호환 버전을 찾지 못했습니다."
+msgid "Manual Download Required"
+msgstr "수동 다운로드 필요"
 
-#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c:285
+#: src/ui/dialogs/modpack/download-modpack-details.c:296
+#: src/ui/pages/content/content-page-details.c:171
+#: src/ui/pages/content/content-page-install-plan.c:436
+#: src/ui/pages/content/content-page-updates.c:287
+#: src/ui/pages/instance/instance-page-modpack.c:615
+#: src/ui/pages/instance/instance-page-modpack.c:651
+#, fuzzy
+msgid "Could not load versions. Try again."
+msgstr "버전을 불러오지 못했습니다. 다시 시도하세요."
+
+#: src/ui/dialogs/modpack/download-modpack-details.c:526
 #, fuzzy
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "다음 모드팩을 설치할까요?"
 
-#: src/ui/dialogs/modpack/download-modpack-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-dialog.c:256
 #, fuzzy
 msgid "Reading modpack"
 msgstr "모드팩 읽는 중"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:96
+#: src/ui/dialogs/modpack/download-modpack-direct.c:175
+#: src/ui/dialogs/modpack/download-modpack-direct.c:692
+#: src/ui/dialogs/modpack/download-modpack-install.c:122
+#: src/ui/dialogs/modpack/download-modpack-install.c:267
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:487
+#: src/ui/window/main-window.c:133
 #, fuzzy
 msgid "Extracting files"
 msgstr "파일 압축 해제 중"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Could not install the modpack"
-msgstr "모드팩을 설치할 수 없습니다."
-
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
-#, fuzzy
-msgid "Could not copy the instance icon"
-msgstr "인스턴스 아이콘을 복사할 수 없습니다"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:174
+#: src/ui/dialogs/modpack/download-modpack-install.c:266
 #, fuzzy
 msgid "Downloading files"
 msgstr "파일 다운로드 중"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Optional files"
-msgstr "선택 파일"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid ""
-"The pack lists these files but says they are not needed. Nothing of them is "
-"installed unless you ask. Default is off"
-msgstr ""
-"팩에 나열되어 있지만 필수 항목은 아닙니다. 요청하지 않으면 설치되지 않습니"
-"다. 기본값은 끔입니다"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Pack could not be fetched"
-msgstr "팩을 가져올 수 없습니다."
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Invalid pack"
-msgstr "잘못된 팩"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "This version has no pack file"
-msgstr "이 버전에는 팩 파일이 포함되어 있지 않습니다."
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "This project publishes no pack file Nuvasha Launcher can install."
-msgstr ""
-"이 프로젝트는 Nuvasha Launcher가 설치할 수 있는 팩 파일을 제공하지 않습니다."
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Downloading modpack"
-msgstr "모드팩 다운로드 중"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, c-format, fuzzy
+#: src/ui/dialogs/modpack/download-modpack-direct.c:341
+#, fuzzy, c-format
 msgid ""
 "%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
@@ -868,801 +1898,519 @@ msgstr[0] ""
 "\"%2$s\"의 모드 %1$u개가 CurseForge에서 타사 다운로드를 비활성화하여 수동으"
 "로 다운로드해야 합니다."
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:408
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:236
 #, fuzzy
 msgid "Finalizing instance"
 msgstr "인스턴스 마무리 중"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:520
+#: src/ui/dialogs/modpack/download-modpack-direct.c:567
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:350
 #, fuzzy
 msgid "Downloading mods"
 msgstr "모드 다운로드 중"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:681
 #, fuzzy
 msgid "Resolving mods"
 msgstr "모드 확인 중"
 
-#: src/core/download/downloads.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:776
+#: src/ui/dialogs/modpack/download-modpack-install.c:581
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:527
 #, fuzzy
-msgid "Download"
-msgstr "다운로드"
+msgid "Downloading modpack"
+msgstr "모드팩 다운로드 중"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:169
+#: src/ui/dialogs/modpack/download-modpack-install.c:173
+#: src/ui/dialogs/modpack/download-modpack-install.c:482
 #, fuzzy
-msgid "The connection failed. Check your internet connection and try again."
-msgstr "연결에 실패했습니다. 인터넷 연결을 확인하고 다시 시도하세요."
+msgid "Could not install the modpack"
+msgstr "모드팩을 설치할 수 없습니다."
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:194
 #, fuzzy
-msgid "The service rejected the request. Try again later."
-msgstr "서비스가 요청을 거부했습니다. 나중에 다시 시도하세요."
+msgid "Could not copy the instance icon"
+msgstr "인스턴스 아이콘을 복사할 수 없습니다"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:303
 #, fuzzy
-msgid "Too many requests. Wait a moment and try again."
-msgstr "요청이 너무 많습니다. 잠시 기다렸다가 다시 시도하세요."
+msgid "Optional files"
+msgstr "선택 파일"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:306
 #, fuzzy
 msgid ""
-"Could not read or write files. Check the location, permissions, and free "
-"disk space."
-msgstr "파일을 읽거나 쓰지 못했습니다. 위치, 권한, 여유 공간을 확인하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"The downloaded file failed verification. It was not installed. Try "
-"downloading it again."
+"The pack lists these files but says they are not needed. Nothing of them is "
+"installed unless you ask. Default is off"
 msgstr ""
-"다운로드한 파일의 검증에 실패하여 설치하지 않았습니다. 다시 다운로드하세요."
+"팩에 나열되어 있지만 필수 항목은 아닙니다. 요청하지 않으면 설치되지 않습니"
+"다. 기본값은 끔입니다"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:463
+#, fuzzy
+msgid "Invalid pack"
+msgstr "잘못된 팩"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c:553
+#, fuzzy
+msgid "This version has no pack file"
+msgstr "이 버전에는 팩 파일이 포함되어 있지 않습니다."
+
+#: src/ui/dialogs/modpack/download-modpack-install.c:554
+#, fuzzy
+msgid "This project publishes no pack file Nuvasha Launcher can install."
+msgstr ""
+"이 프로젝트는 Nuvasha Launcher가 설치할 수 있는 팩 파일을 제공하지 않습니다."
+
+#: src/ui/dialogs/offline-account-dialog.c:93
+#, fuzzy
+msgid "An offline account with this name already exists."
+msgstr "이 이름의 오프라인 계정이 이미 있습니다."
+
+#. Status message shown while waiting for the user in the browser.
+#: src/ui/dialogs/sign-in-dialog.c:16
+#, fuzzy
+msgid "Waiting for sign-in in browser…"
+msgstr "브라우저에서 로그인을 기다리는 중…"
+
+#: src/ui/dialogs/sign-in-dialog.c:133
+#, fuzzy
+msgid "Could not open the browser. Open the displayed address manually."
+msgstr "브라우저를 열지 못했습니다. 표시된 주소를 직접 여세요."
+
+#: src/ui/dialogs/sign-in-dialog.c:150
 #, fuzzy
 msgid ""
-"The archive is invalid or unsafe. Download it again from a trusted source."
+"Microsoft returned an unsafe sign-in address. Update the launcher before "
+"trying again."
 msgstr ""
-"압축 파일이 잘못되었거나 안전하지 않습니다. 신뢰할 수 있는 출처에서 다시 다운"
-"로드하세요."
+"Microsoft가 안전하지 않은 로그인 주소를 반환했습니다. 런처를 업데이트한 뒤 다"
+"시 시도하세요."
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/sign-in-dialog.c:339
 #, fuzzy
-msgid "The operation failed. Check the logs for more information."
-msgstr "작업에 실패했습니다. 자세한 내용은 로그를 확인하세요."
+msgid "Open the page in your browser, then enter this code:"
+msgstr "브라우저에서 페이지를 연 다음 다음 코드를 입력하세요."
 
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The operation was cancelled."
-msgstr "작업이 취소되었습니다."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Secure connection failed. Check your system clock and network connection."
-msgstr "보안 연결에 실패했습니다. 시스템 시계와 네트워크 연결을 확인하세요."
-
-#: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
-#, fuzzy
-msgid "The Java executable could not be used. Select a working Java runtime."
-msgstr ""
-"Java 실행 파일을 사용하지 못했습니다. 정상 작동하는 Java 런타임을 선택하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Access was denied. Check the folder permissions."
-msgstr "접근이 거부되었습니다. 폴더 권한을 확인하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "There is not enough free disk space."
-msgstr "디스크 여유 공간이 부족합니다."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The file or folder was not found. Check its location."
-msgstr "파일이나 폴더를 찾지 못했습니다. 위치를 확인하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The destination already exists. Choose another location."
-msgstr "대상이 이미 있습니다. 다른 위치를 선택하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The sign-in request expired. Start again to get a new code."
-msgstr "로그인 요청이 만료되었습니다. 새 코드를 받으려면 처음부터 다시 시작하세요."
-
-#: src/core/util/errors.c src/core/launcher/launcher-control.c
-#, fuzzy
-msgid "Your saved sign-in is no longer valid. Sign in again."
-msgstr "저장된 로그인 정보가 더 이상 유효하지 않습니다. 다시 로그인하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Sign-in was declined. Start again if you want to sign in."
-msgstr "로그인이 거부되었습니다. 로그인하려면 처음부터 다시 시작하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "This account does not own Minecraft: Java Edition."
-msgstr "이 계정은 Minecraft: Java Edition을 소유하지 않습니다."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
-msgstr ""
-"minecraft.net에서 Minecraft: Java Edition 프로필을 만든 뒤 다시 시도하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Microsoft sign-in is not configured in this build. Update the launcher."
-msgstr ""
-"이 빌드에는 Microsoft 로그인이 구성되지 않았습니다. 런처를 업데이트하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
-"with it, then sign in here again."
-msgstr ""
-"이 Microsoft 계정에는 아직 Xbox 프로필이 없습니다. xbox.com에 한 번 로그인한 "
-"뒤 여기에서 다시 로그인하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"This is a child account. It must be added to a Microsoft family by an adult "
-"before it can play."
-msgstr ""
-"어린이 계정입니다. 플레이하려면 성인이 Microsoft 가족에 추가해야 합니다."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Xbox Live is not available for the country this account is registered in."
-msgstr "이 계정이 등록된 국가에서는 Xbox Live를 사용할 수 없습니다."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "This account needs an adult to verify it before it can play."
-msgstr "이 계정은 플레이하기 전에 성인의 확인이 필요합니다."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft 로그인에 실패했습니다. 다시 시도하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The download is too large."
-msgstr "다운로드 용량이 너무 큽니다."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"No CurseForge API key is configured. Set one in Preferences or build with "
-"CURSEFORGE_API_KEY."
-msgstr ""
-"구성된 CurseForge API 키가 없습니다. 환경설정에서 설정하거나 "
-"CURSEFORGE_API_KEY로 빌드하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Modpack download limit reached. You can raise it in Preferences."
-msgstr "모드팩 다운로드 한도에 도달했습니다. 설정에서 한도를 높일 수 있습니다."
-
-#: src/core/util/errors.c src/core/launcher/launcher-loader.c
-#, fuzzy
-msgid ""
-"Could not install this mod loader. Choose another version or check the logs."
-msgstr ""
-"이 모드 로더를 설치할 수 없습니다. 다른 버전을 선택하거나 로그를 확인하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"This system architecture is not supported by the selected Java provider."
-msgstr "선택한 Java 공급자는 이 시스템의 아키텍처를 지원하지 않습니다."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"The game metadata is invalid or unavailable. Refresh the version list and "
-"try again."
-msgstr ""
-"게임 메타데이터가 잘못되었거나 사용할 수 없습니다. 버전 목록을 새로고침하고 "
-"다시 시도하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "This instance is no longer available. Refresh the instance list."
-msgstr ""
-"이 인스턴스를 더 이상 사용할 수 없습니다. 인스턴스 목록을 새로고침하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Choose another instance name or directory."
-msgstr "다른 인스턴스 이름이나 폴더를 선택하세요."
-
-#: src/core/util/errors.c src/core/launcher/launcher-loader.c
-#, fuzzy
-msgid ""
-"Your instance settings are invalid. Check the selected version and JVM "
-"arguments."
-msgstr "인스턴스 설정이 잘못되었습니다. 선택한 버전과 JVM 인수를 확인하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "One or more settings are invalid. Check your preferences and try again."
-msgstr ""
-"하나 이상의 설정이 잘못되었습니다. 환경설정을 확인하고 다시 시도하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Close the game before refreshing this account."
-msgstr "이 계정의 세션을 갱신하기 전에 게임을 종료하세요."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Could not access the account store. Check your system keyring and file "
-"permissions."
-msgstr ""
-"계정 저장소에 접근할 수 없습니다. 시스템 키링과 파일 권한을 확인하세요."
-
-#: src/core/util/errors.c src/core/launcher/launcher-control.c
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "The selected account was not found."
-msgstr "선택한 계정을 찾을 수 없습니다."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The account details are invalid."
-msgstr "계정 정보가 잘못되었습니다."
-
-#: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-settings.c
-#, fuzzy
-msgid "Clear"
-msgstr "지우기"
-
-#: src/core/util/i18n.c resources/ui/sign-in.ui
-#, fuzzy
-msgid "Sign in"
-msgstr "로그인"
-
-#: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c:395
 #, fuzzy
 msgid "Open in browser"
 msgstr "브라우저에서 열기"
 
-#: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c:404
 #, fuzzy
 msgid "Try again"
 msgstr "다시 시도"
 
-#: src/core/util/i18n.c resources/ui/offline-account.ui
-#: resources/ui/users-popover.ui
+#: src/ui/pages/content/content-page-actions.c:32
+#: src/ui/pages/content/content-page-actions.c:76
+#: src/ui/pages/content/content-page-install-plan.c:255
+#: src/ui/pages/content/content-page-install-plan.c:496
+#: src/ui/pages/content/content-page-install.c:269
 #, fuzzy
-msgid "Add offline account"
-msgstr "오프라인 계정 추가"
+msgid "The file could not be installed"
+msgstr "파일을 설치할 수 없습니다"
 
-#: src/core/util/i18n.c src/ui/widgets/java-row.c
-#: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
+#: src/ui/pages/content/content-page-actions.c:54
 #, fuzzy
-msgid "Add"
-msgstr "추가"
+msgid "Could not open file"
+msgstr "파일을 열 수 없습니다"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
-#, fuzzy
-msgid "Create Instance"
-msgstr "인스턴스 생성"
-
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-#, fuzzy
-msgid "Download Modpack"
-msgstr "모드팩 다운로드"
+#: src/ui/pages/content/content-page-actions.c:64
+#, fuzzy, c-format
+msgid "Choose a %s file."
+msgstr "%s 파일을 선택하세요."
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#: resources/ui/modpack-import.ui
+#: src/ui/pages/content/content-page-actions.c:104
 #, fuzzy
-msgid "Import Modpack"
-msgstr "모드팩 가져오기"
+msgid "Add from File"
+msgstr "파일에서 추가"
 
-#: src/core/util/i18n.c resources/ui/modpack-import.ui
+#: src/ui/pages/content/content-page-actions.c:121
 #, fuzzy
-msgid "Importing modpack…"
-msgstr "모드팩 가져오는 중…"
+msgid "The mod list changed. Try again."
+msgstr "모드 목록이 변경되었습니다. 다시 시도하세요."
 
-#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+#: src/ui/pages/content/content-page-actions.c:138
 #, fuzzy
-msgid "Loading more…"
-msgstr "정보 가져오는 중"
+msgid "Enable all mods?"
+msgstr "모든 모드를 활성화할까요?"
 
-#: src/core/util/i18n.c resources/ui/content-page-views.ui
-#: resources/ui/modpack-browser-states.ui
+#: src/ui/pages/content/content-page-actions.c:138
 #, fuzzy
-msgid "Nothing to show yet"
-msgstr "보여줄 항목 없음"
+msgid "Disable all mods?"
+msgstr "모든 모드를 비활성화할까요?"
 
-#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+#: src/ui/pages/content/content-page-actions.c:142
+#: src/ui/pages/content/content-page-actions.c:218
 #, fuzzy
-msgid "No modpack matches what was asked for. Try another word."
-msgstr "요청하신 내용과 일치하는 모드팩이 없습니다. 다른 단어를 입력해 보세요."
+msgid "Enable All"
+msgstr "모두 활성화"
 
-#: src/core/util/i18n.c resources/ui/modpack-optional.ui
+#: src/ui/pages/content/content-page-actions.c:142
+#: src/ui/pages/content/content-page-actions.c:219
 #, fuzzy
-msgid "Choose Files"
-msgstr "파일 선택"
+msgid "Disable All"
+msgstr "모두 비활성화"
 
-#: src/core/util/i18n.c resources/ui/modpack-error.ui
+#: src/ui/pages/content/content-page-actions.c:214
 #, fuzzy
-msgid "Could not install"
-msgstr "설치를 완료할 수 없습니다."
+msgid "Add from File…"
+msgstr "파일에서 추가…"
 
-#: src/core/util/i18n.c src/ui/pages/worlds-page.c
-#: resources/ui/modpack-error.ui
+#: src/ui/pages/content/content-page-actions.c:216
 #, fuzzy
-msgid "Back"
-msgstr "뒤로"
+msgid "Refresh"
+msgstr "새로 고침"
 
-#: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
+#: src/ui/pages/content/content-page-actions.c:217
 #, fuzzy
-msgid "Search the log"
-msgstr "로그 검색"
+msgid "Check for Updates"
+msgstr "업데이트 확인"
 
-# UI string
-#: src/core/util/i18n.c resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-actions.c:247
 #, fuzzy
-msgid "Classic model"
-msgstr "클래식 모델"
+msgid "Installed actions"
+msgstr "설치된 항목 작업"
 
-# UI string
-#: src/core/util/i18n.c resources/ui/skin-content.ui
-#, fuzzy
-msgid "Slim model"
-msgstr "슬림 모델"
+#: src/ui/pages/content/content-page-browser.c:80
+#, fuzzy, c-format
+msgid "%u mod selected"
+msgid_plural "%u mods selected"
+msgstr[0] "%u개의 모드 선택됨"
 
-#: src/core/util/i18n.c src/ui/users/users-popover.c
-#, fuzzy
-msgid "Customize"
-msgstr "사용자 지정"
+#: src/ui/pages/content/content-page-browser.c:82
+#, fuzzy, c-format
+msgid "%u resource pack selected"
+msgid_plural "%u resource packs selected"
+msgstr[0] "%u개의 리소스 팩 선택됨"
 
-# UI string
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Import skin…"
-msgstr "스킨 가져오기…"
+#: src/ui/pages/content/content-page-browser.c:84
+#, fuzzy, c-format
+msgid "%u shader selected"
+msgid_plural "%u shaders selected"
+msgstr[0] "%u개의 셰이더 선택됨"
 
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#, fuzzy
-msgid "Minecraft Services error"
-msgstr "Minecraft Services 오류"
+#: src/ui/pages/content/content-page-browser.c:86
+#, fuzzy, c-format
+msgid "%u datapack selected"
+msgid_plural "%u datapacks selected"
+msgstr[0] "데이터 팩 %u개 선택됨"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#, fuzzy
-msgid "The selected modpack file is not local."
-msgstr "선택한 모드팩 파일이 로컬에 저장되어 있지 않습니다."
+#: src/ui/pages/content/content-page-browser.c:88
+#, fuzzy, c-format
+msgid "%u item selected"
+msgid_plural "%u items selected"
+msgstr[0] "%u개의 항목 선택됨"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-browser.c:268
 #, fuzzy
-msgid "System default"
-msgstr "시스템 기본값"
+msgid "the next page could not be loaded"
+msgstr "다음 페이지를 불러오지 못했습니다"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-details.c:23
+#: src/ui/pages/content/content-page-installed.c:646
 #, fuzzy
-msgid "English"
-msgstr "English"
+msgid "File"
+msgstr "파일"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-identify.c:766
 #, fuzzy
-msgid "Español"
-msgstr "Español"
+msgid "The folder cannot be read"
+msgstr "폴더를 읽을 수 없습니다"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Español (Argentina)"
-msgstr "Español (Argentina)"
+#: src/ui/pages/content/content-page-install-batch.c:377
+#, fuzzy, c-format
+msgid "%u mod is being installed"
+msgid_plural "%u mods are being installed"
+msgstr[0] "%u개의 모드를 설치하는 중"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Español (España)"
-msgstr "Español (España)"
+#: src/ui/pages/content/content-page-install-batch.c:379
+#, fuzzy, c-format
+msgid "%u resource pack is being installed"
+msgid_plural "%u resource packs are being installed"
+msgstr[0] "%u개의 리소스 팩을 설치하는 중"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Português"
-msgstr "Português"
+#: src/ui/pages/content/content-page-install-batch.c:381
+#, fuzzy, c-format
+msgid "%u shader is being installed"
+msgid_plural "%u shaders are being installed"
+msgstr[0] "%u개의 셰이더를 설치하는 중"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Português (Brasil)"
-msgstr "Português (Brasil)"
+#: src/ui/pages/content/content-page-install-batch.c:383
+#, fuzzy, c-format
+msgid "%u datapack is being installed"
+msgid_plural "%u datapacks are being installed"
+msgstr[0] "데이터 팩 %u개 설치 중"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Português (Portugal)"
-msgstr "Português (Portugal)"
+#: src/ui/pages/content/content-page-install-batch.c:385
+#, fuzzy, c-format
+msgid "%u item is being installed"
+msgid_plural "%u items are being installed"
+msgstr[0] "%u개의 항목을 설치하는 중"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-batch.c:435
 #, fuzzy
-msgid "Français"
-msgstr "Français"
+msgid "Install the following mod?"
+msgid_plural "Install the following mods?"
+msgstr[0] "다음 모드를 설치할까요?"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-batch.c:437
 #, fuzzy
-msgid "Deutsch"
-msgstr "Deutsch"
+msgid "Install the following resource pack?"
+msgid_plural "Install the following resource packs?"
+msgstr[0] "다음 리소스 팩을 설치할까요?"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-batch.c:439
 #, fuzzy
-msgid "Italiano"
-msgstr "Italiano"
+msgid "Install the following shader?"
+msgid_plural "Install the following shaders?"
+msgstr[0] "다음 셰이더를 설치할까요?"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-batch.c:441
 #, fuzzy
-msgid "日本語"
-msgstr "日本語"
+msgid "Install the following datapack?"
+msgid_plural "Install the following datapacks?"
+msgstr[0] "다음 데이터 팩을 설치할까요?"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-batch.c:443
 #, fuzzy
-msgid "한국어"
-msgstr "한국어"
+msgid "Install the following item?"
+msgid_plural "Install the following items?"
+msgstr[0] "다음 항목을 설치할까요?"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-batch.c:463
 #, fuzzy
-msgid "简体中文"
-msgstr "简体中文"
+msgid "Dependencies:"
+msgstr "종속 항목:"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-plan.c:166
+#: src/ui/pages/content/content-page-install-plan.c:271
+#: src/ui/pages/content/content-page-install-plan.c:348
 #, fuzzy
-msgid "繁體中文"
-msgstr "繁體中文"
+msgid "The requested dependency versions conflict."
+msgstr "필요한 종속 항목의 버전이 서로 충돌합니다."
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-plan.c:437
 #, fuzzy
-msgid "Русский"
-msgstr "Русский"
+msgid "The required dependency version is unavailable for this instance."
+msgstr "이 인스턴스에서 필요한 종속 항목 버전을 사용할 수 없습니다."
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-plan.c:438
 #, fuzzy
-msgid "Polski"
-msgstr "Polski"
+msgid "This project publishes nothing that fits this instance."
+msgstr "이 프로젝트에는 이 인스턴스에 맞는 항목이 없습니다."
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Čeština"
-msgstr "Čeština"
+#: src/ui/pages/content/content-page-install.c:138
+#, fuzzy, c-format
+msgid "The duplicate file “%s” could not be removed: %s"
+msgstr "중복 파일 “%s”을(를) 삭제할 수 없습니다: %s"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Magyar"
-msgstr "Magyar"
+#: src/ui/pages/content/content-page-install.c:391
+#, fuzzy, c-format
+msgid "The replaced file “%s” could not be removed"
+msgstr "교체된 파일 “%s”을(를) 삭제할 수 없습니다"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Українська"
-msgstr "Українська"
+#: src/ui/pages/content/content-page-install.c:453
+#, fuzzy, c-format
+msgid ""
+"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
+"it manually from CurseForge and drop the file into your instance folder."
+msgstr ""
+"\"%s\"의 제작자가 CurseForge에서 타사 다운로드를 비활성화했습니다. CurseForge"
+"에서 수동으로 다운로드하여 인스턴스 폴더에 넣으세요."
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Türkçe"
-msgstr "Türkçe"
+#: src/ui/pages/content/content-page-install.c:462
+#, fuzzy, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr ""
+"다음 프로젝트의 제작자가 CurseForge에서 서드파티 다운로드를 비활성화했습니"
+"다: %s. CurseForge에서 수동으로 다운로드하여 인스턴스 폴더에 넣어 주세요."
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c:500
 #, fuzzy
-msgid "Nederlands"
-msgstr "Nederlands"
+msgid "The folder cannot be created"
+msgstr "폴더를 만들 수 없습니다"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c:599
 #, fuzzy
-msgid "Svenska"
-msgstr "Svenska"
+msgid "Content"
+msgstr "내용"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c:606
+#: src/ui/pages/content/content-page-updates.c:241
 #, fuzzy
-msgid "Dansk"
-msgstr "Dansk"
+msgid "Installing"
+msgstr "설치"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c:143
 #, fuzzy
-msgid "Suomi"
-msgstr "Suomi"
+msgid "Deleted"
+msgstr "삭제됨"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c:166
 #, fuzzy
-msgid "Norsk (bokmål)"
-msgstr "Norsk (bokmål)"
+msgid "The file cannot be deleted"
+msgstr "파일을 삭제할 수 없습니다"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Română"
-msgstr "Română"
+#: src/ui/pages/content/content-page-installed-delete.c:233
+#: src/ui/pages/instance/instance-page-operations.c:778
+#, fuzzy, c-format
+msgid "Delete “%s”?"
+msgstr "%s 삭제하기"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Tiếng Việt"
-msgstr "Tiếng Việt"
+#: src/ui/pages/content/content-page-installed-delete.c:236
+#, fuzzy, c-format
+msgid ""
+"The following mods depend on %s:\n"
+"%s"
+msgstr ""
+"다음 모드가 %s에 의존합니다:\n"
+"%s"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed.c:384
 #, fuzzy
-msgid "Bahasa Indonesia"
-msgstr "Bahasa Indonesia"
+msgid "The file cannot be renamed"
+msgstr "파일 이름을 변경할 수 없습니다"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed.c:537
 #, fuzzy
-msgid "العربية"
-msgstr "العربية"
+msgid "Enabled"
+msgstr "활성화됨"
 
-#: src/core/instance/instance-manager-operations.c
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Copy of %s"
-msgstr "%s 의 복사"
-
-#: src/core/instance/instance-manager-settings.c
-#: src/core/instance/instance-manager.c
+#: src/ui/pages/content/content-page-installed.c:632
 #, fuzzy
-msgid "the instance name is empty"
-msgstr "인스턴스 이름이 비어 있습니다."
+msgid "Provider"
+msgstr "제공자"
 
-#: src/core/instance/instance-manager-settings.c
-#: src/core/instance/instance-manager.c
-#, c-format, fuzzy
-msgid "Instances cannot contain %s in their name"
-msgstr "인스턴스의 이름에는%s 다음을 포함할 수 없습니다."
-
-#: src/core/instance/instance-manager-settings.c
-#: src/core/instance/instance-manager.c
+#: src/ui/pages/content/content-page-installed.c:633
 #, fuzzy
-msgid "the instance name cannot be used as a directory name"
-msgstr "인스턴스 이름을 디렉터리 이름으로 사용할 수 없습니다."
+msgid "Version"
+msgstr "버전"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed.c:636
 #, fuzzy
-msgid "Modpack exported"
-msgstr "모드팩을 내보냈습니다"
+msgid "Authors"
+msgstr "제작자"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed.c:637
 #, fuzzy
-msgid "CurseForge modpack exported"
-msgstr "CurseForge 모드팩을 내보냈습니다"
+msgid "License"
+msgstr "라이선스"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed.c:638
 #, fuzzy
-msgid "The export location is not a local file"
-msgstr "내보내기 위치가 로컬 파일이 아닙니다"
+msgid "Description"
+msgstr "설명"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed.c:660
 #, fuzzy
-msgid "Modpack export"
-msgstr "모드팩 내보내기"
+msgid "Dependencies"
+msgstr "종속성"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed.c:701
 #, fuzzy
-msgid "Exporting modpack"
-msgstr "모드팩 내보내는 중"
+msgid "Local"
+msgstr "로컬"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/content/content-page-ui.c:219
 #, fuzzy
-msgid "Export Modpack"
-msgstr "모드팩 내보내기"
+msgid "Filter by category"
+msgstr "카테고리별 필터링"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:121
 #, fuzzy
-msgid "CurseForge modpacks (*.zip)"
-msgstr "CurseForge 모드팩 (*.zip)"
+msgid "Fetching updates"
+msgstr "업데이트 가져오는 중"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Modrinth modpacks (*.mrpack)"
-msgstr "Modrinth 모드팩 (*.mrpack)"
+#: src/ui/pages/content/content-page-updates.c:190
+#, fuzzy, c-format
+msgid "Updated %u item"
+msgid_plural "Updated %u items"
+msgstr[0] "아이템 %u개 업데이트됨"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:264
 #, fuzzy
-msgid "Export Format"
-msgstr "내보내기 형식"
+msgid "Update the following mod?"
+msgid_plural "Update the following mods?"
+msgstr[0] "다음 모드를 업데이트할까요?"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:266
 #, fuzzy
-msgid "Choose the modpack format to export."
-msgstr "내보낼 모드팩 형식을 선택하세요."
+msgid "Update the following resource pack?"
+msgid_plural "Update the following resource packs?"
+msgstr[0] "다음 리소스 팩을 업데이트할까요?"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#: resources/ui/export-modpack-dialog.ui
+#: src/ui/pages/content/content-page-updates.c:268
 #, fuzzy
-msgid "CurseForge (.zip)"
-msgstr "CurseForge (.zip)"
+msgid "Update the following shader pack?"
+msgid_plural "Update the following shader packs?"
+msgstr[0] "다음 셰이더 팩을 업데이트할까요?"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#: resources/ui/export-modpack-dialog.ui
+#: src/ui/pages/content/content-page-updates.c:270
 #, fuzzy
-msgid "Modrinth (.mrpack)"
-msgstr "Modrinth (.mrpack)"
+msgid "Update the following datapack?"
+msgid_plural "Update the following datapacks?"
+msgstr[0] "다음 데이터 팩을 업데이트할까요?"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:272
 #, fuzzy
-msgid "Include extra files?"
-msgstr "추가 파일을 포함할까요?"
+msgid "Update the following item?"
+msgid_plural "Update the following items?"
+msgstr[0] "다음 항목을 업데이트할까요?"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:289
 #, fuzzy
 msgid ""
-"Includes worlds, server lists, logs, screenshots, and other local files."
-msgstr "월드, 서버 목록, 로그, 스크린샷과 기타 로컬 파일을 포함합니다."
+"Configure a CurseForge API key in Preferences to check CurseForge updates."
+msgstr ""
+"CurseForge 업데이트를 확인하려면 환경설정에서 CurseForge API 키를 설정하세요."
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:291
 #, fuzzy
-msgid "Include extra files"
-msgstr "추가 파일 포함"
+msgid "Updates are available on CurseForge but require manual download."
+msgstr "CurseForge에 업데이트가 있지만 수동으로 다운로드해야 합니다."
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:293
 #, fuzzy
-msgid "The game is running; stop it before moving its directory"
-msgstr "게임이 실행 중입니다. 디렉터리를 이동하기 전에 게임을 중지하세요"
+msgid "Everything is up to date"
+msgstr "모두 최신 상태입니다"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Duplicated to “%s”"
-msgstr "“%s”(으)로 복제됨"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Duplicate “%s”"
-msgstr "“%s” 복제"
-
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:317
 #, fuzzy
-msgid "New instance name"
-msgstr "새 인스턴스 이름"
+msgid "Confirm"
+msgstr "확인"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page.c:71
+#, fuzzy, c-format
+msgid "The folder could not be opened: %s"
+msgstr "폴더를 열 수 없습니다: %s"
+
+#: src/ui/pages/content/content-page.c:92
+#, fuzzy, c-format
+msgid "Cannot create “%s”: %s"
+msgstr "“%s”을(를) 만들 수 없습니다: %s"
+
+#: src/ui/pages/content/content-page.c:141
+#: src/ui/pages/worlds-page-actions.c:25
 #, fuzzy
-msgid "Worlds (saves)"
-msgstr "월드(저장 데이터)"
+msgid "The instance is updating its modpack."
+msgstr "이 인스턴스의 모드팩을 업데이트하고 있습니다."
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page.c:149
+#: src/ui/pages/worlds-page-actions.c:34
 #, fuzzy
-msgid "Screenshots"
-msgstr "스크린샷"
+msgid "Stop Minecraft before changing this world."
+msgstr "이 월드를 변경하기 전에 Minecraft를 종료하세요."
 
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page.c
-#, fuzzy
-msgid "Mods"
-msgstr "모드"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Resource packs"
-msgstr "자원 팩"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Shader packs"
-msgstr "셰이더 팩"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Configs and game settings"
-msgstr "구성 및 게임 설정"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Logs and crash reports"
-msgstr "로그 및 충돌 보고서"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Playtime and statistics"
-msgstr "플레이 시간 및 통계"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Duplicate"
-msgstr "복제"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "This instance is already running"
-msgstr "이 인스턴스는 이미 실행 중입니다"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid ""
-"Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr "사용자 이름은 1~16자(영문자, 숫자, 밑줄만 가능)여야 합니다."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-#, fuzzy
-msgid "Sign in with a Microsoft account to play."
-msgstr "플레이하려면 Microsoft 계정으로 로그인하세요."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Launch Offline"
-msgstr "오프라인으로 실행"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Enter a one-shot offline username for this session."
-msgstr "이 세션에서 사용할 일회성 오프라인 사용자 이름을 입력하세요."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Username"
-msgstr "사용자 이름"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Launch"
-msgstr "실행"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Shortcut created"
-msgstr "바로 가기가 생성되었습니다"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Create Shortcut"
-msgstr "바로 가기 만들기"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Shortcut name"
-msgstr "바로 가기 이름"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Modpack updated"
-msgstr "모드팩이 업데이트되었습니다"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Preparing modpack update"
-msgstr "모드팩 업데이트 준비 중"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Stop Minecraft to change versions."
-msgstr "버전을 변경하려면 Minecraft를 종료하세요."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Wait for the current instance operation to finish."
-msgstr "이 인스턴스에서 진행 중인 작업이 끝날 때까지 기다려 주세요."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Updating…"
-msgstr "업데이트 중…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Update"
-msgstr "업데이트"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:62
+#, fuzzy, c-format
 msgid "Modpack updated (%u mod requires manual download from CurseForge)"
 msgid_plural ""
 "Modpack updated (%u mods require manual download from CurseForge)"
@@ -1670,28 +2418,259 @@ msgstr[0] ""
 "모드팩이 업데이트되었습니다 (%u개의 모드는 CurseForge에서 수동 다운로드가 필"
 "요합니다)"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:69
+#: src/ui/pages/instance/instance-page-modpack.c:75
+#: src/ui/pages/instance/instance-page-modpack.c:77
+#, fuzzy
+msgid "Modpack updated"
+msgstr "모드팩이 업데이트되었습니다"
+
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:357
 #, fuzzy
 msgid "Checking files"
 msgstr "파일 확인 중"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack.c:68
+#: src/ui/pages/logs-page.c:370 src/ui/pages/logs-page.c:388
+#: src/ui/users/users-popover.c:40 src/ui/widgets/ui-feedback.c:150
+#: src/ui/window/main-window-settings.c:148
+#: src/ui/window/main-window-settings.c:231
+#, fuzzy
+msgid "Error"
+msgstr "오류"
+
+#: src/ui/pages/instance/instance-page-modpack.c:187
+#, fuzzy
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "다음 기존 파일은 모드팩 업데이트로 대체됩니다:"
+
+#: src/ui/pages/instance/instance-page-modpack.c:200
+#, fuzzy
+msgid "Overwrite existing files?"
+msgstr "기존 파일을 덮어쓸까요?"
+
+#: src/ui/pages/instance/instance-page-modpack.c:203
+#: src/ui/pages/instance/instance-page-modpack.c:431
+#: src/ui/widgets/modrinth-browser-ui.c:721
+#, fuzzy
+msgid "Update"
+msgstr "업데이트"
+
+#: src/ui/pages/instance/instance-page-modpack.c:267
+#, fuzzy
+msgid "Preparing modpack update"
+msgstr "모드팩 업데이트 준비 중"
+
+#: src/ui/pages/instance/instance-page-modpack.c:302
+#: src/ui/pages/instance/instance-page-modpack.c:319
+#: src/ui/pages/instance/instance-page-modpack.c:432
+#, fuzzy
+msgid "Stop Minecraft to change versions."
+msgstr "버전을 변경하려면 Minecraft를 종료하세요."
+
+#: src/ui/pages/instance/instance-page-modpack.c:307
+#, fuzzy
+msgid "Wait for the current instance operation to finish."
+msgstr "이 인스턴스에서 진행 중인 작업이 끝날 때까지 기다려 주세요."
+
+#: src/ui/pages/instance/instance-page-modpack.c:431
+#: src/ui/widgets/modrinth-browser-ui.c:721
+#, fuzzy
+msgid "Updating…"
+msgstr "업데이트 중…"
+
+#: src/ui/pages/instance/instance-page-modpack.c:523
 #, fuzzy
 msgctxt "modpack version"
 msgid "Installed"
 msgstr "설치됨"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack.c:615
+#: src/ui/pages/instance/instance-page-modpack.c:651
 #, fuzzy
 msgid "No versions available"
 msgstr "사용 가능한 버전이 없습니다"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack.c:711
 #, fuzzy
 msgid "Modpack Versions"
 msgstr "모드팩 버전"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-operations.c:110
+#, fuzzy
+msgid "Modpack exported"
+msgstr "모드팩을 내보냈습니다"
+
+#: src/ui/pages/instance/instance-page-operations.c:129
+#, fuzzy
+msgid "CurseForge modpack exported"
+msgstr "CurseForge 모드팩을 내보냈습니다"
+
+#: src/ui/pages/instance/instance-page-operations.c:163
+#, fuzzy
+msgid "The export location is not a local file"
+msgstr "내보내기 위치가 로컬 파일이 아닙니다"
+
+#: src/ui/pages/instance/instance-page-operations.c:170
+#, fuzzy
+msgid "Modpack export"
+msgstr "모드팩 내보내기"
+
+#: src/ui/pages/instance/instance-page-operations.c:171
+#: src/ui/pages/instance/instance-page-operations.c:405
+#, fuzzy
+msgid "Exporting modpack"
+msgstr "모드팩 내보내는 중"
+
+#: src/ui/pages/instance/instance-page-operations.c:203
+#: src/ui/pages/instance/instance-page-operations.c:441
+#: src/ui/pages/instance/instance-page-settings.c:409
+#, fuzzy
+msgid "Export Modpack"
+msgstr "모드팩 내보내기"
+
+#: src/ui/pages/instance/instance-page-operations.c:207
+#, fuzzy
+msgid "CurseForge modpacks (*.zip)"
+msgstr "CurseForge 모드팩 (*.zip)"
+
+#: src/ui/pages/instance/instance-page-operations.c:212
+#, fuzzy
+msgid "Modrinth modpacks (*.mrpack)"
+msgstr "Modrinth 모드팩 (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c:418
+#, fuzzy
+msgid "Export Format"
+msgstr "내보내기 형식"
+
+#: src/ui/pages/instance/instance-page-operations.c:419
+#, fuzzy
+msgid "Choose the modpack format to export."
+msgstr "내보낼 모드팩 형식을 선택하세요."
+
+#: src/ui/pages/instance/instance-page-operations.c:435
+#, fuzzy
+msgid "Include extra files?"
+msgstr "추가 파일을 포함할까요?"
+
+#: src/ui/pages/instance/instance-page-operations.c:436
+#, fuzzy
+msgid ""
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr "월드, 서버 목록, 로그, 스크린샷과 기타 로컬 파일을 포함합니다."
+
+#: src/ui/pages/instance/instance-page-operations.c:442
+#, fuzzy
+msgid "Include extra files"
+msgstr "추가 파일 포함"
+
+#: src/ui/pages/instance/instance-page-operations.c:545
+#, fuzzy
+msgid "The game is running; stop it before moving its directory"
+msgstr "게임이 실행 중입니다. 디렉터리를 이동하기 전에 게임을 중지하세요"
+
+#: src/ui/pages/instance/instance-page-operations.c:568
+#, fuzzy
+msgid "Move Here"
+msgstr "여기로 이동"
+
+#: src/ui/pages/instance/instance-page-operations.c:594
+#, fuzzy, c-format
+msgid "Duplicated to “%s”"
+msgstr "“%s”(으)로 복제됨"
+
+#: src/ui/pages/instance/instance-page-operations.c:669
+#, fuzzy, c-format
+msgid "Duplicate “%s”"
+msgstr "“%s” 복제"
+
+#: src/ui/pages/instance/instance-page-operations.c:676
+#, fuzzy
+msgid "New instance name"
+msgstr "새 인스턴스 이름"
+
+#: src/ui/pages/instance/instance-page-operations.c:681
+#, fuzzy
+msgid "Worlds (saves)"
+msgstr "월드(저장 데이터)"
+
+#: src/ui/pages/instance/instance-page-operations.c:685
+#, fuzzy
+msgid "Screenshots"
+msgstr "스크린샷"
+
+#: src/ui/pages/instance/instance-page-operations.c:689
+#: src/ui/pages/instance/instance-page.c:481
+#: src/ui/pages/instance/instance-page.c:583
+#, fuzzy
+msgid "Mods"
+msgstr "모드"
+
+#: src/ui/pages/instance/instance-page-operations.c:697
+#, fuzzy
+msgid "Shader packs"
+msgstr "셰이더 팩"
+
+#: src/ui/pages/instance/instance-page-operations.c:701
+#, fuzzy
+msgid "Configs and game settings"
+msgstr "구성 및 게임 설정"
+
+#: src/ui/pages/instance/instance-page-operations.c:705
+#, fuzzy
+msgid "Logs and crash reports"
+msgstr "로그 및 충돌 보고서"
+
+#: src/ui/pages/instance/instance-page-operations.c:709
+#, fuzzy
+msgid "Playtime and statistics"
+msgstr "플레이 시간 및 통계"
+
+#: src/ui/pages/instance/instance-page-operations.c:813
+#: src/ui/pages/instance/instance-page-operations.c:861
+#, fuzzy
+msgid "This instance is already running"
+msgstr "이 인스턴스는 이미 실행 중입니다"
+
+#: src/ui/pages/instance/instance-page-operations.c:825
+#, fuzzy
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr "사용자 이름은 1~16자(영문자, 숫자, 밑줄만 가능)여야 합니다."
+
+#: src/ui/pages/instance/instance-page-operations.c:873
+#, fuzzy
+msgid "Launch Offline"
+msgstr "오프라인으로 실행"
+
+#: src/ui/pages/instance/instance-page-operations.c:874
+#, fuzzy
+msgid "Enter a one-shot offline username for this session."
+msgstr "이 세션에서 사용할 일회성 오프라인 사용자 이름을 입력하세요."
+
+#: src/ui/pages/instance/instance-page-operations.c:877
+#, fuzzy
+msgid "Username"
+msgstr "사용자 이름"
+
+#: src/ui/pages/instance/instance-page-operations.c:888
+#, fuzzy
+msgid "Launch"
+msgstr "실행"
+
+#: src/ui/pages/instance/instance-page-operations.c:931
+#: src/ui/pages/servers-page-rows.c:359 src/ui/pages/worlds-page-rows.c:338
+#, fuzzy
+msgid "Shortcut created"
+msgstr "바로 가기가 생성되었습니다"
+
+#: src/ui/pages/instance/instance-page-operations.c:967
+#, fuzzy
+msgid "Shortcut name"
+msgstr "바로 가기 이름"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c:445
 #, fuzzy
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
@@ -1700,541 +2679,189 @@ msgstr ""
 "설정된 Java를 찾을 수 없습니다. 아직 사용할 수 있는 Java 실행 파일인지 확인하"
 "세요"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-settings-handlers.c:451
+#, fuzzy, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "이 게임에는 Java %d 이상이 필요하지만 선택된 Java는 %d입니다"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#: src/core/launcher/launcher-prepare.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:634
 #, fuzzy
-msgid ""
-"Select a Java runtime with desktop support, not a headless installation."
-msgstr "헤드리스 설치 대신 데스크톱을 지원하는 Java 런타임을 선택하세요."
+msgid "Default"
+msgstr "기본값"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:657
 #, fuzzy
 msgid "The icon must be a file on this computer"
 msgstr "아이콘은 이 컴퓨터에 있는 파일이어야 합니다"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:685
+#: src/ui/pages/instance/instance-page-settings.c:472
 #, fuzzy
 msgid "Choose an Icon"
 msgstr "아이콘 선택"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:686
 #, fuzzy
 msgid "Images"
 msgstr "이미지"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:97
+#: src/ui/pages/instance/instance-page-settings.c:571
 #, fuzzy
 msgid "Add Patch File"
 msgstr "패치 파일 추가"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:98
 #, fuzzy
 msgid "JSON patches (*.json)"
 msgstr "JSON 패치 (*.json)"
 
-#: src/ui/pages/instance/instance-page-settings.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-settings.c:149
+#, fuzzy, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
 msgstr[0] "%u개의 패치 활성"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:151
 #, fuzzy
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
 msgstr "Prism/MultiMC JSON 패치로 모드 로더 재정의 또는 교체"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:169
 #, fuzzy
 msgid "Remove Patch"
 msgstr "패치 제거"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:210
 #, fuzzy
 msgid "Use active account"
 msgstr "활성 계정 사용"
 
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Change the Directory"
-msgstr "폴더 변경"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Account"
-msgstr "계정"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Account used when launching this instance"
-msgstr "이 인스턴스를 실행할 때 사용할 계정"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Custom Patches"
-msgstr "사용자 지정 패치"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Open Patches Folder"
-msgstr "패치 폴더 열기"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:353
+#: src/ui/pages/instance/instance-page-settings.c:361
+#: src/ui/window/main-window-settings.c:291
 #, fuzzy
 msgid "Not installed"
 msgstr "설치되지 않음"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:394
 #, fuzzy
 msgid "Launch Offline…"
 msgstr "오프라인으로 실행…"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:395
 #, fuzzy
 msgid "Start once in offline mode with a custom username"
 msgstr "사용자 지정 이름으로 한 번 오프라인 실행"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:399
 #, fuzzy
 msgid "Add a .desktop launcher to your application menu or desktop"
 msgstr "애플리케이션 메뉴나 바탕 화면에 .desktop 실행기 추가"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:413
 #, fuzzy
 msgid "Delete Instance"
 msgstr "인스턴스 삭제"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-settings.c:489
+#, fuzzy
+msgid "Change the Directory"
+msgstr "폴더 변경"
+
+#: src/ui/pages/instance/instance-page-settings.c:509
+#, fuzzy
+msgid "Account"
+msgstr "계정"
+
+#: src/ui/pages/instance/instance-page-settings.c:511
+#, fuzzy
+msgid "Account used when launching this instance"
+msgstr "이 인스턴스를 실행할 때 사용할 계정"
+
+#: src/ui/pages/instance/instance-page-settings.c:566
+#, fuzzy
+msgid "Custom Patches"
+msgstr "사용자 지정 패치"
+
+#: src/ui/pages/instance/instance-page-settings.c:579
+#, fuzzy
+msgid "Open Patches Folder"
+msgstr "패치 폴더 열기"
+
+#: src/ui/pages/instance/instance-page-stats.c:55
 #, fuzzy
 msgid "Less than a minute"
 msgstr "1분 미만"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-stats.c:57
+#, fuzzy, c-format
 msgid "%llu min"
 msgstr "%llu분"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-stats.c:59
+#, fuzzy, c-format
 msgid "%llu h %llu min"
 msgstr "%llu시간 %llu분"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-stats.c:82
+#, fuzzy, c-format
 msgid "Today, %s"
 msgstr "오늘, %s"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c:140
 #, fuzzy
 msgid "Not played yet"
 msgstr "아직 플레이하지 않음"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c:143
 #, fuzzy
 msgid "Never"
 msgstr "없음"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c:253
 #, fuzzy
 msgid "Calculating…"
 msgstr "계산 중…"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Activity"
-msgstr "활동"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Time played"
-msgstr "플레이한 시간"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Last played"
-msgstr "마지막 플레이"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Total launches"
-msgstr "총 실행 횟수"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Total crashes"
-msgstr "총 충돌 횟수"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Instance"
-msgstr "인스턴스"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Total size"
-msgstr "전체 크기"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Created on"
-msgstr "생성일"
-
-#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Unknown"
-msgstr "알 수 없음"
-
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:467
+#: src/ui/pages/instance/instance-page.c:581
 #, fuzzy
 msgid "Resource Packs"
 msgstr "자원 팩"
 
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:474
+#: src/ui/pages/instance/instance-page.c:582
 #, fuzzy
 msgid "Shader Packs"
 msgstr "셰이더 팩"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
-#, fuzzy
-msgid "Worlds"
-msgstr "월드"
-
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:493
+#: src/ui/pages/instance/instance-page.c:585
 #, fuzzy
 msgid "Servers"
 msgstr "서버"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Logs"
-msgstr "로그"
-
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:505
+#: src/ui/pages/instance/instance-page.c:590
 #, fuzzy
 msgid "Stats"
 msgstr "통계"
 
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:580
+#: src/ui/pages/instance/instance-page.c:789
+#: src/ui/pages/instance/instance-page.c:800
 #, fuzzy
 msgid "Settings"
 msgstr "설정"
 
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Provider: %s"
-msgstr "공급자: %s"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Removing…"
-msgstr "제거 중…"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
-#, fuzzy
-msgid "Remove"
-msgstr "제거"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Installing…"
-msgstr "설치 중…"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Downloading…"
-msgstr "다운로드 중…"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Installing Java…"
-msgstr "Java 설치 중…"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Installed %s %d."
-msgstr "%s %d 설치를 완료했습니다."
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Stop Minecraft before removing Java."
-msgstr "Java를 제거하기 전에 Minecraft를 종료하세요."
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
-#, c-format, fuzzy
-msgid "Remove %s?"
-msgstr "제거할까요%s?"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d (LTS) (recommended)"
-msgstr "Java %d (LTS) (권장)"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d (LTS)"
-msgstr "Java %d (LTS)"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d (recommended)"
-msgstr "Java %d (권장)"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d"
-msgstr "Java %d"
-
-#: src/ui/widgets/java-row-discovery.c
-#, fuzzy
-msgid "the chosen file does not report a Java version"
-msgstr "선택한 파일이 Java 버전을 알려주지 않습니다"
-
-#: src/ui/widgets/java-row-discovery.c
-#, fuzzy
-msgid "Choose Java executable"
-msgstr "Java 실행 파일 선택"
-
-#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/version-row.c
-#, fuzzy
-msgid "Loading…"
-msgstr "로드 중…"
-
-#: src/ui/widgets/java-row.c
-#, c-format, fuzzy
-msgid "Custom: %s"
-msgstr "사용자 지정: %s"
-
-#: src/ui/widgets/java-row.c
-#, fuzzy
-msgid "Add Java runtime"
-msgstr "Java 런타임 추가"
-
-#: src/ui/widgets/java-row.c
-#, fuzzy
-msgid "Java runtime"
-msgstr "Java 런타임"
-
-#: src/core/launcher/launcher-finish.c
-#, fuzzy
-msgid "A new crash report was created. Open the logs for details."
-msgstr "새 충돌 보고서가 생성되었습니다. 자세한 내용은 로그를 확인하세요."
-
-#: src/core/launcher/launcher-finish.c
-#, c-format, fuzzy
-msgid "the game was stopped by signal %d"
-msgstr "%d 신호에 의해 게임이 중지되었습니다"
-
-#: src/core/launcher/launcher-finish.c
-#, c-format, fuzzy
-msgid "the game exited with code %d"
-msgstr "%d 코드로 게임을 종료했습니다"
-
-#: src/core/launcher/launcher-loader.c
-#, c-format, fuzzy
-msgid "Minecraft %s"
-msgstr "Minecraft %s"
-
-#: src/core/launcher/launcher-loader.c
-#, fuzzy
-msgid "Preparing files…"
-msgstr "파일 준비 중…"
-
-#: src/core/launcher/launcher-prepare.c
-#, c-format, fuzzy
-msgid "No compatible Java %d runtime was found."
-msgstr "호환되는 Java %d 런타임을 찾을 수 없습니다."
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "No compatible Java runtime was found."
-msgstr "호환되는 Java 런타임을 찾을 수 없습니다."
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "The server address is invalid."
-msgstr "서버 주소가 올바르지 않습니다."
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "Downloading assets…"
-msgstr "에셋 다운로드 중…"
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "Downloading dependencies…"
-msgstr "종속성 다운로드 중…"
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "the versions of this loader could not be read"
-msgstr "이 모드 로더의 버전을 읽을 수 없습니다"
-
-#: src/ui/widgets/loader-row.c
-#, c-format, fuzzy
-msgid "%s (unstable)"
-msgstr "%s (불안정)"
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "None"
-msgstr "없음"
-
-#: src/ui/widgets/loader-row.c
-#, c-format, fuzzy
-msgid "No compatible %s version found for Minecraft %s."
-msgstr "마인크래프트 %s 와 (과) 호환되는 %s 버전을 찾을 수 없습니다."
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "Pick a Minecraft version first"
-msgstr "먼저 Minecraft 버전을 선택하세요"
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "Loader version"
-msgstr "모드 로더 버전"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Release"
-msgstr "정식"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Beta"
-msgstr "베타"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Alpha"
-msgstr "알파"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Select"
-msgstr "선택"
-
-#: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Versions"
-msgstr "버전"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "View project details"
-msgstr "프로젝트 세부 정보 보기"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Manual download"
-msgstr "수동 다운로드"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Watch on YouTube"
-msgstr "YouTube에서 보기"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "View image"
-msgstr "이미지 보기"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Source"
-msgstr "소스 코드"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Issues"
-msgstr "이슈"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Wiki"
-msgstr "위키"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Could not load project details."
-msgstr "프로젝트 세부 정보를 불러올 수 없습니다."
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Project details"
-msgstr "프로젝트 세부 정보"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Open on CurseForge"
-msgstr "CurseForge에서 열기"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Open on Modrinth"
-msgstr "Modrinth에서 열기"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Vanilla"
-msgstr "Vanilla"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Fabric"
-msgstr "Fabric"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Quilt"
-msgstr "Quilt"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Forge"
-msgstr "Forge"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "NeoForge"
-msgstr "NeoForge"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Custom"
-msgstr "사용자 지정"
-
-#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
-#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
-#, fuzzy
-msgid "Error"
-msgstr "오류"
-
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:435
 #, fuzzy
 msgid "Upload Failed"
 msgstr "업로드 실패"
 
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "The paste service rejected the log upload."
-msgstr "서비스가 로그 업로드를 거부했습니다."
-
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "mclo.gs rejected the log upload."
-msgstr "mclo.gs가 로그 업로드를 거부했습니다."
-
-#: src/ui/pages/logs-page.c
-#, c-format, fuzzy
+#: src/ui/pages/logs-page.c:448
+#, fuzzy, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
@@ -2242,82 +2869,426 @@ msgstr ""
 "링크가 클립보드에 복사되었습니다:\n"
 "%s"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:449
 #, fuzzy
 msgid "Log Uploaded"
 msgstr "로그 업로드 완료"
 
-#: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
-#: resources/ui/preferences-dialog.ui
+#. State and detail labels are not shown on the logs page.
+#: src/ui/pages/logs-page.c:596 src/ui/pages/logs-page.c:622
+#: src/ui/widgets/filter-entry.c:26 src/ui/window/main-window-settings.c:208
 #, fuzzy
-msgid "Open"
-msgstr "열기"
+msgid "Clear"
+msgstr "지우기"
 
-#: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+#: src/ui/pages/logs-page.c:621 src/ui/pages/worlds-page-actions.c:312
 #, fuzzy
 msgid "Copy"
 msgstr "복사"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:625
 #, fuzzy
 msgid "Upload Log"
 msgstr "로그 업로드"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:629
 #, fuzzy
 msgid "Upload to…"
 msgstr "업로드 대상…"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:637
 #, fuzzy
 msgid "Log Actions"
 msgstr "로그 작업"
 
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "Previous match"
-msgstr "이전 검색 결과"
-
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "Next match"
-msgstr "다음 검색 결과"
-
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:654
 #, fuzzy
 msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr ""
 "Enter 키를 누르면 다음 검색 결과로, Shift+Enter 키를 누르면 이전 검색 결과로 "
 "이동합니다."
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/pages/servers-page-dialogs.c:170
+#, fuzzy
+msgid "Edit Server"
+msgstr "서버 편집"
+
+#: src/ui/pages/servers-page-dialogs.c:177
+#, fuzzy
+msgid "Ask to download"
+msgstr "다운로드할지 묻기"
+
+#: src/ui/pages/servers-page-dialogs.c:178
+#, fuzzy
+msgid "Always download"
+msgstr "항상 다운로드"
+
+#: src/ui/pages/servers-page-dialogs.c:179
+#, fuzzy
+msgid "Never download"
+msgstr "다운로드 안 함"
+
+#: src/ui/pages/servers-page-dialogs.c:237
+#, fuzzy, c-format
+msgid "Remove server “%s”?"
+msgstr "“%s” 서버를 제거할까요?"
+
+#: src/ui/pages/servers-page-dialogs.c:238
+#, fuzzy
+msgid "Remove server"
+msgstr "서버 제거"
+
+#: src/ui/pages/worlds-page-actions.c:178
+#, fuzzy
+msgid "Rename world"
+msgstr "월드 이름 바꾸기"
+
+#: src/ui/pages/worlds-page-actions.c:330
+#, fuzzy
+msgid "Seed copied to clipboard"
+msgstr "시드가 클립보드에 복사되었습니다"
+
+#: src/ui/pages/worlds-page-actions.c:391
+#, fuzzy, c-format
+msgid "Delete world “%s”? This cannot be undone."
+msgstr "“%s” 월드를 삭제할까요? 되돌릴 수 없습니다."
+
+#: src/ui/pages/worlds-page-actions.c:392
+#, fuzzy
+msgid "Delete world"
+msgstr "월드 삭제"
+
+#: src/ui/pages/worlds-page-import.c:17
+#, fuzzy
+msgid "Survival"
+msgstr "서바이벌"
+
+#: src/ui/pages/worlds-page-import.c:19
+#, fuzzy
+msgid "Creative"
+msgstr "크리에이티브"
+
+#: src/ui/pages/worlds-page-import.c:23
+#, fuzzy
+msgid "Spectator"
+msgstr "관전자"
+
+#: src/ui/pages/worlds-page-import.c:25
+#, fuzzy
+msgid "Unknown"
+msgstr "알 수 없음"
+
+#: src/ui/pages/worlds-page-import.c:131
+#, fuzzy
+msgid "World archives (*.zip)"
+msgstr "월드 아카이브 (*.zip)"
+
+#: src/ui/pages/worlds-page-import.c:135
+#, fuzzy
+msgid "Add World"
+msgstr "월드 추가"
+
+#: src/ui/pages/worlds-page-rows.c:445
+#, fuzzy
+msgid "Hardcore"
+msgstr "하드코어"
+
+#: src/ui/pages/worlds-page-rows.c:447
+#, fuzzy
+msgid "Cheats"
+msgstr "치트"
+
+# UI string
+#: src/ui/users/users-popover-skin-actions.c:61
+#: src/ui/users/users-popover-skin-actions.c:71
+#, fuzzy
+msgid "Invalid skin"
+msgstr "잘못된 스킨"
+
+#: src/ui/users/users-popover-skin-actions.c:62
+#: src/ui/users/users-popover-skin-actions.c:98
+#: src/ui/users/users-popover-skin-actions.c:113
+#, fuzzy
+msgid "Skin images must be 64x64 or 64x32 PNG files"
+msgstr "스킨 이미지는 64x64 또는 64x32 PNG 파일이어야 합니다"
+
+# UI string
+#: src/ui/users/users-popover-skin-actions.c:65
+#, fuzzy
+msgid "OK"
+msgstr "알겠습니다"
+
+# UI string
+#: src/ui/users/users-popover-skin-actions.c:211
+#, fuzzy
+msgid "PNG skin texture"
+msgstr "PNG 스킨 텍스처"
+
+# UI string
+#: src/ui/users/users-popover-skin-actions.c:298
+#, fuzzy
+msgid "Delete skin?"
+msgstr "스킨을 삭제하시겠습니까?"
+
+# UI string
+#: src/ui/users/users-popover-skin-actions.c:299
+#, fuzzy
+msgid "This skin will be removed from the skin library."
+msgstr "이 스킨은 스킨 라이브러리에서 삭제됩니다."
+
+# UI string
+#: src/ui/users/users-popover-skin-library.c:37
+#: src/ui/users/users-popover-skin-profile.c:106
+#: src/ui/users/users-popover-skin-profile.c:125
+#: src/ui/users/users-popover-skin.c:497
+#, fuzzy
+msgid "Skin"
+msgstr "스킨"
+
+#: src/ui/users/users-popover-skin-profile.c:502
+#: src/ui/users/users-popover-skin-profile.c:652
+#, fuzzy
+msgid "Cape"
+msgstr "망토"
+
+#: src/ui/users/users-popover-skin.c:122
+#, fuzzy
+msgid "Minecraft Services error"
+msgstr "Minecraft Services 오류"
+
+# UI string
+#: src/ui/users/users-popover-skin.c:337
+#, fuzzy
+msgid "No cape"
+msgstr "망토 없음"
+
+#: src/ui/users/users-popover.c:238
+#, fuzzy
+msgid "this account"
+msgstr "이 계정"
+
+#: src/ui/users/users-popover.c:241
+#, fuzzy
+msgid ""
+"The account is removed from Nuvasha Launcher and its saved sign-in is "
+"forgotten. The game itself is not touched."
+msgstr ""
+"해당 계정은 Nuvasha Launcher에서 삭제되며, 저장된 로그인 정보도 삭제됩니다. "
+"게임 자체에는 아무런 영향이 없습니다."
+
+#: src/ui/users/users-popover.c:280
+#, fuzzy
+msgid "Microsoft · Needs sign-in"
+msgstr "Microsoft · 로그인이 필요합니다"
+
+#: src/ui/users/users-popover.c:304
+#, fuzzy
+msgid "Customize"
+msgstr "사용자 지정"
+
+#: src/ui/widgets/java-row-discovery.c:207
+#, fuzzy
+msgid "the chosen file does not report a Java version"
+msgstr "선택한 파일이 Java 버전을 알려주지 않습니다"
+
+#: src/ui/widgets/java-row-discovery.c:223
+#, fuzzy
+msgid "Choose Java executable"
+msgstr "Java 실행 파일 선택"
+
+#: src/ui/widgets/java-row.c:107 src/ui/widgets/loader-row.c:203
+#: src/ui/widgets/version-row.c:77
+#, fuzzy
+msgid "Loading…"
+msgstr "로드 중…"
+
+#: src/ui/widgets/java-row.c:133
+#, fuzzy, c-format
+msgid "Custom: %s"
+msgstr "사용자 지정: %s"
+
+#: src/ui/widgets/java-row.c:235
+#, fuzzy
+msgid "Add Java runtime"
+msgstr "Java 런타임 추가"
+
+#. Said when a load fails without anything to say: the versions are gone
+#. and the row has to tell the user that in words.
+#: src/ui/widgets/loader-row.c:13
+#, fuzzy
+msgid "the versions of this loader could not be read"
+msgstr "이 모드 로더의 버전을 읽을 수 없습니다"
+
+#: src/ui/widgets/loader-row.c:175
+#, fuzzy, c-format
+msgid "%s (unstable)"
+msgstr "%s (불안정)"
+
+#: src/ui/widgets/loader-row.c:231 src/ui/widgets/loader-row.c:260
+#, fuzzy
+msgid "None"
+msgstr "없음"
+
+#: src/ui/widgets/loader-row.c:273 src/ui/widgets/loader-row.c:308
+#, fuzzy, c-format
+msgid "No compatible %s version found for Minecraft %s."
+msgstr "마인크래프트 %s 와 (과) 호환되는 %s 버전을 찾을 수 없습니다."
+
+#: src/ui/widgets/loader-row.c:454
+#, fuzzy
+msgid "Pick a Minecraft version first"
+msgstr "먼저 Minecraft 버전을 선택하세요"
+
+#: src/ui/widgets/loader-row.c:504
+#, fuzzy
+msgid "Loader version"
+msgstr "모드 로더 버전"
+
+#: src/ui/widgets/modrinth-browser-ui.c:64
+#, fuzzy
+msgid "Other"
+msgstr "기타"
+
+#: src/ui/widgets/modrinth-browser-ui.c:102
+#, fuzzy
+msgid "Release"
+msgstr "정식"
+
+#: src/ui/widgets/modrinth-browser-ui.c:108
+#, fuzzy
+msgid "Beta"
+msgstr "베타"
+
+#: src/ui/widgets/modrinth-browser-ui.c:114
+#, fuzzy
+msgid "Alpha"
+msgstr "알파"
+
+#: src/ui/widgets/modrinth-browser-ui.c:808
+#, fuzzy
+msgid "Manual download"
+msgstr "수동 다운로드"
+
+#: src/ui/widgets/modrinth-project.c:290 src/ui/widgets/modrinth-project.c:672
+#, fuzzy
+msgid "Watch on YouTube"
+msgstr "YouTube에서 보기"
+
+#: src/ui/widgets/modrinth-project.c:290
+#, fuzzy
+msgid "View image"
+msgstr "이미지 보기"
+
+#: src/ui/widgets/modrinth-project.c:852
+#, fuzzy
+msgid "Source"
+msgstr "소스 코드"
+
+#: src/ui/widgets/modrinth-project.c:853
+#, fuzzy
+msgid "Issues"
+msgstr "이슈"
+
+#: src/ui/widgets/modrinth-project.c:854
+#, fuzzy
+msgid "Wiki"
+msgstr "위키"
+
+#: src/ui/widgets/modrinth-project.c:869
+#, fuzzy
+msgid "Could not load project details."
+msgstr "프로젝트 세부 정보를 불러올 수 없습니다."
+
+#: src/ui/widgets/modrinth-project.c:987
+#, fuzzy
+msgid "Project details"
+msgstr "프로젝트 세부 정보"
+
+#: src/ui/widgets/modrinth-project.c:1005
+#, fuzzy
+msgid "Open on CurseForge"
+msgstr "CurseForge에서 열기"
+
+#: src/ui/widgets/modrinth-project.c:1005
+#, fuzzy
+msgid "Open on Modrinth"
+msgstr "Modrinth에서 열기"
+
+#: src/ui/widgets/ui-feedback.c:254 src/ui/widgets/ui-feedback.c:258
+#: src/ui/widgets/ui-feedback.c:400
+#, fuzzy
+msgid "Stop"
+msgstr "중지"
+
+#: src/ui/widgets/ui-feedback.c:254 src/ui/widgets/ui-feedback.c:258
+#: src/ui/widgets/ui-feedback.c:332 src/ui/widgets/ui-feedback.c:341
+#, fuzzy
+msgid "Play"
+msgstr "플레이"
+
+#: src/ui/widgets/ui-feedback.c:392
+#, fuzzy, c-format
+msgid "Stop %s?"
+msgstr "멈출까요%s?"
+
+#: src/ui/widgets/ui-feedback.c:392
+#, fuzzy
+msgid "the game"
+msgstr "게임"
+
+#: src/ui/widgets/ui-feedback.c:395
+#, fuzzy
+msgid ""
+"The game is running and will close. Progress since the last save is lost."
+msgstr ""
+"게임이 실행 중이며 곧 종료됩니다. 마지막 저장 이후의 진행 상황은 사라집니다."
+
+#: src/ui/widgets/ui-feedback.c:399
+#, fuzzy
+msgid "Keep playing"
+msgstr "계속 플레이"
+
+#: src/ui/widgets/ui-feedback.c:425
+#, fuzzy
+msgid "Cancel download?"
+msgstr "다운로드를 취소하시겠습니까?"
+
+#: src/ui/widgets/ui-feedback.c:426
+#, fuzzy
+msgid "Keep downloading"
+msgstr "다운로드 계속"
+
+#: src/ui/widgets/ui-feedback.c:427
+#, fuzzy
+msgid "Cancel download"
+msgstr "다운로드 취소"
+
+#: src/ui/window/main-window-actions.c:73
+#, fuzzy
+msgid "The selected modpack file is not local."
+msgstr "선택한 모드팩 파일이 로컬에 저장되어 있지 않습니다."
+
+#: src/ui/window/main-window-actions.c:102
 #, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
 msgstr "모드팩 (*.mrpack, *.zip)"
 
-#: src/ui/window/main-window-actions.c
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Nuvasha Launcher"
-msgstr "Nuvasha Launcher"
-
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:150
 #, fuzzy
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:163
 #, fuzzy
 msgid "Services & ecosystem"
 msgstr "서비스 및 생태계"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:167
 #, fuzzy
 msgid "Minecraft disclaimer"
 msgstr "Minecraft 면책 조항"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:170
 #, fuzzy
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
@@ -2330,12 +3301,12 @@ msgstr ""
 "\n"
 "Minecraft는 Mojang AB의 상표입니다."
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:175
 #, fuzzy
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth 및 모드 로더"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:178
 #, fuzzy
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
@@ -2350,1135 +3321,143 @@ msgstr ""
 "모드 로더는 Fabric, Quilt, Forge, NeoForge 프로젝트에서 독립적으로 개발됩니"
 "다."
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:181
+#: src/ui/window/main-window-actions.c:282
 #, fuzzy
 msgid "About Nuvasha Launcher"
 msgstr "Nuvasha Launcher 소개"
 
-#: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "General"
-msgstr "일반"
-
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:227
 #, fuzzy
 msgid "Lists & Search"
 msgstr "목록 및 검색"
 
-#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Preferences"
-msgstr "설정"
-
-#: src/ui/window/main-window-actions.c
-#, fuzzy
-msgid "Help"
-msgstr "도움말"
-
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:234
+#: src/ui/window/main-window-actions.c:280
 #, fuzzy
 msgid "Keyboard Shortcuts"
 msgstr "키보드 단축키"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:236
+#: src/ui/window/main-window-actions.c:281
+#, fuzzy
+msgid "Help"
+msgstr "도움말"
+
+#: src/ui/window/main-window-actions.c:238
 #, fuzzy
 msgid "Quit"
 msgstr "종료"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:265
 #, fuzzy
 msgid "Import Modpack…"
 msgstr "모드팩 가져오기…"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:172
 #, fuzzy
 msgid "Cache cleared"
 msgstr "캐시 삭제됨"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:175
 #, fuzzy
 msgid "Cache cleanup failed"
 msgstr "캐시 정리 실패"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:207
 #, fuzzy
 msgid "Clear cache?"
 msgstr "Nuvasha Launcher 캐시를 지울까요?"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:246
 #, fuzzy
 msgid "Per-file limit (GiB)"
 msgstr "파일당 한도(GiB)"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:247
 #, fuzzy
 msgid "Maximum size of each file downloaded during a modpack installation."
 msgstr "모드팩 설치 중 다운로드하는 개별 파일의 최대 크기입니다."
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:250
 #, fuzzy
 msgid "Extraction limit (GiB)"
 msgstr "압축 해제 한도(GiB)"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:251
 #, fuzzy
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr ".mrpack 아카이브에서 압축을 푼 파일의 최대 총 크기입니다."
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:312
 #, fuzzy
 msgid "Could not save setting"
 msgstr "설정을 저장할 수 없습니다"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:332
 #, fuzzy
 msgid "Could not save API key"
 msgstr "API 키를 저장할 수 없습니다"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:346
 #, fuzzy
 msgid "Mods & modpacks"
 msgstr "모드 및 모드팩"
 
-#: src/ui/window/main-window-settings.c
-#, fuzzy
-msgid "CurseForge API key (optional)"
-msgstr "CurseForge API 키 (선택 사항)"
-
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "1 hour"
 msgstr "1시간"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "6 hours"
 msgstr "6시간"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "1 day"
 msgstr "1일"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "7 days"
 msgstr "7일"
 
-#: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Clear cache"
-msgstr "Nuvasha Launcher 캐시 지우기"
-
-#: src/ui/window/main-window-ui.c
+#. The child is a box around the avatar, so the menu button does not
+#. recognize it as an icon button and would draw a frame behind it.
+#: src/ui/window/main-window-ui.c:113
 #, fuzzy
 msgid "Accounts"
 msgstr "계정"
 
-#: src/ui/window/main-window-ui.c
+#: src/ui/window/main-window-ui.c:118
 #, fuzzy
 msgid "Main menu"
 msgstr "Application menu"
 
-#: src/ui/window/main-window-ui.c
+#. Empty state conforming to GNOME HIG
+#: src/ui/window/main-window-ui.c:126
 #, fuzzy
 msgid "No instances yet"
 msgstr "아직 인스턴스가 없습니다"
 
-#: src/ui/window/main-window-ui.c
+#: src/ui/window/main-window-ui.c:128
 #, fuzzy
 msgid "Create a new instance or import a modpack to get started."
 msgstr "새 인스턴스를 만들거나 모드팩을 가져와 시작하세요."
 
-#: src/ui/window/main-window.c
+#: src/ui/window/main-window.c:103
 #, fuzzy
 msgid "Prism/MultiMC instance imported."
 msgstr "Prism/MultiMC 인스턴스를 가져왔습니다."
 
-#: src/ui/window/main-window.c
+#: src/ui/window/main-window.c:254
 #, fuzzy
 msgid "Minecraft crashed"
 msgstr "Minecraft가 충돌했습니다"
 
-#: src/ui/window/main-window.c
+#: src/ui/window/main-window.c:261
 #, fuzzy
 msgid "Minecraft could not start"
 msgstr "Minecraft를 시작할 수 없습니다"
-
-# Minecraft Services API errors
-#: src/core/accounts/minecraft-services.c
-#, c-format, fuzzy
-msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
-msgstr "Minecraft Services가 요청을 거부했습니다 (HTTP %u)%s%s"
-
-#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
-#, fuzzy
-msgid "Writing archive"
-msgstr "압축 파일 작성 중"
-
-#: src/core/modpack/modpack-export.c
-#, fuzzy
-msgid "Export complete"
-msgstr "내보내기 완료"
-
-#: src/core/modpack/modpack-install.c
-#, c-format, fuzzy
-msgid "the loader cannot be resolved: %s"
-msgstr "모드 로더를 확인할 수 없습니다: %s"
-
-#: src/core/modpack/modpack-install.c
-#, fuzzy
-msgid ""
-"There is not enough space for the modpack downloads on the destination drive."
-msgstr "대상 드라이브에 모드팩을 다운로드할 공간이 부족합니다."
-
-#: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Adventure"
-msgstr "모험"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Atmosphere"
-msgstr "분위기"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Audio"
-msgstr "오디오"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Blocks"
-msgstr "블록"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Bloom"
-msgstr "빛 번짐"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Cartoon"
-msgstr "만화풍"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Colored lighting"
-msgstr "색상 조명"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Combat"
-msgstr "전투"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Core shaders"
-msgstr "코어 셰이더"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Cursed"
-msgstr "기괴함"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Decoration"
-msgstr "장식"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Economy"
-msgstr "경제"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Entities"
-msgstr "엔티티"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Environment"
-msgstr "환경"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Equipment"
-msgstr "장비"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Fantasy"
-msgstr "판타지"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Features"
-msgstr "기능"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Foliage"
-msgstr "초목"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Fonts"
-msgstr "글꼴"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Food"
-msgstr "음식"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Game mechanics"
-msgstr "게임 시스템"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Interface"
-msgstr "인터페이스"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "High"
-msgstr "높음"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Items"
-msgstr "아이템"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Library"
-msgstr "라이브러리"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Language"
-msgstr "언어"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Low"
-msgstr "낮음"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Magic"
-msgstr "마법"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Management"
-msgstr "관리"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Medium"
-msgstr "보통"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Minigame"
-msgstr "미니게임"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Mobs"
-msgstr "몹"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Modded"
-msgstr "모드 지원"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Models"
-msgstr "모델"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Optimization"
-msgstr "최적화"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Path tracing"
-msgstr "패스 트레이싱"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Performance impact"
-msgstr "성능 영향"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Potato"
-msgstr "초저사양용"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Realistic"
-msgstr "사실적"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Reflections"
-msgstr "반사"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Resolutions"
-msgstr "해상도"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Screenshot"
-msgstr "스크린샷"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Semi-realistic"
-msgstr "반사실적"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Shadows"
-msgstr "그림자"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Simplistic"
-msgstr "단순함"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Social"
-msgstr "소셜"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Storage"
-msgstr "보관"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Technology"
-msgstr "기술"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Themed"
-msgstr "테마형"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Transportation"
-msgstr "운송"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Tweaks"
-msgstr "개선"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Utility"
-msgstr "편의 기능"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Vanilla-like"
-msgstr "바닐라풍"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "World generation"
-msgstr "세계 생성"
-
-#: src/core/modrinth/modrinth-requests.c
-#, fuzzy
-msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
-msgstr ""
-"모드린스는 누바샤에게 속도를 늦춰 달라고 요청하고 있다. 요청이 너무 많기 때문"
-"이다."
-
-#: src/core/modrinth/modrinth-requests.c
-#, fuzzy
-msgid "Modrinth does not know this file"
-msgstr "Modrinth는 이 파일을 인식하지 못합니다."
-
-#: src/core/modrinth/modrinth.c
-#, c-format, fuzzy
-msgid "No compatible version found for Minecraft %s and %s."
-msgstr "마인크래프트 %s 및 %s 와 (과) 호환되는 버전을 찾을 수 없습니다."
-
-#: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
-#: resources/ui/users-popover.ui
-#, fuzzy
-msgid "Add a Microsoft account first to create offline accounts."
-msgstr "오프라인 계정을 만들려면 먼저 Microsoft 계정을 추가하세요."
-
-#: src/ui/dialogs/offline-account-dialog.c
-#, fuzzy
-msgid "An offline account with this name already exists."
-msgstr "이 이름의 오프라인 계정이 이미 있습니다."
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Edit Server"
-msgstr "서버 편집"
-
-#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
-#: resources/ui/servers-page.ui
-#, fuzzy
-msgid "Add Server"
-msgstr "서버 추가"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Ask to download"
-msgstr "다운로드할지 묻기"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Always download"
-msgstr "항상 다운로드"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Never download"
-msgstr "다운로드 안 함"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, c-format, fuzzy
-msgid "Remove server “%s”?"
-msgstr "“%s” 서버를 제거할까요?"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Remove server"
-msgstr "서버 제거"
-
-#: src/ui/pages/servers-page-rows.c
-#, fuzzy
-msgid "Edit"
-msgstr "편집"
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid "Waiting for sign-in in browser…"
-msgstr "브라우저에서 로그인을 기다리는 중…"
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid "Could not open the browser. Open the displayed address manually."
-msgstr "브라우저를 열지 못했습니다. 표시된 주소를 직접 여세요."
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid ""
-"Microsoft returned an unsafe sign-in address. Update the launcher before "
-"trying again."
-msgstr ""
-"Microsoft가 안전하지 않은 로그인 주소를 반환했습니다. 런처를 업데이트한 뒤 다"
-"시 시도하세요."
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid "Open the page in your browser, then enter this code:"
-msgstr "브라우저에서 페이지를 연 다음 다음 코드를 입력하세요."
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Stop"
-msgstr "중지"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Play"
-msgstr "플레이"
-
-#: src/ui/widgets/ui-feedback.c
-#, c-format, fuzzy
-msgid "Stop %s?"
-msgstr "멈출까요%s?"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "the game"
-msgstr "게임"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid ""
-"The game is running and will close. Progress since the last save is lost."
-msgstr ""
-"게임이 실행 중이며 곧 종료됩니다. 마지막 저장 이후의 진행 상황은 사라집니다."
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Keep playing"
-msgstr "계속 플레이"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Cancel download?"
-msgstr "다운로드를 취소하시겠습니까?"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Keep downloading"
-msgstr "다운로드 계속"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Cancel download"
-msgstr "다운로드 취소"
-
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "Skin images must be 64x64 or 64x32 PNG files"
-msgstr "스킨 이미지는 64x64 또는 64x32 PNG 파일이어야 합니다"
-
-# UI string
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "Invalid skin"
-msgstr "잘못된 스킨"
-
-# UI string
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "OK"
-msgstr "알겠습니다"
-
-# UI string
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "PNG skin texture"
-msgstr "PNG 스킨 텍스처"
-
-# UI string
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "Delete skin?"
-msgstr "스킨을 삭제하시겠습니까?"
-
-# UI string
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "This skin will be removed from the skin library."
-msgstr "이 스킨은 스킨 라이브러리에서 삭제됩니다."
-
-# UI string
-#: src/ui/users/users-popover-skin-library.c
-#: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
-#, fuzzy
-msgid "Skin"
-msgstr "스킨"
-
-#: src/ui/users/users-popover-skin-profile.c
-#, fuzzy
-msgid "Cape"
-msgstr "망토"
-
-# UI string
-#: src/ui/users/users-popover-skin.c
-#, fuzzy
-msgid "No cape"
-msgstr "망토 없음"
-
-#: src/ui/users/users-popover.c
-#, fuzzy
-msgid "this account"
-msgstr "이 계정"
-
-#: src/ui/users/users-popover.c
-#, fuzzy
-msgid ""
-"The account is removed from Nuvasha Launcher and its saved sign-in is "
-"forgotten. The game itself is not touched."
-msgstr ""
-"해당 계정은 Nuvasha Launcher에서 삭제되며, 저장된 로그인 정보도 삭제됩니다. "
-"게임 자체에는 아무런 영향이 없습니다."
-
-#: src/ui/users/users-popover.c
-#, fuzzy
-msgid "Microsoft · Needs sign-in"
-msgstr "Microsoft · 로그인이 필요합니다"
-
-#: src/ui/widgets/version-row.c
-#, fuzzy
-msgid "Minecraft version"
-msgstr "마인크래프트 버전"
-
-#: src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Rename world"
-msgstr "월드 이름 바꾸기"
-
-#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Rename"
-msgstr "이름 바꾸기"
-
-#: src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Seed copied to clipboard"
-msgstr "시드가 클립보드에 복사되었습니다"
-
-#: src/ui/pages/worlds-page-actions.c
-#, c-format, fuzzy
-msgid "Delete world “%s”? This cannot be undone."
-msgstr "“%s” 월드를 삭제할까요? 되돌릴 수 없습니다."
-
-#: src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Delete world"
-msgstr "월드 삭제"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Survival"
-msgstr "서바이벌"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Creative"
-msgstr "크리에이티브"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Spectator"
-msgstr "관전자"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "World archives (*.zip)"
-msgstr "월드 아카이브 (*.zip)"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Add World"
-msgstr "월드 추가"
-
-#: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
-#, fuzzy
-msgid "Datapacks"
-msgstr "데이터 팩"
-
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Copy seed"
-msgstr "시드 복사"
-
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Hardcore"
-msgstr "하드코어"
-
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Cheats"
-msgstr "치트"
-
-#: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-#, fuzzy
-msgid "Add World…"
-msgstr "월드 추가…"
-
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "No mod loader"
-msgstr "모드 로더 없음"
-
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "Choose"
-msgstr "선택"
-
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "Dismiss"
-msgstr "닫기"
-
-#: resources/ui/content-page-views.ui
-#, fuzzy
-msgid "Nothing installed yet"
-msgstr "아직 아무것도 설치되지 않음"
-
-#: resources/ui/instance-page.ui
-#, fuzzy
-msgid "Show Sidebar"
-msgstr "사이드바 표시"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Maximum RAM (MiB)"
-msgstr "최대 RAM (MiB)"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Minimum RAM (MiB)"
-msgstr "최소 RAM (MiB)"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr "초기 힙 할당 (-Xms). 0으로 설정하면 전역 기본값을 사용합니다."
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "PermGen (MiB)"
-msgstr "PermGen (MiB)"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid ""
-"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
-msgstr ""
-"레거시 Java 7 PermGen 크기 (-XX:MaxPermSize). 0으로 설정하면 전역 기본값을 사"
-"용합니다."
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "JVM Arguments"
-msgstr "JVM 인수"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Icon"
-msgstr "아이콘"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Minecraft"
-msgstr "마인크래프트"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Java"
-msgstr "Java"
-
-#: resources/ui/instance-settings-page.ui
-#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Java Downloader"
-msgstr "Java 다운로더"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Window"
-msgstr "창"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Window width"
-msgstr "창 너비"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Window height"
-msgstr "창 높이"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Start in fullscreen"
-msgstr "전체 화면으로 시작"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Performance"
-msgstr "성능"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Use dedicated GPU"
-msgstr "외장 GPU 사용"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Use GameMode"
-msgstr "GameMode 사용"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Use MangoHud"
-msgstr "MangoHud 사용"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Export Modpack Metadata"
-msgstr "내보내기 메타데이터"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Export"
-msgstr "내보내기"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Pack information"
-msgstr "팩 정보"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Format"
-msgstr "형식"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Pack name"
-msgstr "팩 이름"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Summary"
-msgstr "요약"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Version ID"
-msgstr "버전 ID"
-
-#: resources/ui/java-downloader-dialog.ui
-#, fuzzy
-msgid "No Java releases found"
-msgstr "Java 릴리스를 찾을 수 없습니다"
-
-#: resources/ui/java-downloader-dialog.ui
-#, fuzzy
-msgid "No Java builds are available for this system."
-msgstr "이 시스템에서 사용할 수 있는 Java 빌드가 없습니다."
-
-#: resources/ui/java-downloader-dialog.ui
-#, fuzzy
-msgid "Could not load Java releases"
-msgstr "Java 릴리스를 불러올 수 없습니다"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Interface language"
-msgstr "인터페이스 언어"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Hide launcher while game is running"
-msgstr "게임 실행 중 런처 숨기기"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Java download provider"
-msgstr "Java 다운로드 공급자"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "초기 힙 할당(-Xms). 생략하려면 0으로 설정하세요."
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr ""
-"레거시 Java 7 PermGen 크기 (-XX:MaxPermSize). 0으로 설정하면 비활성화됩니다."
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show unstable Minecraft versions"
-msgstr "불안정한 Minecraft 버전 표시"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show unstable mod loader versions"
-msgstr "불안정한 모드 로더 버전 표시"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Allow update all to use unstable releases"
-msgstr "모두 업데이트할 때 불안정 버전 허용"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Ask for export metadata"
-msgstr "내보낼 때 메타데이터 묻기"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show name, summary and version fields before exporting."
-msgstr "내보내기 전에 이름, 요약, 버전 입력란을 표시합니다."
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Line limit"
-msgstr "줄 수 제한"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show logs on crash"
-msgstr "충돌 시 로그 표시"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Log paste service"
-msgstr "로그 업로드 서비스"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Cache"
-msgstr "캐시"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Cache API responses"
-msgstr "API 응답 캐시"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Cache expiration"
-msgstr "캐시 만료"
-
-#: resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Save"
-msgstr "저장"
-
-#: resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Address"
-msgstr "주소"
-
-#: resources/ui/servers-page.ui
-#, fuzzy
-msgid "No servers"
-msgstr "서버 없음"
-
-#: resources/ui/skin-content.ui
-#, fuzzy
-msgid "No skins"
-msgstr "스킨 없음"
-
-#: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add skin"
-msgstr "스킨 추가"
-
-#: resources/ui/users-popover.ui
-#, fuzzy
-msgid "Add Microsoft account"
-msgstr "Microsoft 계정 추가"
-
-#: resources/ui/worlds-page.ui
-#, fuzzy
-msgid "No worlds"
-msgstr "월드 없음"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Simple, powerful Minecraft launcher"
-msgstr "간편하고 강력한 Minecraft 런처"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#, fuzzy
-msgid "game;minecraft;mc;"
-msgstr "game;minecraft;mc;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid ""
-"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
-"Linux."
-msgstr ""
-"Nuvasha는 Linux에서 Minecraft: Java Edition을 실행하는 자유 오픈 소스 런처입"
-"니다."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "modpack"
-msgstr "모드팩"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "launcher"
-msgstr "런처"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Main menu (light theme)"
-msgstr "기본 메뉴 (라이트 테마)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Skin and cape manager (light theme)"
-msgstr "스킨 및 망토 관리자 (라이트 테마)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Instance settings (light theme)"
-msgstr "인스턴스 설정 (라이트 테마)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Modpack browser and downloader (light theme)"
-msgstr "모드팩 브라우저 및 다운로더 (라이트 테마)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Main menu (dark theme)"
-msgstr "기본 메뉴 (다크 테마)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Skin and cape manager (dark theme)"
-msgstr "스킨 및 망토 관리자 (다크 테마)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Instance settings (dark theme)"
-msgstr "인스턴스 설정 (다크 테마)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Modpack browser and downloader (dark theme)"
-msgstr "모드팩 브라우저 및 다운로더 (다크 테마)"
-
-#, fuzzy
-msgid "Import world"
-msgstr "월드 가져오기"
-
-#, fuzzy
-msgid "Search installed"
-msgstr "설치된 항목 검색"
-
-#, fuzzy
-msgid "Add server"
-msgstr "서버 추가"
-
-#, fuzzy
-msgid "Search log"
-msgstr "로그 검색"
-
-#, fuzzy
-msgid "Clear search"
-msgstr "검색 지우기"
-
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#, fuzzy
-msgid "Default"
-msgstr "기본값"
-
-#, fuzzy
-msgid "Overwrite existing files?"
-msgstr "기존 파일을 덮어쓸까요?"
-
-#, fuzzy
-msgid "The following existing files will be replaced by the modpack update:"
-msgstr "다음 기존 파일은 모드팩 업데이트로 대체됩니다:"

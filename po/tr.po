@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 16:06-0300\n"
+"POT-Creation-Date: 2026-12-29 15:02-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,32 +12,890 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:6
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:4
+#: src/ui/window/main-window-actions.c:144
+#, fuzzy
+msgid "Nuvasha Launcher"
+msgstr "Nuvasha Launcher"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:7
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:5
+#, fuzzy
+msgid "Simple, powerful Minecraft launcher"
+msgstr "Basit ve güçlü Minecraft başlatıcısı"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:8
+#, fuzzy
+msgid "game;minecraft;mc;"
+msgstr "game;minecraft;mc;"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:13
+#, fuzzy
+msgid ""
+"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
+"Linux."
+msgstr ""
+"Nuvasha, Linux için özgür ve açık kaynaklı bir Minecraft: Java Edition "
+"başlatıcısıdır."
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:26
+#, fuzzy
+msgid "modpack"
+msgstr "mod paketi"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:30
+#, fuzzy
+msgid "launcher"
+msgstr "başlatıcı"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:45
+#, fuzzy
+msgid "Main menu (light theme)"
+msgstr "Ana menü (açık tema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:49
+#, fuzzy
+msgid "Skin and cape manager (light theme)"
+msgstr "Dış görünüm ve pelerin yöneticisi (açık tema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:53
+#, fuzzy
+msgid "Instance settings (light theme)"
+msgstr "Örnek ayarları (açık tema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:57
+#, fuzzy
+msgid "Modpack browser and downloader (light theme)"
+msgstr "Mod paketi tarayıcısı ve indiricisi (açık tema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:61
+#, fuzzy
+msgid "Main menu (dark theme)"
+msgstr "Ana menü (koyu tema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:65
+#, fuzzy
+msgid "Skin and cape manager (dark theme)"
+msgstr "Dış görünüm ve pelerin yöneticisi (koyu tema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:69
+#, fuzzy
+msgid "Instance settings (dark theme)"
+msgstr "Örnek ayarları (koyu tema)"
+
+#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:73
+#, fuzzy
+msgid "Modpack browser and downloader (dark theme)"
+msgstr "Mod paketi tarayıcısı ve indiricisi (koyu tema)"
+
+#: data/resources/ui/catalog-row.ui:44
+#, fuzzy
+msgid "Select"
+msgstr "Seç"
+
+#: data/resources/ui/catalog-row.ui:51 data/resources/ui/catalog-row.ui:53
+#: data/resources/ui/preferences-dialog.ui:188
+#: src/ui/widgets/modrinth-browser-ui.c:612
+#, fuzzy
+msgid "Versions"
+msgstr "Sürümler"
+
+#: data/resources/ui/catalog-row.ui:64 data/resources/ui/catalog-row.ui:66
+#, fuzzy
+msgid "View project details"
+msgstr "Proje ayrıntılarını görüntüle"
+
+#: data/resources/ui/content-page-views.ui:25
+#, fuzzy
+msgid "Nothing installed yet"
+msgstr "Henüz hiçbir şey kurulu değil"
+
+#: data/resources/ui/content-page-views.ui:28
+#: data/resources/ui/content-page.ui:73
+#: src/ui/pages/content/content-page-ui.c:265
+#, fuzzy
+msgid "Browse"
+msgstr "Göz At"
+
+#: data/resources/ui/content-page-views.ui:52
+#: data/resources/ui/content-page-views.ui:54
+#, fuzzy
+msgid "Search installed"
+msgstr "Yüklülerde ara"
+
+#: data/resources/ui/content-page-views.ui:84
+#: data/resources/ui/modpack-browser-states.ui:18
+#, fuzzy
+msgid "Nothing to show yet"
+msgstr "Henüz gösterilecek bir şey yok"
+
+#: data/resources/ui/content-page-views.ui:114
+#: data/resources/ui/java-downloader-dialog.ui:57
+#: data/resources/ui/java-row.ui:10 data/resources/ui/java-row.ui:13
+#: data/resources/ui/modpack-browser-states.ui:41
+#: data/resources/ui/modpack-error.ui:26 data/resources/ui/version-row.ui:12
+#: data/resources/ui/version-row.ui:15
+#: src/ui/dialogs/modpack/download-modpack-browser.c:155
+#: src/ui/dialogs/modpack/download-modpack-browser.c:438
+#: src/ui/pages/content/content-page-browser.c:790
+#: src/ui/widgets/java-row.c:515 src/ui/widgets/loader-row.c:510
+#: src/ui/widgets/loader-row.c:511 src/ui/widgets/modrinth-project.c:870
+#: src/ui/widgets/version-row.c:374
+#, fuzzy
+msgid "Retry"
+msgstr "Yeniden Dene"
+
+#: data/resources/ui/content-page-views.ui:134
+#: data/resources/ui/java-downloader-dialog.ui:111
+#: data/resources/ui/modpack-optional.ui:17
+#: src/ui/dialogs/java-downloader-dialog.c:65
+#: src/ui/dialogs/modpack/download-modpack-browser.c:944
+#: src/ui/widgets/modrinth-browser-ui.c:722 src/ui/widgets/ui-feedback.c:440
+#, fuzzy
+msgid "Install"
+msgstr "Kur"
+
+#: data/resources/ui/content-page.ui:11
+#, fuzzy
+msgid "No mod loader"
+msgstr "Mod yükleyici yok"
+
+#: data/resources/ui/content-page.ui:14
+#, fuzzy
+msgid "Choose"
+msgstr "Seç"
+
+#: data/resources/ui/content-page.ui:33
+#, fuzzy
+msgid "Dismiss"
+msgstr "Kapat"
+
+#: data/resources/ui/content-page.ui:63
+#: src/ui/dialogs/java-downloader-dialog.c:406
+#: src/ui/pages/content/content-page-ui.c:128
+#: src/ui/widgets/modrinth-browser-ui.c:797
+#, fuzzy
+msgid "Installed"
+msgstr "Kurulu"
+
+#: data/resources/ui/create-instance.ui:4
+#: src/ui/window/main-window-actions.c:230
+#: src/ui/window/main-window-actions.c:263 src/ui/window/main-window-ui.c:130
+#, fuzzy
+msgid "Create Instance"
+msgstr "Örnek Oluştur"
+
+#: data/resources/ui/download-row.ui:53 data/resources/ui/download-row.ui:55
+#: data/resources/ui/export-modpack-dialog.ui:16
+#: data/resources/ui/modpack-optional.ui:12
+#: data/resources/ui/server-dialog.ui:15
+#: src/ui/dialogs/create-instance-dialog.c:268
+#: src/ui/dialogs/offline-account-dialog.c:143
+#: src/ui/pages/content/content-page-actions.c:141
+#: src/ui/pages/instance/instance-page-modpack.c:202
+#: src/ui/pages/instance/instance-page-operations.c:420
+#: src/ui/pages/instance/instance-page-operations.c:440
+#: src/ui/pages/instance/instance-page-operations.c:715
+#: src/ui/pages/instance/instance-page-operations.c:887
+#: src/ui/pages/instance/instance-page-operations.c:972
+#: src/ui/pages/worlds-page-actions.c:185 src/ui/widgets/download-row.c:51
+#: src/ui/widgets/ui-feedback.c:454
+#, fuzzy
+msgid "Cancel"
+msgstr "İptal"
+
+#: data/resources/ui/export-modpack-dialog.ui:4
+#, fuzzy
+msgid "Export Modpack Metadata"
+msgstr "Dışa aktarma meta verileri"
+
+#: data/resources/ui/export-modpack-dialog.ui:21
+#, fuzzy
+msgid "Export"
+msgstr "Dışa aktar"
+
+#: data/resources/ui/export-modpack-dialog.ui:38
+#, fuzzy
+msgid "Pack information"
+msgstr "Paket bilgileri"
+
+#: data/resources/ui/export-modpack-dialog.ui:41
+#, fuzzy
+msgid "Format"
+msgstr "Biçim"
+
+#: data/resources/ui/export-modpack-dialog.ui:50
+#: src/ui/pages/instance/instance-page-operations.c:422
+#, fuzzy
+msgid "Modrinth (.mrpack)"
+msgstr "Modrinth (.mrpack)"
+
+#: data/resources/ui/export-modpack-dialog.ui:56
+#: src/ui/pages/instance/instance-page-operations.c:421
+#, fuzzy
+msgid "CurseForge (.zip)"
+msgstr "CurseForge (.zip)"
+
+#: data/resources/ui/export-modpack-dialog.ui:66
+#, fuzzy
+msgid "Pack name"
+msgstr "Paket adı"
+
+#: data/resources/ui/export-modpack-dialog.ui:72
+#, fuzzy
+msgid "Summary"
+msgstr "Özet"
+
+#: data/resources/ui/export-modpack-dialog.ui:78
+#, fuzzy
+msgid "Version ID"
+msgstr "Sürüm kimliği"
+
+#: data/resources/ui/installed-content-row.ui:50
+#: src/ui/pages/content/content-page-installed.c:537
+#, fuzzy
+msgid "Disabled"
+msgstr "Devre dışı"
+
+#: data/resources/ui/installed-file-details-dialog.ui:10
+#: data/resources/ui/instance-settings-page.ui:197
+#: data/resources/ui/server-row.ui:51 data/resources/ui/server-row.ui:53
+#: data/resources/ui/world-row.ui:52 data/resources/ui/world-row.ui:54
+#, fuzzy
+msgid "Actions"
+msgstr "Eylemler"
+
+#: data/resources/ui/installed-file-details-dialog.ui:13
+#, fuzzy
+msgid "Enable mod"
+msgstr "Modu etkinleştir"
+
+#: data/resources/ui/installed-file-details-dialog.ui:14
+#, fuzzy
+msgid "Load this mod when launching the game"
+msgstr "Oyun başlatılırken bu modu yükle"
+
+#: data/resources/ui/installed-file-details-dialog.ui:20
+#, fuzzy
+msgid "Lock updates"
+msgstr "Güncellemeleri kilitle"
+
+#: data/resources/ui/installed-file-details-dialog.ui:21
+#, fuzzy
+msgid "Skip this item when checking for updates"
+msgstr "Güncellemeleri kontrol ederken bu öğeyi atla"
+
+#: data/resources/ui/installed-file-details-dialog.ui:27
+#, fuzzy
+msgid "Project page"
+msgstr "Proje sayfası"
+
+#: data/resources/ui/installed-file-details-dialog.ui:40
+#, fuzzy
+msgid "Open folder"
+msgstr "Klasörü aç"
+
+#: data/resources/ui/installed-file-details-dialog.ui:53
+#: src/ui/pages/content/content-page-installed.c:675
+#: src/ui/widgets/modrinth-project.c:566 src/ui/widgets/modrinth-project.c:591
+#, fuzzy
+msgid "Details"
+msgstr "Ayrıntılar"
+
+#: data/resources/ui/installed-file-details-dialog.ui:60
+#: data/resources/ui/server-row.ui:84 data/resources/ui/skin-content.ui:59
+#: data/resources/ui/world-row.ui:112
+#: src/ui/pages/content/content-page-installed-delete.c:242
+#: src/ui/users/users-popover-skin-actions.c:300
+#: src/ui/users/users-popover-skin.c:478 src/ui/users/users-popover-skin.c:491
+#: src/ui/users/users-popover.c:313 src/ui/widgets/ui-feedback.c:14
+#, fuzzy
+msgid "Delete"
+msgstr "Sil"
+
+#: data/resources/ui/instance-page.ui:29 data/resources/ui/instance-page.ui:31
+#: src/ui/dialogs/modpack/download-modpack-details.c:205
+#: src/ui/dialogs/modpack/download-modpack-direct.c:352
+#: src/ui/pages/content/content-page-install.c:467 src/ui/pages/logs-page.c:451
+#: src/ui/widgets/ui-feedback.c:122
+#, fuzzy
+msgid "Close"
+msgstr "Kapat"
+
+#: data/resources/ui/instance-page.ui:40 data/resources/ui/instance-page.ui:42
+#: src/ui/pages/content/content-page-ui.c:98
+#: src/ui/pages/content/content-page-ui.c:106
+#: src/ui/pages/content/content-page-ui.c:204
+#: src/ui/pages/instance/instance-page-settings-search.c:229
+#: src/ui/pages/instance/instance-page.c:821 src/ui/pages/logs-page.c:647
+#: src/ui/widgets/reorder-list.c:61 src/ui/window/main-window-actions.c:241
+#, fuzzy
+msgid "Search"
+msgstr "Ara"
+
+#: data/resources/ui/instance-page.ui:96 data/resources/ui/instance-page.ui:98
+#, fuzzy
+msgid "Show Sidebar"
+msgstr "Kenar çubuğunu göster"
+
+#: data/resources/ui/instance-settings-page.ui:33
+#: data/resources/ui/preferences-dialog.ui:93
+#, fuzzy
+msgid "Maximum RAM (MiB)"
+msgstr "Maksimum RAM (MiB)"
+
+#: data/resources/ui/instance-settings-page.ui:42
+#: data/resources/ui/preferences-dialog.ui:103
+#, fuzzy
+msgid "Minimum RAM (MiB)"
+msgstr "Minimum RAM (MiB)"
+
+#: data/resources/ui/instance-settings-page.ui:43
+#, fuzzy
+msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgstr ""
+"Başlangıç yığın ayırma (-Xms). Genel varsayılanı kullanmak için 0 yapın."
+
+#: data/resources/ui/instance-settings-page.ui:52
+#: data/resources/ui/preferences-dialog.ui:114
+#, fuzzy
+msgid "PermGen (MiB)"
+msgstr "PermGen (MiB)"
+
+#: data/resources/ui/instance-settings-page.ui:53
+#, fuzzy
+msgid ""
+"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
+msgstr ""
+"Eski Java 7 PermGen boyutu (-XX:MaxPermSize). Genel varsayılanı kullanmak "
+"için 0 olarak ayarlayın."
+
+#: data/resources/ui/instance-settings-page.ui:62
+#: data/resources/ui/preferences-dialog.ui:125
+#, fuzzy
+msgid "JVM Arguments"
+msgstr "JVM Argümanları"
+
+#: data/resources/ui/instance-settings-page.ui:74
+#: data/resources/ui/preferences-dialog.ui:51
+#: src/ui/window/main-window-actions.c:226
+#, fuzzy
+msgid "General"
+msgstr "Genel"
+
+#: data/resources/ui/instance-settings-page.ui:81
+#: data/resources/ui/server-dialog.ui:34
+#: src/ui/dialogs/create-instance-dialog.c:267
+#: src/ui/dialogs/offline-account-dialog.c:135
+#, fuzzy
+msgid "Name"
+msgstr "Ad"
+
+#: data/resources/ui/instance-settings-page.ui:88
+#, fuzzy
+msgid "Icon"
+msgstr "Simge"
+
+#: data/resources/ui/instance-settings-page.ui:94
+#: src/ui/dialogs/create-instance-dialog.c:252
+#, fuzzy
+msgid "Directory"
+msgstr "Klasör"
+
+#: data/resources/ui/instance-settings-page.ui:108
+#, fuzzy
+msgid "Minecraft"
+msgstr "Minecraft"
+
+#: data/resources/ui/instance-settings-page.ui:117
+#: data/resources/ui/preferences-dialog.ui:63
+#, fuzzy
+msgid "Java"
+msgstr "Java"
+
+#: data/resources/ui/instance-settings-page.ui:124
+#: data/resources/ui/java-downloader-dialog.ui:4
+#: data/resources/ui/preferences-dialog.ui:80
+#, fuzzy
+msgid "Java Downloader"
+msgstr "Java indirici"
+
+#: data/resources/ui/instance-settings-page.ui:128
+#: data/resources/ui/preferences-dialog.ui:84 src/ui/pages/logs-page.c:452
+#, fuzzy
+msgid "Open"
+msgstr "Aç"
+
+#: data/resources/ui/instance-settings-page.ui:139
+#: data/resources/ui/preferences-dialog.ui:134
+#, fuzzy
+msgid "Window"
+msgstr "Pencere"
+
+#: data/resources/ui/instance-settings-page.ui:146
+#: data/resources/ui/preferences-dialog.ui:138
+#, fuzzy
+msgid "Window width"
+msgstr "Pencere genişliği"
+
+#: data/resources/ui/instance-settings-page.ui:154
+#: data/resources/ui/preferences-dialog.ui:147
+#, fuzzy
+msgid "Window height"
+msgstr "Pencere yüksekliği"
+
+#: data/resources/ui/instance-settings-page.ui:162
+#: data/resources/ui/preferences-dialog.ui:156
+#, fuzzy
+msgid "Start in fullscreen"
+msgstr "Tam ekranda başlat"
+
+#: data/resources/ui/instance-settings-page.ui:170
+#: data/resources/ui/preferences-dialog.ui:164
+#, fuzzy
+msgid "Performance"
+msgstr "Performans"
+
+#: data/resources/ui/instance-settings-page.ui:177
+#: data/resources/ui/preferences-dialog.ui:168
+#, fuzzy
+msgid "Use dedicated GPU"
+msgstr "Harici GPU kullan"
+
+#: data/resources/ui/instance-settings-page.ui:183
+#: data/resources/ui/preferences-dialog.ui:174
+#, fuzzy
+msgid "Use GameMode"
+msgstr "GameMode kullan"
+
+#: data/resources/ui/instance-settings-page.ui:189
+#: data/resources/ui/preferences-dialog.ui:180
+#, fuzzy
+msgid "Use MangoHud"
+msgstr "MangoHud kullan"
+
+#: data/resources/ui/instance-stats-page.ui:12
+#, fuzzy
+msgid "Activity"
+msgstr "Etkinlik"
+
+#: data/resources/ui/instance-stats-page.ui:19
+#, fuzzy
+msgid "Time played"
+msgstr "Oynanan süre"
+
+#: data/resources/ui/instance-stats-page.ui:34
+#, fuzzy
+msgid "Last played"
+msgstr "Son oynama"
+
+#: data/resources/ui/instance-stats-page.ui:49
+#, fuzzy
+msgid "Total launches"
+msgstr "Toplam başlatma"
+
+#: data/resources/ui/instance-stats-page.ui:65
+#, fuzzy
+msgid "Total crashes"
+msgstr "Toplam çökme"
+
+#: data/resources/ui/instance-stats-page.ui:82
+#, fuzzy
+msgid "Instance"
+msgstr "Örnek"
+
+#: data/resources/ui/instance-stats-page.ui:89
+#, fuzzy
+msgid "Total size"
+msgstr "Toplam boyut"
+
+#: data/resources/ui/instance-stats-page.ui:105
+#, fuzzy
+msgid "Created on"
+msgstr "Oluşturulma"
+
+#: data/resources/ui/java-downloader-dialog.ui:42
+#, fuzzy
+msgid "No Java releases found"
+msgstr "Java sürümü bulunamadı"
+
+#: data/resources/ui/java-downloader-dialog.ui:43
+#, fuzzy
+msgid "No Java builds are available for this system."
+msgstr "Bu sistem için kullanılabilir Java sürümü yok."
+
+#: data/resources/ui/java-downloader-dialog.ui:54
+#, fuzzy
+msgid "Could not load Java releases"
+msgstr "Java sürümleri yüklenemedi"
+
+#: data/resources/ui/java-row.ui:7
+#, fuzzy
+msgid "Java runtime"
+msgstr "Java çalışma zamanı"
+
+#: data/resources/ui/java-row.ui:18 src/ui/dialogs/offline-account-dialog.c:144
+#: src/ui/window/main-window-ui.c:42
+#, fuzzy
+msgid "Add"
+msgstr "Ekle"
+
+#: data/resources/ui/logs-page.ui:15
+#: data/resources/ui/preferences-dialog.ui:230
+#: src/ui/pages/instance/instance-page.c:499
+#: src/ui/pages/instance/instance-page.c:586
+#, fuzzy
+msgid "Logs"
+msgstr "Günlükler"
+
+#: data/resources/ui/logs-page.ui:34 data/resources/ui/logs-page.ui:36
+#, fuzzy
+msgid "Search log"
+msgstr "Günlükte ara"
+
+#: data/resources/ui/logs-page.ui:72 src/ui/pages/logs-page.c:652
+#, fuzzy
+msgid "Search the log"
+msgstr "Günlükte ara"
+
+#: data/resources/ui/logs-page.ui:85 data/resources/ui/logs-page.ui:87
+#, fuzzy
+msgid "Clear search"
+msgstr "Aramayı temizle"
+
+#: data/resources/ui/logs-page.ui:129 data/resources/ui/logs-page.ui:131
+#: src/ui/pages/logs-page.c:640
+#, fuzzy
+msgid "Previous match"
+msgstr "Önceki eşleşme"
+
+#: data/resources/ui/logs-page.ui:139 data/resources/ui/logs-page.ui:141
+#: src/ui/pages/logs-page.c:644
+#, fuzzy
+msgid "Next match"
+msgstr "Sonraki eşleşme"
+
+#: data/resources/ui/modpack-browser-states.ui:19
+#, fuzzy
+msgid "No modpack matches what was asked for. Try another word."
+msgstr "İstenen şartlara uyan mod paketi bulunamadı. Başka bir kelime deneyin."
+
+#: data/resources/ui/modpack-browser-states.ui:31
+#, fuzzy
+msgid "Loading more…"
+msgstr "Daha fazlası yükleniyor…"
+
+#: data/resources/ui/modpack-browser-toolbar.ui:11
+#: data/resources/ui/modpack-dialog.ui:4
+#: src/ui/window/main-window-actions.c:264
+#, fuzzy
+msgid "Download Modpack"
+msgstr "Modpack indir"
+
+#: data/resources/ui/modpack-error.ui:4
+#, fuzzy
+msgid "Could not install"
+msgstr "Yükleme yapılamadı"
+
+#: data/resources/ui/modpack-error.ui:32 src/ui/pages/worlds-page.c:283
+#, fuzzy
+msgid "Back"
+msgstr "Geri"
+
+#: data/resources/ui/modpack-import.ui:4 src/ui/window/main-window-actions.c:99
+#, fuzzy
+msgid "Import Modpack"
+msgstr "Mod paketi içe aktar"
+
+#: data/resources/ui/modpack-import.ui:14
+#, fuzzy
+msgid "Importing modpack…"
+msgstr "Mod paketi içe aktarılıyor…"
+
+#: data/resources/ui/modpack-optional.ui:4
+#, fuzzy
+msgid "Choose Files"
+msgstr "Dosyaları Seç"
+
+#: data/resources/ui/offline-account.ui:4 data/resources/ui/users-popover.ui:43
+#, fuzzy
+msgid "Add offline account"
+msgstr "Çevrimdışı hesap ekle"
+
+#: data/resources/ui/preferences-dialog.ui:41
+#: src/ui/window/main-window-actions.c:232
+#: src/ui/window/main-window-actions.c:277
+#, fuzzy
+msgid "Preferences"
+msgstr "Ayarlar"
+
+#: data/resources/ui/preferences-dialog.ui:55
+#, fuzzy
+msgid "Hide launcher while game is running"
+msgstr "Oyun çalışırken başlatıcıyı gizle"
+
+#: data/resources/ui/preferences-dialog.ui:66
+#, fuzzy
+msgid "Java download provider"
+msgstr "Java indirme kaynağı"
+
+#: data/resources/ui/preferences-dialog.ui:104
+#, fuzzy
+msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgstr "Başlangıç yığın ayırma (-Xms). Atlamak için 0 yapın."
+
+#: data/resources/ui/preferences-dialog.ui:115
+#, fuzzy
+msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgstr ""
+"Eski Java 7 PermGen boyutu (-XX:MaxPermSize). Devre dışı bırakmak için 0 "
+"olarak ayarlayın."
+
+#: data/resources/ui/preferences-dialog.ui:192
+#, fuzzy
+msgid "Show unstable Minecraft versions"
+msgstr "Kararsız Minecraft sürümlerini göster"
+
+#: data/resources/ui/preferences-dialog.ui:198
+#, fuzzy
+msgid "Show unstable mod loader versions"
+msgstr "Kararsız mod yükleyici sürümlerini göster"
+
+#: data/resources/ui/preferences-dialog.ui:209
+#, fuzzy
+msgid "Allow update all to use unstable releases"
+msgstr "Tümünü güncellerken kararsız sürümlere izin ver"
+
+#: data/resources/ui/preferences-dialog.ui:215
+#, fuzzy
+msgid "Ask for export metadata"
+msgstr "Dışa aktarırken meta verileri sor"
+
+#: data/resources/ui/preferences-dialog.ui:216
+#, fuzzy
+msgid "Show name, summary and version fields before exporting."
+msgstr "Dışa aktarmadan önce ad, özet ve sürüm alanlarını göster."
+
+#: data/resources/ui/preferences-dialog.ui:221
+#, fuzzy
+msgid "CurseForge API key (optional)"
+msgstr "CurseForge API anahtarı (isteğe bağlı)"
+
+#: data/resources/ui/preferences-dialog.ui:234
+#, fuzzy
+msgid "Line limit"
+msgstr "Satır sınırı"
+
+#: data/resources/ui/preferences-dialog.ui:243
+#, fuzzy
+msgid "Show logs on crash"
+msgstr "Çökme durumunda günlükleri göster"
+
+#: data/resources/ui/preferences-dialog.ui:249
+#, fuzzy
+msgid "Log paste service"
+msgstr "Günlük yükleme servisi"
+
+#: data/resources/ui/preferences-dialog.ui:266
+#, fuzzy
+msgid "Cache"
+msgstr "Önbellek"
+
+#: data/resources/ui/preferences-dialog.ui:270
+#, fuzzy
+msgid "Cache API responses"
+msgstr "API yanıtlarını önbelleğe al"
+
+#: data/resources/ui/preferences-dialog.ui:276
+#, fuzzy
+msgid "Cache expiration"
+msgstr "Önbellek sona erme süresi"
+
+#: data/resources/ui/preferences-dialog.ui:282
+#: data/resources/ui/preferences-dialog.ui:286
+#: data/resources/ui/preferences-dialog.ui:288
+#: src/ui/window/main-window-settings.c:454
+#, fuzzy
+msgid "Clear cache"
+msgstr "Nuvasha Launcher Önbelleğini Temizle"
+
+#: data/resources/ui/server-dialog.ui:20
+#, fuzzy
+msgid "Save"
+msgstr "Kaydet"
+
+#: data/resources/ui/server-dialog.ui:39
+#, fuzzy
+msgid "Address"
+msgstr "Adres"
+
+#: data/resources/ui/server-dialog.ui:44
+#: src/ui/pages/instance/instance-page-operations.c:693
+#, fuzzy
+msgid "Resource packs"
+msgstr "Kaynak Paketleri"
+
+#: data/resources/ui/server-row.ui:66
+#, fuzzy
+msgid "Edit"
+msgstr "Düzenle"
+
+#: data/resources/ui/server-row.ui:75 data/resources/ui/world-row.ui:103
+#: src/ui/pages/instance/instance-page-operations.c:964
+#: src/ui/pages/instance/instance-page-settings.c:398
+#, fuzzy
+msgid "Create Shortcut"
+msgstr "Kısayol Oluştur"
+
+#: data/resources/ui/servers-page.ui:23 data/resources/ui/servers-page.ui:25
+#, fuzzy
+msgid "Add server"
+msgstr "Sunucu ekle"
+
+#: data/resources/ui/servers-page.ui:60
+#, fuzzy
+msgid "No servers"
+msgstr "Sunucu Yok"
+
+#: data/resources/ui/servers-page.ui:63 src/ui/pages/servers-page-dialogs.c:170
+#: src/ui/pages/servers-page.c:372
+#, fuzzy
+msgid "Add Server"
+msgstr "Sunucu Ekle"
+
+#: data/resources/ui/sign-in.ui:4
+#, fuzzy
+msgid "Sign in"
+msgstr "Oturum aç"
+
+# UI string
+#: data/resources/ui/skin-content.ui:17
+#, fuzzy
+msgid "Classic model"
+msgstr "Klasik model"
+
+# UI string
+#: data/resources/ui/skin-content.ui:18
+#, fuzzy
+msgid "Slim model"
+msgstr "İnce model"
+
+#: data/resources/ui/skin-content.ui:30
+#, fuzzy
+msgid "No skins"
+msgstr "Görünüm yok"
+
+#: data/resources/ui/skin-content.ui:34
+#, fuzzy
+msgid "Add skin"
+msgstr "Görünüm ekle"
+
+# UI string
+#: data/resources/ui/skin-content.ui:57 src/ui/users/users-popover-skin.c:476
+#: src/ui/users/users-popover-skin.c:485
+#, fuzzy
+msgid "Import skin…"
+msgstr "Kaplama içe aktar…"
+
+#: data/resources/ui/skin-content.ui:58
+#: src/ui/pages/content/content-page-actions.c:215
+#: src/ui/pages/instance/instance-page-settings.c:405
+#: src/ui/pages/logs-page.c:630 src/ui/users/users-popover-skin.c:477
+#: src/ui/users/users-popover-skin.c:488
+#, fuzzy
+msgid "Open Folder"
+msgstr "Klasörü Aç"
+
+#: data/resources/ui/users-popover.ui:30
+#, fuzzy
+msgid "Add Microsoft account"
+msgstr "Microsoft Hesabı Ekle"
+
+#: data/resources/ui/users-popover.ui:45
+#: src/ui/dialogs/offline-account-dialog.c:74 src/ui/users/users-popover.c:421
+#, fuzzy
+msgid "Add a Microsoft account first to create offline accounts."
+msgstr "Çevrimdışı hesaplar oluşturmak için önce bir Microsoft hesabı ekleyin."
+
+#: data/resources/ui/version-row.ui:7
+#, fuzzy
+msgid "Minecraft version"
+msgstr "Minecraft Sürümü"
+
+#: data/resources/ui/world-row.ui:67 src/ui/pages/worlds-page-actions.c:186
+#, fuzzy
+msgid "Rename"
+msgstr "Yeniden Adlandır"
+
+#: data/resources/ui/world-row.ui:76
+#: src/ui/pages/instance/instance-page-operations.c:716
+#: src/ui/pages/instance/instance-page-settings.c:402
+#, fuzzy
+msgid "Duplicate"
+msgstr "Çoğalt"
+
+#: data/resources/ui/world-row.ui:85 src/ui/pages/worlds-page.c:231
+#, fuzzy
+msgid "Datapacks"
+msgstr "Veri Paketleri"
+
+#: data/resources/ui/world-row.ui:94
+#, fuzzy
+msgid "Copy seed"
+msgstr "Tohumu Kopyala"
+
+#: data/resources/ui/worlds-page.ui:13
+#: src/ui/pages/instance/instance-page.c:487
+#: src/ui/pages/instance/instance-page.c:584
+#, fuzzy
+msgid "Worlds"
+msgstr "Dünyalar"
+
+#: data/resources/ui/worlds-page.ui:31 data/resources/ui/worlds-page.ui:33
+#, fuzzy
+msgid "Import world"
+msgstr "Dünya içe aktar"
+
+#: data/resources/ui/worlds-page.ui:68
+#, fuzzy
+msgid "No worlds"
+msgstr "Dünya Yok"
+
+#: data/resources/ui/worlds-page.ui:71 src/ui/pages/worlds-page.c:269
+#, fuzzy
+msgid "Add World…"
+msgstr "Dünya Ekle…"
+
+#: src/core/accounts/account.c:82
+#: src/ui/pages/instance/instance-page-settings.c:221
 #, fuzzy
 msgid "Microsoft"
 msgstr "Microsoft"
 
-#: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#: src/core/accounts/account.c:82
+#: src/ui/pages/instance/instance-page-settings.c:221
 #, fuzzy
 msgid "Offline"
 msgstr "Çevrimdışı"
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/account.c:118
 #, fuzzy
 msgid "A name cannot be empty."
 msgstr "ad boş olamaz."
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/account.c:126
 #, fuzzy
 msgid "A name has to be 3 to 16 characters long."
 msgstr "ad 3 ila 16 karakter uzunluğunda olmalıdır."
 
-#: src/core/accounts/accounts.c
+#: src/core/accounts/account.c:135
 #, fuzzy
 msgid "A name can only hold letters, digits and underscores."
 msgstr "bir ad yalnızca harf, rakam ve alt çizgi içerebilir."
 
-#: src/core/accounts/auth-microsoft-json.c
+#. The Microsoft account has never been an Xbox one.
+#: src/core/accounts/auth-microsoft-json.c:269
 #, fuzzy
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
@@ -46,7 +904,8 @@ msgstr ""
 "Bu Microsoft hesabına henüz bir Xbox profili atanmamış: Bu hesapla "
 "xbox.com'da bir kez oturum açın, ardından buraya tekrar oturum açın"
 
-#: src/core/accounts/auth-microsoft-json.c
+#. A child account, which the services do not serve.
+#: src/core/accounts/auth-microsoft-json.c:275
 #, fuzzy
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
@@ -55,13 +914,13 @@ msgstr ""
 "Bu bir çocuk hesabıdır: Oyun oynamaya başlayabilmesi için bir yetişkin "
 "tarafından bir Microsoft Ailesi’ne eklenmesi gerekir"
 
-#: src/core/accounts/auth-microsoft-json.c
+#: src/core/accounts/auth-microsoft-json.c:281
 #, fuzzy
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr "Bu hesabın kayıtlı olduğu ülkede Xbox Live hizmeti sunulmamaktadır"
 
-#: src/core/accounts/auth-microsoft-json.c
+#: src/core/accounts/auth-microsoft-json.c:287
 #, fuzzy
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
@@ -70,730 +929,922 @@ msgstr ""
 "Bu hesabın oyun oynamaya başlayabilmesi için bir yetişkin tarafından "
 "doğrulanması gerekiyor; Güney Koreli hesapların da yapması gereken budur"
 
-#: src/core/accounts/auth-microsoft.c
+#: src/core/accounts/auth-microsoft.c:485
 #, fuzzy
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Microsoft, oturum açmak için bir kod vermedi"
 
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-install.c
+# Minecraft Services API errors
+#: src/core/accounts/minecraft-services.c:101
+#, fuzzy, c-format
+msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
+msgstr "Minecraft Services isteği reddetti (HTTP %u)%s%s"
+
+#. Keep message IDs untranslated until a domain and code have matched.
+#: src/core/app/errors.c:35
 #, fuzzy
-msgid "The file could not be installed"
-msgstr "Dosya yüklenemedi"
+msgid "The connection failed. Check your internet connection and try again."
+msgstr "Bağlantı başarısız. İnternet bağlantısını kontrol edip tekrar deneyin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:36
+#: src/ui/dialogs/modpack/download-modpack-browser.c:725
 #, fuzzy
-msgid "Could not open file"
-msgstr "Dosya açılamadı"
+msgid "The service returned an invalid response. Try again later."
+msgstr "Hizmet geçersiz bir yanıt döndürdü. Daha sonra tekrar deneyin."
 
-#: src/ui/pages/content/content-page-actions.c
-#, c-format, fuzzy
-msgid "Choose a %s file."
-msgstr "Bir %s dosyası seçin."
-
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:37
 #, fuzzy
-msgid "Add from File"
-msgstr "Dosyadan ekle"
+msgid "The service rejected the request. Try again later."
+msgstr "Hizmet isteği reddetti. Daha sonra tekrar deneyin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:38
 #, fuzzy
-msgid "The mod list changed. Try again."
-msgstr "Mod listesi değişti. Tekrar deneyin."
+msgid "Too many requests. Wait a moment and try again."
+msgstr "Çok fazla istek. Biraz bekleyip tekrar deneyin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:39
 #, fuzzy
-msgid "Enable all mods?"
-msgstr "Tüm modlar etkinleştirilsin mi?"
+msgid ""
+"Could not read or write files. Check the location, permissions, and free "
+"disk space."
+msgstr ""
+"Dosyalar okunamadı veya yazılamadı. Konumu, izinleri ve boş disk alanını "
+"kontrol edin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:40
 #, fuzzy
-msgid "Disable all mods?"
-msgstr "Tüm modlar devre dışı bırakılsın mı?"
+msgid ""
+"The downloaded file failed verification. It was not installed. Try "
+"downloading it again."
+msgstr "İndirilen dosya doğrulanamadığı için kurulmadı. Yeniden indirin."
 
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/create-instance-dialog.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/widgets/download-row.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/window/main-window-settings.c
-#: src/ui/dialogs/offline-account-dialog.c src/ui/pages/servers-page-dialogs.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover.c
-#: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
-#: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
-#: resources/ui/server-dialog.ui
+#: src/core/app/errors.c:41
 #, fuzzy
-msgid "Cancel"
-msgstr "İptal"
+msgid ""
+"The archive is invalid or unsafe. Download it again from a trusted source."
+msgstr "Arşiv geçersiz veya güvensiz. Güvenilir bir kaynaktan yeniden indirin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:42
 #, fuzzy
-msgid "Enable All"
-msgstr "Tümünü Etkinleştir"
+msgid "The operation failed. Check the logs for more information."
+msgstr "İşlem başarısız oldu. Daha fazla bilgi için günlükleri kontrol edin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:43
 #, fuzzy
-msgid "Disable All"
-msgstr "Tümünü Devre Dışı Bırak"
+msgid "Access was denied. Check the folder permissions."
+msgstr "Erişim reddedildi. Klasör izinlerini kontrol edin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:44
 #, fuzzy
-msgid "Add from File…"
-msgstr "Dosyadan Ekle…"
+msgid "There is not enough free disk space."
+msgstr "Yeterli boş disk alanı yok."
 
-#: src/ui/pages/content/content-page-actions.c
-#: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
-#: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
+#: src/core/app/errors.c:45
 #, fuzzy
-msgid "Open Folder"
-msgstr "Klasörü Aç"
+msgid "The file or folder was not found. Check its location."
+msgstr "Dosya veya klasör bulunamadı. Konumunu kontrol edin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:46
 #, fuzzy
-msgid "Refresh"
-msgstr "Yenile"
+msgid "The destination already exists. Choose another location."
+msgstr "Hedef zaten var. Başka bir konum seçin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:47 src/ui/widgets/java-row-discovery.c:131
 #, fuzzy
-msgid "Check for Updates"
-msgstr "Güncellemeleri denetle"
+msgid "The Java executable could not be used. Select a working Java runtime."
+msgstr ""
+"Java çalıştırılabilir dosyası kullanılamadı. Çalışan bir Java ortamı seçin."
 
-#: src/ui/pages/content/content-page-actions.c
+#: src/core/app/errors.c:48
+#: src/ui/dialogs/modpack/download-modpack-details.c:305
 #, fuzzy
-msgid "Installed actions"
-msgstr "Yüklü eylemleri"
+msgid "The requested file, project, or compatible version was not found."
+msgstr "İstenen dosya, proje veya uyumlu sürüm bulunamadı."
 
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u mod selected"
-msgid_plural "%u mods selected"
-msgstr[0] "%u mod seçildi"
-msgstr[1] "%u mod seçildi"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u resource pack selected"
-msgid_plural "%u resource packs selected"
-msgstr[0] "%u kaynak paketi seçildi"
-msgstr[1] "%u kaynak paketi seçildi"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u shader selected"
-msgid_plural "%u shaders selected"
-msgstr[0] "%u gölgelendirici seçildi"
-msgstr[1] "%u gölgelendirici seçildi"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u datapack selected"
-msgid_plural "%u datapacks selected"
-msgstr[0] "%u veri paketi seçildi"
-msgstr[1] "%u veri paketi seçildi"
-
-#: src/ui/pages/content/content-page-browser.c
-#, c-format, fuzzy
-msgid "%u item selected"
-msgid_plural "%u items selected"
-msgstr[0] "%u öğe seçildi"
-msgstr[1] "%u öğe seçildi"
-
-#: src/ui/pages/content/content-page-browser.c
+#: src/core/app/errors.c:49 src/core/launcher/launcher-loader.c:544
 #, fuzzy
-msgid "the next page could not be loaded"
-msgstr "Sonraki sayfa yüklenemedi"
+msgid ""
+"Could not install this mod loader. Choose another version or check the logs."
+msgstr ""
+"Bu mod yükleyici kurulamadı. Başka bir sürüm seçin veya günlükleri kontrol "
+"edin."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:50
 #, fuzzy
-msgid "Could not search Modrinth"
-msgstr "Modrinth'te arama yapılamadı"
+msgid ""
+"The game metadata is invalid or unavailable. Refresh the version list and "
+"try again."
+msgstr ""
+"Oyun üst verileri geçersiz veya kullanılamıyor. Sürüm listesini yenileyip "
+"tekrar deneyin."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:51
 #, fuzzy
-msgid "Could not search CurseForge"
-msgstr "CurseForge üzerinde aranamadı"
+msgid "Choose another instance name or directory."
+msgstr "Başka bir örnek adı veya klasör seçin."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/window/main-window-ui.c
+#: src/core/app/errors.c:80
 #, fuzzy
-msgid "Downloads"
-msgstr "İndirmeler"
+msgid "The sign-in request expired. Start again to get a new code."
+msgstr ""
+"Oturum açma isteğinin süresi doldu. Yeni bir kod almak için baştan başlayın."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:81 src/core/launcher/launcher-control.c:88
+#: src/core/launcher/launcher-control.c:91
 #, fuzzy
-msgid "Relevance"
-msgstr "Alaka düzeyi"
+msgid "Your saved sign-in is no longer valid. Sign in again."
+msgstr "Kaydedilen giriş artık geçerli değil. Yeniden giriş yapın."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:82
 #, fuzzy
-msgid "Newest"
-msgstr "En yeniler"
+msgid "Sign-in was declined. Start again if you want to sign in."
+msgstr "Giriş reddedildi. Giriş yapmak istiyorsanız yeniden başlayın."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:83
 #, fuzzy
-msgid "Recently updated"
-msgstr "Son güncellenenler"
+msgid "This account does not own Minecraft: Java Edition."
+msgstr "Bu hesap Minecraft: Java Edition sahibi değil."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:84
 #, fuzzy
-msgid "Followers"
-msgstr "Takipçiler"
+msgid ""
+"Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
+msgstr ""
+"minecraft.net üzerinde Minecraft: Java Edition profili oluşturup tekrar "
+"deneyin."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/widgets/loader-row.c
+#: src/core/app/errors.c:85
 #, fuzzy
-msgid "Loader"
-msgstr "Mod yükleyici"
+msgid "Microsoft sign-in is not configured in this build. Update the launcher."
+msgstr ""
+"Bu derlemede Microsoft girişi yapılandırılmamış. Başlatıcıyı güncelleyin."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:86
 #, fuzzy
-msgid "Other"
-msgstr "Diğer"
+msgid ""
+"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
+"with it, then sign in here again."
+msgstr ""
+"Bu Microsoft hesabının henüz bir Xbox profili yok. Önce xbox.com adresinde "
+"oturum açın, ardından burada tekrar oturum açın."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/core/app/errors.c:87
 #, fuzzy
-msgid "Could not load categories"
-msgstr "Kategoriler yüklenemedi"
+msgid ""
+"This is a child account. It must be added to a Microsoft family by an adult "
+"before it can play."
+msgstr ""
+"Bu bir çocuk hesabıdır. Oynayabilmesi için bir yetişkin tarafından Microsoft "
+"ailesine eklenmelidir."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
-#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
-#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
-#: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
+#: src/core/app/errors.c:88
 #, fuzzy
-msgid "Retry"
-msgstr "Yeniden Dene"
+msgid ""
+"Xbox Live is not available for the country this account is registered in."
+msgstr "Xbox Live bu hesabın kayıtlı olduğu ülkede kullanılamıyor."
 
-#: src/ui/pages/content/content-page-browser.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/core/modrinth/modrinth-categories.c
+#: src/core/app/errors.c:89
+#, fuzzy
+msgid "This account needs an adult to verify it before it can play."
+msgstr ""
+"Bu hesabın oynayabilmesi için bir yetişkin tarafından doğrulanması gerekiyor."
+
+#: src/core/app/errors.c:98
+#, fuzzy
+msgid "The download is too large."
+msgstr "İndirme çok büyük."
+
+#: src/core/app/errors.c:106
+#, fuzzy
+msgid ""
+"No CurseForge API key is configured. Set one in Preferences or build with "
+"CURSEFORGE_API_KEY."
+msgstr ""
+"Yapılandırılmış CurseForge API anahtarı yok. Tercihler'den ayarlayın veya "
+"CURSEFORGE_API_KEY ile derleyin."
+
+#: src/core/app/errors.c:125
+#: src/ui/dialogs/modpack/download-modpack-install.c:426
+#: src/ui/dialogs/modpack/download-modpack-install.c:599
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:507
+#: src/ui/pages/instance/instance-page-modpack.c:296
+#, fuzzy
+msgid "Pack could not be fetched"
+msgstr "Paket indirilemedi."
+
+#: src/core/app/errors.c:126
+#, fuzzy
+msgid "Modpack download limit reached. You can raise it in Preferences."
+msgstr ""
+"Mod paketi indirme sınırına ulaşıldı. Ayarlar’dan bu sınırı artırabilirsiniz."
+
+#: src/core/app/errors.c:131
+#, fuzzy
+msgid ""
+"This system architecture is not supported by the selected Java provider."
+msgstr "Seçilen Java sağlayıcısı bu sistem mimarisini desteklemiyor."
+
+#: src/core/app/errors.c:145
+#, fuzzy
+msgid "This instance is no longer available. Refresh the instance list."
+msgstr "Bu örnek artık kullanılamıyor. Örnek listesini yenileyin."
+
+#: src/core/app/errors.c:149
+#, fuzzy
+msgid "One or more settings are invalid. Check your preferences and try again."
+msgstr ""
+"Bir veya daha fazla ayar geçersiz. Tercihlerinizi kontrol edip tekrar "
+"deneyin."
+
+#: src/core/app/errors.c:153
+#, fuzzy
+msgid "Close the game before refreshing this account."
+msgstr "Bu hesabın oturumunu yenilemeden önce oyunu kapatın."
+
+#: src/core/app/errors.c:154
+#, fuzzy
+msgid ""
+"Could not access the account store. Check your system keyring and file "
+"permissions."
+msgstr ""
+"Hesap deposuna erişilemedi. Sistem anahtarlığınızı ve dosya izinlerini "
+"kontrol edin."
+
+#: src/core/app/errors.c:155 src/core/launcher/launcher-control.c:148
+#: src/core/launcher/launcher-control.c:195
+#: src/core/launcher/launcher-prepare.c:243
+#, fuzzy
+msgid "The selected account was not found."
+msgstr "Seçilen hesap bulunamadı."
+
+#: src/core/app/errors.c:156
+#, fuzzy
+msgid "The account details are invalid."
+msgstr "Hesap bilgileri geçersiz."
+
+#: src/core/app/errors.c:165
+#, fuzzy
+msgid ""
+"Secure connection failed. Check your system clock and network connection."
+msgstr ""
+"Güvenli bağlantı başarısız oldu. Sistem saatinizi ve ağ bağlantınızı kontrol "
+"edin."
+
+#: src/core/app/errors.c:171
+#, fuzzy
+msgid "Microsoft sign-in failed. Try again."
+msgstr "Microsoft ile oturum açılamadı. Tekrar deneyin."
+
+#: src/core/app/errors.c:183 src/core/launcher/launcher-loader.c:546
+#, fuzzy
+msgid ""
+"Your instance settings are invalid. Check the selected version and JVM "
+"arguments."
+msgstr ""
+"Örnek ayarları geçersiz. Seçilen sürümü ve JVM bağımsız değişkenlerini "
+"kontrol edin."
+
+#: src/core/app/errors.c:197
+#, fuzzy
+msgid "The operation was cancelled."
+msgstr "İşlem iptal edildi."
+
+#: src/core/download/downloads.c:311
+#, fuzzy
+msgid "Download"
+msgstr "İndir"
+
+#: src/core/instance/instance-manager-operations.c:251
+#: src/ui/pages/instance/instance-page-operations.c:670
+#, fuzzy, c-format
+msgid "Copy of %s"
+msgstr "%s kopyası"
+
+#: src/core/instance/instance-manager-settings.c:31
+#: src/core/instance/instance-manager.c:647
+#, fuzzy, c-format
+msgid "the instance name is empty"
+msgstr "örnek adı boş"
+
+#: src/core/instance/instance-manager-settings.c:33
+#: src/core/instance/instance-manager.c:649
+#, fuzzy, c-format
+msgid "Instances cannot contain %s in their name"
+msgstr "Örneklerin adlarında %s şunlar bulunamaz:"
+
+#: src/core/instance/instance-manager-settings.c:34
+#: src/core/instance/instance-manager.c:650
+#, fuzzy, c-format
+msgid "the instance name cannot be used as a directory name"
+msgstr "örnek adı, dizin adı olarak kullanılamaz"
+
+#: src/core/launcher/launcher-control.c:170
+#: src/ui/pages/instance/instance-page-operations.c:868
+#: src/ui/window/main-window.c:268
+#, fuzzy
+msgid "Sign in with a Microsoft account to play."
+msgstr "Oynamak için bir Microsoft hesabıyla oturum açın."
+
+#: src/core/launcher/launcher-finish.c:91
+#, fuzzy
+msgid "A new crash report was created. Open the logs for details."
+msgstr "Yeni bir çökme raporu oluşturuldu. Ayrıntılar için günlükleri açın."
+
+#: src/core/launcher/launcher-finish.c:131
+#, fuzzy, c-format
+msgid "the game was stopped by signal %d"
+msgstr "oyun %d sinyaliyle durduruldu"
+
+#: src/core/launcher/launcher-finish.c:134
+#, fuzzy, c-format
+msgid "the game exited with code %d"
+msgstr "oyun %d koduyla sona erdi"
+
+#: src/core/launcher/launcher-loader.c:85
+#, fuzzy, c-format
+msgid "Minecraft %s"
+msgstr "Minecraft %s"
+
+#: src/core/launcher/launcher-loader.c:95
+#, fuzzy
+msgid "Preparing files…"
+msgstr "Dosyalar hazırlanıyor…"
+
+#: src/core/launcher/launcher-prepare.c:87
+#, fuzzy, c-format
+msgid "No compatible Java %d runtime was found."
+msgstr "Uyumlu Java %d çalışma zamanı bulunamadı."
+
+#: src/core/launcher/launcher-prepare.c:88
+#, fuzzy
+msgid "No compatible Java runtime was found."
+msgstr "Uyumlu Java çalışma zamanı bulunamadı."
+
+#: src/core/launcher/launcher-prepare.c:98
+#: src/ui/pages/instance/instance-page-settings-handlers.c:467
+#, fuzzy
+msgid ""
+"Select a Java runtime with desktop support, not a headless installation."
+msgstr "Başsız kurulum yerine masaüstü destekli bir Java çalışma ortamı seçin."
+
+#: src/core/launcher/launcher-prepare.c:353
+#, fuzzy
+msgid "The server address is invalid."
+msgstr "Sunucu adresi geçersiz."
+
+#: src/core/launcher/launcher-prepare.c:755
+#, fuzzy
+msgid "Downloading assets…"
+msgstr "Varlıklar indiriliyor…"
+
+#: src/core/launcher/launcher-prepare.c:756
+#, fuzzy
+msgid "Downloading dependencies…"
+msgstr "Bağımlılıklar indiriliyor…"
+
+#: src/core/launcher/log-upload.c:34
+#, fuzzy
+msgid "The paste service rejected the log upload."
+msgstr "Servis günlük yüklemesini reddetti."
+
+#: src/core/launcher/log-upload.c:48
+#, fuzzy
+msgid "mclo.gs rejected the log upload."
+msgstr "mclo.gs günlük yüklemesini reddetti."
+
+#: src/core/loaders/loader-versions.c:65 src/core/loaders/loader-versions.c:83
+#, fuzzy
+msgid "Vanilla"
+msgstr "Vanilla"
+
+#: src/core/loaders/loader-versions.c:68
+#, fuzzy
+msgid "Fabric"
+msgstr "Fabric"
+
+#: src/core/loaders/loader-versions.c:71
+#, fuzzy
+msgid "Quilt"
+msgstr "Quilt"
+
+#: src/core/loaders/loader-versions.c:74
+#, fuzzy
+msgid "Forge"
+msgstr "Forge"
+
+#: src/core/loaders/loader-versions.c:77
+#, fuzzy
+msgid "NeoForge"
+msgstr "NeoForge"
+
+#: src/core/loaders/loader-versions.c:80
+#, fuzzy
+msgid "Custom"
+msgstr "Özel"
+
+#: src/core/modpack/modpack-curseforge.c:590
+#: src/core/modpack/modpack-curseforge.c:853
+#: src/core/modpack/modpack-curseforge.c:861
+#: src/core/modpack/modpack-export.c:187 src/core/modpack/modpack-export.c:636
+#: src/core/modpack/modpack-export.c:683
+#, fuzzy
+msgid "Writing archive"
+msgstr "Arşiv yazılıyor"
+
+#: src/core/modpack/modpack-export.c:716
+#, fuzzy
+msgid "Export complete"
+msgstr "Dışa aktarma tamnuvashaandı"
+
+#: src/core/modpack/modpack-install.c:477
+#, fuzzy, c-format
+msgid "the loader cannot be resolved: %s"
+msgstr "mod yükleyici çözümlenemiyor: %s"
+
+#: src/core/modpack/modpack-install.c:853
+#, fuzzy
+msgid ""
+"There is not enough space for the modpack downloads on the destination drive."
+msgstr "Hedef sürücüde mod paketini indirmek için yeterli alan yok."
+
+#: src/core/modrinth/modrinth-categories.c:35
+#: src/ui/pages/worlds-page-import.c:21
+#, fuzzy
+msgid "Adventure"
+msgstr "Macera"
+
+#: src/core/modrinth/modrinth-categories.c:36
+#, fuzzy
+msgid "Atmosphere"
+msgstr "Atmosfer"
+
+#: src/core/modrinth/modrinth-categories.c:37
+#, fuzzy
+msgid "Audio"
+msgstr "Ses"
+
+#: src/core/modrinth/modrinth-categories.c:38
+#, fuzzy
+msgid "Blocks"
+msgstr "Bloklar"
+
+#: src/core/modrinth/modrinth-categories.c:39
+#, fuzzy
+msgid "Bloom"
+msgstr "Işık parlaması"
+
+#: src/core/modrinth/modrinth-categories.c:40
+#, fuzzy
+msgid "Cartoon"
+msgstr "Çizgi film"
+
+#: src/core/modrinth/modrinth-categories.c:41
+#: src/ui/widgets/modrinth-browser-ui.c:46
 #, fuzzy
 msgid "Categories"
 msgstr "Kategoriler"
 
-#: src/ui/pages/content/content-page-details.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/pages/content/content-page-updates.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/core/modrinth/modrinth-categories.c:42
 #, fuzzy
-msgid "Could not load versions. Try again."
-msgstr "Sürümler yüklenemedi. Tekrar deneyin."
+msgid "Colored lighting"
+msgstr "Renkli aydınlatma"
 
-#: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format, fuzzy
+#: src/core/modrinth/modrinth-categories.c:43
+#, fuzzy
+msgid "Combat"
+msgstr "Savaş"
+
+#: src/core/modrinth/modrinth-categories.c:44
+#, fuzzy
+msgid "Core shaders"
+msgstr "Temel oyun gölgelendiricileri"
+
+#: src/core/modrinth/modrinth-categories.c:45
+#, fuzzy
+msgid "Cursed"
+msgstr "Tuhaf"
+
+#: src/core/modrinth/modrinth-categories.c:46
+#, fuzzy
+msgid "Decoration"
+msgstr "Dekorasyon"
+
+#: src/core/modrinth/modrinth-categories.c:47
+#, fuzzy
+msgid "Economy"
+msgstr "Ekonomi"
+
+#: src/core/modrinth/modrinth-categories.c:48
+#, fuzzy
+msgid "Entities"
+msgstr "Varlıklar"
+
+#: src/core/modrinth/modrinth-categories.c:49
+#, fuzzy
+msgid "Environment"
+msgstr "Çevre"
+
+#: src/core/modrinth/modrinth-categories.c:50
+#, fuzzy
+msgid "Equipment"
+msgstr "Ekipman"
+
+#: src/core/modrinth/modrinth-categories.c:51
+#, fuzzy
+msgid "Fantasy"
+msgstr "Fantastik"
+
+#: src/core/modrinth/modrinth-categories.c:52
+#, fuzzy
+msgid "Features"
+msgstr "Özellikler"
+
+#: src/core/modrinth/modrinth-categories.c:53
+#, fuzzy
+msgid "Foliage"
+msgstr "Bitki örtüsü"
+
+#: src/core/modrinth/modrinth-categories.c:54
+#, fuzzy
+msgid "Fonts"
+msgstr "Yazı tipleri"
+
+#: src/core/modrinth/modrinth-categories.c:55
+#, fuzzy
+msgid "Food"
+msgstr "Yiyecek"
+
+#: src/core/modrinth/modrinth-categories.c:56
+#, fuzzy
+msgid "Game mechanics"
+msgstr "Oyun mekanikleri"
+
+#: src/core/modrinth/modrinth-categories.c:57
+#, fuzzy
+msgid "Interface"
+msgstr "Arayüz"
+
+#: src/core/modrinth/modrinth-categories.c:58
+#, fuzzy
+msgid "High"
+msgstr "Yüksek"
+
+#: src/core/modrinth/modrinth-categories.c:59
+#, fuzzy
+msgid "Items"
+msgstr "Eşyalar"
+
+#: src/core/modrinth/modrinth-categories.c:60
+#, fuzzy
+msgid "Library"
+msgstr "Kütüphane"
+
+#: src/core/modrinth/modrinth-categories.c:61
+#, fuzzy
+msgid "Language"
+msgstr "Dil"
+
+#: src/core/modrinth/modrinth-categories.c:62
+#, fuzzy
+msgid "Low"
+msgstr "Düşük"
+
+#: src/core/modrinth/modrinth-categories.c:63
+#, fuzzy
+msgid "Magic"
+msgstr "Büyü"
+
+#: src/core/modrinth/modrinth-categories.c:64
+#, fuzzy
+msgid "Management"
+msgstr "Yönetim"
+
+#: src/core/modrinth/modrinth-categories.c:65
+#, fuzzy
+msgid "Medium"
+msgstr "Orta"
+
+#: src/core/modrinth/modrinth-categories.c:66
+#, fuzzy
+msgid "Minigame"
+msgstr "Mini oyun"
+
+#: src/core/modrinth/modrinth-categories.c:67
+#, fuzzy
+msgid "Mobs"
+msgstr "Canlılar"
+
+#: src/core/modrinth/modrinth-categories.c:68
+#, fuzzy
+msgid "Modded"
+msgstr "Modlu"
+
+#: src/core/modrinth/modrinth-categories.c:69
+#, fuzzy
+msgid "Models"
+msgstr "Modeller"
+
+#: src/core/modrinth/modrinth-categories.c:70
+#, fuzzy
+msgid "Optimization"
+msgstr "Optimizasyon"
+
+#: src/core/modrinth/modrinth-categories.c:71
+#, fuzzy
+msgid "Path tracing"
+msgstr "Yol izleme"
+
+#: src/core/modrinth/modrinth-categories.c:72
+#, fuzzy
+msgid "Performance impact"
+msgstr "Performans etkisi"
+
+#: src/core/modrinth/modrinth-categories.c:73
+#, fuzzy
+msgid "Potato"
+msgstr "Çok düşük donanımlı bilgisayarlar için"
+
+#: src/core/modrinth/modrinth-categories.c:74
+#, fuzzy
+msgid "Realistic"
+msgstr "Gerçekçi"
+
+#: src/core/modrinth/modrinth-categories.c:75
+#, fuzzy
+msgid "Reflections"
+msgstr "Yansımalar"
+
+#: src/core/modrinth/modrinth-categories.c:76
+#, fuzzy
+msgid "Resolutions"
+msgstr "Çözünürlükler"
+
+#: src/core/modrinth/modrinth-categories.c:77
+#, fuzzy
+msgid "Screenshot"
+msgstr "Ekran görüntüsü"
+
+#: src/core/modrinth/modrinth-categories.c:78
+#, fuzzy
+msgid "Semi-realistic"
+msgstr "Yarı gerçekçi"
+
+#: src/core/modrinth/modrinth-categories.c:79
+#, fuzzy
+msgid "Shadows"
+msgstr "Gölgeler"
+
+#: src/core/modrinth/modrinth-categories.c:80
+#, fuzzy
+msgid "Simplistic"
+msgstr "Sade"
+
+#: src/core/modrinth/modrinth-categories.c:81
+#, fuzzy
+msgid "Social"
+msgstr "Sosyal"
+
+#: src/core/modrinth/modrinth-categories.c:82
+#, fuzzy
+msgid "Storage"
+msgstr "Depolama"
+
+#: src/core/modrinth/modrinth-categories.c:83
+#, fuzzy
+msgid "Technology"
+msgstr "Teknoloji"
+
+#: src/core/modrinth/modrinth-categories.c:84
+#, fuzzy
+msgid "Themed"
+msgstr "Temalı"
+
+#: src/core/modrinth/modrinth-categories.c:85
+#, fuzzy
+msgid "Transportation"
+msgstr "Ulaşım"
+
+#: src/core/modrinth/modrinth-categories.c:86
+#, fuzzy
+msgid "Tweaks"
+msgstr "İnce ayarlar"
+
+#: src/core/modrinth/modrinth-categories.c:87
+#, fuzzy
+msgid "Utility"
+msgstr "Yardımcı araçlar"
+
+#: src/core/modrinth/modrinth-categories.c:88
+#, fuzzy
+msgid "Vanilla-like"
+msgstr "Temel oyuna benzer"
+
+#: src/core/modrinth/modrinth-categories.c:89
+#, fuzzy
+msgid "World generation"
+msgstr "Dünya oluşturma"
+
+#: src/core/modrinth/modrinth-requests.c:345
+#, fuzzy
+msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
+msgstr ""
+"Modrinth, Nuvasha Launcher’dan biraz yavaşlamasını istiyor; çok fazla istek "
+"var"
+
+#: src/core/modrinth/modrinth-requests.c:420
+#: src/core/modrinth/modrinth-requests.c:481
+#, fuzzy
+msgid "Modrinth does not know this file"
+msgstr "Modrinth bu dosyayı tanımıyor"
+
+#: src/core/modrinth/modrinth.c:943
+#, fuzzy, c-format
+msgid "No compatible version found for Minecraft %s and %s."
+msgstr "Minecraft %s ve %s için uyumlu sürüm bulunamadı."
+
+#: src/core/modrinth/modrinth.c:946
+#: src/ui/pages/content/content-page-details.c:179
+#, fuzzy, c-format
 msgid "No compatible version found for Minecraft %s."
 msgstr "Minecraft %s için uyumlu sürüm bulunamadı."
 
-#: src/ui/pages/content/content-page-identify.c
-#, fuzzy
-msgid "The folder cannot be read"
-msgstr "Klasör okunamıyor"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u mod is being installed"
-msgid_plural "%u mods are being installed"
-msgstr[0] "%u mod yükleniyor"
-msgstr[1] "%u mod yükleniyor"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u resource pack is being installed"
-msgid_plural "%u resource packs are being installed"
-msgstr[0] "%u kaynak paketi yükleniyor"
-msgstr[1] "%u kaynak paketi yükleniyor"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u shader is being installed"
-msgid_plural "%u shaders are being installed"
-msgstr[0] "%u gölgelendirici yükleniyor"
-msgstr[1] "%u gölgelendirici yükleniyor"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u datapack is being installed"
-msgid_plural "%u datapacks are being installed"
-msgstr[0] "%u veri paketi yükleniyor"
-msgstr[1] "%u veri paketi yükleniyor"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, c-format, fuzzy
-msgid "%u item is being installed"
-msgid_plural "%u items are being installed"
-msgstr[0] "%u öğe yükleniyor"
-msgstr[1] "%u öğe yükleniyor"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following mod?"
-msgid_plural "Install the following mods?"
-msgstr[0] "Aşağıdaki mod yüklensin mi?"
-msgstr[1] "Aşağıdaki modlar yüklensin mi?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following resource pack?"
-msgid_plural "Install the following resource packs?"
-msgstr[0] "Aşağıdaki kaynak paketi yüklensin mi?"
-msgstr[1] "Aşağıdaki kaynak paketleri yüklensin mi?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following shader?"
-msgid_plural "Install the following shaders?"
-msgstr[0] "Aşağıdaki gölgelendirici yüklensin mi?"
-msgstr[1] "Aşağıdaki gölgelendiriciler yüklensin mi?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following datapack?"
-msgid_plural "Install the following datapacks?"
-msgstr[0] "Aşağıdaki veri paketi yüklensin mi?"
-msgstr[1] "Aşağıdaki veri paketleri yüklensin mi?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#, fuzzy
-msgid "Install the following item?"
-msgid_plural "Install the following items?"
-msgstr[0] "Aşağıdaki öğe yüklensin mi?"
-msgstr[1] "Aşağıdaki öğeler yüklensin mi?"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "Dependencies:"
-msgstr "Bağımlılıklar:"
-
-#: src/ui/pages/content/content-page-install-batch.c
-#: src/ui/pages/content/content-page-install-plan.c
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
-#: resources/ui/modpack-optional.ui
-#, fuzzy
-msgid "Install"
-msgstr "Kur"
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "The requested dependency versions conflict."
-msgstr "Bağımlılıkların gerekli sürümleri birbiriyle çakışıyor."
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "The required dependency version is unavailable for this instance."
-msgstr "Bağımlılığın gerekli sürümü bu örnek için kullanılamıyor."
-
-#: src/ui/pages/content/content-page-install-plan.c
-#, fuzzy
-msgid "This project publishes nothing that fits this instance."
-msgstr "Bu proje bu örneğe uyan hiçbir şey yayımlamıyor."
-
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format, fuzzy
-msgid "The duplicate file “%s” could not be removed: %s"
-msgstr "Yinelenen “%s” dosyası silinemedi: %s"
-
-#: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format, fuzzy
-msgid "The replaced file “%s” could not be removed"
-msgstr "Değiştirilen “%s” dosyası silinemedi"
-
-#: src/ui/pages/content/content-page-install.c
-#, fuzzy
-msgid "The folder cannot be created"
-msgstr "Klasör oluşturulamadı"
-
-#: src/ui/pages/content/content-page-install.c
-#, c-format, fuzzy
-msgid ""
-"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
-"it manually from CurseForge and drop the file into your instance folder."
-msgstr ""
-"\"%s\" yazarı CurseForge üzerinde üçüncü taraf indirmelerini devre dışı "
-"bıraktı. CurseForge'dan manuel olarak indirip örnek klasörünüze bırakın."
-
-#: src/ui/pages/content/content-page-install.c
-#, c-format, fuzzy
-msgid ""
-"The authors of these projects disabled third-party downloads on CurseForge: "
-"%s. Download them manually from CurseForge and drop the files into your "
-"instance folder."
-msgstr ""
-"Bu projelerin yazarları CurseForge’da üçüncü taraf indirmelerini devre dışı "
-"bıraktı: %s. Bunları CurseForge’dan manuel olarak indirip dosyaları örnek "
-"klasörüne bırakın."
-
-#: src/ui/pages/content/content-page-install.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Manual Download Required"
-msgstr "Manuel İndirme Gerekli"
-
-#: src/ui/pages/content/content-page-install.c
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
-#: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
-#: resources/ui/instance-page.ui
-#, fuzzy
-msgid "Close"
-msgstr "Kapat"
-
-#: src/ui/pages/content/content-page-install.c
-#, fuzzy
-msgid "Content"
-msgstr "İçerik"
-
-#: src/ui/pages/content/content-page-install.c
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Installing"
-msgstr "Yükleme"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#, fuzzy
-msgid "Deleted"
-msgstr "Silindi"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#, fuzzy
-msgid "The file cannot be deleted"
-msgstr "Dosya silinemiyor"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Delete “%s”?"
-msgstr "“%s” silinsin mi?"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#, c-format, fuzzy
-msgid ""
-"The following mods depend on %s:\n"
-"%s"
-msgstr ""
-"Şu modlar %s moduna bağlı:\n"
-"%s"
-
-#: src/ui/pages/content/content-page-installed-delete.c
-#: src/ui/pages/content/content-page-installed.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page-rows.c
-#: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
-#: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
-#: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
-#, fuzzy
-msgid "Delete"
-msgstr "Sil"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "The file cannot be renamed"
-msgstr "Dosyanın adı değiştirilemiyor"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Enabled"
-msgstr "Etkin"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Disabled"
-msgstr "Devre dışı"
-
-#: src/ui/pages/content/content-page-installed.c
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Details"
-msgstr "Ayrıntılar"
-
-#: src/ui/pages/content/content-page-installed.c
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Actions"
-msgstr "Eylemler"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Enable mod"
-msgstr "Modu etkinleştir"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Load this mod when launching the game"
-msgstr "Oyun başlatılırken bu modu yükle"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Lock updates"
-msgstr "Güncellemeleri kilitle"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Skip this item when checking for updates"
-msgstr "Güncellemeleri kontrol ederken bu öğeyi atla"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Project page"
-msgstr "Proje sayfası"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Open folder"
-msgstr "Klasörü aç"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Local"
-msgstr "Yerel"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Provider"
-msgstr "Sağlayıcı"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Version"
-msgstr "Sürüm"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Authors"
-msgstr "Yazarlar"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "License"
-msgstr "Lisans"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Description"
-msgstr "Açıklama"
-
-#: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "File"
-msgstr "Dosya"
-
-#: src/ui/pages/content/content-page-installed.c
-#, fuzzy
-msgid "Dependencies"
-msgstr "Bağımlılıklar"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/pages/instance/instance-page-settings-search.c
-#: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
-#: src/ui/pages/worlds-page.c
-#, fuzzy
-msgid "Search"
-msgstr "Ara"
-
-#: src/ui/pages/content/content-page-ui.c
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "Installed"
-msgstr "Kurulu"
-
-#: src/ui/pages/content/content-page-ui.c
-#, fuzzy
-msgid "Filter by category"
-msgstr "Kategoriye göre filtrele"
-
-#: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
-#: resources/ui/content-page-views.ui
-#, fuzzy
-msgid "Browse"
-msgstr "Göz At"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Fetching updates"
-msgstr "Güncellemeler alınıyor"
-
-#: src/ui/pages/content/content-page-updates.c
-#, c-format, fuzzy
-msgid "Updated %u item"
-msgid_plural "Updated %u items"
-msgstr[0] "%u öğe güncellendi"
-msgstr[1] "%u öğe güncellendi"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid ""
-"Configure a CurseForge API key in Preferences to check CurseForge updates."
-msgstr ""
-"CurseForge güncellemelerini denetlemek için Tercihler'de bir CurseForge API "
-"anahtarı yapılandırın."
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Updates are available on CurseForge but require manual download."
-msgstr "CurseForge'da güncellemeler mevcut ancak manuel indirme gerektiriyor."
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Everything is up to date"
-msgstr "Her şey güncel"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following mod?"
-msgid_plural "Update the following mods?"
-msgstr[0] "Aşağıdaki mod güncellensin mi?"
-msgstr[1] "Aşağıdaki modlar güncellensin mi?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following resource pack?"
-msgid_plural "Update the following resource packs?"
-msgstr[0] "Aşağıdaki kaynak paketi güncellensin mi?"
-msgstr[1] "Aşağıdaki kaynak paketleri güncellensin mi?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following datapack?"
-msgid_plural "Update the following datapacks?"
-msgstr[0] "Aşağıdaki veri paketi güncellensin mi?"
-msgstr[1] "Aşağıdaki veri paketleri güncellensin mi?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following shader pack?"
-msgid_plural "Update the following shader packs?"
-msgstr[0] "Aşağıdaki gölgelendirici paketi güncellensin mi?"
-msgstr[1] "Aşağıdaki gölgelendirici paketleri güncellensin mi?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Update the following item?"
-msgid_plural "Update the following items?"
-msgstr[0] "Aşağıdaki öğe güncellensin mi?"
-msgstr[1] "Aşağıdaki öğeler güncellensin mi?"
-
-#: src/ui/pages/content/content-page-updates.c
-#, fuzzy
-msgid "Confirm"
-msgstr "Onayla"
-
-#: src/ui/pages/content/content-page.c src/core/util/i18n.c
-#, c-format, fuzzy
-msgid "The folder could not be opened: %s"
-msgstr "Klasör açılamadı: %s"
-
-#: src/ui/pages/content/content-page.c
-#, c-format, fuzzy
-msgid "Cannot create “%s”: %s"
-msgstr "“%s” oluşturulamıyor: %s"
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "The instance is updating its modpack."
-msgstr "Bu örneğin mod paketi güncelleniyor."
-
-#: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Stop Minecraft before changing this world."
-msgstr "Bu dünyayı değiştirmeden önce Minecraft’ı kapatın."
-
-#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/create-instance-dialog.c:142
 #, fuzzy
 msgid "Pick a Minecraft version from the list."
 msgstr "Listeden bir Minecraft sürümü seçin."
 
-#: src/ui/dialogs/create-instance-dialog.c
+#: src/ui/dialogs/create-instance-dialog.c:150
 #, fuzzy
 msgid "Pick a version of the loader, or pick another loader."
 msgstr "Yükleyicinin bir sürümünü seçin ya da başka bir yükleyici seçin."
 
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Directory"
-msgstr "Klasör"
-
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/create-instance-dialog.c:257
+#: src/ui/pages/instance/instance-page-operations.c:567
 #, fuzzy
 msgid "Choose a Folder"
 msgstr "Bir klasör seç"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Move Here"
-msgstr "Buraya Taşı"
-
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/dialogs/offline-account-dialog.c
-#: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Name"
-msgstr "Ad"
-
-#: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/dialogs/create-instance-dialog.c:269
+#: src/ui/pages/instance/instance-page-operations.c:973
 #, fuzzy
 msgid "Create"
 msgstr "Oluştur"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
-#, c-format, fuzzy
+#: src/ui/dialogs/java-downloader-dialog.c:58
+#, fuzzy, c-format
+msgid "Provider: %s"
+msgstr "Sağlayıcı: %s"
+
+#: src/ui/dialogs/java-downloader-dialog.c:64
+#, fuzzy
+msgid "Removing…"
+msgstr "Kaldırılıyor…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:64
+#: src/ui/dialogs/java-downloader-dialog.c:339 src/ui/users/users-popover.c:243
+#, fuzzy
+msgid "Remove"
+msgstr "Kaldır"
+
+#: src/ui/dialogs/java-downloader-dialog.c:65
+#: src/ui/widgets/modrinth-browser-ui.c:722
+#, fuzzy
+msgid "Installing…"
+msgstr "Kuruluyor…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:152
+#: src/ui/dialogs/java-downloader-dialog.c:357
+#, fuzzy
+msgid "Downloading…"
+msgstr "İndiriliyor…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:160
+#, fuzzy
+msgid "Installing Java…"
+msgstr "Java kuruluyor…"
+
+#: src/ui/dialogs/java-downloader-dialog.c:194
+#, fuzzy, c-format
+msgid "Installed %s %d."
+msgstr "%s %d kuruldu."
+
+#: src/ui/dialogs/java-downloader-dialog.c:281
+#, fuzzy
+msgid "Stop Minecraft before removing Java."
+msgstr "Java’yı kaldırmadan önce Minecraft’ı kapatın."
+
+#: src/ui/dialogs/java-downloader-dialog.c:336 src/ui/users/users-popover.c:235
+#, fuzzy, c-format
+msgid "Remove %s?"
+msgstr "Silmek mi %s?"
+
+#: src/ui/dialogs/java-downloader-dialog.c:384
+#, fuzzy, c-format
+msgid "Java %d (LTS) (recommended)"
+msgstr "Java %d (LTS) (önerilen)"
+
+#: src/ui/dialogs/java-downloader-dialog.c:386
+#, fuzzy, c-format
+msgid "Java %d (LTS)"
+msgstr "Java %d (LTS)"
+
+#: src/ui/dialogs/java-downloader-dialog.c:388
+#, fuzzy, c-format
+msgid "Java %d (recommended)"
+msgstr "Java %d (önerilen)"
+
+#: src/ui/dialogs/java-downloader-dialog.c:390
+#, fuzzy, c-format
+msgid "Java %d"
+msgstr "Java %d"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:150
+#: src/ui/pages/content/content-page-browser.c:784
+#, fuzzy
+msgid "Could not load categories"
+msgstr "Kategoriler yüklenemedi"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:377
+#, fuzzy, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u mod paketi seçildi"
 msgstr[1] "%u mod paketi seçildi"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:681
+#: src/ui/pages/content/content-page-browser.c:346
+#: src/ui/pages/content/content-page-browser.c:349
 #, fuzzy
-msgid "The service returned an invalid response. Try again later."
-msgstr "Hizmet geçersiz bir yanıt döndürdü. Daha sonra tekrar deneyin."
+msgid "Could not search CurseForge"
+msgstr "CurseForge üzerinde aranamadı"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:712
+#: src/ui/pages/content/content-page-browser.c:288
+#: src/ui/pages/content/content-page-browser.c:289
+#, fuzzy
+msgid "Could not search Modrinth"
+msgstr "Modrinth'te arama yapılamadı"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:776
 #, fuzzy
 msgid "Search modpacks"
 msgstr "Modpack’lerde ara"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:788
 #, fuzzy
 msgid "All versions"
 msgstr "Tüm sürümler"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#: src/ui/window/main-window-ui.c:73
+#, fuzzy
+msgid "Downloads"
+msgstr "İndirmeler"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#, fuzzy
+msgid "Relevance"
+msgstr "Alaka düzeyi"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#, fuzzy
+msgid "Newest"
+msgstr "En yeniler"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:792
+#: src/ui/pages/content/content-page-browser.c:693
+#, fuzzy
+msgid "Recently updated"
+msgstr "Son güncellenenler"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:793
+#: src/ui/pages/content/content-page-browser.c:694
+#, fuzzy
+msgid "Followers"
+msgstr "Takipçiler"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:827
+#: src/ui/pages/content/content-page-browser.c:731
+#: src/ui/widgets/loader-row.c:491
+#, fuzzy
+msgid "Loader"
+msgstr "Mod yükleyici"
+
+#: src/ui/dialogs/modpack/download-modpack-browser.c:860
 #, fuzzy
 msgid "Filter modpacks"
 msgstr "Mod paketlerini filtrele"
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c
+#: src/ui/dialogs/modpack/download-modpack-browser.c:969
 #, fuzzy
 msgid "Browse modpacks"
 msgstr "Mod Paketlerine Göz At"
 
-#: src/ui/dialogs/modpack/download-modpack-details.c
-#, c-format, fuzzy
+#: src/ui/dialogs/modpack/download-modpack-details.c:201
+#, fuzzy, c-format
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
@@ -802,89 +1853,55 @@ msgstr ""
 "dışı bıraktı. Mod paketi ZIP dosyasını CurseForge'dan manuel olarak indirin "
 "ve Nuvasha Launcher'a aktarın."
 
-#: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-details.c:204
+#: src/ui/dialogs/modpack/download-modpack-direct.c:351
+#: src/ui/pages/content/content-page-install.c:466
 #, fuzzy
-msgid "The requested file, project, or compatible version was not found."
-msgstr "İstenen dosya, proje veya uyumlu sürüm bulunamadı."
+msgid "Manual Download Required"
+msgstr "Manuel İndirme Gerekli"
 
-#: src/ui/dialogs/modpack/download-modpack-details.c
+#: src/ui/dialogs/modpack/download-modpack-details.c:285
+#: src/ui/dialogs/modpack/download-modpack-details.c:296
+#: src/ui/pages/content/content-page-details.c:171
+#: src/ui/pages/content/content-page-install-plan.c:436
+#: src/ui/pages/content/content-page-updates.c:287
+#: src/ui/pages/instance/instance-page-modpack.c:615
+#: src/ui/pages/instance/instance-page-modpack.c:651
+#, fuzzy
+msgid "Could not load versions. Try again."
+msgstr "Sürümler yüklenemedi. Tekrar deneyin."
+
+#: src/ui/dialogs/modpack/download-modpack-details.c:526
 #, fuzzy
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "Aşağıdaki mod paketi yüklensin mi?"
 msgstr[1] "Aşağıdaki mod paketleri yüklensin mi?"
 
-#: src/ui/dialogs/modpack/download-modpack-dialog.c
+#: src/ui/dialogs/modpack/download-modpack-dialog.c:256
 #, fuzzy
 msgid "Reading modpack"
 msgstr "Mod paketi okunuyor"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:96
+#: src/ui/dialogs/modpack/download-modpack-direct.c:175
+#: src/ui/dialogs/modpack/download-modpack-direct.c:692
+#: src/ui/dialogs/modpack/download-modpack-install.c:122
+#: src/ui/dialogs/modpack/download-modpack-install.c:267
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:487
+#: src/ui/window/main-window.c:133
 #, fuzzy
 msgid "Extracting files"
 msgstr "Dosyalar çıkarılıyor"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Could not install the modpack"
-msgstr "Mod paketi yüklenemedi"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
-#, fuzzy
-msgid "Could not copy the instance icon"
-msgstr "Örnek simgesi kopyalanamadı"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:174
+#: src/ui/dialogs/modpack/download-modpack-install.c:266
 #, fuzzy
 msgid "Downloading files"
 msgstr "Dosyalar indiriliyor"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Optional files"
-msgstr "İsteğe bağlı dosyalar"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid ""
-"The pack lists these files but says they are not needed. Nothing of them is "
-"installed unless you ask. Default is off"
-msgstr ""
-"Paket bu dosyaları listeliyor ancak gerekli olmadıklarını belirtiyor. Siz "
-"istemedikçe hiçbiri yüklenmez. Varsayılan olarak kapalı"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Pack could not be fetched"
-msgstr "Paket indirilemedi."
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "Invalid pack"
-msgstr "Geçersiz paket"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "This version has no pack file"
-msgstr "Bu sürümde paket dosyası bulunmamaktadır"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, fuzzy
-msgid "This project publishes no pack file Nuvasha Launcher can install."
-msgstr ""
-"Bu proje, Nuvasha Launcher'nın yükleyebileceği herhangi bir paket dosyası "
-"yayınlamamaktadır."
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Downloading modpack"
-msgstr "Mod paketi indiriliyor"
-
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#, c-format, fuzzy
+#: src/ui/dialogs/modpack/download-modpack-direct.c:341
+#, fuzzy, c-format
 msgid ""
 "%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
@@ -898,813 +1915,543 @@ msgstr[1] ""
 "\"%2$s\" içindeki %1$u mod CurseForge üzerinde üçüncü taraf indirmelerini "
 "devre dışı bıraktı ve manuel olarak indirilmelidir."
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:408
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:236
 #, fuzzy
 msgid "Finalizing instance"
 msgstr "Örnek tamamlanıyor"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:520
+#: src/ui/dialogs/modpack/download-modpack-direct.c:567
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:350
 #, fuzzy
 msgid "Downloading mods"
 msgstr "Modlar indiriliyor"
 
-#: src/ui/dialogs/modpack/download-modpack-install.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:681
 #, fuzzy
 msgid "Resolving mods"
 msgstr "Modlar çözümleniyor"
 
-#: src/core/download/downloads.c
+#: src/ui/dialogs/modpack/download-modpack-direct.c:776
+#: src/ui/dialogs/modpack/download-modpack-install.c:581
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:527
 #, fuzzy
-msgid "Download"
-msgstr "İndir"
+msgid "Downloading modpack"
+msgstr "Mod paketi indiriliyor"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:169
+#: src/ui/dialogs/modpack/download-modpack-install.c:173
+#: src/ui/dialogs/modpack/download-modpack-install.c:482
 #, fuzzy
-msgid "The connection failed. Check your internet connection and try again."
-msgstr "Bağlantı başarısız. İnternet bağlantısını kontrol edip tekrar deneyin."
+msgid "Could not install the modpack"
+msgstr "Mod paketi yüklenemedi"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:194
 #, fuzzy
-msgid "The service rejected the request. Try again later."
-msgstr "Hizmet isteği reddetti. Daha sonra tekrar deneyin."
+msgid "Could not copy the instance icon"
+msgstr "Örnek simgesi kopyalanamadı"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:303
 #, fuzzy
-msgid "Too many requests. Wait a moment and try again."
-msgstr "Çok fazla istek. Biraz bekleyip tekrar deneyin."
+msgid "Optional files"
+msgstr "İsteğe bağlı dosyalar"
 
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Could not read or write files. Check the location, permissions, and free "
-"disk space."
-msgstr ""
-"Dosyalar okunamadı veya yazılamadı. Konumu, izinleri ve boş disk alanını "
-"kontrol edin."
-
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:306
 #, fuzzy
 msgid ""
-"The downloaded file failed verification. It was not installed. Try "
-"downloading it again."
-msgstr "İndirilen dosya doğrulanamadığı için kurulmadı. Yeniden indirin."
+"The pack lists these files but says they are not needed. Nothing of them is "
+"installed unless you ask. Default is off"
+msgstr ""
+"Paket bu dosyaları listeliyor ancak gerekli olmadıklarını belirtiyor. Siz "
+"istemedikçe hiçbiri yüklenmez. Varsayılan olarak kapalı"
 
-#: src/core/util/errors.c
+#: src/ui/dialogs/modpack/download-modpack-install.c:463
+#, fuzzy
+msgid "Invalid pack"
+msgstr "Geçersiz paket"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c:553
+#, fuzzy
+msgid "This version has no pack file"
+msgstr "Bu sürümde paket dosyası bulunmamaktadır"
+
+#: src/ui/dialogs/modpack/download-modpack-install.c:554
+#, fuzzy
+msgid "This project publishes no pack file Nuvasha Launcher can install."
+msgstr ""
+"Bu proje, Nuvasha Launcher'nın yükleyebileceği herhangi bir paket dosyası "
+"yayınlamamaktadır."
+
+#: src/ui/dialogs/offline-account-dialog.c:93
+#, fuzzy
+msgid "An offline account with this name already exists."
+msgstr "Bu ada sahip bir çevrimdışı hesap zaten var."
+
+#. Status message shown while waiting for the user in the browser.
+#: src/ui/dialogs/sign-in-dialog.c:16
+#, fuzzy
+msgid "Waiting for sign-in in browser…"
+msgstr "tarayıcıda oturum açılması bekleniyor…"
+
+#: src/ui/dialogs/sign-in-dialog.c:133
+#, fuzzy
+msgid "Could not open the browser. Open the displayed address manually."
+msgstr "Tarayıcı açılamadı. Gösterilen adresi elle açın."
+
+#: src/ui/dialogs/sign-in-dialog.c:150
 #, fuzzy
 msgid ""
-"The archive is invalid or unsafe. Download it again from a trusted source."
-msgstr "Arşiv geçersiz veya güvensiz. Güvenilir bir kaynaktan yeniden indirin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The operation failed. Check the logs for more information."
-msgstr "İşlem başarısız oldu. Daha fazla bilgi için günlükleri kontrol edin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The operation was cancelled."
-msgstr "İşlem iptal edildi."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Secure connection failed. Check your system clock and network connection."
+"Microsoft returned an unsafe sign-in address. Update the launcher before "
+"trying again."
 msgstr ""
-"Güvenli bağlantı başarısız oldu. Sistem saatinizi ve ağ bağlantınızı kontrol "
-"edin."
+"Microsoft güvenli olmayan bir giriş adresi döndürdü. Yeniden denemeden önce "
+"başlatıcıyı güncelleyin."
 
-#: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
+#: src/ui/dialogs/sign-in-dialog.c:339
 #, fuzzy
-msgid "The Java executable could not be used. Select a working Java runtime."
-msgstr ""
-"Java çalıştırılabilir dosyası kullanılamadı. Çalışan bir Java ortamı seçin."
+msgid "Open the page in your browser, then enter this code:"
+msgstr "Sayfayı tarayıcınızda açın, ardından bu kodu girin:"
 
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Access was denied. Check the folder permissions."
-msgstr "Erişim reddedildi. Klasör izinlerini kontrol edin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "There is not enough free disk space."
-msgstr "Yeterli boş disk alanı yok."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The file or folder was not found. Check its location."
-msgstr "Dosya veya klasör bulunamadı. Konumunu kontrol edin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The destination already exists. Choose another location."
-msgstr "Hedef zaten var. Başka bir konum seçin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The sign-in request expired. Start again to get a new code."
-msgstr "Oturum açma isteğinin süresi doldu. Yeni bir kod almak için baştan başlayın."
-
-#: src/core/util/errors.c src/core/launcher/launcher-control.c
-#, fuzzy
-msgid "Your saved sign-in is no longer valid. Sign in again."
-msgstr "Kaydedilen giriş artık geçerli değil. Yeniden giriş yapın."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Sign-in was declined. Start again if you want to sign in."
-msgstr "Giriş reddedildi. Giriş yapmak istiyorsanız yeniden başlayın."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "This account does not own Minecraft: Java Edition."
-msgstr "Bu hesap Minecraft: Java Edition sahibi değil."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
-msgstr ""
-"minecraft.net üzerinde Minecraft: Java Edition profili oluşturup tekrar "
-"deneyin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Microsoft sign-in is not configured in this build. Update the launcher."
-msgstr ""
-"Bu derlemede Microsoft girişi yapılandırılmamış. Başlatıcıyı güncelleyin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
-"with it, then sign in here again."
-msgstr ""
-"Bu Microsoft hesabının henüz bir Xbox profili yok. Önce xbox.com adresinde "
-"oturum açın, ardından burada tekrar oturum açın."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"This is a child account. It must be added to a Microsoft family by an adult "
-"before it can play."
-msgstr ""
-"Bu bir çocuk hesabıdır. Oynayabilmesi için bir yetişkin tarafından Microsoft "
-"ailesine eklenmelidir."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Xbox Live is not available for the country this account is registered in."
-msgstr "Xbox Live bu hesabın kayıtlı olduğu ülkede kullanılamıyor."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "This account needs an adult to verify it before it can play."
-msgstr ""
-"Bu hesabın oynayabilmesi için bir yetişkin tarafından doğrulanması gerekiyor."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Microsoft sign-in failed. Try again."
-msgstr "Microsoft ile oturum açılamadı. Tekrar deneyin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The download is too large."
-msgstr "İndirme çok büyük."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"No CurseForge API key is configured. Set one in Preferences or build with "
-"CURSEFORGE_API_KEY."
-msgstr ""
-"Yapılandırılmış CurseForge API anahtarı yok. Tercihler'den ayarlayın veya "
-"CURSEFORGE_API_KEY ile derleyin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Modpack download limit reached. You can raise it in Preferences."
-msgstr ""
-"Mod paketi indirme sınırına ulaşıldı. Ayarlar’dan bu sınırı artırabilirsiniz."
-
-#: src/core/util/errors.c src/core/launcher/launcher-loader.c
-#, fuzzy
-msgid ""
-"Could not install this mod loader. Choose another version or check the logs."
-msgstr ""
-"Bu mod yükleyici kurulamadı. Başka bir sürüm seçin veya günlükleri kontrol "
-"edin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"This system architecture is not supported by the selected Java provider."
-msgstr "Seçilen Java sağlayıcısı bu sistem mimarisini desteklemiyor."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"The game metadata is invalid or unavailable. Refresh the version list and "
-"try again."
-msgstr ""
-"Oyun üst verileri geçersiz veya kullanılamıyor. Sürüm listesini yenileyip "
-"tekrar deneyin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "This instance is no longer available. Refresh the instance list."
-msgstr "Bu örnek artık kullanılamıyor. Örnek listesini yenileyin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Choose another instance name or directory."
-msgstr "Başka bir örnek adı veya klasör seçin."
-
-#: src/core/util/errors.c src/core/launcher/launcher-loader.c
-#, fuzzy
-msgid ""
-"Your instance settings are invalid. Check the selected version and JVM "
-"arguments."
-msgstr ""
-"Örnek ayarları geçersiz. Seçilen sürümü ve JVM bağımsız değişkenlerini "
-"kontrol edin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "One or more settings are invalid. Check your preferences and try again."
-msgstr ""
-"Bir veya daha fazla ayar geçersiz. Tercihlerinizi kontrol edip tekrar "
-"deneyin."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "Close the game before refreshing this account."
-msgstr "Bu hesabın oturumunu yenilemeden önce oyunu kapatın."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid ""
-"Could not access the account store. Check your system keyring and file "
-"permissions."
-msgstr ""
-"Hesap deposuna erişilemedi. Sistem anahtarlığınızı ve dosya izinlerini "
-"kontrol edin."
-
-#: src/core/util/errors.c src/core/launcher/launcher-control.c
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "The selected account was not found."
-msgstr "Seçilen hesap bulunamadı."
-
-#: src/core/util/errors.c
-#, fuzzy
-msgid "The account details are invalid."
-msgstr "Hesap bilgileri geçersiz."
-
-#: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
-#: src/ui/window/main-window-settings.c
-#, fuzzy
-msgid "Clear"
-msgstr "Temizle"
-
-#: src/core/util/i18n.c resources/ui/sign-in.ui
-#, fuzzy
-msgid "Sign in"
-msgstr "Oturum aç"
-
-#: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c:395
 #, fuzzy
 msgid "Open in browser"
 msgstr "Tarayıcıda aç"
 
-#: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#: src/ui/dialogs/sign-in-dialog.c:404
 #, fuzzy
 msgid "Try again"
 msgstr "Tekrar Dene"
 
-#: src/core/util/i18n.c resources/ui/offline-account.ui
-#: resources/ui/users-popover.ui
+#: src/ui/pages/content/content-page-actions.c:32
+#: src/ui/pages/content/content-page-actions.c:76
+#: src/ui/pages/content/content-page-install-plan.c:255
+#: src/ui/pages/content/content-page-install-plan.c:496
+#: src/ui/pages/content/content-page-install.c:269
 #, fuzzy
-msgid "Add offline account"
-msgstr "Çevrimdışı hesap ekle"
+msgid "The file could not be installed"
+msgstr "Dosya yüklenemedi"
 
-#: src/core/util/i18n.c src/ui/widgets/java-row.c
-#: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
+#: src/ui/pages/content/content-page-actions.c:54
 #, fuzzy
-msgid "Add"
-msgstr "Ekle"
+msgid "Could not open file"
+msgstr "Dosya açılamadı"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
-#, fuzzy
-msgid "Create Instance"
-msgstr "Örnek Oluştur"
-
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
-#, fuzzy
-msgid "Download Modpack"
-msgstr "Modpack indir"
-
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
-#: resources/ui/modpack-import.ui
-#, fuzzy
-msgid "Import Modpack"
-msgstr "Mod paketi içe aktar"
-
-#: src/core/util/i18n.c resources/ui/modpack-import.ui
-#, fuzzy
-msgid "Importing modpack…"
-msgstr "Mod paketi içe aktarılıyor…"
-
-#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
-#, fuzzy
-msgid "Loading more…"
-msgstr "Daha fazlası yükleniyor…"
-
-#: src/core/util/i18n.c resources/ui/content-page-views.ui
-#: resources/ui/modpack-browser-states.ui
-#, fuzzy
-msgid "Nothing to show yet"
-msgstr "Henüz gösterilecek bir şey yok"
-
-#: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
-#, fuzzy
-msgid "No modpack matches what was asked for. Try another word."
-msgstr "İstenen şartlara uyan mod paketi bulunamadı. Başka bir kelime deneyin."
-
-#: src/core/util/i18n.c resources/ui/modpack-optional.ui
-#, fuzzy
-msgid "Choose Files"
-msgstr "Dosyaları Seç"
+#: src/ui/pages/content/content-page-actions.c:64
+#, fuzzy, c-format
+msgid "Choose a %s file."
+msgstr "Bir %s dosyası seçin."
 
-#: src/core/util/i18n.c resources/ui/modpack-error.ui
+#: src/ui/pages/content/content-page-actions.c:104
 #, fuzzy
-msgid "Could not install"
-msgstr "Yükleme yapılamadı"
+msgid "Add from File"
+msgstr "Dosyadan ekle"
 
-#: src/core/util/i18n.c src/ui/pages/worlds-page.c
-#: resources/ui/modpack-error.ui
+#: src/ui/pages/content/content-page-actions.c:121
 #, fuzzy
-msgid "Back"
-msgstr "Geri"
+msgid "The mod list changed. Try again."
+msgstr "Mod listesi değişti. Tekrar deneyin."
 
-#: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
+#: src/ui/pages/content/content-page-actions.c:138
 #, fuzzy
-msgid "Search the log"
-msgstr "Günlükte ara"
+msgid "Enable all mods?"
+msgstr "Tüm modlar etkinleştirilsin mi?"
 
-# UI string
-#: src/core/util/i18n.c resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-actions.c:138
 #, fuzzy
-msgid "Classic model"
-msgstr "Klasik model"
+msgid "Disable all mods?"
+msgstr "Tüm modlar devre dışı bırakılsın mı?"
 
-# UI string
-#: src/core/util/i18n.c resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-actions.c:142
+#: src/ui/pages/content/content-page-actions.c:218
 #, fuzzy
-msgid "Slim model"
-msgstr "İnce model"
+msgid "Enable All"
+msgstr "Tümünü Etkinleştir"
 
-#: src/core/util/i18n.c src/ui/users/users-popover.c
+#: src/ui/pages/content/content-page-actions.c:142
+#: src/ui/pages/content/content-page-actions.c:219
 #, fuzzy
-msgid "Customize"
-msgstr "Özelleştir"
+msgid "Disable All"
+msgstr "Tümünü Devre Dışı Bırak"
 
-# UI string
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
-#: resources/ui/skin-content.ui
+#: src/ui/pages/content/content-page-actions.c:214
 #, fuzzy
-msgid "Import skin…"
-msgstr "Kaplama içe aktar…"
+msgid "Add from File…"
+msgstr "Dosyadan Ekle…"
 
-#: src/core/util/i18n.c src/ui/users/users-popover-skin.c
+#: src/ui/pages/content/content-page-actions.c:216
 #, fuzzy
-msgid "Minecraft Services error"
-msgstr "Minecraft Services hatası"
+msgid "Refresh"
+msgstr "Yenile"
 
-#: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#: src/ui/pages/content/content-page-actions.c:217
 #, fuzzy
-msgid "The selected modpack file is not local."
-msgstr "Seçilen mod paketi dosyası yerel olarak depolanmıyor."
+msgid "Check for Updates"
+msgstr "Güncellemeleri denetle"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-actions.c:247
 #, fuzzy
-msgid "System default"
-msgstr "Sistem varsayılanı"
+msgid "Installed actions"
+msgstr "Yüklü eylemleri"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "English"
-msgstr "English"
+#: src/ui/pages/content/content-page-browser.c:80
+#, fuzzy, c-format
+msgid "%u mod selected"
+msgid_plural "%u mods selected"
+msgstr[0] "%u mod seçildi"
+msgstr[1] "%u mod seçildi"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Español"
-msgstr "Español"
+#: src/ui/pages/content/content-page-browser.c:82
+#, fuzzy, c-format
+msgid "%u resource pack selected"
+msgid_plural "%u resource packs selected"
+msgstr[0] "%u kaynak paketi seçildi"
+msgstr[1] "%u kaynak paketi seçildi"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Español (Argentina)"
-msgstr "Español (Argentina)"
+#: src/ui/pages/content/content-page-browser.c:84
+#, fuzzy, c-format
+msgid "%u shader selected"
+msgid_plural "%u shaders selected"
+msgstr[0] "%u gölgelendirici seçildi"
+msgstr[1] "%u gölgelendirici seçildi"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Español (España)"
-msgstr "Español (España)"
+#: src/ui/pages/content/content-page-browser.c:86
+#, fuzzy, c-format
+msgid "%u datapack selected"
+msgid_plural "%u datapacks selected"
+msgstr[0] "%u veri paketi seçildi"
+msgstr[1] "%u veri paketi seçildi"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-browser.c:88
+#, fuzzy, c-format
+msgid "%u item selected"
+msgid_plural "%u items selected"
+msgstr[0] "%u öğe seçildi"
+msgstr[1] "%u öğe seçildi"
+
+#: src/ui/pages/content/content-page-browser.c:268
 #, fuzzy
-msgid "Português"
-msgstr "Português"
+msgid "the next page could not be loaded"
+msgstr "Sonraki sayfa yüklenemedi"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-details.c:23
+#: src/ui/pages/content/content-page-installed.c:646
 #, fuzzy
-msgid "Português (Brasil)"
-msgstr "Português (Brasil)"
+msgid "File"
+msgstr "Dosya"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-identify.c:766
 #, fuzzy
-msgid "Português (Portugal)"
-msgstr "Português (Portugal)"
+msgid "The folder cannot be read"
+msgstr "Klasör okunamıyor"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Français"
-msgstr "Français"
+#: src/ui/pages/content/content-page-install-batch.c:377
+#, fuzzy, c-format
+msgid "%u mod is being installed"
+msgid_plural "%u mods are being installed"
+msgstr[0] "%u mod yükleniyor"
+msgstr[1] "%u mod yükleniyor"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Deutsch"
-msgstr "Deutsch"
+#: src/ui/pages/content/content-page-install-batch.c:379
+#, fuzzy, c-format
+msgid "%u resource pack is being installed"
+msgid_plural "%u resource packs are being installed"
+msgstr[0] "%u kaynak paketi yükleniyor"
+msgstr[1] "%u kaynak paketi yükleniyor"
+
+#: src/ui/pages/content/content-page-install-batch.c:381
+#, fuzzy, c-format
+msgid "%u shader is being installed"
+msgid_plural "%u shaders are being installed"
+msgstr[0] "%u gölgelendirici yükleniyor"
+msgstr[1] "%u gölgelendirici yükleniyor"
+
+#: src/ui/pages/content/content-page-install-batch.c:383
+#, fuzzy, c-format
+msgid "%u datapack is being installed"
+msgid_plural "%u datapacks are being installed"
+msgstr[0] "%u veri paketi yükleniyor"
+msgstr[1] "%u veri paketi yükleniyor"
+
+#: src/ui/pages/content/content-page-install-batch.c:385
+#, fuzzy, c-format
+msgid "%u item is being installed"
+msgid_plural "%u items are being installed"
+msgstr[0] "%u öğe yükleniyor"
+msgstr[1] "%u öğe yükleniyor"
+
+#: src/ui/pages/content/content-page-install-batch.c:435
+#, fuzzy
+msgid "Install the following mod?"
+msgid_plural "Install the following mods?"
+msgstr[0] "Aşağıdaki mod yüklensin mi?"
+msgstr[1] "Aşağıdaki modlar yüklensin mi?"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-batch.c:437
 #, fuzzy
-msgid "Italiano"
-msgstr "Italiano"
+msgid "Install the following resource pack?"
+msgid_plural "Install the following resource packs?"
+msgstr[0] "Aşağıdaki kaynak paketi yüklensin mi?"
+msgstr[1] "Aşağıdaki kaynak paketleri yüklensin mi?"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-batch.c:439
 #, fuzzy
-msgid "日本語"
-msgstr "日本語"
+msgid "Install the following shader?"
+msgid_plural "Install the following shaders?"
+msgstr[0] "Aşağıdaki gölgelendirici yüklensin mi?"
+msgstr[1] "Aşağıdaki gölgelendiriciler yüklensin mi?"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-batch.c:441
 #, fuzzy
-msgid "한국어"
-msgstr "한국어"
+msgid "Install the following datapack?"
+msgid_plural "Install the following datapacks?"
+msgstr[0] "Aşağıdaki veri paketi yüklensin mi?"
+msgstr[1] "Aşağıdaki veri paketleri yüklensin mi?"
+
+#: src/ui/pages/content/content-page-install-batch.c:443
+#, fuzzy
+msgid "Install the following item?"
+msgid_plural "Install the following items?"
+msgstr[0] "Aşağıdaki öğe yüklensin mi?"
+msgstr[1] "Aşağıdaki öğeler yüklensin mi?"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-batch.c:463
 #, fuzzy
-msgid "简体中文"
-msgstr "简体中文"
+msgid "Dependencies:"
+msgstr "Bağımlılıklar:"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-plan.c:166
+#: src/ui/pages/content/content-page-install-plan.c:271
+#: src/ui/pages/content/content-page-install-plan.c:348
 #, fuzzy
-msgid "繁體中文"
-msgstr "繁體中文"
+msgid "The requested dependency versions conflict."
+msgstr "Bağımlılıkların gerekli sürümleri birbiriyle çakışıyor."
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-plan.c:437
 #, fuzzy
-msgid "Русский"
-msgstr "Русский"
+msgid "The required dependency version is unavailable for this instance."
+msgstr "Bağımlılığın gerekli sürümü bu örnek için kullanılamıyor."
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install-plan.c:438
 #, fuzzy
-msgid "Polski"
-msgstr "Polski"
+msgid "This project publishes nothing that fits this instance."
+msgstr "Bu proje bu örneğe uyan hiçbir şey yayımlamıyor."
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Čeština"
-msgstr "Čeština"
+#: src/ui/pages/content/content-page-install.c:138
+#, fuzzy, c-format
+msgid "The duplicate file “%s” could not be removed: %s"
+msgstr "Yinelenen “%s” dosyası silinemedi: %s"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Magyar"
-msgstr "Magyar"
+#: src/ui/pages/content/content-page-install.c:391
+#, fuzzy, c-format
+msgid "The replaced file “%s” could not be removed"
+msgstr "Değiştirilen “%s” dosyası silinemedi"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Українська"
-msgstr "Українська"
+#: src/ui/pages/content/content-page-install.c:453
+#, fuzzy, c-format
+msgid ""
+"The author of \"%s\" disabled third-party downloads on CurseForge. Download "
+"it manually from CurseForge and drop the file into your instance folder."
+msgstr ""
+"\"%s\" yazarı CurseForge üzerinde üçüncü taraf indirmelerini devre dışı "
+"bıraktı. CurseForge'dan manuel olarak indirip örnek klasörünüze bırakın."
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Türkçe"
-msgstr "Türkçe"
+#: src/ui/pages/content/content-page-install.c:462
+#, fuzzy, c-format
+msgid ""
+"The authors of these projects disabled third-party downloads on CurseForge: "
+"%s. Download them manually from CurseForge and drop the files into your "
+"instance folder."
+msgstr ""
+"Bu projelerin yazarları CurseForge’da üçüncü taraf indirmelerini devre dışı "
+"bıraktı: %s. Bunları CurseForge’dan manuel olarak indirip dosyaları örnek "
+"klasörüne bırakın."
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c:500
 #, fuzzy
-msgid "Nederlands"
-msgstr "Nederlands"
+msgid "The folder cannot be created"
+msgstr "Klasör oluşturulamadı"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c:599
 #, fuzzy
-msgid "Svenska"
-msgstr "Svenska"
+msgid "Content"
+msgstr "İçerik"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-install.c:606
+#: src/ui/pages/content/content-page-updates.c:241
 #, fuzzy
-msgid "Dansk"
-msgstr "Dansk"
+msgid "Installing"
+msgstr "Yükleme"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c:143
 #, fuzzy
-msgid "Suomi"
-msgstr "Suomi"
+msgid "Deleted"
+msgstr "Silindi"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed-delete.c:166
 #, fuzzy
-msgid "Norsk (bokmål)"
-msgstr "Norsk (bokmål)"
+msgid "The file cannot be deleted"
+msgstr "Dosya silinemiyor"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Română"
-msgstr "Română"
+#: src/ui/pages/content/content-page-installed-delete.c:233
+#: src/ui/pages/instance/instance-page-operations.c:778
+#, fuzzy, c-format
+msgid "Delete “%s”?"
+msgstr "“%s” silinsin mi?"
 
-#: src/core/util/i18n.c
-#, fuzzy
-msgid "Tiếng Việt"
-msgstr "Tiếng Việt"
+#: src/ui/pages/content/content-page-installed-delete.c:236
+#, fuzzy, c-format
+msgid ""
+"The following mods depend on %s:\n"
+"%s"
+msgstr ""
+"Şu modlar %s moduna bağlı:\n"
+"%s"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed.c:384
 #, fuzzy
-msgid "Bahasa Indonesia"
-msgstr "Bahasa Indonesia"
+msgid "The file cannot be renamed"
+msgstr "Dosyanın adı değiştirilemiyor"
 
-#: src/core/util/i18n.c
+#: src/ui/pages/content/content-page-installed.c:537
 #, fuzzy
-msgid "العربية"
-msgstr "العربية"
-
-#: src/core/instance/instance-manager-operations.c
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Copy of %s"
-msgstr "%s kopyası"
+msgid "Enabled"
+msgstr "Etkin"
 
-#: src/core/instance/instance-manager-settings.c
-#: src/core/instance/instance-manager.c
+#: src/ui/pages/content/content-page-installed.c:632
 #, fuzzy
-msgid "the instance name is empty"
-msgstr "örnek adı boş"
+msgid "Provider"
+msgstr "Sağlayıcı"
 
-#: src/core/instance/instance-manager-settings.c
-#: src/core/instance/instance-manager.c
-#, c-format, fuzzy
-msgid "Instances cannot contain %s in their name"
-msgstr "Örneklerin adlarında %s şunlar bulunamaz:"
-
-#: src/core/instance/instance-manager-settings.c
-#: src/core/instance/instance-manager.c
+#: src/ui/pages/content/content-page-installed.c:633
 #, fuzzy
-msgid "the instance name cannot be used as a directory name"
-msgstr "örnek adı, dizin adı olarak kullanılamaz"
+msgid "Version"
+msgstr "Sürüm"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed.c:636
 #, fuzzy
-msgid "Modpack exported"
-msgstr "Mod paketi dışa aktarıldı"
+msgid "Authors"
+msgstr "Yazarlar"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed.c:637
 #, fuzzy
-msgid "CurseForge modpack exported"
-msgstr "CurseForge mod paketi dışa aktarıldı"
+msgid "License"
+msgstr "Lisans"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed.c:638
 #, fuzzy
-msgid "The export location is not a local file"
-msgstr "Dışa aktarma konumu yerel bir dosya değil"
+msgid "Description"
+msgstr "Açıklama"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed.c:660
 #, fuzzy
-msgid "Modpack export"
-msgstr "Mod paketi dışa aktarma"
+msgid "Dependencies"
+msgstr "Bağımlılıklar"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-installed.c:701
 #, fuzzy
-msgid "Exporting modpack"
-msgstr "Mod paketi dışa aktarılıyor"
+msgid "Local"
+msgstr "Yerel"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/content/content-page-ui.c:219
 #, fuzzy
-msgid "Export Modpack"
-msgstr "Mod paketi dışa aktar"
+msgid "Filter by category"
+msgstr "Kategoriye göre filtrele"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:121
 #, fuzzy
-msgid "CurseForge modpacks (*.zip)"
-msgstr "CurseForge mod paketleri (*.zip)"
+msgid "Fetching updates"
+msgstr "Güncellemeler alınıyor"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Modrinth modpacks (*.mrpack)"
-msgstr "Modrinth mod paketleri (*.mrpack)"
+#: src/ui/pages/content/content-page-updates.c:190
+#, fuzzy, c-format
+msgid "Updated %u item"
+msgid_plural "Updated %u items"
+msgstr[0] "%u öğe güncellendi"
+msgstr[1] "%u öğe güncellendi"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:264
 #, fuzzy
-msgid "Export Format"
-msgstr "Dışa Aktarma Biçimi"
+msgid "Update the following mod?"
+msgid_plural "Update the following mods?"
+msgstr[0] "Aşağıdaki mod güncellensin mi?"
+msgstr[1] "Aşağıdaki modlar güncellensin mi?"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:266
 #, fuzzy
-msgid "Choose the modpack format to export."
-msgstr "Dışa aktarılacak mod paketi biçimini seçin."
+msgid "Update the following resource pack?"
+msgid_plural "Update the following resource packs?"
+msgstr[0] "Aşağıdaki kaynak paketi güncellensin mi?"
+msgstr[1] "Aşağıdaki kaynak paketleri güncellensin mi?"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#: resources/ui/export-modpack-dialog.ui
+#: src/ui/pages/content/content-page-updates.c:268
 #, fuzzy
-msgid "CurseForge (.zip)"
-msgstr "CurseForge (.zip)"
+msgid "Update the following shader pack?"
+msgid_plural "Update the following shader packs?"
+msgstr[0] "Aşağıdaki gölgelendirici paketi güncellensin mi?"
+msgstr[1] "Aşağıdaki gölgelendirici paketleri güncellensin mi?"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#: resources/ui/export-modpack-dialog.ui
+#: src/ui/pages/content/content-page-updates.c:270
 #, fuzzy
-msgid "Modrinth (.mrpack)"
-msgstr "Modrinth (.mrpack)"
+msgid "Update the following datapack?"
+msgid_plural "Update the following datapacks?"
+msgstr[0] "Aşağıdaki veri paketi güncellensin mi?"
+msgstr[1] "Aşağıdaki veri paketleri güncellensin mi?"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:272
 #, fuzzy
-msgid "Include extra files?"
-msgstr "Ek dosyaları dahil et?"
+msgid "Update the following item?"
+msgid_plural "Update the following items?"
+msgstr[0] "Aşağıdaki öğe güncellensin mi?"
+msgstr[1] "Aşağıdaki öğeler güncellensin mi?"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:289
 #, fuzzy
 msgid ""
-"Includes worlds, server lists, logs, screenshots, and other local files."
+"Configure a CurseForge API key in Preferences to check CurseForge updates."
 msgstr ""
-"Dünyaları, sunucu listelerini, günlükleri, ekran görüntülerini ve diğer "
-"yerel dosyaları içerir."
+"CurseForge güncellemelerini denetlemek için Tercihler'de bir CurseForge API "
+"anahtarı yapılandırın."
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:291
 #, fuzzy
-msgid "Include extra files"
-msgstr "Ek dosyaları dahil et"
+msgid "Updates are available on CurseForge but require manual download."
+msgstr "CurseForge'da güncellemeler mevcut ancak manuel indirme gerektiriyor."
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:293
 #, fuzzy
-msgid "The game is running; stop it before moving its directory"
-msgstr "Oyun çalışıyor; dizinini taşımadan önce durdurun"
+msgid "Everything is up to date"
+msgstr "Her şey güncel"
 
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Duplicated to “%s”"
-msgstr "“%s” konumuna çoğaltıldı"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, c-format, fuzzy
-msgid "Duplicate “%s”"
-msgstr "“%s” öğesini çoğalt"
-
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page-updates.c:317
 #, fuzzy
-msgid "New instance name"
-msgstr "Yeni örnek adı"
+msgid "Confirm"
+msgstr "Onayla"
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page.c:71
+#, fuzzy, c-format
+msgid "The folder could not be opened: %s"
+msgstr "Klasör açılamadı: %s"
+
+#: src/ui/pages/content/content-page.c:92
+#, fuzzy, c-format
+msgid "Cannot create “%s”: %s"
+msgstr "“%s” oluşturulamıyor: %s"
+
+#: src/ui/pages/content/content-page.c:141
+#: src/ui/pages/worlds-page-actions.c:25
 #, fuzzy
-msgid "Worlds (saves)"
-msgstr "Dünyalar (kayıtlar)"
+msgid "The instance is updating its modpack."
+msgstr "Bu örneğin mod paketi güncelleniyor."
 
-#: src/ui/pages/instance/instance-page-operations.c
+#: src/ui/pages/content/content-page.c:149
+#: src/ui/pages/worlds-page-actions.c:34
 #, fuzzy
-msgid "Screenshots"
-msgstr "Ekran görüntüleri"
+msgid "Stop Minecraft before changing this world."
+msgstr "Bu dünyayı değiştirmeden önce Minecraft’ı kapatın."
 
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page.c
-#, fuzzy
-msgid "Mods"
-msgstr "Modlar"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Resource packs"
-msgstr "Kaynak Paketleri"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Shader packs"
-msgstr "Shader paketleri"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Configs and game settings"
-msgstr "Yapılandırmalar ve oyun ayarları"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Logs and crash reports"
-msgstr "Günlükler ve çökme raporları"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Playtime and statistics"
-msgstr "Oynama süresi ve istatistikler"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Duplicate"
-msgstr "Çoğalt"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "This instance is already running"
-msgstr "Bu örnek zaten çalışıyor"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid ""
-"Username must be 1–16 characters (letters, numbers, and underscores only)."
-msgstr ""
-"Kullanıcı adı 1–16 karakter olmalıdır (yalnızca harf, rakam ve alt çizgi)."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/core/launcher/launcher-control.c src/ui/window/main-window.c
-#, fuzzy
-msgid "Sign in with a Microsoft account to play."
-msgstr "Oynamak için bir Microsoft hesabıyla oturum açın."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Launch Offline"
-msgstr "Çevrimdışı başlat"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Enter a one-shot offline username for this session."
-msgstr "Bu oturum için tek seferlik bir çevrimdışı kullanıcı adı girin."
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Username"
-msgstr "Kullanıcı adı"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Launch"
-msgstr "Başlat"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Shortcut created"
-msgstr "Kısayol oluşturuldu"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Create Shortcut"
-msgstr "Kısayol Oluştur"
-
-#: src/ui/pages/instance/instance-page-operations.c
-#, fuzzy
-msgid "Shortcut name"
-msgstr "Kısayol adı"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Modpack updated"
-msgstr "Mod paketi güncellendi"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Preparing modpack update"
-msgstr "Mod paketi güncellemesi hazırlanıyor"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Stop Minecraft to change versions."
-msgstr "Sürümü değiştirmek için Minecraft’ı kapatın."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, fuzzy
-msgid "Wait for the current instance operation to finish."
-msgstr "Bu örnekte devam eden işlemin tamamlanmasını bekleyin."
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Updating…"
-msgstr "Güncelleniyor…"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Update"
-msgstr "Güncelle"
-
-#: src/ui/pages/instance/instance-page-modpack.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:62
+#, fuzzy, c-format
 msgid "Modpack updated (%u mod requires manual download from CurseForge)"
 msgid_plural ""
 "Modpack updated (%u mods require manual download from CurseForge)"
@@ -1713,28 +2460,262 @@ msgstr[0] ""
 msgstr[1] ""
 "Mod paketi güncellendi (%u mod CurseForge'dan manuel indirme gerektiriyor)"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:69
+#: src/ui/pages/instance/instance-page-modpack.c:75
+#: src/ui/pages/instance/instance-page-modpack.c:77
+#, fuzzy
+msgid "Modpack updated"
+msgstr "Mod paketi güncellendi"
+
+#: src/ui/pages/instance/instance-page-modpack-curseforge.c:357
 #, fuzzy
 msgid "Checking files"
 msgstr "Dosyalar kontrol ediliyor"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack.c:68
+#: src/ui/pages/logs-page.c:370 src/ui/pages/logs-page.c:388
+#: src/ui/users/users-popover.c:40 src/ui/widgets/ui-feedback.c:150
+#: src/ui/window/main-window-settings.c:148
+#: src/ui/window/main-window-settings.c:231
+#, fuzzy
+msgid "Error"
+msgstr "Hata"
+
+#: src/ui/pages/instance/instance-page-modpack.c:187
+#, fuzzy
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "Aşağıdaki mevcut dosyalar mod paketi güncellemesiyle değiştirilecek:"
+
+#: src/ui/pages/instance/instance-page-modpack.c:200
+#, fuzzy
+msgid "Overwrite existing files?"
+msgstr "Mevcut dosyaların üzerine yazılsın mı?"
+
+#: src/ui/pages/instance/instance-page-modpack.c:203
+#: src/ui/pages/instance/instance-page-modpack.c:431
+#: src/ui/widgets/modrinth-browser-ui.c:721
+#, fuzzy
+msgid "Update"
+msgstr "Güncelle"
+
+#: src/ui/pages/instance/instance-page-modpack.c:267
+#, fuzzy
+msgid "Preparing modpack update"
+msgstr "Mod paketi güncellemesi hazırlanıyor"
+
+#: src/ui/pages/instance/instance-page-modpack.c:302
+#: src/ui/pages/instance/instance-page-modpack.c:319
+#: src/ui/pages/instance/instance-page-modpack.c:432
+#, fuzzy
+msgid "Stop Minecraft to change versions."
+msgstr "Sürümü değiştirmek için Minecraft’ı kapatın."
+
+#: src/ui/pages/instance/instance-page-modpack.c:307
+#, fuzzy
+msgid "Wait for the current instance operation to finish."
+msgstr "Bu örnekte devam eden işlemin tamamlanmasını bekleyin."
+
+#: src/ui/pages/instance/instance-page-modpack.c:431
+#: src/ui/widgets/modrinth-browser-ui.c:721
+#, fuzzy
+msgid "Updating…"
+msgstr "Güncelleniyor…"
+
+#: src/ui/pages/instance/instance-page-modpack.c:523
 #, fuzzy
 msgctxt "modpack version"
 msgid "Installed"
 msgstr "Kurulu"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack.c:615
+#: src/ui/pages/instance/instance-page-modpack.c:651
 #, fuzzy
 msgid "No versions available"
 msgstr "Kullanılabilir sürüm yok"
 
-#: src/ui/pages/instance/instance-page-modpack.c
+#: src/ui/pages/instance/instance-page-modpack.c:711
 #, fuzzy
 msgid "Modpack Versions"
 msgstr "Mod paketi sürümleri"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-operations.c:110
+#, fuzzy
+msgid "Modpack exported"
+msgstr "Mod paketi dışa aktarıldı"
+
+#: src/ui/pages/instance/instance-page-operations.c:129
+#, fuzzy
+msgid "CurseForge modpack exported"
+msgstr "CurseForge mod paketi dışa aktarıldı"
+
+#: src/ui/pages/instance/instance-page-operations.c:163
+#, fuzzy
+msgid "The export location is not a local file"
+msgstr "Dışa aktarma konumu yerel bir dosya değil"
+
+#: src/ui/pages/instance/instance-page-operations.c:170
+#, fuzzy
+msgid "Modpack export"
+msgstr "Mod paketi dışa aktarma"
+
+#: src/ui/pages/instance/instance-page-operations.c:171
+#: src/ui/pages/instance/instance-page-operations.c:405
+#, fuzzy
+msgid "Exporting modpack"
+msgstr "Mod paketi dışa aktarılıyor"
+
+#: src/ui/pages/instance/instance-page-operations.c:203
+#: src/ui/pages/instance/instance-page-operations.c:441
+#: src/ui/pages/instance/instance-page-settings.c:409
+#, fuzzy
+msgid "Export Modpack"
+msgstr "Mod paketi dışa aktar"
+
+#: src/ui/pages/instance/instance-page-operations.c:207
+#, fuzzy
+msgid "CurseForge modpacks (*.zip)"
+msgstr "CurseForge mod paketleri (*.zip)"
+
+#: src/ui/pages/instance/instance-page-operations.c:212
+#, fuzzy
+msgid "Modrinth modpacks (*.mrpack)"
+msgstr "Modrinth mod paketleri (*.mrpack)"
+
+#: src/ui/pages/instance/instance-page-operations.c:418
+#, fuzzy
+msgid "Export Format"
+msgstr "Dışa Aktarma Biçimi"
+
+#: src/ui/pages/instance/instance-page-operations.c:419
+#, fuzzy
+msgid "Choose the modpack format to export."
+msgstr "Dışa aktarılacak mod paketi biçimini seçin."
+
+#: src/ui/pages/instance/instance-page-operations.c:435
+#, fuzzy
+msgid "Include extra files?"
+msgstr "Ek dosyaları dahil et?"
+
+#: src/ui/pages/instance/instance-page-operations.c:436
+#, fuzzy
+msgid ""
+"Includes worlds, server lists, logs, screenshots, and other local files."
+msgstr ""
+"Dünyaları, sunucu listelerini, günlükleri, ekran görüntülerini ve diğer "
+"yerel dosyaları içerir."
+
+#: src/ui/pages/instance/instance-page-operations.c:442
+#, fuzzy
+msgid "Include extra files"
+msgstr "Ek dosyaları dahil et"
+
+#: src/ui/pages/instance/instance-page-operations.c:545
+#, fuzzy
+msgid "The game is running; stop it before moving its directory"
+msgstr "Oyun çalışıyor; dizinini taşımadan önce durdurun"
+
+#: src/ui/pages/instance/instance-page-operations.c:568
+#, fuzzy
+msgid "Move Here"
+msgstr "Buraya Taşı"
+
+#: src/ui/pages/instance/instance-page-operations.c:594
+#, fuzzy, c-format
+msgid "Duplicated to “%s”"
+msgstr "“%s” konumuna çoğaltıldı"
+
+#: src/ui/pages/instance/instance-page-operations.c:669
+#, fuzzy, c-format
+msgid "Duplicate “%s”"
+msgstr "“%s” öğesini çoğalt"
+
+#: src/ui/pages/instance/instance-page-operations.c:676
+#, fuzzy
+msgid "New instance name"
+msgstr "Yeni örnek adı"
+
+#: src/ui/pages/instance/instance-page-operations.c:681
+#, fuzzy
+msgid "Worlds (saves)"
+msgstr "Dünyalar (kayıtlar)"
+
+#: src/ui/pages/instance/instance-page-operations.c:685
+#, fuzzy
+msgid "Screenshots"
+msgstr "Ekran görüntüleri"
+
+#: src/ui/pages/instance/instance-page-operations.c:689
+#: src/ui/pages/instance/instance-page.c:481
+#: src/ui/pages/instance/instance-page.c:583
+#, fuzzy
+msgid "Mods"
+msgstr "Modlar"
+
+#: src/ui/pages/instance/instance-page-operations.c:697
+#, fuzzy
+msgid "Shader packs"
+msgstr "Shader paketleri"
+
+#: src/ui/pages/instance/instance-page-operations.c:701
+#, fuzzy
+msgid "Configs and game settings"
+msgstr "Yapılandırmalar ve oyun ayarları"
+
+#: src/ui/pages/instance/instance-page-operations.c:705
+#, fuzzy
+msgid "Logs and crash reports"
+msgstr "Günlükler ve çökme raporları"
+
+#: src/ui/pages/instance/instance-page-operations.c:709
+#, fuzzy
+msgid "Playtime and statistics"
+msgstr "Oynama süresi ve istatistikler"
+
+#: src/ui/pages/instance/instance-page-operations.c:813
+#: src/ui/pages/instance/instance-page-operations.c:861
+#, fuzzy
+msgid "This instance is already running"
+msgstr "Bu örnek zaten çalışıyor"
+
+#: src/ui/pages/instance/instance-page-operations.c:825
+#, fuzzy
+msgid ""
+"Username must be 1–16 characters (letters, numbers, and underscores only)."
+msgstr ""
+"Kullanıcı adı 1–16 karakter olmalıdır (yalnızca harf, rakam ve alt çizgi)."
+
+#: src/ui/pages/instance/instance-page-operations.c:873
+#, fuzzy
+msgid "Launch Offline"
+msgstr "Çevrimdışı başlat"
+
+#: src/ui/pages/instance/instance-page-operations.c:874
+#, fuzzy
+msgid "Enter a one-shot offline username for this session."
+msgstr "Bu oturum için tek seferlik bir çevrimdışı kullanıcı adı girin."
+
+#: src/ui/pages/instance/instance-page-operations.c:877
+#, fuzzy
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+#: src/ui/pages/instance/instance-page-operations.c:888
+#, fuzzy
+msgid "Launch"
+msgstr "Başlat"
+
+#: src/ui/pages/instance/instance-page-operations.c:931
+#: src/ui/pages/servers-page-rows.c:359 src/ui/pages/worlds-page-rows.c:338
+#, fuzzy
+msgid "Shortcut created"
+msgstr "Kısayol oluşturuldu"
+
+#: src/ui/pages/instance/instance-page-operations.c:967
+#, fuzzy
+msgid "Shortcut name"
+msgstr "Kısayol adı"
+
+#: src/ui/pages/instance/instance-page-settings-handlers.c:445
 #, fuzzy
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
@@ -1743,543 +2724,191 @@ msgstr ""
 "Yapılandırılmış Java algılanmadı; hâlâ kullanılabilir bir Java "
 "çalıştırılabilir dosyası olduğundan emin olun"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-settings-handlers.c:451
+#, fuzzy, c-format
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "Bu oyun Java %d veya daha yeni bir sürüm gerektiriyor, seçilen Java %d"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#: src/core/launcher/launcher-prepare.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:634
 #, fuzzy
-msgid ""
-"Select a Java runtime with desktop support, not a headless installation."
-msgstr "Başsız kurulum yerine masaüstü destekli bir Java çalışma ortamı seçin."
+msgid "Default"
+msgstr "Varsayılan"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:657
 #, fuzzy
 msgid "The icon must be a file on this computer"
 msgstr "Simge bu bilgisayardaki bir dosya olmalıdır"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:685
+#: src/ui/pages/instance/instance-page-settings.c:472
 #, fuzzy
 msgid "Choose an Icon"
 msgstr "Bir simge seç"
 
-#: src/ui/pages/instance/instance-page-settings-handlers.c
+#: src/ui/pages/instance/instance-page-settings-handlers.c:686
 #, fuzzy
 msgid "Images"
 msgstr "Görseller"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:97
+#: src/ui/pages/instance/instance-page-settings.c:571
 #, fuzzy
 msgid "Add Patch File"
 msgstr "Yama Dosyası Ekle"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:98
 #, fuzzy
 msgid "JSON patches (*.json)"
 msgstr "JSON yamaları (*.json)"
 
-#: src/ui/pages/instance/instance-page-settings.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-settings.c:149
+#, fuzzy, c-format
 msgid "%u patch active"
 msgid_plural "%u patches active"
 msgstr[0] "%u yama etkin"
 msgstr[1] "%u yama etkin"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:151
 #, fuzzy
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
 msgstr ""
 "Mod yükleyicisini Prism/MultiMC JSON yamalarıyla geçersiz kıl veya değiştir"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:169
 #, fuzzy
 msgid "Remove Patch"
 msgstr "Yamayı Kaldır"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:210
 #, fuzzy
 msgid "Use active account"
 msgstr "Etkin hesabı kullan"
 
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Change the Directory"
-msgstr "Klasörü değiştir"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Account"
-msgstr "Hesap"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Account used when launching this instance"
-msgstr "Bu örnek başlatılırken kullanılacak hesap"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Custom Patches"
-msgstr "Özel Yamalar"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#, fuzzy
-msgid "Open Patches Folder"
-msgstr "Yamalar Klasörünü Aç"
-
-#: src/ui/pages/instance/instance-page-settings.c
-#: src/ui/window/main-window-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:353
+#: src/ui/pages/instance/instance-page-settings.c:361
+#: src/ui/window/main-window-settings.c:291
 #, fuzzy
 msgid "Not installed"
 msgstr "Yüklü değil"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:394
 #, fuzzy
 msgid "Launch Offline…"
 msgstr "Çevrimdışı başlat…"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:395
 #, fuzzy
 msgid "Start once in offline mode with a custom username"
 msgstr "Özel bir kullanıcı adıyla bir kez çevrimdışı başlat"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:399
 #, fuzzy
 msgid "Add a .desktop launcher to your application menu or desktop"
 msgstr "Uygulama menüsüne veya masaüstüne bir .desktop başlatıcısı ekle"
 
-#: src/ui/pages/instance/instance-page-settings.c
+#: src/ui/pages/instance/instance-page-settings.c:413
 #, fuzzy
 msgid "Delete Instance"
 msgstr "Örneği sil"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-settings.c:489
+#, fuzzy
+msgid "Change the Directory"
+msgstr "Klasörü değiştir"
+
+#: src/ui/pages/instance/instance-page-settings.c:509
+#, fuzzy
+msgid "Account"
+msgstr "Hesap"
+
+#: src/ui/pages/instance/instance-page-settings.c:511
+#, fuzzy
+msgid "Account used when launching this instance"
+msgstr "Bu örnek başlatılırken kullanılacak hesap"
+
+#: src/ui/pages/instance/instance-page-settings.c:566
+#, fuzzy
+msgid "Custom Patches"
+msgstr "Özel Yamalar"
+
+#: src/ui/pages/instance/instance-page-settings.c:579
+#, fuzzy
+msgid "Open Patches Folder"
+msgstr "Yamalar Klasörünü Aç"
+
+#: src/ui/pages/instance/instance-page-stats.c:55
 #, fuzzy
 msgid "Less than a minute"
 msgstr "Bir dakikadan az"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-stats.c:57
+#, fuzzy, c-format
 msgid "%llu min"
 msgstr "%llu dk"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-stats.c:59
+#, fuzzy, c-format
 msgid "%llu h %llu min"
 msgstr "%llu sa %llu dk"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, c-format, fuzzy
+#: src/ui/pages/instance/instance-page-stats.c:82
+#, fuzzy, c-format
 msgid "Today, %s"
 msgstr "Bugün, %s"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c:140
 #, fuzzy
 msgid "Not played yet"
 msgstr "Henüz oynanmadı"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c:143
 #, fuzzy
 msgid "Never"
 msgstr "Hiç"
 
-#: src/ui/pages/instance/instance-page-stats.c
+#: src/ui/pages/instance/instance-page-stats.c:253
 #, fuzzy
 msgid "Calculating…"
 msgstr "Hesaplanıyor…"
 
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Activity"
-msgstr "Etkinlik"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Time played"
-msgstr "Oynanan süre"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Last played"
-msgstr "Son oynama"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Total launches"
-msgstr "Toplam başlatma"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Total crashes"
-msgstr "Toplam çökme"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Instance"
-msgstr "Örnek"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Total size"
-msgstr "Toplam boyut"
-
-#: src/ui/pages/instance/instance-page-stats.c
-#, fuzzy
-msgid "Created on"
-msgstr "Oluşturulma"
-
-#: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Unknown"
-msgstr "Bilinmiyor"
-
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:467
+#: src/ui/pages/instance/instance-page.c:581
 #, fuzzy
 msgid "Resource Packs"
 msgstr "Kaynak Paketleri"
 
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:474
+#: src/ui/pages/instance/instance-page.c:582
 #, fuzzy
 msgid "Shader Packs"
 msgstr "Gölgelendirici Paketleri"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
-#, fuzzy
-msgid "Worlds"
-msgstr "Dünyalar"
-
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:493
+#: src/ui/pages/instance/instance-page.c:585
 #, fuzzy
 msgid "Servers"
 msgstr "Sunucular"
 
-#: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Logs"
-msgstr "Günlükler"
-
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:505
+#: src/ui/pages/instance/instance-page.c:590
 #, fuzzy
 msgid "Stats"
 msgstr "İstatistikler"
 
-#: src/ui/pages/instance/instance-page.c
+#: src/ui/pages/instance/instance-page.c:580
+#: src/ui/pages/instance/instance-page.c:789
+#: src/ui/pages/instance/instance-page.c:800
 #, fuzzy
 msgid "Settings"
 msgstr "Ayarlar"
 
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Provider: %s"
-msgstr "Sağlayıcı: %s"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Removing…"
-msgstr "Kaldırılıyor…"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
-#, fuzzy
-msgid "Remove"
-msgstr "Kaldır"
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Installing…"
-msgstr "Kuruluyor…"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Downloading…"
-msgstr "İndiriliyor…"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Installing Java…"
-msgstr "Java kuruluyor…"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Installed %s %d."
-msgstr "%s %d kuruldu."
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, fuzzy
-msgid "Stop Minecraft before removing Java."
-msgstr "Java’yı kaldırmadan önce Minecraft’ı kapatın."
-
-#: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
-#, c-format, fuzzy
-msgid "Remove %s?"
-msgstr "Silmek mi %s?"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d (LTS) (recommended)"
-msgstr "Java %d (LTS) (önerilen)"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d (LTS)"
-msgstr "Java %d (LTS)"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d (recommended)"
-msgstr "Java %d (önerilen)"
-
-#: src/ui/dialogs/java-downloader-dialog.c
-#, c-format, fuzzy
-msgid "Java %d"
-msgstr "Java %d"
-
-#: src/ui/widgets/java-row-discovery.c
-#, fuzzy
-msgid "the chosen file does not report a Java version"
-msgstr "seçilen dosya bir Java sürümü bildirmiyor"
-
-#: src/ui/widgets/java-row-discovery.c
-#, fuzzy
-msgid "Choose Java executable"
-msgstr "Java çalıştırılabilir dosyasını seç"
-
-#: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
-#: src/ui/widgets/version-row.c
-#, fuzzy
-msgid "Loading…"
-msgstr "Yükleniyor…"
-
-#: src/ui/widgets/java-row.c
-#, c-format, fuzzy
-msgid "Custom: %s"
-msgstr "Özel: %s"
-
-#: src/ui/widgets/java-row.c
-#, fuzzy
-msgid "Add Java runtime"
-msgstr "Java çalışma zamanı ekle"
-
-#: src/ui/widgets/java-row.c
-#, fuzzy
-msgid "Java runtime"
-msgstr "Java çalışma zamanı"
-
-#: src/core/launcher/launcher-finish.c
-#, fuzzy
-msgid "A new crash report was created. Open the logs for details."
-msgstr "Yeni bir çökme raporu oluşturuldu. Ayrıntılar için günlükleri açın."
-
-#: src/core/launcher/launcher-finish.c
-#, c-format, fuzzy
-msgid "the game was stopped by signal %d"
-msgstr "oyun %d sinyaliyle durduruldu"
-
-#: src/core/launcher/launcher-finish.c
-#, c-format, fuzzy
-msgid "the game exited with code %d"
-msgstr "oyun %d koduyla sona erdi"
-
-#: src/core/launcher/launcher-loader.c
-#, c-format, fuzzy
-msgid "Minecraft %s"
-msgstr "Minecraft %s"
-
-#: src/core/launcher/launcher-loader.c
-#, fuzzy
-msgid "Preparing files…"
-msgstr "Dosyalar hazırlanıyor…"
-
-#: src/core/launcher/launcher-prepare.c
-#, c-format, fuzzy
-msgid "No compatible Java %d runtime was found."
-msgstr "Uyumlu Java %d çalışma zamanı bulunamadı."
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "No compatible Java runtime was found."
-msgstr "Uyumlu Java çalışma zamanı bulunamadı."
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "The server address is invalid."
-msgstr "Sunucu adresi geçersiz."
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "Downloading assets…"
-msgstr "Varlıklar indiriliyor…"
-
-#: src/core/launcher/launcher-prepare.c
-#, fuzzy
-msgid "Downloading dependencies…"
-msgstr "Bağımlılıklar indiriliyor…"
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "the versions of this loader could not be read"
-msgstr "bu mod yükleyicinin sürümleri okunamadı"
-
-#: src/ui/widgets/loader-row.c
-#, c-format, fuzzy
-msgid "%s (unstable)"
-msgstr "%s (kararsız)"
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "None"
-msgstr "Yok"
-
-#: src/ui/widgets/loader-row.c
-#, c-format, fuzzy
-msgid "No compatible %s version found for Minecraft %s."
-msgstr "Minecraft %s için uyumlu %s sürümü bulunamadı."
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "Pick a Minecraft version first"
-msgstr "Önce bir Minecraft sürümü seçin"
-
-#: src/ui/widgets/loader-row.c
-#, fuzzy
-msgid "Loader version"
-msgstr "Mod yükleyici sürümü"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Release"
-msgstr "Kararlı"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Beta"
-msgstr "Beta"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Alpha"
-msgstr "Alfa"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Select"
-msgstr "Seç"
-
-#: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Versions"
-msgstr "Sürümler"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "View project details"
-msgstr "Proje ayrıntılarını görüntüle"
-
-#: src/ui/widgets/modrinth-browser-ui.c
-#, fuzzy
-msgid "Manual download"
-msgstr "Manuel indirme"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Watch on YouTube"
-msgstr "YouTube üzerinde izle"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "View image"
-msgstr "Görseli görüntüle"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Source"
-msgstr "Kaynak kodu"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Issues"
-msgstr "Sorunlar"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Wiki"
-msgstr "Viki"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Could not load project details."
-msgstr "Proje ayrıntıları yüklenemedi."
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Project details"
-msgstr "Proje ayrıntıları"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Open on CurseForge"
-msgstr "CurseForge'da Aç"
-
-#: src/ui/widgets/modrinth-project.c
-#, fuzzy
-msgid "Open on Modrinth"
-msgstr "Modrinth üzerinde aç"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Vanilla"
-msgstr "Vanilla"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Fabric"
-msgstr "Fabric"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Quilt"
-msgstr "Quilt"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Forge"
-msgstr "Forge"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "NeoForge"
-msgstr "NeoForge"
-
-#: src/core/loaders/loader-versions.c
-#, fuzzy
-msgid "Custom"
-msgstr "Özel"
-
-#: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
-#: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
-#, fuzzy
-msgid "Error"
-msgstr "Hata"
-
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:435
 #, fuzzy
 msgid "Upload Failed"
 msgstr "Yükleme Başarısız"
 
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "The paste service rejected the log upload."
-msgstr "Servis günlük yüklemesini reddetti."
-
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "mclo.gs rejected the log upload."
-msgstr "mclo.gs günlük yüklemesini reddetti."
-
-#: src/ui/pages/logs-page.c
-#, c-format, fuzzy
+#: src/ui/pages/logs-page.c:448
+#, fuzzy, c-format
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
@@ -2287,81 +2916,426 @@ msgstr ""
 "Bağlantı panoya kopyalandı:\n"
 "%s"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:449
 #, fuzzy
 msgid "Log Uploaded"
 msgstr "Günlük Yüklendi"
 
-#: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
-#: resources/ui/preferences-dialog.ui
+#. State and detail labels are not shown on the logs page.
+#: src/ui/pages/logs-page.c:596 src/ui/pages/logs-page.c:622
+#: src/ui/widgets/filter-entry.c:26 src/ui/window/main-window-settings.c:208
 #, fuzzy
-msgid "Open"
-msgstr "Aç"
+msgid "Clear"
+msgstr "Temizle"
 
-#: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+#: src/ui/pages/logs-page.c:621 src/ui/pages/worlds-page-actions.c:312
 #, fuzzy
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:625
 #, fuzzy
 msgid "Upload Log"
 msgstr "Günlüğü Yükle"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:629
 #, fuzzy
 msgid "Upload to…"
 msgstr "Şuraya yükle…"
 
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:637
 #, fuzzy
 msgid "Log Actions"
 msgstr "Günlük Eylemleri"
 
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "Previous match"
-msgstr "Önceki eşleşme"
-
-#: src/ui/pages/logs-page.c
-#, fuzzy
-msgid "Next match"
-msgstr "Sonraki eşleşme"
-
-#: src/ui/pages/logs-page.c
+#: src/ui/pages/logs-page.c:654
 #, fuzzy
 msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr ""
 "Sonraki eşleşme için Enter, önceki eşleşme için Shift+Enter tuşlarına basın."
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/pages/servers-page-dialogs.c:170
+#, fuzzy
+msgid "Edit Server"
+msgstr "Sunucuyu Düzenle"
+
+#: src/ui/pages/servers-page-dialogs.c:177
+#, fuzzy
+msgid "Ask to download"
+msgstr "İndirmeden önce sor"
+
+#: src/ui/pages/servers-page-dialogs.c:178
+#, fuzzy
+msgid "Always download"
+msgstr "Her zaman indir"
+
+#: src/ui/pages/servers-page-dialogs.c:179
+#, fuzzy
+msgid "Never download"
+msgstr "Asla indirme"
+
+#: src/ui/pages/servers-page-dialogs.c:237
+#, fuzzy, c-format
+msgid "Remove server “%s”?"
+msgstr "“%s” sunucusu kaldırılsın mı?"
+
+#: src/ui/pages/servers-page-dialogs.c:238
+#, fuzzy
+msgid "Remove server"
+msgstr "Sunucuyu Kaldır"
+
+#: src/ui/pages/worlds-page-actions.c:178
+#, fuzzy
+msgid "Rename world"
+msgstr "Dünyayı Yeniden Adlandır"
+
+#: src/ui/pages/worlds-page-actions.c:330
+#, fuzzy
+msgid "Seed copied to clipboard"
+msgstr "Tohum panoya kopyalandı"
+
+#: src/ui/pages/worlds-page-actions.c:391
+#, fuzzy, c-format
+msgid "Delete world “%s”? This cannot be undone."
+msgstr "“%s” dünyası silinsin mi? Bu işlem geri alınamaz."
+
+#: src/ui/pages/worlds-page-actions.c:392
+#, fuzzy
+msgid "Delete world"
+msgstr "Dünyayı Sil"
+
+#: src/ui/pages/worlds-page-import.c:17
+#, fuzzy
+msgid "Survival"
+msgstr "Hayatta Kalma"
+
+#: src/ui/pages/worlds-page-import.c:19
+#, fuzzy
+msgid "Creative"
+msgstr "Yaratıcı"
+
+#: src/ui/pages/worlds-page-import.c:23
+#, fuzzy
+msgid "Spectator"
+msgstr "İzleyici"
+
+#: src/ui/pages/worlds-page-import.c:25
+#, fuzzy
+msgid "Unknown"
+msgstr "Bilinmiyor"
+
+#: src/ui/pages/worlds-page-import.c:131
+#, fuzzy
+msgid "World archives (*.zip)"
+msgstr "Dünya arşivleri (*.zip)"
+
+#: src/ui/pages/worlds-page-import.c:135
+#, fuzzy
+msgid "Add World"
+msgstr "Dünya Ekle"
+
+#: src/ui/pages/worlds-page-rows.c:445
+#, fuzzy
+msgid "Hardcore"
+msgstr "Zorlayıcı"
+
+#: src/ui/pages/worlds-page-rows.c:447
+#, fuzzy
+msgid "Cheats"
+msgstr "Hileler"
+
+# UI string
+#: src/ui/users/users-popover-skin-actions.c:61
+#: src/ui/users/users-popover-skin-actions.c:71
+#, fuzzy
+msgid "Invalid skin"
+msgstr "Geçersiz skin"
+
+#: src/ui/users/users-popover-skin-actions.c:62
+#: src/ui/users/users-popover-skin-actions.c:98
+#: src/ui/users/users-popover-skin-actions.c:113
+#, fuzzy
+msgid "Skin images must be 64x64 or 64x32 PNG files"
+msgstr "Skin görselleri 64x64 veya 64x32 PNG dosyaları olmalıdır"
+
+# UI string
+#: src/ui/users/users-popover-skin-actions.c:65
+#, fuzzy
+msgid "OK"
+msgstr "Tamam"
+
+# UI string
+#: src/ui/users/users-popover-skin-actions.c:211
+#, fuzzy
+msgid "PNG skin texture"
+msgstr "PNG cilt dokusu"
+
+# UI string
+#: src/ui/users/users-popover-skin-actions.c:298
+#, fuzzy
+msgid "Delete skin?"
+msgstr "Deri silinsin mi?"
+
+# UI string
+#: src/ui/users/users-popover-skin-actions.c:299
+#, fuzzy
+msgid "This skin will be removed from the skin library."
+msgstr "Bu deri, deri kitaplığından kaldırılacak."
+
+# UI string
+#: src/ui/users/users-popover-skin-library.c:37
+#: src/ui/users/users-popover-skin-profile.c:106
+#: src/ui/users/users-popover-skin-profile.c:125
+#: src/ui/users/users-popover-skin.c:497
+#, fuzzy
+msgid "Skin"
+msgstr "Skin"
+
+#: src/ui/users/users-popover-skin-profile.c:502
+#: src/ui/users/users-popover-skin-profile.c:652
+#, fuzzy
+msgid "Cape"
+msgstr "Pelerin"
+
+#: src/ui/users/users-popover-skin.c:122
+#, fuzzy
+msgid "Minecraft Services error"
+msgstr "Minecraft Services hatası"
+
+# UI string
+#: src/ui/users/users-popover-skin.c:337
+#, fuzzy
+msgid "No cape"
+msgstr "Pelerin yok"
+
+#: src/ui/users/users-popover.c:238
+#, fuzzy
+msgid "this account"
+msgstr "bu hesap"
+
+#: src/ui/users/users-popover.c:241
+#, fuzzy
+msgid ""
+"The account is removed from Nuvasha Launcher and its saved sign-in is "
+"forgotten. The game itself is not touched."
+msgstr ""
+"Hesap Nuvasha Launcher'dan kaldırılır ve kaydedilmiş oturum açma bilgileri "
+"silinir. Oyunun kendisine herhangi bir müdahale yapılmaz."
+
+#: src/ui/users/users-popover.c:280
+#, fuzzy
+msgid "Microsoft · Needs sign-in"
+msgstr "Microsoft · Oturum açılması gerekiyor"
+
+#: src/ui/users/users-popover.c:304
+#, fuzzy
+msgid "Customize"
+msgstr "Özelleştir"
+
+#: src/ui/widgets/java-row-discovery.c:207
+#, fuzzy
+msgid "the chosen file does not report a Java version"
+msgstr "seçilen dosya bir Java sürümü bildirmiyor"
+
+#: src/ui/widgets/java-row-discovery.c:223
+#, fuzzy
+msgid "Choose Java executable"
+msgstr "Java çalıştırılabilir dosyasını seç"
+
+#: src/ui/widgets/java-row.c:107 src/ui/widgets/loader-row.c:203
+#: src/ui/widgets/version-row.c:77
+#, fuzzy
+msgid "Loading…"
+msgstr "Yükleniyor…"
+
+#: src/ui/widgets/java-row.c:133
+#, fuzzy, c-format
+msgid "Custom: %s"
+msgstr "Özel: %s"
+
+#: src/ui/widgets/java-row.c:235
+#, fuzzy
+msgid "Add Java runtime"
+msgstr "Java çalışma zamanı ekle"
+
+#. Said when a load fails without anything to say: the versions are gone
+#. and the row has to tell the user that in words.
+#: src/ui/widgets/loader-row.c:13
+#, fuzzy
+msgid "the versions of this loader could not be read"
+msgstr "bu mod yükleyicinin sürümleri okunamadı"
+
+#: src/ui/widgets/loader-row.c:175
+#, fuzzy, c-format
+msgid "%s (unstable)"
+msgstr "%s (kararsız)"
+
+#: src/ui/widgets/loader-row.c:231 src/ui/widgets/loader-row.c:260
+#, fuzzy
+msgid "None"
+msgstr "Yok"
+
+#: src/ui/widgets/loader-row.c:273 src/ui/widgets/loader-row.c:308
+#, fuzzy, c-format
+msgid "No compatible %s version found for Minecraft %s."
+msgstr "Minecraft %s için uyumlu %s sürümü bulunamadı."
+
+#: src/ui/widgets/loader-row.c:454
+#, fuzzy
+msgid "Pick a Minecraft version first"
+msgstr "Önce bir Minecraft sürümü seçin"
+
+#: src/ui/widgets/loader-row.c:504
+#, fuzzy
+msgid "Loader version"
+msgstr "Mod yükleyici sürümü"
+
+#: src/ui/widgets/modrinth-browser-ui.c:64
+#, fuzzy
+msgid "Other"
+msgstr "Diğer"
+
+#: src/ui/widgets/modrinth-browser-ui.c:102
+#, fuzzy
+msgid "Release"
+msgstr "Kararlı"
+
+#: src/ui/widgets/modrinth-browser-ui.c:108
+#, fuzzy
+msgid "Beta"
+msgstr "Beta"
+
+#: src/ui/widgets/modrinth-browser-ui.c:114
+#, fuzzy
+msgid "Alpha"
+msgstr "Alfa"
+
+#: src/ui/widgets/modrinth-browser-ui.c:808
+#, fuzzy
+msgid "Manual download"
+msgstr "Manuel indirme"
+
+#: src/ui/widgets/modrinth-project.c:290 src/ui/widgets/modrinth-project.c:672
+#, fuzzy
+msgid "Watch on YouTube"
+msgstr "YouTube üzerinde izle"
+
+#: src/ui/widgets/modrinth-project.c:290
+#, fuzzy
+msgid "View image"
+msgstr "Görseli görüntüle"
+
+#: src/ui/widgets/modrinth-project.c:852
+#, fuzzy
+msgid "Source"
+msgstr "Kaynak kodu"
+
+#: src/ui/widgets/modrinth-project.c:853
+#, fuzzy
+msgid "Issues"
+msgstr "Sorunlar"
+
+#: src/ui/widgets/modrinth-project.c:854
+#, fuzzy
+msgid "Wiki"
+msgstr "Viki"
+
+#: src/ui/widgets/modrinth-project.c:869
+#, fuzzy
+msgid "Could not load project details."
+msgstr "Proje ayrıntıları yüklenemedi."
+
+#: src/ui/widgets/modrinth-project.c:987
+#, fuzzy
+msgid "Project details"
+msgstr "Proje ayrıntıları"
+
+#: src/ui/widgets/modrinth-project.c:1005
+#, fuzzy
+msgid "Open on CurseForge"
+msgstr "CurseForge'da Aç"
+
+#: src/ui/widgets/modrinth-project.c:1005
+#, fuzzy
+msgid "Open on Modrinth"
+msgstr "Modrinth üzerinde aç"
+
+#: src/ui/widgets/ui-feedback.c:254 src/ui/widgets/ui-feedback.c:258
+#: src/ui/widgets/ui-feedback.c:400
+#, fuzzy
+msgid "Stop"
+msgstr "Durdur"
+
+#: src/ui/widgets/ui-feedback.c:254 src/ui/widgets/ui-feedback.c:258
+#: src/ui/widgets/ui-feedback.c:332 src/ui/widgets/ui-feedback.c:341
+#, fuzzy
+msgid "Play"
+msgstr "Oyna"
+
+#: src/ui/widgets/ui-feedback.c:392
+#, fuzzy, c-format
+msgid "Stop %s?"
+msgstr "Dur mu %s?"
+
+#: src/ui/widgets/ui-feedback.c:392
+#, fuzzy
+msgid "the game"
+msgstr "oyun"
+
+#: src/ui/widgets/ui-feedback.c:395
+#, fuzzy
+msgid ""
+"The game is running and will close. Progress since the last save is lost."
+msgstr ""
+"Oyun çalışıyor ve kapanacak. Son kaydetme işleminden bu yana kaydedilen "
+"ilerleme kaybolacak."
+
+#: src/ui/widgets/ui-feedback.c:399
+#, fuzzy
+msgid "Keep playing"
+msgstr "Oynamaya devam et"
+
+#: src/ui/widgets/ui-feedback.c:425
+#, fuzzy
+msgid "Cancel download?"
+msgstr "İndirme iptal edilsin mi?"
+
+#: src/ui/widgets/ui-feedback.c:426
+#, fuzzy
+msgid "Keep downloading"
+msgstr "İndirmeye devam et"
+
+#: src/ui/widgets/ui-feedback.c:427
+#, fuzzy
+msgid "Cancel download"
+msgstr "İndirmeyi iptal et"
+
+#: src/ui/window/main-window-actions.c:73
+#, fuzzy
+msgid "The selected modpack file is not local."
+msgstr "Seçilen mod paketi dosyası yerel olarak depolanmıyor."
+
+#: src/ui/window/main-window-actions.c:102
 #, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
 msgstr "Mod paketleri (*.mrpack, *.zip)"
 
-#: src/ui/window/main-window-actions.c
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Nuvasha Launcher"
-msgstr "Nuvasha Launcher"
-
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:150
 #, fuzzy
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:163
 #, fuzzy
 msgid "Services & ecosystem"
 msgstr "Hizmetler ve Ekosistem"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:167
 #, fuzzy
 msgid "Minecraft disclaimer"
 msgstr "Minecraft Sorumluluk Reddi"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:170
 #, fuzzy
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
@@ -2374,12 +3348,12 @@ msgstr ""
 "\n"
 "Minecraft, Mojang AB'nin ticari markasıdır."
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:175
 #, fuzzy
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth ve Mod Yükleyicileri"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:178
 #, fuzzy
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
@@ -2395,1139 +3369,144 @@ msgstr ""
 "Mod yükleyicileri Fabric, Quilt, Forge ve NeoForge projeleri tarafından "
 "bağımsız olarak geliştirilir."
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:181
+#: src/ui/window/main-window-actions.c:282
 #, fuzzy
 msgid "About Nuvasha Launcher"
 msgstr "Nuvasha Launcher hakkında"
 
-#: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "General"
-msgstr "Genel"
-
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:227
 #, fuzzy
 msgid "Lists & Search"
 msgstr "Listeler ve Arama"
 
-#: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Preferences"
-msgstr "Ayarlar"
-
-#: src/ui/window/main-window-actions.c
-#, fuzzy
-msgid "Help"
-msgstr "Yardım"
-
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:234
+#: src/ui/window/main-window-actions.c:280
 #, fuzzy
 msgid "Keyboard Shortcuts"
 msgstr "Klavye kısayolları"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:236
+#: src/ui/window/main-window-actions.c:281
+#, fuzzy
+msgid "Help"
+msgstr "Yardım"
+
+#: src/ui/window/main-window-actions.c:238
 #, fuzzy
 msgid "Quit"
 msgstr "Çıkış"
 
-#: src/ui/window/main-window-actions.c
+#: src/ui/window/main-window-actions.c:265
 #, fuzzy
 msgid "Import Modpack…"
 msgstr "Mod paketi içe aktar…"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:172
 #, fuzzy
 msgid "Cache cleared"
 msgstr "Önbellek temizlendi"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:175
 #, fuzzy
 msgid "Cache cleanup failed"
 msgstr "Önbellek temizlenemedi"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:207
 #, fuzzy
 msgid "Clear cache?"
 msgstr "Nuvasha Launcher önbelleğini temizlemek mi?"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:246
 #, fuzzy
 msgid "Per-file limit (GiB)"
 msgstr "Dosya başına sınır (GiB)"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:247
 #, fuzzy
 msgid "Maximum size of each file downloaded during a modpack installation."
 msgstr "Mod paketi kurulurken indirilen her dosyanın en büyük boyutu."
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:250
 #, fuzzy
 msgid "Extraction limit (GiB)"
 msgstr "Arşiv çıkarma sınırı (GiB)"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:251
 #, fuzzy
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr ".mrpack arşivinden çıkarılan dosyaların toplam boyut sınırı."
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:312
 #, fuzzy
 msgid "Could not save setting"
 msgstr "Ayar kaydedilemedi"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:332
 #, fuzzy
 msgid "Could not save API key"
 msgstr "API anahtarı kaydedilemedi"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:346
 #, fuzzy
 msgid "Mods & modpacks"
 msgstr "Modlar ve mod paketleri"
 
-#: src/ui/window/main-window-settings.c
-#, fuzzy
-msgid "CurseForge API key (optional)"
-msgstr "CurseForge API anahtarı (isteğe bağlı)"
-
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "1 hour"
 msgstr "1 saat"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "6 hours"
 msgstr "6 saat"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "1 day"
 msgstr "1 gün"
 
-#: src/ui/window/main-window-settings.c
+#: src/ui/window/main-window-settings.c:413
 #, fuzzy
 msgid "7 days"
 msgstr "7 gün"
 
-#: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Clear cache"
-msgstr "Nuvasha Launcher Önbelleğini Temizle"
-
-#: src/ui/window/main-window-ui.c
+#. The child is a box around the avatar, so the menu button does not
+#. recognize it as an icon button and would draw a frame behind it.
+#: src/ui/window/main-window-ui.c:113
 #, fuzzy
 msgid "Accounts"
 msgstr "Hesaplar"
 
-#: src/ui/window/main-window-ui.c
+#: src/ui/window/main-window-ui.c:118
 #, fuzzy
 msgid "Main menu"
 msgstr "Application menu"
 
-#: src/ui/window/main-window-ui.c
+#. Empty state conforming to GNOME HIG
+#: src/ui/window/main-window-ui.c:126
 #, fuzzy
 msgid "No instances yet"
 msgstr "Henüz örnek yok"
 
-#: src/ui/window/main-window-ui.c
+#: src/ui/window/main-window-ui.c:128
 #, fuzzy
 msgid "Create a new instance or import a modpack to get started."
 msgstr ""
 "Başlamak için yeni bir örnek oluşturun veya bir mod paketi içe aktarın."
 
-#: src/ui/window/main-window.c
+#: src/ui/window/main-window.c:103
 #, fuzzy
 msgid "Prism/MultiMC instance imported."
 msgstr "Prism/MultiMC örneği içe aktarıldı."
 
-#: src/ui/window/main-window.c
+#: src/ui/window/main-window.c:254
 #, fuzzy
 msgid "Minecraft crashed"
 msgstr "Minecraft çöktü"
 
-#: src/ui/window/main-window.c
+#: src/ui/window/main-window.c:261
 #, fuzzy
 msgid "Minecraft could not start"
 msgstr "Minecraft başlatılamadı"
-
-# Minecraft Services API errors
-#: src/core/accounts/minecraft-services.c
-#, c-format, fuzzy
-msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
-msgstr "Minecraft Services isteği reddetti (HTTP %u)%s%s"
-
-#: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
-#, fuzzy
-msgid "Writing archive"
-msgstr "Arşiv yazılıyor"
-
-#: src/core/modpack/modpack-export.c
-#, fuzzy
-msgid "Export complete"
-msgstr "Dışa aktarma tamnuvashaandı"
-
-#: src/core/modpack/modpack-install.c
-#, c-format, fuzzy
-msgid "the loader cannot be resolved: %s"
-msgstr "mod yükleyici çözümlenemiyor: %s"
-
-#: src/core/modpack/modpack-install.c
-#, fuzzy
-msgid ""
-"There is not enough space for the modpack downloads on the destination drive."
-msgstr "Hedef sürücüde mod paketini indirmek için yeterli alan yok."
-
-#: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Adventure"
-msgstr "Macera"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Atmosphere"
-msgstr "Atmosfer"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Audio"
-msgstr "Ses"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Blocks"
-msgstr "Bloklar"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Bloom"
-msgstr "Işık parlaması"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Cartoon"
-msgstr "Çizgi film"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Colored lighting"
-msgstr "Renkli aydınlatma"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Combat"
-msgstr "Savaş"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Core shaders"
-msgstr "Temel oyun gölgelendiricileri"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Cursed"
-msgstr "Tuhaf"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Decoration"
-msgstr "Dekorasyon"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Economy"
-msgstr "Ekonomi"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Entities"
-msgstr "Varlıklar"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Environment"
-msgstr "Çevre"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Equipment"
-msgstr "Ekipman"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Fantasy"
-msgstr "Fantastik"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Features"
-msgstr "Özellikler"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Foliage"
-msgstr "Bitki örtüsü"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Fonts"
-msgstr "Yazı tipleri"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Food"
-msgstr "Yiyecek"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Game mechanics"
-msgstr "Oyun mekanikleri"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Interface"
-msgstr "Arayüz"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "High"
-msgstr "Yüksek"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Items"
-msgstr "Eşyalar"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Library"
-msgstr "Kütüphane"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Language"
-msgstr "Dil"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Low"
-msgstr "Düşük"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Magic"
-msgstr "Büyü"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Management"
-msgstr "Yönetim"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Medium"
-msgstr "Orta"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Minigame"
-msgstr "Mini oyun"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Mobs"
-msgstr "Canlılar"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Modded"
-msgstr "Modlu"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Models"
-msgstr "Modeller"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Optimization"
-msgstr "Optimizasyon"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Path tracing"
-msgstr "Yol izleme"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Performance impact"
-msgstr "Performans etkisi"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Potato"
-msgstr "Çok düşük donanımlı bilgisayarlar için"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Realistic"
-msgstr "Gerçekçi"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Reflections"
-msgstr "Yansımalar"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Resolutions"
-msgstr "Çözünürlükler"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Screenshot"
-msgstr "Ekran görüntüsü"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Semi-realistic"
-msgstr "Yarı gerçekçi"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Shadows"
-msgstr "Gölgeler"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Simplistic"
-msgstr "Sade"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Social"
-msgstr "Sosyal"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Storage"
-msgstr "Depolama"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Technology"
-msgstr "Teknoloji"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Themed"
-msgstr "Temalı"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Transportation"
-msgstr "Ulaşım"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Tweaks"
-msgstr "İnce ayarlar"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Utility"
-msgstr "Yardımcı araçlar"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "Vanilla-like"
-msgstr "Temel oyuna benzer"
-
-#: src/core/modrinth/modrinth-categories.c
-#, fuzzy
-msgid "World generation"
-msgstr "Dünya oluşturma"
-
-#: src/core/modrinth/modrinth-requests.c
-#, fuzzy
-msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
-msgstr ""
-"Modrinth, Nuvasha Launcher’dan biraz yavaşlamasını istiyor; çok fazla istek "
-"var"
-
-#: src/core/modrinth/modrinth-requests.c
-#, fuzzy
-msgid "Modrinth does not know this file"
-msgstr "Modrinth bu dosyayı tanımıyor"
-
-#: src/core/modrinth/modrinth.c
-#, c-format, fuzzy
-msgid "No compatible version found for Minecraft %s and %s."
-msgstr "Minecraft %s ve %s için uyumlu sürüm bulunamadı."
-
-#: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
-#: resources/ui/users-popover.ui
-#, fuzzy
-msgid "Add a Microsoft account first to create offline accounts."
-msgstr "Çevrimdışı hesaplar oluşturmak için önce bir Microsoft hesabı ekleyin."
-
-#: src/ui/dialogs/offline-account-dialog.c
-#, fuzzy
-msgid "An offline account with this name already exists."
-msgstr "Bu ada sahip bir çevrimdışı hesap zaten var."
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Edit Server"
-msgstr "Sunucuyu Düzenle"
-
-#: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
-#: resources/ui/servers-page.ui
-#, fuzzy
-msgid "Add Server"
-msgstr "Sunucu Ekle"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Ask to download"
-msgstr "İndirmeden önce sor"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Always download"
-msgstr "Her zaman indir"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Never download"
-msgstr "Asla indirme"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, c-format, fuzzy
-msgid "Remove server “%s”?"
-msgstr "“%s” sunucusu kaldırılsın mı?"
-
-#: src/ui/pages/servers-page-dialogs.c
-#, fuzzy
-msgid "Remove server"
-msgstr "Sunucuyu Kaldır"
-
-#: src/ui/pages/servers-page-rows.c
-#, fuzzy
-msgid "Edit"
-msgstr "Düzenle"
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid "Waiting for sign-in in browser…"
-msgstr "tarayıcıda oturum açılması bekleniyor…"
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid "Could not open the browser. Open the displayed address manually."
-msgstr "Tarayıcı açılamadı. Gösterilen adresi elle açın."
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid ""
-"Microsoft returned an unsafe sign-in address. Update the launcher before "
-"trying again."
-msgstr ""
-"Microsoft güvenli olmayan bir giriş adresi döndürdü. Yeniden denemeden önce "
-"başlatıcıyı güncelleyin."
-
-#: src/ui/dialogs/sign-in-dialog.c
-#, fuzzy
-msgid "Open the page in your browser, then enter this code:"
-msgstr "Sayfayı tarayıcınızda açın, ardından bu kodu girin:"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Stop"
-msgstr "Durdur"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Play"
-msgstr "Oyna"
-
-#: src/ui/widgets/ui-feedback.c
-#, c-format, fuzzy
-msgid "Stop %s?"
-msgstr "Dur mu %s?"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "the game"
-msgstr "oyun"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid ""
-"The game is running and will close. Progress since the last save is lost."
-msgstr ""
-"Oyun çalışıyor ve kapanacak. Son kaydetme işleminden bu yana kaydedilen "
-"ilerleme kaybolacak."
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Keep playing"
-msgstr "Oynamaya devam et"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Cancel download?"
-msgstr "İndirme iptal edilsin mi?"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Keep downloading"
-msgstr "İndirmeye devam et"
-
-#: src/ui/widgets/ui-feedback.c
-#, fuzzy
-msgid "Cancel download"
-msgstr "İndirmeyi iptal et"
-
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "Skin images must be 64x64 or 64x32 PNG files"
-msgstr "Skin görselleri 64x64 veya 64x32 PNG dosyaları olmalıdır"
-
-# UI string
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "Invalid skin"
-msgstr "Geçersiz skin"
-
-# UI string
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "OK"
-msgstr "Tamam"
-
-# UI string
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "PNG skin texture"
-msgstr "PNG cilt dokusu"
-
-# UI string
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "Delete skin?"
-msgstr "Deri silinsin mi?"
-
-# UI string
-#: src/ui/users/users-popover-skin-actions.c
-#, fuzzy
-msgid "This skin will be removed from the skin library."
-msgstr "Bu deri, deri kitaplığından kaldırılacak."
-
-# UI string
-#: src/ui/users/users-popover-skin-library.c
-#: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
-#, fuzzy
-msgid "Skin"
-msgstr "Skin"
-
-#: src/ui/users/users-popover-skin-profile.c
-#, fuzzy
-msgid "Cape"
-msgstr "Pelerin"
-
-# UI string
-#: src/ui/users/users-popover-skin.c
-#, fuzzy
-msgid "No cape"
-msgstr "Pelerin yok"
-
-#: src/ui/users/users-popover.c
-#, fuzzy
-msgid "this account"
-msgstr "bu hesap"
-
-#: src/ui/users/users-popover.c
-#, fuzzy
-msgid ""
-"The account is removed from Nuvasha Launcher and its saved sign-in is "
-"forgotten. The game itself is not touched."
-msgstr ""
-"Hesap Nuvasha Launcher'dan kaldırılır ve kaydedilmiş oturum açma bilgileri "
-"silinir. Oyunun kendisine herhangi bir müdahale yapılmaz."
-
-#: src/ui/users/users-popover.c
-#, fuzzy
-msgid "Microsoft · Needs sign-in"
-msgstr "Microsoft · Oturum açılması gerekiyor"
-
-#: src/ui/widgets/version-row.c
-#, fuzzy
-msgid "Minecraft version"
-msgstr "Minecraft Sürümü"
-
-#: src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Rename world"
-msgstr "Dünyayı Yeniden Adlandır"
-
-#: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Rename"
-msgstr "Yeniden Adlandır"
-
-#: src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Seed copied to clipboard"
-msgstr "Tohum panoya kopyalandı"
-
-#: src/ui/pages/worlds-page-actions.c
-#, c-format, fuzzy
-msgid "Delete world “%s”? This cannot be undone."
-msgstr "“%s” dünyası silinsin mi? Bu işlem geri alınamaz."
-
-#: src/ui/pages/worlds-page-actions.c
-#, fuzzy
-msgid "Delete world"
-msgstr "Dünyayı Sil"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Survival"
-msgstr "Hayatta Kalma"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Creative"
-msgstr "Yaratıcı"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Spectator"
-msgstr "İzleyici"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "World archives (*.zip)"
-msgstr "Dünya arşivleri (*.zip)"
-
-#: src/ui/pages/worlds-page-import.c
-#, fuzzy
-msgid "Add World"
-msgstr "Dünya Ekle"
-
-#: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
-#, fuzzy
-msgid "Datapacks"
-msgstr "Veri Paketleri"
-
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Copy seed"
-msgstr "Tohumu Kopyala"
-
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Hardcore"
-msgstr "Zorlayıcı"
-
-#: src/ui/pages/worlds-page-rows.c
-#, fuzzy
-msgid "Cheats"
-msgstr "Hileler"
-
-#: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
-#, fuzzy
-msgid "Add World…"
-msgstr "Dünya Ekle…"
-
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "No mod loader"
-msgstr "Mod yükleyici yok"
-
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "Choose"
-msgstr "Seç"
-
-#: resources/ui/content-page.ui
-#, fuzzy
-msgid "Dismiss"
-msgstr "Kapat"
-
-#: resources/ui/content-page-views.ui
-#, fuzzy
-msgid "Nothing installed yet"
-msgstr "Henüz hiçbir şey kurulu değil"
-
-#: resources/ui/instance-page.ui
-#, fuzzy
-msgid "Show Sidebar"
-msgstr "Kenar çubuğunu göster"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Maximum RAM (MiB)"
-msgstr "Maksimum RAM (MiB)"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Minimum RAM (MiB)"
-msgstr "Minimum RAM (MiB)"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr ""
-"Başlangıç yığın ayırma (-Xms). Genel varsayılanı kullanmak için 0 yapın."
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "PermGen (MiB)"
-msgstr "PermGen (MiB)"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid ""
-"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
-msgstr ""
-"Eski Java 7 PermGen boyutu (-XX:MaxPermSize). Genel varsayılanı kullanmak "
-"için 0 olarak ayarlayın."
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "JVM Arguments"
-msgstr "JVM Argümanları"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Icon"
-msgstr "Simge"
-
-#: resources/ui/instance-settings-page.ui
-#, fuzzy
-msgid "Minecraft"
-msgstr "Minecraft"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Java"
-msgstr "Java"
-
-#: resources/ui/instance-settings-page.ui
-#: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Java Downloader"
-msgstr "Java indirici"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Window"
-msgstr "Pencere"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Window width"
-msgstr "Pencere genişliği"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Window height"
-msgstr "Pencere yüksekliği"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Start in fullscreen"
-msgstr "Tam ekranda başlat"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Performance"
-msgstr "Performans"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Use dedicated GPU"
-msgstr "Harici GPU kullan"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Use GameMode"
-msgstr "GameMode kullan"
-
-#: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Use MangoHud"
-msgstr "MangoHud kullan"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Export Modpack Metadata"
-msgstr "Dışa aktarma meta verileri"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Export"
-msgstr "Dışa aktar"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Pack information"
-msgstr "Paket bilgileri"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Format"
-msgstr "Biçim"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Pack name"
-msgstr "Paket adı"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Summary"
-msgstr "Özet"
-
-#: resources/ui/export-modpack-dialog.ui
-#, fuzzy
-msgid "Version ID"
-msgstr "Sürüm kimliği"
-
-#: resources/ui/java-downloader-dialog.ui
-#, fuzzy
-msgid "No Java releases found"
-msgstr "Java sürümü bulunamadı"
-
-#: resources/ui/java-downloader-dialog.ui
-#, fuzzy
-msgid "No Java builds are available for this system."
-msgstr "Bu sistem için kullanılabilir Java sürümü yok."
-
-#: resources/ui/java-downloader-dialog.ui
-#, fuzzy
-msgid "Could not load Java releases"
-msgstr "Java sürümleri yüklenemedi"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Interface language"
-msgstr "Arayüz dili"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Hide launcher while game is running"
-msgstr "Oyun çalışırken başlatıcıyı gizle"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Java download provider"
-msgstr "Java indirme kaynağı"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "Başlangıç yığın ayırma (-Xms). Atlamak için 0 yapın."
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr ""
-"Eski Java 7 PermGen boyutu (-XX:MaxPermSize). Devre dışı bırakmak için 0 "
-"olarak ayarlayın."
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show unstable Minecraft versions"
-msgstr "Kararsız Minecraft sürümlerini göster"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show unstable mod loader versions"
-msgstr "Kararsız mod yükleyici sürümlerini göster"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Allow update all to use unstable releases"
-msgstr "Tümünü güncellerken kararsız sürümlere izin ver"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Ask for export metadata"
-msgstr "Dışa aktarırken meta verileri sor"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show name, summary and version fields before exporting."
-msgstr "Dışa aktarmadan önce ad, özet ve sürüm alanlarını göster."
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Line limit"
-msgstr "Satır sınırı"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Show logs on crash"
-msgstr "Çökme durumunda günlükleri göster"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Log paste service"
-msgstr "Günlük yükleme servisi"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Cache"
-msgstr "Önbellek"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Cache API responses"
-msgstr "API yanıtlarını önbelleğe al"
-
-#: resources/ui/preferences-dialog.ui
-#, fuzzy
-msgid "Cache expiration"
-msgstr "Önbellek sona erme süresi"
-
-#: resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Save"
-msgstr "Kaydet"
-
-#: resources/ui/server-dialog.ui
-#, fuzzy
-msgid "Address"
-msgstr "Adres"
-
-#: resources/ui/servers-page.ui
-#, fuzzy
-msgid "No servers"
-msgstr "Sunucu Yok"
-
-#: resources/ui/skin-content.ui
-#, fuzzy
-msgid "No skins"
-msgstr "Görünüm yok"
-
-#: resources/ui/skin-content.ui
-#, fuzzy
-msgid "Add skin"
-msgstr "Görünüm ekle"
-
-#: resources/ui/users-popover.ui
-#, fuzzy
-msgid "Add Microsoft account"
-msgstr "Microsoft Hesabı Ekle"
-
-#: resources/ui/worlds-page.ui
-#, fuzzy
-msgid "No worlds"
-msgstr "Dünya Yok"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Simple, powerful Minecraft launcher"
-msgstr "Basit ve güçlü Minecraft başlatıcısı"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
-#, fuzzy
-msgid "game;minecraft;mc;"
-msgstr "game;minecraft;mc;"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid ""
-"Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
-"Linux."
-msgstr ""
-"Nuvasha, Linux için özgür ve açık kaynaklı bir Minecraft: Java Edition "
-"başlatıcısıdır."
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "modpack"
-msgstr "mod paketi"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "launcher"
-msgstr "başlatıcı"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Main menu (light theme)"
-msgstr "Ana menü (açık tema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Skin and cape manager (light theme)"
-msgstr "Dış görünüm ve pelerin yöneticisi (açık tema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Instance settings (light theme)"
-msgstr "Örnek ayarları (açık tema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Modpack browser and downloader (light theme)"
-msgstr "Mod paketi tarayıcısı ve indiricisi (açık tema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Main menu (dark theme)"
-msgstr "Ana menü (koyu tema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Skin and cape manager (dark theme)"
-msgstr "Dış görünüm ve pelerin yöneticisi (koyu tema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Instance settings (dark theme)"
-msgstr "Örnek ayarları (koyu tema)"
-
-#: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
-#, fuzzy
-msgid "Modpack browser and downloader (dark theme)"
-msgstr "Mod paketi tarayıcısı ve indiricisi (koyu tema)"
-
-#, fuzzy
-msgid "Import world"
-msgstr "Dünya içe aktar"
-
-#, fuzzy
-msgid "Search installed"
-msgstr "Yüklülerde ara"
-
-#, fuzzy
-msgid "Add server"
-msgstr "Sunucu ekle"
-
-#, fuzzy
-msgid "Search log"
-msgstr "Günlükte ara"
-
-#, fuzzy
-msgid "Clear search"
-msgstr "Aramayı temizle"
-
-#: src/ui/pages/instance/instance-page-settings-handlers.c
-#, fuzzy
-msgid "Default"
-msgstr "Varsayılan"
-
-#, fuzzy
-msgid "Overwrite existing files?"
-msgstr "Mevcut dosyaların üzerine yazılsın mı?"
-
-#, fuzzy
-msgid "The following existing files will be replaced by the modpack update:"
-msgstr "Aşağıdaki mevcut dosyalar mod paketi güncellemesiyle değiştirilecek:"
