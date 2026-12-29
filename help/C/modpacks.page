@@ -1,0 +1,12 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="modpacks">
+  <info>
+    <link type="guide" xref="index#packs"/>
+    <desc>Install a pack from a catalog or an archive.</desc>
+  </info>
+  <title>Import, update or share a modpack</title>
+  <p>To install from the catalog, open the modpack browser, choose Modrinth or CurseForge, then choose the pack and release.</p>
+  <p>For a local archive, choose <gui>Import Modpack</gui> in the main menu. Select a Modrinth <file>.mrpack</file>, a CurseForge ZIP or a Prism Launcher or MultiMC instance ZIP. Leave the archive compressed. When the new instance appears, select <gui>Play</gui>.</p>
+  <note style="warning"><p>Before changing a pack version, <link xref="backups">back up the instance</link>. Updates can replace customized files supplied by the pack.</p></note>
+  <p>For Modrinth and CurseForge packs, open <gui>Instance Settings</gui> to update or switch versions.</p>
+  <p>To share an instance, choose <gui>Export Modpack</gui> in its settings. Choose Modrinth or CurseForge. Check the selected files before sharing, especially worlds, logs and screenshots.</p>
+</page>

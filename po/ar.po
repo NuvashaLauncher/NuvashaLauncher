@@ -2127,6 +2127,10 @@ msgid "Preferences"
 msgstr "إعدادات"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "مساعدة"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "اختصارات لوحة المفاتيح"
 

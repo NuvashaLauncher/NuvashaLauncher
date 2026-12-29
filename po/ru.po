@@ -2049,6 +2049,10 @@ msgid "Preferences"
 msgstr "Настройки"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "Справка"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "Горячі клавіши"
 

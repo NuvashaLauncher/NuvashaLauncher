@@ -1,0 +1,12 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="download-errors">
+  <info>
+    <link type="guide" xref="troubleshooting#issues"/>
+    <desc>Resolve interrupted downloads, invalid packs and storage limits.</desc>
+  </info>
+  <title>Downloads or modpack installation fail</title>
+  <p>If the service is limiting requests, wait before trying again. For a failed verification, retry the download. If it keeps failing, check free space, folder permissions and your connection.</p>
+  <p>For an invalid pack, check the <link xref="modpacks">archive format</link>. A project’s source ZIP may lack the pack manifest. If a release has no pack file, choose another release.</p>
+  <p>If a pack reaches the download or extraction limit, check the expected size and free disk space before raising the corresponding limit in <gui>Preferences</gui>.</p>
+  <p>If a loader installation fails, check that the loader supports this Minecraft version. Forge and NeoForge also need a <link xref="java">working Java runtime</link> during setup.</p>
+  <p>For missing CurseForge files, check your API key and the project’s third-party download permissions. If Nuvasha lists mods that need manual downloads, get the matching files from CurseForge and place them in the instance’s <file>mods</file> folder.</p>
+</page>

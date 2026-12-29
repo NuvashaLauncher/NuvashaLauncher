@@ -2060,6 +2060,10 @@ msgid "Preferences"
 msgstr "Configurações"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "Ajuda"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "Atalhos"
 

@@ -2051,6 +2051,10 @@ msgid "Preferences"
 msgstr "Beállítások"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "Súgó"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "Billentyűparancsok"
 

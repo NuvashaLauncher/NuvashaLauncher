@@ -2062,6 +2062,10 @@ msgid "Preferences"
 msgstr "Instellingen"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "Hulp"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "Sneltoetsen"
 

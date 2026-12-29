@@ -2045,6 +2045,10 @@ msgid "Preferences"
 msgstr "Innstillinger"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "Hjelp"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "Tastatursnarveier"
 

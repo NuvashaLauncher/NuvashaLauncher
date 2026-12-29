@@ -17,6 +17,7 @@
 typedef enum {
   HOME,
   DOCS_HUB,
+  HELP_LINK,
   CHANGELOG,
   MARKDOWN,
   MAN_PAGE,
@@ -44,10 +45,10 @@ static const Page main_pages[] = {
 };
 
 static const Page user_docs[] = {
-  { "docs-overview", "Getting Started", "docs/user/overview.md", "Install Nuvasha and start your first game.", MARKDOWN },
+  { "help/index", "Launcher Help", NULL, "Start a game, manage mods and worlds, or fix a problem.", HELP_LINK },
+  { "docs-install", "Installation", "docs/install.md", "Install Nuvasha on Linux.", MARKDOWN },
+  { "docs-formats", "Modpack formats", "docs/formats.md", "Check archive compatibility and custom loader patch fields.", MARKDOWN },
   { "docs-cli", "Command-line interface", "data/man/nuvashalauncher.1", "Command-line usage, available options, examples and exit codes.", MAN_PAGE },
-  { "docs-reference", "Reference", "docs/user/reference.md", "Find your data and run commands from a terminal.", MARKDOWN },
-  { "docs-troubleshooting", "Troubleshooting", "docs/user/troubleshooting.md", "Diagnose real launcher errors, find logs, and recover from sign-in, download, Java, instance, modpack and launch failures.", MARKDOWN },
 };
 
 static const Page technical_docs[] = {
@@ -200,23 +201,12 @@ release_notes_url (const char *root, const char *version, GError **error)
 static char *
 render_home (const char *root, const Page *page, const char *version, GError **error)
 {
-  g_autofree char *overview = read_source (root, "docs/user/overview.md", error);
-  if (overview == NULL)
+  g_autofree char *section = read_source (root, "docs/install.md", error);
+  if (section == NULL)
     return NULL;
 
-  g_autoptr (GRegex) section_pattern = g_regex_new (
-    "^## Installation[ \\t]*\\R(.*?)(?=^## |\\z)", G_REGEX_MULTILINE | G_REGEX_DOTALL | G_REGEX_NEWLINE_ANYCRLF, 0, NULL);
-  g_autoptr (GMatchInfo) section_match = NULL;
-  if (!g_regex_match (section_pattern, overview, 0, &section_match))
-    {
-      g_set_error_literal (error, G_MARKUP_ERROR, G_MARKUP_ERROR_INVALID_CONTENT,
-                           "docs/user/overview.md has no Installation section");
-      return NULL;
-    }
-
-  g_autofree char *section = g_match_info_fetch (section_match, 1);
   g_autoptr (GRegex) commands = g_regex_new (
-    "^### ([^\\r\\n]+)\\R(?:[ \\t]*\\R)*^```sh[ \\t]*\\R(.*?)^```[ \\t]*$",
+    "^## ([^\\r\\n]+)\\R(?:[ \\t]*\\R)*^```sh[ \\t]*\\R(.*?)^```[ \\t]*$",
     G_REGEX_MULTILINE | G_REGEX_DOTALL | G_REGEX_NEWLINE_ANYCRLF, 0, NULL);
   g_autoptr (GHashTable) values = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
   g_autoptr (GMatchInfo) match = NULL;
@@ -237,7 +227,7 @@ render_home (const char *root, const Page *page, const char *version, GError **e
       if (g_hash_table_contains (values, key))
         {
           g_set_error (error, G_MARKUP_ERROR, G_MARKUP_ERROR_INVALID_CONTENT,
-                       "docs/user/overview.md contains duplicate installation instructions for %s", name);
+                       "docs/install.md contains duplicate installation instructions for %s", name);
           return NULL;
         }
       g_hash_table_insert (values, g_steal_pointer (&key), g_markup_escape_text (code->str, -1));
@@ -395,6 +385,8 @@ build_site (const char *root, const char *out, gsize *count, GError **error)
   for (gsize i = 0; i < G_N_ELEMENTS (groups); i++)
     for (gsize j = 0; j < groups[i].count; j++)
       {
+        if (groups[i].pages[j].type == HELP_LINK)
+          continue;
         if (!write_page (root, out, &groups[i].pages[j], template, version, links, error))
           return FALSE;
         (*count)++;
@@ -410,6 +402,12 @@ build_site (const char *root, const char *out, gsize *count, GError **error)
       if (!nuvashalauncher_fs_copy_tree (source, target, NULL, error))
         return FALSE;
     }
+
+  char *args[] = { "python3", "website/tools/build-help.py", (char *) out, NULL };
+  int status;
+  if (!g_spawn_sync (root, args, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, NULL,
+                     &status, error) || !g_spawn_check_wait_status (status, error))
+    return FALSE;
 
   return write_file (out, ".nojekyll", "", error) &&
          write_file (out, BUILD_MARKER, BUILD_MARKER_CONTENT, error);
@@ -516,7 +514,7 @@ run_build (const char *root, const char *destination, GError **error)
     }
   nuvashalauncher_fs_remove_tree (temporary);
   if (success)
-    g_print ("Built %" G_GSIZE_FORMAT " pages into %s\n", count, out);
+    g_print ("Built %" G_GSIZE_FORMAT " site pages plus Help into %s\n", count, out);
   return success;
 }
 

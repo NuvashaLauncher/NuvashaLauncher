@@ -1,0 +1,14 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="content">
+  <info>
+    <link type="guide" xref="index#packs"/>
+    <desc>Find content compatible with your instance.</desc>
+  </info>
+  <title>Install mods, shaders and resource packs</title>
+  <steps>
+    <item><p>Open an instance and select <gui>Mods</gui>, <gui>Shader Packs</gui> or <gui>Resource Packs</gui>.</p></item>
+    <item><p>Choose Modrinth or CurseForge and search for the project. For CurseForge, enter your API key under <gui>Preferences</gui> in <gui>Mods &amp; modpacks</gui> first.</p></item>
+    <item><p>Choose a release for the instance’s Minecraft version and loader. Install it and check that it appears in the installed list.</p></item>
+  </steps>
+  <p>If the Mods page says <gui>No mod loader</gui>, select <gui>Choose</gui> to open the loader settings.</p>
+  <p>If a release is missing, check the project’s supported versions. Some CurseForge authors restrict third-party downloads. Follow the author’s download instructions in that case.</p>
+</page>

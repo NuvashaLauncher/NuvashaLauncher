@@ -1,0 +1,14 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="launch-crashes">
+  <info>
+    <link type="guide" xref="troubleshooting#issues"/>
+    <desc>Check Java, incompatible mods and crash reports.</desc>
+  </info>
+  <title>Minecraft will not start or closes unexpectedly</title>
+  <steps>
+    <item><p>Check the selected account and instance folder. If the game is already running, close it before launching again.</p></item>
+    <item><p>For a Java error, <link xref="java">check the runtime</link>. For invalid game metadata, refresh the version list and check your connection.</p></item>
+    <item><p>If a crash report was created, open <gui>Logs</gui> and choose the newest report. Check the first error for a mod name or missing dependency.</p></item>
+    <item><p>If the problem began after installing a mod, disable it and try again. Check its required loader and game version before replacing it.</p></item>
+  </steps>
+  <p>An exit code alone rarely explains a crash. If the problem continues, <link xref="logs">collect the relevant log lines</link>.</p>
+</page>

@@ -1,0 +1,14 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="servers">
+  <info>
+    <link type="guide" xref="index#worlds"/>
+    <desc>Start an instance with a saved multiplayer address.</desc>
+  </info>
+  <title>Join a server or create a shortcut</title>
+  <steps>
+    <item><p>Open the instance you want to use and select <gui>Servers</gui>.</p></item>
+    <item><p>Add a server and enter its name and address. Include the port if the server owner supplied one.</p></item>
+    <item><p>Save the entry and use its play button to start the game.</p></item>
+  </steps>
+  <p>If the server refuses the connection, check the address and the required Minecraft version and mods.</p>
+  <p>Use the server’s menu to create a desktop shortcut. The same option is available for individual worlds in <gui>Worlds</gui>.</p>
+</page>

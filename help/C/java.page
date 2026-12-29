@@ -1,0 +1,16 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="java">
+  <info>
+    <link type="guide" xref="index#play"/>
+    <desc>Fix “No compatible Java runtime was found” and adjust memory for one game.</desc>
+  </info>
+  <title>Choose Java and memory settings</title>
+  <p>Different versions of Minecraft and mod loaders can require different versions of Java.</p>
+  <steps>
+    <item><p>Open <gui>Instance Settings</gui> and check the selected Java version. Point at a Java entry to see its location.</p></item>
+    <item><p>If the required version is missing, open <gui>Java Downloader</gui> and install it. Use a full desktop runtime so Minecraft can open a window.</p></item>
+    <item><p>Select the installed runtime for this instance and try <gui>Play</gui> again.</p></item>
+  </steps>
+  <p>Changing <gui>Java download provider</gui> in <gui>Preferences</gui> affects future downloads. It leaves the instance’s current selection in place.</p>
+  <p>If the provider does not support your system, try Eclipse Temurin or install a compatible runtime from your distribution.</p>
+  <p>For a pack that needs more memory, change the maximum RAM in <gui>Instance Settings</gui>. Start with the pack author’s recommendation and leave enough memory for Linux and other applications.</p>
+</page>

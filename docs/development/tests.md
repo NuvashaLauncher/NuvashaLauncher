@@ -96,3 +96,9 @@ meson setup build-analyze -Dstatic_analysis=true && meson compile -C build-analy
 ```
 
 `meson test -C build --list` prints the registered tests, and [Architecture](architecture.md#build-test-and-ci) documents the CI matrix.
+
+## Checking a cleanup
+
+Before removing a function, check GTK templates, signal registrations, macros and external callers. Use `git log -S 'symbol_name'` to find past uses. GCC’s static analyzer cannot establish that a public function is unused.
+
+When merging two code paths, run the same cases through both before changing them. For archive imports, compare nested and root layouts, missing metadata, cancellation and leftover temporary files. Run the affected suite and the full tests afterward.

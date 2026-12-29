@@ -21,6 +21,9 @@ check_activation (gpointer data)
   windows = gtk_application_get_windows (app);
   g_assert_cmpuint (g_list_length (windows), ==, 1);
   g_assert_true (windows->data == first);
+  g_auto (GStrv) help = gtk_application_get_accels_for_action (app, "win.help");
+  g_assert_true (g_strv_contains ((const char *const *) help, "F1"));
+  g_assert_true (g_action_group_has_action (G_ACTION_GROUP (first), "help"));
   g_auto (GStrv) accels = gtk_application_get_accels_for_action (app, "app.quit");
   g_assert_nonnull (accels[0]);
   g_assert_true (g_action_group_has_action (G_ACTION_GROUP (app), "quit"));

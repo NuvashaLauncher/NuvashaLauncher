@@ -1971,6 +1971,10 @@ msgid "Preferences"
 msgstr "设置"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "帮助"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "热键"
 

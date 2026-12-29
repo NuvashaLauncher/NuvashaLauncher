@@ -35,5 +35,5 @@ Register new launcher sources in `src/meson.build`, new tests in `tests/meson.bu
 
 - Test sources mirror the `core`, `cli` and `ui` areas. Cross-subsystem tests live in `tests/integration/`. `tests/fixtures/` holds JSON and other inputs.
 - `packaging/` holds the Flatpak, Debian, RPM and Arch recipes.
-- `docs/user/` holds user-facing overview, installation, and troubleshooting guides; `docs/development/` holds architecture and this developer handbook. Screenshots shared with AppStream and the website live in `data/desktop/screenshots/`.
+- `help/C/` holds Mallard pages shared by the application and website; `docs/development/` holds architecture and this developer handbook. Screenshots shared with AppStream and the website live in `data/desktop/screenshots/`.
 - `website/` is the project website source; `website/build/` is generated and ignored. See [Website](../../website/README.md) for what is source and what is generated.

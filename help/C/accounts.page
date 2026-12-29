@@ -1,0 +1,10 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="accounts">
+  <info>
+    <link type="guide" xref="index#play"/>
+    <desc>Choose a player for an instance or use a temporary name.</desc>
+  </info>
+  <title>Switch accounts or play offline</title>
+  <p>Open the accounts menu to change the active player or manage skins and capes. To always use the same player for a particular game, choose an account in <gui>Instance Settings</gui>.</p>
+  <p>After adding a Microsoft account, you can add an offline account. For a single session, open the instance menu, choose <gui>Launch offline</gui> and enter a player name.</p>
+  <p>Launch the instance online once before disconnecting. An offline name cannot replace missing files or sign you in to servers that require authentication.</p>
+</page>

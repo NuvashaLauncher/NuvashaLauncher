@@ -1,0 +1,16 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="backups">
+  <info>
+    <link type="guide" xref="index#support"/>
+    <desc>Locate worlds, settings and external instance folders.</desc>
+  </info>
+  <title>Find and back up your instances</title>
+  <p>Close Minecraft and Nuvasha before copying files. Native installations use <file>~/.local/share/nuvashalauncher</file> unless you set <code>XDG_DATA_HOME</code>. For Flatpak, open <file>~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher</file>.</p>
+  <steps>
+    <item><p>Open <file>instances</file> and copy the entire instance folder to your backup location. Include <file>instance.json</file>, the <file>saves</file> folder and any <file>modpack.json</file>.</p></item>
+    <item><p>For external instances, copy their actual folders too. Keep <file>external-instances.json</file> from the data folder as a record of the paths.</p></item>
+    <item><p>Copy <file>skins</file> if you want to keep imported skins.</p></item>
+  </steps>
+  <p>To restore a missing instance, copy its folder back under <file>instances</file> and reopen Nuvasha. Check that the instance appears before deleting the backup. Avoid overwriting an existing folder.</p>
+  <p>Each world has its own folder under <file>saves</file>. Global preferences and accounts are separate from instance settings and are not included in a modpack export.</p>
+  <p>The cache contains reusable downloads and images. Clearing it in <gui>Preferences</gui> can require new downloads. Account credentials are stored separately in the desktop secret store.</p>
+</page>

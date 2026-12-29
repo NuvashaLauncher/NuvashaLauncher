@@ -1,0 +1,9 @@
+<page xmlns="http://projectmallard.org/1.0/" type="guide" id="troubleshooting">
+  <info>
+    <link type="guide" xref="index#support"/>
+    <desc>Resolve sign-in, game, download and instance problems.</desc>
+  </info>
+  <title>Troubleshooting</title>
+  <p>For a game that closes unexpectedly, start with the <link xref="logs">instance log</link>. Choose the symptom below.</p>
+  <section id="issues"><title>Common problems</title></section>
+</page>

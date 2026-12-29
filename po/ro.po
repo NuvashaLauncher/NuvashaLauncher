@@ -2093,6 +2093,10 @@ msgid "Preferences"
 msgstr "Setări"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "Ajutor"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "Comenzi rapide de la tastatură"
 

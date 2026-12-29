@@ -100,6 +100,7 @@ if get_option('launcher') or not get_option('website')
   )
   subdir('po')
   subdir('data')
+  subdir('help')
 endif
 
 if get_option('launcher')

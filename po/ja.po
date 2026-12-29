@@ -2026,6 +2026,10 @@ msgid "Preferences"
 msgstr "設定"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "ヘルプ"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 

@@ -2034,6 +2034,10 @@ msgid "Preferences"
 msgstr "Pengaturan"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "Bantuan"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "Pintasan Papan Ketik"
 

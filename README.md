@@ -10,13 +10,14 @@ Nuvasha is a free and open-source launcher for Minecraft: Java Edition on Linux.
 
 ## Install
 
-[Installation instructions for Flatpak, Fedora, Debian, and Arch](docs/user/overview.md#installation)
+[Installation instructions for Flatpak, Fedora, Debian, and Arch](docs/install.md)
 
 ## Help
 
-- [Getting Started](docs/user/overview.md)
-- [Troubleshooting](docs/user/troubleshooting.md)
-- [Data locations and command-line examples](docs/user/reference.md)
+- [Getting Started](https://nuvashalauncher.github.io/NuvashaLauncher/help/index.html)
+- [Troubleshooting](https://nuvashalauncher.github.io/NuvashaLauncher/help/troubleshooting.html)
+- [Data locations and backups](https://nuvashalauncher.github.io/NuvashaLauncher/help/backups.html)
+- [Command-line reference](https://nuvashalauncher.github.io/NuvashaLauncher/docs-cli.html)
 
 ## Contribute
 

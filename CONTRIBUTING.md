@@ -32,9 +32,17 @@ See [Writing and running tests](docs/development/tests.md) to filter tests or ru
 3. Review the translation and remove `fuzzy` markers after checking the text.
 4. Run `meson test -C build validate-translations test-i18n`.
 
+## Update player help
+
+Edit the corresponding Mallard topic in `help/C/`. For a new task, add a
+`.page` file, match its ID to the filename and link it to a guide section.
+Add its filename to `help/pages`. Preview with `yelp help/C/` and build the
+website to check the sources, links and generated pages.
+Keep installation instructions in [the installation guide](docs/install.md).
+
 ## Preview the website
 
-Run `meson setup build-web -Dlauncher=false -Dtests=false -Dwebsite=true && meson compile -C build-web website` to build the site, or `meson compile -C build-web website-serve` to preview it. Installation snippets on the home page come from [Getting Started](docs/user/overview.md#installation). See the [website README](website/README.md) for its dependencies and build layout.
+Run `meson setup build-web -Dlauncher=false -Dtests=false -Dwebsite=true && meson compile -C build-web website` to build the site, or `meson compile -C build-web website-serve` to preview it. Installation snippets on the home page come from [Installation](docs/install.md). See the [website README](website/README.md) for its dependencies and build layout.
 
 ## Developer guides
 

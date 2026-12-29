@@ -2043,6 +2043,10 @@ msgid "Preferences"
 msgstr "Ayarlar"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "Yardım"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "Klavye kısayolları"
 

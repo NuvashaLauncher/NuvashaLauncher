@@ -1,0 +1,12 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="sign-in-fails">
+  <info>
+    <link type="guide" xref="troubleshooting#issues"/>
+    <desc>Check the sign-in code, account and desktop keyring.</desc>
+  </info>
+  <title>Microsoft sign-in fails</title>
+  <p>If the code expired or the saved sign-in is no longer valid, start sign-in again from the accounts menu. Enter the newest code and approve the request in the browser.</p>
+  <p>If Minecraft ownership cannot be verified, check which Microsoft account is active in the browser. Sign in with the account that owns Java Edition. Create a Java profile on <link href="https://www.minecraft.net/">minecraft.net</link> if prompted.</p>
+  <p>For an Xbox account restriction, follow Microsoft’s instructions to finish account setup or review family permissions. Then sign in again.</p>
+  <p>If Nuvasha cannot save the account, unlock your desktop keyring and try again. On Flatpak, check that the desktop secret portal is available.</p>
+  <p>If sign-in is unavailable in this build, try an official release.</p>
+</page>

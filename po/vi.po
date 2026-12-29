@@ -2028,6 +2028,10 @@ msgid "Preferences"
 msgstr "Cài đặt"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "Trợ giúp"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "Phím tắt"
 

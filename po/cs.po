@@ -2061,6 +2061,10 @@ msgid "Preferences"
 msgstr "Nastavení"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "Nápověda"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "Klávesové zkratky"
 

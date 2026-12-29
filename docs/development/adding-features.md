@@ -38,7 +38,7 @@ Add `test-<area>.c` under the matching subsystem in `tests/`, register it in `te
 
 ## 8. Document it
 
-- User-visible behaviour: update the relevant guide under `docs/user/`.
+- User-visible behaviour: update the relevant guide under `help/C/`.
 - New module or subsystem: [Architecture](architecture.md).
 - New CLI option: the man page.
 - Release notes: `CHANGELOG.md` at release time, following the [release guide](releasing.md).

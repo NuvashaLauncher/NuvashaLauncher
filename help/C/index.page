@@ -1,0 +1,11 @@
+<page xmlns="http://projectmallard.org/1.0/" type="guide" id="index">
+  <info>
+    <desc>Play Minecraft: Java Edition on Linux.</desc>
+  </info>
+  <title>Nuvasha Launcher Help</title>
+  <p>New to Nuvasha? <link xref="first-game">Start your first game</link> or <link xref="modpacks">import a modpack</link>.</p>
+  <section id="play"><title>Getting started</title></section>
+  <section id="packs"><title>Mods and modpacks</title></section>
+  <section id="worlds"><title>Worlds and servers</title></section>
+  <section id="support"><title>Files and troubleshooting</title></section>
+</page>

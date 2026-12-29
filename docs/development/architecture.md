@@ -22,7 +22,7 @@ Long-running network, filesystem, and subprocess operations expose GIO-style asy
 | `packaging/` | Flatpak, Debian, RPM, and Arch packaging. |
 | `website/` | Website source (template, page bodies, stylesheet, JavaScript, website-only images) and its static site generator; builds into the ignored `website/build/` directory. |
 | `build-aux/` | Translation check and Flatpak runtime smoke-test scripts invoked by Meson targets. |
-| `docs/` | User documentation (`docs/user/`) and architecture/developer handbook (`docs/development/`). |
+| `docs/` | Installation, format reference and architecture/developer handbook (`docs/development/`). |
 | `.github/` | GitHub Actions workflows, composite actions, issue templates, and Dependabot configuration. |
 
 Meson (`src/meson.build`, `tests/meson.build`) enforces the core, CLI, and UI include boundaries. Core and project tests also link without GTK or libadwaita. For placement and include rules, see [Project structure](structure.md).

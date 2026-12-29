@@ -1,0 +1,14 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="instances">
+  <info>
+    <link type="guide" xref="index#play"/>
+    <desc>Try another Minecraft version or mod setup without changing the original.</desc>
+  </info>
+  <title>Make a copy of an instance</title>
+  <steps>
+    <item><p>Close the game. Open the instance’s settings and choose <gui>Duplicate</gui>.</p></item>
+    <item><p>Give the copy a distinct name. Select <gui>Worlds (saves)</gui> to try an existing save in the copy. Include <gui>Mods</gui> and <gui>Configs and game settings</gui> if you need the same mod setup.</p></item>
+    <item><p>Choose <gui>Duplicate</gui>. Open the new instance and check the name before changing its Minecraft version or loader.</p></item>
+  </steps>
+  <p>To start the copy from your desktop’s application menu, choose <gui>Create Shortcut</gui> in its settings.</p>
+  <note style="warning"><p><gui>Delete Instance</gui> permanently removes the instance folder. <link xref="backups">Back up any worlds you want to keep</link> before deleting a copy.</p></note>
+</page>

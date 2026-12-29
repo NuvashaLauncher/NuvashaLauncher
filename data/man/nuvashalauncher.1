@@ -209,6 +209,12 @@ or
 .B \-\-clear\-cache
 Clear the launcher cache, including cached downloads, images, and metadata.
 .SH EXAMPLES
+For Flatpak, replace
+.B nuvashalauncher
+with
+.B flatpak run io.github.nuvashalauncher.nuvashalauncher
+in these examples.
+.PP
 List instances, then launch one without a window:
 .PP
 .RS
@@ -224,6 +230,15 @@ Create a Fabric instance and export it:
 .nf
 $ nuvashalauncher \-\-create\-instance Survival \-\-mc\-version 1.21.1 \-\-loader fabric
 $ nuvashalauncher \-\-export\-instance Survival \-\-format mrpack \-o survival.mrpack
+.fi
+.RE
+.PP
+Import an archive and create a desktop shortcut:
+.PP
+.RS
+.nf
+$ nuvashalauncher \-\-import path/to/modpack.zip \-\-name "My Modpack"
+$ nuvashalauncher \-\-create\-shortcut "My Modpack"
 .fi
 .RE
 .SH EXIT STATUS

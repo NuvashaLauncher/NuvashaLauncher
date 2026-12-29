@@ -153,7 +153,7 @@ on_about (GSimpleAction *action G_GNUC_UNUSED,
   adw_about_dialog_set_issue_url (ADW_ABOUT_DIALOG (dialog),
                                   "https://github.com/NuvashaLauncher/NuvashaLauncher/issues");
   adw_about_dialog_set_support_url (ADW_ABOUT_DIALOG (dialog),
-                                   "https://nuvashalauncher.github.io/NuvashaLauncher/docs-troubleshooting.html");
+                                   "https://nuvashalauncher.github.io/NuvashaLauncher/help/troubleshooting.html");
   adw_about_dialog_set_copyright (ADW_ABOUT_DIALOG (dialog),
                                   "© 2026 aKpobzwviq");
   adw_about_dialog_set_license_type (ADW_ABOUT_DIALOG (dialog),
@@ -183,6 +183,31 @@ on_about (GSimpleAction *action G_GNUC_UNUSED,
   adw_dialog_present (dialog, GTK_WIDGET (self));
 }
 
+static void
+on_help_opened (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GtkWindow) window = user_data;
+  if (gtk_uri_launcher_launch_finish (GTK_URI_LAUNCHER (source), result, &error) ||
+      g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED) ||
+      g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    return;
+
+  g_autoptr (GtkUriLauncher) web = gtk_uri_launcher_new (
+    "https://nuvashalauncher.github.io/NuvashaLauncher/help/index.html");
+  gtk_uri_launcher_launch (web, window, NULL, NULL, NULL);
+}
+
+static void
+on_help (GSimpleAction *action G_GNUC_UNUSED,
+         GVariant      *parameter G_GNUC_UNUSED,
+         gpointer       user_data)
+{
+  g_autoptr (GtkUriLauncher) help = gtk_uri_launcher_new ("help:" NUVASHALAUNCHER_APP_ID);
+  gtk_uri_launcher_launch (help, GTK_WINDOW (user_data), NULL, on_help_opened,
+                           g_object_ref (user_data));
+}
+
 /* The shortcuts the window answers to, in the list the Shortcuts dialog
  * shows and as the accelerators registered at the end of init. */
 static void
@@ -202,6 +227,8 @@ on_shortcuts (GSimpleAction *action G_GNUC_UNUSED,
   adw_shortcuts_section_add (
     general, adw_shortcuts_item_new (_("Keyboard Shortcuts"), "<primary>question"));
   adw_shortcuts_section_add (
+    general, adw_shortcuts_item_new (_("Help"), "F1"));
+  adw_shortcuts_section_add (
     general, adw_shortcuts_item_new (_("Quit"), "<primary>q"));
 
   adw_shortcuts_section_add (
@@ -218,6 +245,7 @@ const GActionEntry window_entries[] = {
   { .name = "import-modpack", .activate = on_import_modpack },
   { .name = "settings", .activate = on_settings },
   { .name = "shortcuts", .activate = on_shortcuts },
+  { .name = "help", .activate = on_help },
   { .name = "about", .activate = on_about },
 };
 
@@ -244,6 +272,7 @@ create_app_menu (void)
   g_menu_append_section (menu, NULL, G_MENU_MODEL (general));
 
   g_menu_append (rest, _("Keyboard Shortcuts"), "win.shortcuts");
+  g_menu_append (rest, _("Help"), "win.help");
   g_menu_append (rest, _("About Nuvasha Launcher"), "win.about");
   g_menu_append_section (menu, NULL, G_MENU_MODEL (rest));
 

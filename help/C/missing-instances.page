@@ -1,0 +1,10 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="missing-instances">
+  <info>
+    <link type="guide" xref="troubleshooting#issues"/>
+    <desc>Check the data folder, external drives and permissions.</desc>
+  </info>
+  <title>An instance is missing or cannot be saved</title>
+  <p>If an instance is missing, check that its drive is mounted and Nuvasha can read the <link xref="backups">instance folder</link>. Flatpak and native installations use different data folders.</p>
+  <p>If an instance is unavailable, refresh the list or reopen Nuvasha. Check that the folder contains <file>instance.json</file>. If you find a file ending in <file>.corrupt</file>, copy the entire folder somewhere safe before restoring a known working backup.</p>
+  <p>If the destination already exists, choose another name or an unused folder. Check free space and write access before trying again.</p>
+</page>

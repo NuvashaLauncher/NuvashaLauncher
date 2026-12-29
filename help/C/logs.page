@@ -1,0 +1,14 @@
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="logs">
+  <info>
+    <link type="guide" xref="index#support"/>
+    <desc>Find a crash report or copy the lines that explain a failure.</desc>
+  </info>
+  <title>Read and share a game log</title>
+  <steps>
+    <item><p>Open the instance and select <gui>Logs</gui>. Use the history menu to select an earlier log or crash report.</p></item>
+    <item><p>Search for the first error before the game stopped. Copy the relevant lines and include the Minecraft version and loader when reporting the problem.</p></item>
+  </steps>
+  <note style="warning"><p><gui>Upload</gui> sends the displayed log to an external service. Check it for private information first. To share only selected lines, copy them instead.</p></note>
+  <p>Choose the upload service in <gui>Preferences</gui>. You can also change <gui>Show logs on crash</gui> there.</p>
+  <p>For a launcher problem, <link href="https://github.com/NuvashaLauncher/NuvashaLauncher/issues">report an issue</link> with the steps to reproduce it. Keep security reports private.</p>
+</page>

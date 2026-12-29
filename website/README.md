@@ -15,15 +15,25 @@ Static site for Nuvasha Launcher. `src/build.c` renders the sources below into `
 
 Most documentation pages are not written in this directory. They are generated from repository documents and other sources:
 
-- `docs/user/overview.md` (overview and homepage installation commands), `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`
-- `docs/user/troubleshooting.md` and `docs/development/*.md` (including `architecture.md`)
+- `docs/install.md` (installation page and homepage commands), `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`
+- `docs/formats.md` and `docs/development/*.md` (including `architecture.md`)
 - `data/man/nuvashalauncher.1` (the CLI man page)
 - `packaging/*/README.md`
 - `CHANGELOG.md`
 
 Shared AppStream screenshots live in `data/desktop/screenshots/` and are copied into the build. Change the source document, not `build/`.
 
+## Player help
+
+Edit the Mallard pages in `help/C/` at the repository root. List each filename once
+in `help/pages`. The launcher installs those files for Yelp. The site validates the
+same guide and runs `yelp-build` before publishing. Open `help/index.html` in the preview.
+
 ## Build
+
+Install Python 3, Yelp Tools, Yelp XSL, the Mallard RNG schemas and xmllint
+in addition to the packages below. Set `MALLARD_SCHEMA` if the Mallard 1.0
+schema is outside `/usr/share/xml/mallard/1.0/`.
 
 The generator uses the project version from the root `meson.build` through the generated `config.h`. Rebuild the generator after changing the version so the homepage and asset URLs pick it up.
 

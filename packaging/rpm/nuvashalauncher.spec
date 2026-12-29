@@ -55,6 +55,7 @@ find %{buildroot}%{_datadir}/mime -mindepth 1 -maxdepth 1 ! -name packages -exec
 %files -f %{name}.lang
 %license LICENSE
 %doc README.md
+%{_datadir}/help/C/io.github.nuvashalauncher.nuvashalauncher/
 %{_bindir}/nuvashalauncher
 %{_datadir}/nuvashalauncher/
 %{_datadir}/applications/io.github.nuvashalauncher.nuvashalauncher.desktop

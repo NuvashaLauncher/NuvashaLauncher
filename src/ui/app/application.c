@@ -380,11 +380,13 @@ nuvashalauncher_application_startup (GApplication *app)
 
   const char *create[] = { "<primary>n", NULL };
   const char *settings[] = { "<primary>comma", NULL };
+  const char *help[] = { "F1", NULL };
   const char *shortcuts[] = { "<primary>question", NULL };
   const char *quit[] = { "<primary>q", NULL };
 
   gtk_application_set_accels_for_action (GTK_APPLICATION (self), "win.create-instance", create);
   gtk_application_set_accels_for_action (GTK_APPLICATION (self), "win.settings", settings);
+  gtk_application_set_accels_for_action (GTK_APPLICATION (self), "win.help", help);
   gtk_application_set_accels_for_action (GTK_APPLICATION (self), "win.shortcuts", shortcuts);
   gtk_application_set_accels_for_action (GTK_APPLICATION (self), "app.quit", quit);
 }

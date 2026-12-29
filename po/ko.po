@@ -1998,6 +1998,10 @@ msgid "Preferences"
 msgstr "설정"
 
 #: src/ui/window/main-window-actions.c
+msgid "Help"
+msgstr "도움말"
+
+#: src/ui/window/main-window-actions.c
 msgid "Keyboard Shortcuts"
 msgstr "키보드 단축키"
 
