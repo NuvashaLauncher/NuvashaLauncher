@@ -12,17 +12,17 @@ meson compile -C build
 meson devenv -C build nuvashalauncher
 ```
 
-The development environment loads the compiled settings schema and translations from the build directory. To test a packaged build, see the [release guide](docs/releasing.md).
+Use `meson devenv` to pick up the local settings schema, translations and Help pages. If you started with a website-only build, run `meson configure build -Dlauncher=true -Dtests=true` before compiling. For package checks, see [Releasing](docs/releasing.md).
 
 ## Change a feature
 
-For a world import change, start with the part that needs to behave differently.
+For example, if importing a world fails, trace the request from the file picker to the archive reader.
 
 - Change the file picker or completion message in `src/ui/pages/worlds-page-import.c`. Keep the layout in `data/resources/ui/worlds-page.ui`.
 - Change archive handling in `src/core/minecraft/world-import.c`. Keep the operation usable without a window. The page runs it through a shared worker and refreshes the world list on success.
 - Extend `tests/integration/test-archive-fd.c` with a small archive that reproduces the issue. Check the resulting save and what remains after a failed import.
 
-Follow the [architecture guide](docs/architecture.md) for state ownership and background work. Use the surrounding GNOME C style, automatic cleanup for owned values and the project prefix for exported names. Explain a surprising constraint where it matters.
+Follow the [architecture guide](docs/architecture.md) for state ownership and background work. Use the surrounding GNOME C style, automatic cleanup for owned values and the project prefix for exported names. If the code has to work around a library bug, explain why beside the workaround.
 
 Run the [affected tests](docs/testing.md) before submitting. Describe the behavior change and how you verified it. Include screenshots for visible changes and mention any checks you could not run.
 
@@ -40,9 +40,13 @@ Review changed translations before removing fuzzy markers.
 
 ## Update documentation
 
-When a workflow changes, edit the Mallard topic in `help/C/`. For a new topic, match its ID to the filename, link it to a guide section and add the filename to `help/pages`. Preview the guide with `yelp help/C/`. The website renders these same topics.
+Choose the source that matches what changed. The website publishes these files directly.
 
-Edit [installation instructions](docs/install.md) for package commands, [format notes](docs/formats.md) for pack compatibility and `data/man/nuvashalauncher.1` for command-line behavior. See the [website build guide](website/README.md) for dependencies and preview instructions.
+- For player tasks, edit `help/C/`. Explain prerequisites, choices and consequences that the interface leaves unclear. Use the labels players see. For a new topic, match the page ID to the filename without `.page`, link it to a guide section and list the filename in `help/pages`.
+- For terminal options and examples, edit `data/man/nuvashalauncher.1`.
+- For package commands, edit [installation instructions](docs/install.md). For archive and patch compatibility, edit [format notes](docs/formats.md).
+
+Preview player Help with `yelp help/C/` or press F1 in the development build. [Build the website](website/README.md#build) to check the Mallard files and links.
 
 ## Security
 

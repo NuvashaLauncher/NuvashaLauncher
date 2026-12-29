@@ -1,10 +1,10 @@
 # Flatpak packaging
 
-Builds Nuvasha Launcher from the current checkout against the GNOME 51 runtime (`org.gnome.Platform//51`).
+Flatpak builds the current working tree against the GNOME 51 runtime (`org.gnome.Platform//51`).
 
 ## Local build
 
-Install `flatpak` and `flatpak-builder`, make sure Flathub is configured, and run from the repository root:
+Install `flatpak` and `flatpak-builder`. Run the commands below from the repository root. The build clears `build/flatpak` and installs the app for your user account.
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub \

@@ -4,13 +4,10 @@
     <desc>Fix “No compatible Java runtime was found” and adjust memory for one game.</desc>
   </info>
   <title>Choose Java and memory settings</title>
-  <p>Different versions of Minecraft and mod loaders can require different versions of Java.</p>
-  <steps>
-    <item><p>Open <gui>Instance Settings</gui> and check the selected Java version. Point at a Java entry to see its location.</p></item>
-    <item><p>If the required version is missing, open <gui>Java Downloader</gui> and install it. Use a full desktop runtime so Minecraft can open a window.</p></item>
-    <item><p>Select the installed runtime for this instance and try <gui>Play</gui> again.</p></item>
-  </steps>
-  <p>Changing <gui>Java download provider</gui> in <gui>Preferences</gui> affects future downloads. It leaves the instance’s current selection in place.</p>
-  <p>If the provider does not support your system, try Eclipse Temurin or install a compatible runtime from your distribution.</p>
-  <p>For a pack that needs more memory, change the maximum RAM in <gui>Instance Settings</gui>. Start with the pack author’s recommendation and leave enough memory for Linux and other applications.</p>
+  <p>Open the instance’s <gui>Settings</gui> and find <gui>Java</gui>. If the version your game needs is missing, choose <gui>Open</gui> beside <gui>Java Downloader</gui>. Install the required version, then select it for the instance.</p>
+  <p>Already have Java? Choose <gui>Add Java runtime</gui> and select the executable, usually <file>bin/java</file> inside the installation folder. Point to an entry to check its location.</p>
+  <p>If a download is unavailable for your system, change <gui>Java download provider</gui> in <gui>Preferences</gui>. This affects future downloads. Before removing a downloaded version, stop Minecraft and check whether other instances use it.</p>
+  <p><gui>Preferences</gui> sets defaults for all instances. A value in an instance’s <gui>Settings</gui> can override the default. For example, if a pack needs 4 GiB, set <gui>Maximum RAM (MiB)</gui> to 4096 for that instance. Leave memory for other apps.</p>
+  <p>For <gui>Minimum RAM (MiB)</gui>, zero uses the global setting. A global minimum of zero lets Java choose the starting amount.</p>
+  <p><gui>JVM Arguments</gui> for an instance replace the global arguments. Clear the instance field to use the global arguments again. If the game still fails, check both fields.</p>
 </page>

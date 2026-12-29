@@ -3,14 +3,10 @@
     <link type="guide" xref="index#worlds"/>
     <desc>Add a world from a ZIP archive to an instance.</desc>
   </info>
-  <title>Import a saved world</title>
-  <p>Keep the original save until you have opened the imported copy. Choose an instance with a compatible Minecraft version.</p>
-  <steps>
-    <item><p>Open the instance and choose <gui>Worlds</gui>.</p></item>
-    <item><p>Select <gui>Import world</gui> or, if the list is empty, <gui>Add World…</gui>.</p></item>
-    <item><p>Choose the ZIP archive and check that the world appears in the list.</p></item>
-  </steps>
-  <p>If the import fails, check that the archive contains a world folder with <file>level.dat</file>. A modpack archive belongs in <link xref="modpacks">Import Modpack</link>.</p>
-  <p>To manage a world’s data packs, open its menu and select <gui>Datapacks</gui>.</p>
-  <note style="warning"><p>Deleting a world from Nuvasha permanently removes the save. Make a <link xref="backups">backup</link> first.</p></note>
+  <title>Import a world or try a data pack</title>
+  <p>To import a world ZIP, open <gui>Worlds</gui> in an instance with compatible mods and a compatible Minecraft version. Choose <gui>Import world</gui> or, if the list is empty, <gui>Add World…</gui>. Keep the original until you can play the copy.</p>
+  <p>A world ZIP must contain <file>level.dat</file>. For a complete instance or modpack, use <link xref="modpacks">Import Modpack</link>.</p>
+  <p>To try a data pack on a copy, stop Minecraft and choose <gui>Duplicate</gui> from the world’s menu. Open the copy’s menu and choose <gui>Datapacks</gui>. Changes here apply only to that world.</p>
+  <p>If a shortcut or play button opens Minecraft’s main menu, the game version may lack singleplayer Quick Play. Choose the world from the singleplayer list.</p>
+  <note style="warning"><p>Deleting a world permanently removes its save. <link xref="backups">Back it up</link> first.</p></note>
 </page>

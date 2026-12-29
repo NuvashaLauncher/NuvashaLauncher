@@ -1,16 +1,14 @@
 # Test a change
 
-Start with a [local build](../CONTRIBUTING.md#build-and-run). Run the smallest test that exercises the change, then the relevant suite. For changes shared by several features, run everything.
+From a [local build](../CONTRIBUTING.md#build-and-run), run the test closest to the change. For example, to test world imports, run `meson test -C build test-archive-fd --print-errorlogs`.
 
-```sh
-meson test -C build --list
-meson test -C build test-archive-fd --print-errorlogs
-meson test -C build --suite core --print-errorlogs
-meson test -C build --suite ui --print-errorlogs
-meson test -C build --print-errorlogs
-```
+| What changed | Command |
+| --- | --- |
+| Core logic or project checks | `meson test -C build --suite core --print-errorlogs` |
+| GTK, CLI or integration behavior | `meson test -C build --suite ui --print-errorlogs` |
+| Code shared across suites | `meson test -C build --print-errorlogs` |
 
-The core suite includes project checks and links without GTK. The UI suite also contains CLI and integration tests. For example, world import runs in the UI suite as `test-archive-fd`.
+Use `meson test -C build --list` to find a test by name. For folder changes, also try the file picker with a disposable instance. A core test can supply paths that the picker cannot select.
 
 ## Reproduce a failure
 

@@ -1,21 +1,26 @@
 # Modpack formats and loader patches
 
-| Archive | Import | Export |
-| --- | --- | --- |
-| Modrinth <code>.mrpack</code> | Yes | Yes |
-| CurseForge ZIP | Yes | Yes |
-| Prism Launcher or MultiMC instance ZIP | Yes | No |
+Identify an archive by its contents. A world save and a modpack can both end in `.zip`.
 
-The ZIP extension alone does not identify a pack. A Prism instance uses
-`mmc-pack.json` and `instance.cfg`. A CurseForge pack uses `manifest.json`.
-A Modrinth pack has `modrinth.index.json` at its root.
+| Format | Files to look for | What Nuvasha supports |
+| --- | --- | --- |
+| Modrinth `.mrpack` | `modrinth.index.json` at the root | Import and export |
+| CurseForge ZIP | `manifest.json` | Import and export |
+| Prism Launcher or MultiMC instance ZIP | `mmc-pack.json` and `instance.cfg` | Import only |
+| World ZIP | `level.dat` | Import through **Worlds** |
+
+Both modpack exporters normally leave out saves, server lists, logs, crash reports and screenshots. Only the graphical Modrinth exporter offers **Include extra files**. The command line always skips those extras. Check the archive for private files before sharing it.
 
 ## Loader patches
 
-Put each JSON patch in `patches/` inside the instance. When `mmc-pack.json`
-is present, its `components` array determines the order. Otherwise patches
-load alphabetically. A patch can override a matching library even when
-the instance uses a built-in loader.
+Save each patch as a separate `.json` file in the instance’s `patches/` folder.
+Nuvasha applies matching patches in the order listed in `mmc-pack.json` under
+`components`, skipping `net.minecraft`. It then applies the remaining patches
+in alphabetical order by `uid`, ignoring case. Without a component list, it
+uses that order for all patches.
+
+A patch can override a library even with a built-in loader. The patch reader
+ignores `mainJar` and `mavenFiles`. Put runtime dependencies in `libraries`.
 
 | Field | Description |
 | --- | --- |
@@ -25,7 +30,5 @@ the instance uses a built-in loader.
 | `arguments` | Modern `jvm` and `game` argument arrays (merged with the base version). |
 | `+tweakers` | Array of tweaker classes appended as `--tweakClass <class>`. |
 | `+jvmArgs` | Array of extra JVM arguments appended to the launch command. |
-| `javaVersion` / `compatibleJavaMajors` | Overrides the required Java major version (e.g. `[21, 22]` for Cleanroom). |
-| `mainJar` | Overrides the main client JAR artifact. |
-| `mavenFiles` | Additional Maven artifacts required by the patch. |
+| `javaVersion` / `compatibleJavaMajors` | The `javaVersion` object takes precedence. Otherwise Nuvasha uses only the first entry in `compatibleJavaMajors`. For example, `[21, 22]` selects Java 21. |
 | `libraries` | Supports Mojang `downloads`, Maven `name` + `url`, and local JARs via `"MMC-hint": "local"` (resolved from `<instance>/libraries/`, with optional `"MMC-filename"`). |

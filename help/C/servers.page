@@ -4,11 +4,7 @@
     <desc>Start an instance with a saved multiplayer address.</desc>
   </info>
   <title>Join a server or create a shortcut</title>
-  <steps>
-    <item><p>Open the instance you want to use and select <gui>Servers</gui>.</p></item>
-    <item><p>Add a server and enter its name and address. Include the port if the server owner supplied one.</p></item>
-    <item><p>Save the entry and use its play button to start the game.</p></item>
-  </steps>
-  <p>If the server refuses the connection, check the address and the required Minecraft version and mods.</p>
-  <p>Use the server’s menu to create a desktop shortcut. The same option is available for individual worlds in <gui>Worlds</gui>.</p>
+  <p>Choose an instance with the Minecraft version and mods the server requires. Under <gui>Servers</gui>, choose <gui>Add server</gui>. Keep the port if the owner supplied one, for example <code>play.example.org:25566</code>.</p>
+  <p>If the server requires a resource pack you previously refused, choose <gui>Edit</gui> from its menu. Set <gui>Resource packs</gui> to <gui>Ask to download</gui> or <gui>Always download</gui> for that server.</p>
+  <p>To start from your applications menu, choose <gui>Create Shortcut</gui> from a server or world’s menu, or from an instance’s <gui>Settings</gui>.</p>
 </page>

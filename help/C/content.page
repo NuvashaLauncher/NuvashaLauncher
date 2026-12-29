@@ -4,11 +4,10 @@
     <desc>Find content compatible with your instance.</desc>
   </info>
   <title>Install mods, shaders and resource packs</title>
-  <steps>
-    <item><p>Open an instance and select <gui>Mods</gui>, <gui>Shader Packs</gui> or <gui>Resource Packs</gui>.</p></item>
-    <item><p>Choose Modrinth or CurseForge and search for the project. For CurseForge, enter your API key under <gui>Preferences</gui> in <gui>Mods &amp; modpacks</gui> first.</p></item>
-    <item><p>Choose a release for the instance’s Minecraft version and loader. Install it and check that it appears in the installed list.</p></item>
-  </steps>
-  <p>If the Mods page says <gui>No mod loader</gui>, select <gui>Choose</gui> to open the loader settings.</p>
-  <p>If a release is missing, check the project’s supported versions. Some CurseForge authors restrict third-party downloads. Follow the author’s download instructions in that case.</p>
+  <p>In <gui>Mods</gui>, <gui>Shader Packs</gui> or <gui>Resource Packs</gui>, use <gui>Browse</gui> for Modrinth or CurseForge. If you see <gui>No mod loader</gui>, select <gui>Choose</gui>. A release must support your Minecraft version and, for mods, your loader.</p>
+  <p>If CurseForge asks for an API key, enter it under <gui>Mods &amp; modpacks</gui> in <gui>Preferences</gui>. Some projects still require <link xref="download-errors">manual downloads</link>.</p>
+  <p>A dependency is another mod that a mod needs to work. Check <gui>Dependencies</gui> before removing a mod. If two mods need incompatible versions of the same dependency, try a different release of one of them.</p>
+  <p>For a downloaded file, choose <gui>Add from File…</gui> in the <gui>Installed</gui> actions menu. If you copied files into the folder yourself, choose <gui>Refresh</gui>. A file marked <gui>Local</gui> can still work even if Nuvasha cannot match it to a project for updates.</p>
+  <p>Use <gui>Check for Updates</gui> to update individual projects. <gui>Lock updates</gui> skips an item during these checks. It cannot protect a file replaced by a <link xref="modpacks">modpack update</link>.</p>
+  <p>To include beta and alpha releases in bulk updates, turn on <gui>Allow update all to use unstable releases</gui> in <gui>Preferences</gui>. This is separate from the Minecraft and loader version lists.</p>
 </page>

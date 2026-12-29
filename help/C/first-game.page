@@ -4,12 +4,13 @@
     <desc>Sign in, choose a Minecraft version and play.</desc>
   </info>
   <title>Start your first game</title>
-  <p>An instance keeps a Minecraft version, its mods and its worlds together. Create separate instances to play different versions without changing an existing game.</p>
+  <p>An instance keeps a Minecraft version, mods and worlds together. You can play a modpack in one instance and keep another for unmodified Minecraft.</p>
   <steps>
-    <item><p>Open the accounts menu and sign in with a Microsoft account that owns Minecraft: Java Edition. Follow the link and enter the code shown in Nuvasha.</p></item>
-    <item><p>Choose <gui>Create Instance</gui> or press <keyseq><key>Ctrl</key><key>N</key></keyseq>. Give the instance a name and choose a Minecraft version.</p></item>
-    <item><p>Choose <gui>Vanilla</gui> for an unmodified game. If you plan to use mods, choose the loader they require.</p></item>
-    <item><p>Once your instance appears in the list, select <gui>Play</gui>. Keep the internet connection active while Nuvasha downloads the game files.</p></item>
+    <item><p>In the accounts menu, choose <gui>Add Microsoft account</gui>. Follow the link and enter the code. Check that your browser is signed in to the account that owns Minecraft: Java Edition.</p></item>
+    <item><p>Choose <gui>Add</gui> then <gui>Create Instance</gui>. Pick a Minecraft version and choose <gui>Vanilla</gui> for an unmodified game. For mods, pick the loader they require.</p></item>
+    <item><p>Select <gui>Play</gui> while online so Nuvasha can download the game files.</p></item>
   </steps>
-  <p>If the game does not open, see <link xref="troubleshooting"/>.</p>
+  <note style="warning"><p>If you choose a custom <gui>Directory</gui>, pick an empty folder just for this instance. Nuvasha uses that folder directly. Deleting the instance removes the whole folder.</p></note>
+  <p>Looking for a snapshot? Turn on <gui>Show unstable Minecraft versions</gui> in <gui>Preferences</gui>. For a preview version of a loader, use <gui>Show unstable mod loader versions</gui> instead.</p>
+  <p>If Minecraft fails to open, see <link xref="launch-crashes"/>.</p>
 </page>

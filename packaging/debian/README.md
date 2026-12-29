@@ -1,6 +1,6 @@
 # Debian packaging
 
-Builds a native `.deb` package using the metadata in `packaging/debian/`.
+The build takes both the source and `packaging/debian/` from `HEAD`. Uncommitted changes stay out of the package.
 
 ## Local build
 
@@ -13,7 +13,7 @@ sudo apt install build-essential debhelper devscripts meson ninja-build \
   libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
 ```
 
-From the repository root, build the committed source at `HEAD` in a temporary directory. The packages will be written next to the extracted source tree.
+Run these commands from the repository root. The packages land in `$build_dir`.
 
 ```sh
 build_dir=$(mktemp -d)

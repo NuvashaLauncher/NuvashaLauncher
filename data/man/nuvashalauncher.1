@@ -11,11 +11,9 @@ nuvashalauncher \- Minecraft launcher with instances, mod loaders, Modrinth and 
 .RI [ OPTION ]...\&
 .RI [ FILE ]
 .SH DESCRIPTION
-Nuvasha Launcher manages Minecraft instances, downloads Minecraft, Modrinth,
-and CurseForge content, picks a compatible Java runtime, and starts the game.
-Started without options it opens the graphical interface.
-Most actions are also available from the command line, either to drive the
-interface (for example, importing a modpack) or headlessly without opening a window.
+Run without options to open the launcher. Use one command per invocation
+to manage instances, accounts and Java or to start Minecraft without
+opening the launcher window. Native installations include Bash completion.
 .PP
 A single
 .I FILE
@@ -42,29 +40,39 @@ as JSON.
 .SS Launching
 .TP
 .BR \-l ", " \-\-launch =\fIINSTANCE\fR
-Launch an instance headlessly, given by its UUID or name.
+Start Minecraft by instance UUID or name. Account, memory and JVM options
+apply to this run only.
 .TP
 .BR \-a ", " \-\-account =\fIACCOUNT\fR
 Use this account for
 .BR \-\-launch .
+Cannot be combined with
+.B \-\-offline
+or
+.BR \-\-username .
 .TP
 .B \-\-offline
-Launch offline with a one-shot username when using
-.BR \-\-launch .
+Play offline with a saved Microsoft account on file. Download the required
+game files before disconnecting. Also valid with
+.BR \-\-create\-shortcut .
 .TP
 .BI \-\-username= NAME
-Custom offline username for
-.BR \-\-launch
-(implies
-.BR \-\-offline ).
+Use a temporary player name of 1 to 16 letters, digits or underscores.
+Implies
+.BR \-\-offline .
 .TP
 .BR \-s ", " \-\-server =\fIADDRESS\fR
-Join a server directly when using
-.BR \-\-launch .
+Join a server by address, optionally including a port.
+Older profiles can use the legacy host and port arguments.
 .TP
 .BI \-\-world= WORLD
-Join a singleplayer world directly when using
-.BR \-\-launch .
+Use the world folder name from
+.BR \-\-list\-worlds .
+If the profile lacks singleplayer Quick Play, Minecraft opens without
+selecting the world. Both targets work with
+.B \-\-launch
+or
+.BR \-\-create\-shortcut .
 Cannot be combined with
 .BR \-\-server .
 .TP
@@ -73,12 +81,12 @@ Maximum RAM in MiB for
 .BR \-\-launch .
 .TP
 .BI \-\-min\-ram= MIB
-Minimum RAM in MiB for
-.BR \-\-launch .
+Set the initial Java heap in MiB for this run. Pass zero to omit
+.B \-Xms
+even if the instance has a minimum configured.
 .TP
 .BI \-\-jvm\-args= ARGS
-Custom JVM arguments for
-.BR \-\-launch .
+Pass a quoted string to replace the configured JVM arguments for this run.
 .TP
 .B \-q, \-\-quiet
 Suppress game logs and progress while launching. Launch failures still appear on standard error.
@@ -91,7 +99,7 @@ to disable color. Redirected progress is printed at intervals.
 .SS Instances
 .TP
 .BR \-i ", " \-\-import =\fIFILE\fR
-Import a local modpack headlessly (\&.mrpack, CurseForge \&.zip, or PrismLauncher/MultiMC \&.zip).
+Import a local archive without opening the launcher (\&.mrpack, CurseForge \&.zip, or Prism Launcher or MultiMC \&.zip).
 .TP
 .BI \-\-create\-instance= NAME
 Create a new instance.
@@ -137,14 +145,17 @@ Loader version for
 .BR \-\-create\-instance .
 .TP
 .BI \-\-remove\-instance= INSTANCE
-Remove an instance, given by its UUID or name.
+Remove an instance by UUID or name. This deletes the instance folder,
+including saved worlds, without asking for confirmation unless you use
+.BR \-\-keep\-files .
 .TP
 .B \-\-keep\-files
 Keep the instance files on disk when using
 .BR \-\-remove\-instance .
 .TP
 .BI \-\-export\-instance= INSTANCE
-Export an instance as a modpack archive.
+Export an instance as a modpack archive. This skips saves, server lists,
+screenshots and logs. Copy the instance directory for a backup.
 Requires
 .BR \-\-format .
 .TP
@@ -190,7 +201,7 @@ List the detected Java runtimes.
 Sign in with a Microsoft account (device-code flow).
 .TP
 .BI \-\-add\-offline\-account= NAME
-Create and activate an offline account.
+Create and activate an offline account. Add a Microsoft account first.
 .TP
 .BI \-\-switch\-account= ACCOUNT
 Make an account active.
@@ -207,7 +218,8 @@ or
 .BR 8 .
 .TP
 .B \-\-clear\-cache
-Clear the launcher cache, including cached downloads, images, and metadata.
+Remove cached downloads, images and metadata. Instances stay on disk.
+The next launch may need a network connection.
 .SH EXAMPLES
 For Flatpak, replace
 .B nuvashalauncher
@@ -215,25 +227,25 @@ with
 .B flatpak run io.github.nuvashalauncher.nuvashalauncher
 in these examples.
 .PP
-List instances, then launch one without a window:
+List instances as JSON, then launch a game with a temporary 4 GiB maximum.
 .PP
 .RS
 .nf
-$ nuvashalauncher \-\-list\-instances
-$ nuvashalauncher \-\-launch "My Instance"
+$ nuvashalauncher \-\-list\-instances \-\-json
+$ nuvashalauncher \-\-launch "My Instance" \-\-ram 4096
 .fi
 .RE
 .PP
-Create a Fabric instance and export it:
+Create an instance and export a Modrinth pack.
 .PP
 .RS
 .nf
-$ nuvashalauncher \-\-create\-instance Survival \-\-mc\-version 1.21.1 \-\-loader fabric
+$ nuvashalauncher \-\-create\-instance Survival \-\-mc\-version 1.21.1
 $ nuvashalauncher \-\-export\-instance Survival \-\-format mrpack \-o survival.mrpack
 .fi
 .RE
 .PP
-Import an archive and create a desktop shortcut:
+Import an archive and create an application shortcut.
 .PP
 .RS
 .nf
@@ -259,17 +271,22 @@ Interrupted by signal
 .IR N
 (for example, 130 on SIGINT or 143 on SIGTERM).
 .SH FILES
+The native paths below assume the default XDG directories. For Flatpak,
+look under
+.I ~/.var/app/io.github.nuvashalauncher.nuvashalauncher
+instead.
 .TP
 .I ~/.local/share/nuvashalauncher
-Instances, shared Minecraft and loader files, skins, and Java runtimes.
-When installed as a Flatpak this lives under
-.IR ~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher .
+Instances, shared game files, skins and Java runtimes.
+Flatpak uses
+.I data/nuvashalauncher
+inside the app directory.
 .TP
 .I ~/.cache/nuvashalauncher
-Download and API cache, version metadata cache, icon and cape caches, and Java probe cache
-.RI ( java-cache.json ).
-When installed as a Flatpak this lives under
-.IR ~/.var/app/io.github.nuvashalauncher.nuvashalauncher/cache/nuvashalauncher .
+Cached downloads, metadata, images and Java discovery results.
+Flatpak uses
+.I cache/nuvashalauncher
+inside the app directory.
 .PP
 Account credentials and active-account selection are stored in
 .B libsecret

@@ -1,6 +1,6 @@
 # How Nuvasha launches a game
 
-The graphical launcher and terminal commands share the same game launcher. If both fail at the same point, start in `src/core/launcher/`. If only one fails, check its inputs and how it handles the result.
+The Play button and the command line both start Minecraft through the same code. If both fail at the same point, start in `src/core/launcher/`. If only one fails, check its inputs and how it handles the result.
 
 ## Starting a launch
 
@@ -55,7 +55,9 @@ The installer path reuses its Java selection and passes the installer’s client
 
 ## Running Minecraft
 
-Once resolution succeeds, `launcher-prepare.c` combines instance settings with defaults. It checks optional tools in a worker before building the command. The CLI and window receive state changes from the same launcher.
+Check `launcher-prepare.c` when a preference seems to have no effect. A nonempty instance JVM argument string replaces the global string. Zero for instance memory uses the global value. For performance switches, an explicit “off” overrides a global “on”.
+
+The same file handles Quick Play. If the game lacks singleplayer support, Nuvasha logs a warning and launches without selecting a world. For a server, it can fall back to the older host and port arguments.
 
 ```mermaid
 sequenceDiagram
@@ -102,7 +104,7 @@ A signal or a nonzero exit code counts as a crash unless Stop was requested befo
 
 ## Interface and state
 
-Keep each durable value with the component that saves it. Instance settings belong to the instance model and its manager. Global preferences use GSettings. A page owns temporary selections and search text. Bind controls to existing properties so that changing a value elsewhere updates the display.
+Store settings for one game in the instance model and save them through its manager. Use GSettings for global preferences. Keep temporary choices and search text on the page. Bind controls to existing properties so that changing a value elsewhere updates the display.
 
 Define reusable layouts in `data/resources/ui/`. Connect templates to their owner, give icon-only controls accessible names and tie signal handlers to the receiving object’s lifetime. Verify keyboard focus and narrow layouts when moving controls.
 
@@ -118,4 +120,4 @@ Return a structured error from core. Map it to a translated message in `src/core
 
 Keep provider-specific requests in the Modrinth and CurseForge modules. Use the shared content catalog for browsing. For archive compatibility, see [modpack formats](formats.md).
 
-An update prepares a staging directory before swapping it with the instance. Changes to `src/core/modpack/modpack-update.c` must account for both the files on disk and the saved instance metadata. Verify rollback on a failed save and recovery after interruption. Use disposable instances for these checks.
+Nuvasha builds the updated pack in a temporary folder, then swaps it with the instance folder. Changes to `src/core/modpack/modpack-update.c` must account for both the files on disk and the saved instance metadata. Verify rollback on a failed save and recovery after interruption. Use disposable instances for these checks.

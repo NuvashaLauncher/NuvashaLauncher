@@ -4,7 +4,10 @@
     <desc>Choose a player for an instance or use a temporary name.</desc>
   </info>
   <title>Switch accounts or play offline</title>
-  <p>Open the accounts menu to change the active player or manage skins and capes. To always use the same player for a particular game, choose an account in <gui>Instance Settings</gui>.</p>
-  <p>After adding a Microsoft account, you can add an offline account. For a single session, open the instance menu, choose <gui>Launch offline</gui> and enter a player name.</p>
-  <p>Launch the instance online once before disconnecting. An offline name cannot replace missing files or sign you in to servers that require authentication.</p>
+  <p>Choose a player from the accounts menu. To change a skin or cape, choose <gui>Customize</gui>.</p>
+  <p>For a custom skin, import a 64×64 or 64×32 PNG. Choose <gui>Classic model</gui> for wider arms or <gui>Slim model</gui> for narrower arms. Importing adds the image to your library. Choosing a skin or cape for a signed-in Microsoft account can change your online profile.</p>
+  <p>To use a particular player every time you open an instance, go to its <gui>Settings</gui> and choose an <gui>Account</gui>. Choose <gui>Use active account</gui> to follow the accounts menu again.</p>
+  <p>Before you go offline, add a Microsoft account and play the instance once while connected so Nuvasha can download the files it needs.</p>
+  <p>For one game, open the instance’s <gui>Settings</gui>, choose <gui>Launch Offline…</gui> and enter a player name. To keep the name for later, choose <gui>Add offline account</gui> in the accounts menu.</p>
+  <p>You cannot join servers that require Microsoft sign-in while playing offline.</p>
 </page>

@@ -4,11 +4,9 @@
     <desc>Check Java, incompatible mods and crash reports.</desc>
   </info>
   <title>Minecraft will not start or closes unexpectedly</title>
-  <steps>
-    <item><p>Check the selected account and instance folder. If the game is already running, close it before launching again.</p></item>
-    <item><p>For a Java error, <link xref="java">check the runtime</link>. For invalid game metadata, refresh the version list and check your connection.</p></item>
-    <item><p>If a crash report was created, open <gui>Logs</gui> and choose the newest report. Check the first error for a mod name or missing dependency.</p></item>
-    <item><p>If the problem began after installing a mod, disable it and try again. Check its required loader and game version before replacing it.</p></item>
-  </steps>
-  <p>An exit code alone rarely explains a crash. If the problem continues, <link xref="logs">collect the relevant log lines</link>.</p>
+  <p>If Nuvasha disappears but Minecraft opens, check <gui>Hide launcher while game is running</gui> in <gui>Preferences</gui>. If another launch or update is in progress, let it finish before starting the same instance again.</p>
+  <p>For a Java error, <link xref="java">check the Java version and arguments</link>. For missing game files, see <link xref="download-errors"/>.</p>
+  <p>If a crash began after installing a mod, open its details under <gui>Mods</gui> and turn off <gui>Enable mod</gui>. You can also use <gui>Disable All</gui> in the installed list’s actions menu, then enable related mods together. Test with a <link xref="instances">copy</link> before opening a modded world without its mods.</p>
+  <p>If the game fails after changing <gui>Performance</gui>, undo the last change. <gui>Use dedicated GPU</gui> requests the separate graphics card. GameMode adjusts system performance while you play. MangoHud shows performance figures over the game. Both tools need to be available where Nuvasha runs.</p>
+  <p>Check the latest crash report in <gui>Logs</gui>. When asking for help, include <link xref="logs">the lines around the first error</link> and your Minecraft version and loader.</p>
 </page>

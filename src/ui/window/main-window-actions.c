@@ -203,7 +203,13 @@ on_help (GSimpleAction *action G_GNUC_UNUSED,
          GVariant      *parameter G_GNUC_UNUSED,
          gpointer       user_data)
 {
-  g_autoptr (GtkUriLauncher) help = gtk_uri_launcher_new ("help:" NUVASHALAUNCHER_APP_ID);
+  /* Yelp can open the source directory before the manual is installed. */
+  const char *dir = g_getenv ("NUVASHALAUNCHER_HELP_DIR");
+  g_autofree char *local = dir && g_path_is_absolute (dir)
+    ? g_uri_join (G_URI_FLAGS_NONE, "ghelp", NULL, NULL, -1, dir, NULL, NULL)
+    : NULL;
+  g_autoptr (GtkUriLauncher) help =
+    gtk_uri_launcher_new (local ? local : "help:" NUVASHALAUNCHER_APP_ID);
   gtk_uri_launcher_launch (help, GTK_WINDOW (user_data), NULL, on_help_opened,
                            g_object_ref (user_data));
 }

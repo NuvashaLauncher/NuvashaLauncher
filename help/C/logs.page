@@ -5,10 +5,12 @@
   </info>
   <title>Read and share a game log</title>
   <steps>
-    <item><p>Open the instance and select <gui>Logs</gui>. Use the history menu to select an earlier log or crash report.</p></item>
-    <item><p>Search for the first error before the game stopped. Copy the relevant lines and include the Minecraft version and loader when reporting the problem.</p></item>
+    <item><p>Open the instance and choose <gui>Logs</gui>. Use the history menu to find a previous log or crash report.</p></item>
+    <item><p>Search for the first error around the time the game stopped. Look for a mod name or a missing file.</p></item>
+    <item><p>Copy the lines around the error. When you ask for help, include your Minecraft version, loader and what you did just before the crash.</p></item>
   </steps>
-  <note style="warning"><p><gui>Upload</gui> sends the displayed log to an external service. Check it for private information first. To share only selected lines, copy them instead.</p></note>
-  <p>Choose the upload service in <gui>Preferences</gui>. You can also change <gui>Show logs on crash</gui> there.</p>
-  <p>For a launcher problem, <link href="https://github.com/NuvashaLauncher/NuvashaLauncher/issues">report an issue</link> with the steps to reproduce it. Keep security reports private.</p>
+  <p>If the first lines are missing, use <gui>Open Folder</gui> to look for the saved log. <gui>Line limit</gui> in <gui>Preferences</gui> limits the live log. <gui>Clear</gui> empties the live log and leaves saved files on disk.</p>
+  <note style="warning"><p><gui>Upload Log</gui> sends the whole displayed log to an external service, even if you selected only a few lines. Nuvasha filters some private details, but check the text before sharing it.</p></note>
+  <p>In <gui>Preferences</gui>, choose mclo.gs or dpaste.org as your <gui>Log paste service</gui> or turn on <gui>Show logs on crash</gui> to open the log automatically.</p>
+  <p>If Nuvasha itself fails, <link href="https://github.com/NuvashaLauncher/NuvashaLauncher/issues">report the problem</link>. Keep security reports private.</p>
 </page>

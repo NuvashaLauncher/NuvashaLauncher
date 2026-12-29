@@ -4,6 +4,6 @@
     <desc>Resolve sign-in, game, download and instance problems.</desc>
   </info>
   <title>Troubleshooting</title>
-  <p>For a game that closes unexpectedly, start with the <link xref="logs">instance log</link>. Choose the symptom below.</p>
+  <p>Choose the problem you ran into. If you have an error message, you can also <link xref="logs">look it up in the game log</link>.</p>
   <section id="issues"><title>Common problems</title></section>
 </page>

@@ -1,6 +1,6 @@
 # Arch packaging
 
-Builds a native Arch package (`.pkg.tar.zst`) using `packaging/arch/PKGBUILD`.
+The build reads `packaging/arch/PKGBUILD` and the version from your checkout, but archives only files in `HEAD`. Check `git status` first so the package version matches the source.
 
 ## Local build
 

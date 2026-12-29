@@ -18,12 +18,12 @@ meson compile -C build-web website
 
 Run individual package workflows to build artifacts without publishing. For local instructions, see [Arch](../packaging/arch/README.md), [Debian](../packaging/debian/README.md), [Fedora](../packaging/rpm/README.md) and [Flatpak](../packaging/flatpak/README.md).
 
-Check a clean install and an upgrade. Open a saved instance, press F1 and verify that the installed manual works offline with Yelp.
+Test a clean install and an upgrade with a disposable instance. Start the installed app from the applications menu, disconnect from the network and press F1. Follow a link in Yelp. Running through `meson devenv` would test the source pages even if the package omitted the manual.
 
 ## Publish
 
-Confirm that Checks passed for the exact commit. Pushing a tag matching the version, for example `v3.7`, starts the [release workflow](../.github/workflows/release.yml). A manual run without a test tag can also publish a release.
+Check that the GitHub Actions workflow named **Checks** passed on the commit you plan to tag. Pushing a tag matching the version, for example `v3.7`, starts the [release workflow](../.github/workflows/release.yml). A manual run without a test tag can also publish a release.
 
-**A test tag still publishes a GitHub prerelease.** Use a unique `ci-test-` prefix for that workflow. It skips Pages deployment.
+**A test tag still publishes a GitHub prerelease.** Set `test_tag` to a unique name starting with `ci-test-`. This skips Pages deployment. For a private local check, use the package build instructions above.
 
 After publication, check the release notes, package downloads and SHA256SUMS. Verify the website and signed package repositories after Pages finishes deploying.

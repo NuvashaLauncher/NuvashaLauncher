@@ -2,19 +2,16 @@
   <img src="data/icons/scalable/apps/io.github.nuvashalauncher.nuvashalauncher.svg" alt="" width="48" height="48" align="absmiddle">&nbsp;Nuvasha Launcher
 </h1>
 
-Nuvasha is a free and open-source launcher for Minecraft: Java Edition on Linux.
+Nuvasha is a free and open-source Minecraft: Java Edition launcher for Linux. Keep worlds and mods separate for each game version, or install modpacks from Modrinth and CurseForge.
 
-## Website
-
-[Visit the Nuvasha Launcher website](https://nuvashalauncher.github.io/NuvashaLauncher/)
-
-## Install
-
-[Installation instructions for Flatpak, Fedora, Debian, and Arch](docs/install.md)
+[Install Nuvasha](docs/install.md) · [Website](https://nuvashalauncher.github.io/NuvashaLauncher/) · [Release history](NEWS)
 
 ## Help
 
-- [Getting Started](https://nuvashalauncher.github.io/NuvashaLauncher/help/index.html)
+Press **F1** in Nuvasha to open Help, or read the guides online.
+
+- [Start your first game](https://nuvashalauncher.github.io/NuvashaLauncher/help/first-game.html)
+- [Import or update a modpack](https://nuvashalauncher.github.io/NuvashaLauncher/help/modpacks.html)
 - [Troubleshooting](https://nuvashalauncher.github.io/NuvashaLauncher/help/troubleshooting.html)
 - [Data locations and backups](https://nuvashalauncher.github.io/NuvashaLauncher/help/backups.html)
 - [Command-line reference](https://nuvashalauncher.github.io/NuvashaLauncher/docs-cli.html)
@@ -23,7 +20,7 @@ Nuvasha is a free and open-source launcher for Minecraft: Java Edition on Linux.
 
 See the [contributing guide](CONTRIBUTING.md) to build, test, or translate Nuvasha. Report bugs and request features on [GitHub Issues](https://github.com/NuvashaLauncher/NuvashaLauncher/issues).
 
-[Report a security issue privately](CONTRIBUTING.md#security) · [Code of conduct](CONTRIBUTING.md#code-of-conduct) · [Release history](NEWS)
+[Report a security issue privately](CONTRIBUTING.md#security) · [Code of conduct](CONTRIBUTING.md#code-of-conduct)
 
 ## License
 

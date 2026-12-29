@@ -4,13 +4,12 @@
     <desc>Locate worlds, settings and external instance folders.</desc>
   </info>
   <title>Find and back up your instances</title>
-  <p>Close Minecraft and Nuvasha before copying files. Native installations use <file>~/.local/share/nuvashalauncher</file> unless you set <code>XDG_DATA_HOME</code>. For Flatpak, open <file>~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher</file>.</p>
   <steps>
-    <item><p>Open <file>instances</file> and copy the entire instance folder to your backup location. Include <file>instance.json</file>, the <file>saves</file> folder and any <file>modpack.json</file>.</p></item>
-    <item><p>For external instances, copy their actual folders too. Keep <file>external-instances.json</file> from the data folder as a record of the paths.</p></item>
-    <item><p>Copy <file>skins</file> if you want to keep imported skins.</p></item>
+    <item><p>Open the instance’s <gui>Settings</gui> and choose <gui>Open Folder</gui>. Find the folder that contains <file>instance.json</file>. Each world has its own folder inside <file>saves</file>.</p></item>
+    <item><p>Close Minecraft and Nuvasha. Copy the entire instance folder to your backup drive, including any <file>modpack.json</file>.</p></item>
+    <item><p>Repeat for each instance, including those on other drives. The file <file>external-instances.json</file> lists their locations but contains no saves.</p></item>
   </steps>
-  <p>To restore a missing instance, copy its folder back under <file>instances</file> and reopen Nuvasha. Check that the instance appears before deleting the backup. Avoid overwriting an existing folder.</p>
-  <p>Each world has its own folder under <file>saves</file>. Global preferences and accounts are separate from instance settings and are not included in a modpack export.</p>
-  <p>The cache contains reusable downloads and images. Clearing it in <gui>Preferences</gui> can require new downloads. Account credentials are stored separately in the desktop secret store.</p>
+  <p>To find all the default instances, open <file>instances</file> in the Nuvasha data folder. For Flatpak, the data folder is <file>~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher</file>. Other installations use <file>~/.local/share/nuvashalauncher</file> unless you changed <code>XDG_DATA_HOME</code>.</p>
+  <p>To keep imported skins, copy <file>skins</file> from the data folder. An instance backup leaves out accounts and global preferences.</p>
+  <p>To restore a missing instance, close Nuvasha and copy its folder back into <file>instances</file>. Avoid overwriting an existing folder. Reopen Nuvasha and check your worlds before deleting the backup.</p>
 </page>

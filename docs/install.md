@@ -1,6 +1,10 @@
 # Install Nuvasha Launcher
 
-Published packages cover `x86_64` and `aarch64` for Flatpak, Fedora, and Debian. The Arch repository provides packages for `x86_64`.
+Use Flatpak for an installation separate from your distribution’s packages. Flatpak, Fedora and Debian support `x86_64` and `aarch64`. Arch supports `x86_64` only.
+
+Switching between Flatpak and a native package? They use separate data folders. [Back up your instances](https://nuvashalauncher.github.io/NuvashaLauncher/help/backups.html) before switching.
+
+The Debian packages target Debian 14 (Forky). On Arch, check `/etc/pacman.conf` first. If it already contains `[nuvashalauncher]`, skip the line that adds it.
 
 ## Flatpak
 
@@ -22,8 +26,6 @@ curl -fsSL https://nuvashalauncher.github.io/NuvashaLauncher/nuvashalauncher.gpg
 echo "deb [signed-by=/usr/share/keyrings/nuvashalauncher.gpg] https://nuvashalauncher.github.io/NuvashaLauncher/apt forky main" | sudo tee /etc/apt/sources.list.d/nuvashalauncher.list >/dev/null
 sudo apt update && sudo apt install nuvashalauncher
 ```
-
-These packages are built for Debian 14 (Forky).
 
 ## Arch
 

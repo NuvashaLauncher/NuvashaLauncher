@@ -1,6 +1,6 @@
 # Fedora packaging
 
-Builds an RPM package for Fedora using `packaging/rpm/nuvashalauncher.spec`.
+The build reads `packaging/rpm/nuvashalauncher.spec` and the version from your checkout, but archives only files in `HEAD`. Check `git status` first so the package version matches the source.
 
 ## Local build
 

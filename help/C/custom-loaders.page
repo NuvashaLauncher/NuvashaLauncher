@@ -4,12 +4,12 @@
     <desc>Use a Prism or MultiMC patch for a loader or library override.</desc>
   </info>
   <title>Add a custom loader patch</title>
-  <p>If the author supplies a complete instance ZIP, <link xref="modpacks">import the archive</link>. For separate patch files, first make a <link xref="backups">backup</link>.</p>
+  <p>If the author supplies a complete instance ZIP, <link xref="modpacks">import the archive</link>. Only install patches and libraries from sources you trust. For separate files, first make a <link xref="backups">backup</link>.</p>
   <steps>
-    <item><p>Open <gui>Settings</gui> for the instance and select <gui>Minecraft</gui>.</p></item>
+    <item><p>Open the instance’s <gui>Settings</gui> and find <gui>Minecraft</gui>.</p></item>
     <item><p>Choose <gui>Custom</gui> under <gui>Loader</gui> to replace the loader. Keep the current loader if you only need to override a library.</p></item>
     <item><p>Under <gui>Custom Patches</gui>, select <gui>Add Patch File</gui> and choose the JSON file. Expand the row to check the active patches.</p></item>
     <item><p>If the patch requires local JAR files, put them in the instance’s <file>libraries</file> folder.</p></item>
   </steps>
-  <p>Use <gui>Open Patches Folder</gui> to inspect the installed files. Only install patches and libraries from sources you trust.</p>
+  <p>If a patch prevents launch, expand <gui>Custom Patches</gui> and use <gui>Remove Patch</gui>. If you changed loaders, restore the previous loader too.</p>
 </page>

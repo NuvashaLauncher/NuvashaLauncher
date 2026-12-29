@@ -4,11 +4,12 @@
     <desc>Try another Minecraft version or mod setup without changing the original.</desc>
   </info>
   <title>Make a copy of an instance</title>
+  <p>To try a new Minecraft version or loader, make a copy first. Opening a world in a different version can change the save.</p>
   <steps>
-    <item><p>Close the game. Open the instance’s settings and choose <gui>Duplicate</gui>.</p></item>
-    <item><p>Give the copy a distinct name. Select <gui>Worlds (saves)</gui> to try an existing save in the copy. Include <gui>Mods</gui> and <gui>Configs and game settings</gui> if you need the same mod setup.</p></item>
-    <item><p>Choose <gui>Duplicate</gui>. Open the new instance and check the name before changing its Minecraft version or loader.</p></item>
+    <item><p>Close Minecraft. In the instance’s <gui>Settings</gui>, choose <gui>Duplicate</gui>.</p></item>
+    <item><p>Select <gui>Worlds (saves)</gui> to include your worlds. To keep your mod setup, include <gui>Mods</gui> and <gui>Configs and game settings</gui> too.</p></item>
+    <item><p>Open the copy’s <gui>Settings</gui>. Under <gui>Minecraft</gui>, change <gui>Minecraft version</gui> or <gui>Loader</gui>. Check that your mods support both before you play.</p></item>
   </steps>
-  <p>To start the copy from your desktop’s application menu, choose <gui>Create Shortcut</gui> in its settings.</p>
-  <note style="warning"><p><gui>Delete Instance</gui> permanently removes the instance folder. <link xref="backups">Back up any worlds you want to keep</link> before deleting a copy.</p></note>
+  <p>If you only want a second save with the same mods and settings, choose <gui>Duplicate</gui> from the world’s menu in <gui>Worlds</gui>.</p>
+  <note style="warning"><p><gui>Delete Instance</gui> permanently removes the instance folder. <link xref="backups">Back up any worlds you want to keep</link> first.</p></note>
 </page>
