@@ -175,12 +175,20 @@
 
 listview.nuvashalauncher-virtual-list > row:focus,
 listview.nuvashalauncher-virtual-list > row:focus-visible,
-listview.nuvashalauncher-virtual-list > row:focus:focus-visible,
-button.nuvashalauncher-search-button:focus,
-button.nuvashalauncher-search-button:focus-visible,
-button.nuvashalauncher-search-button:focus:focus-visible {
+listview.nuvashalauncher-virtual-list > row:focus:focus-visible {
   outline: none;
   box-shadow: none;
+}
+
+listview.nuvashalauncher-virtual-list > row:focus:focus-visible .nuvashalauncher-virtual-row {
+  outline: 2px solid color-mix(in srgb, var(--accent-color) 50%, transparent);
+  outline-offset: -2px;
+}
+
+@media (prefers-contrast: more) {
+  listview.nuvashalauncher-virtual-list > row:focus:focus-visible .nuvashalauncher-virtual-row {
+    outline-color: var(--accent-color);
+  }
 }
 
 .nuvashalauncher-virtual-row {
