@@ -10,6 +10,7 @@
 #include "config.h"
 #include "main-window.h"
 #include "main-window-private.h"
+#include "app/application.h"
 #include "app/errors.h"
 #include "modpack/modpack.h"
 #include "modpack/modpack-curseforge.h"
@@ -251,10 +252,16 @@ nuvashalauncher_main_window_handle_launcher_state (NuvashaLauncherMainWindow  *s
     {
     case NUVASHALAUNCHER_LAUNCH_CRASHED:
       what = _("Minecraft crashed");
+      nuvashalauncher_application_notify_if_inactive (
+        G_APPLICATION (gtk_window_get_application (GTK_WINDOW (self))),
+        "game-crash", what, detail);
       show_logs_after_crash (self, launcher);
       break;
     case NUVASHALAUNCHER_LAUNCH_FAILED:
       what = _("Minecraft could not start");
+      nuvashalauncher_application_notify_if_inactive (
+        G_APPLICATION (gtk_window_get_application (GTK_WINDOW (self))),
+        "game-crash", what, detail);
       break;
 
     case NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN:

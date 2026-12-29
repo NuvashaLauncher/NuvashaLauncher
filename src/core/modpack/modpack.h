@@ -238,6 +238,8 @@ gboolean nuvashalauncher_modpack_link_publication (const char *directory, const 
 NuvashaLauncherTaskScope *nuvashalauncher_modpack_stage_async (
   NuvashaLauncherModpack *modpack, const char *directory, const GPtrArray *optional_files,
   GAsyncReadyCallback callback, gpointer user_data);
+GPtrArray *nuvashalauncher_modpack_list_collisions (const char *directory, const char *stage,
+                                                    GCancellable *cancellable, GError **error);
 gboolean nuvashalauncher_modpack_merge_instance (const char *directory, const char *stage,
                                                 GCancellable *cancellable, GError **error);
 gboolean nuvashalauncher_modpack_commit_update (NuvashaLauncherInstanceManager *manager,

@@ -860,6 +860,18 @@ test_update_protects_personal_files (void)
   g_assert_true (g_file_set_contents (stage_save, "pack-default-world", -1, NULL));
   g_assert_true (g_file_set_contents (stage_cfg, "new-pack-cfg", -1, NULL));
 
+  g_autofree char *inst_extra = g_build_filename (inst_cfg_dir, "user-extra.cfg", NULL);
+  g_autofree char *stage_extra = g_build_filename (stage_cfg_dir, "user-extra.cfg", NULL);
+  g_assert_true (g_file_set_contents (inst_extra, "user-version", -1, NULL));
+  g_assert_true (g_file_set_contents (stage_extra, "pack-version", -1, NULL));
+
+  g_autoptr (GPtrArray) collisions =
+    nuvashalauncher_modpack_list_collisions (inst_dir, stage_dir, NULL, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (collisions);
+  g_assert_cmpuint (collisions->len, ==, 1);
+  g_assert_cmpstr (g_ptr_array_index (collisions, 0), ==, "config/user-extra.cfg");
+
   g_assert_true (nuvashalauncher_modpack_merge_instance (inst_dir, stage_dir, NULL, &error));
   g_assert_no_error (error);
 

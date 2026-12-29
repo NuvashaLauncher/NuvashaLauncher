@@ -572,3 +572,29 @@ nuvashalauncher_application_new (void)
                                 G_APPLICATION_HANDLES_OPEN,
                        NULL);
 }
+
+gboolean
+nuvashalauncher_application_notify_if_inactive (GApplication *app,
+                                                const char   *id,
+                                                const char   *title,
+                                                const char   *body)
+{
+  if (app == NULL || title == NULL || *title == '\0')
+    return FALSE;
+
+  if (GTK_IS_APPLICATION (app))
+    {
+      GtkWindow *active = gtk_application_get_active_window (GTK_APPLICATION (app));
+      if (active != NULL && gtk_window_is_active (active))
+        return FALSE;
+    }
+
+  if (!g_application_get_is_registered (app))
+    return FALSE;
+
+  g_autoptr (GNotification) notification = g_notification_new (title);
+  if (body != NULL && *body != '\0')
+    g_notification_set_body (notification, body);
+  g_application_send_notification (app, id, notification);
+  return TRUE;
+}

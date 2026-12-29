@@ -487,6 +487,73 @@ nuvashalauncher_modpack_write_inventory (NuvashaLauncherModpack *pack, const cha
   return nuvashalauncher_modpack_metadata_write (directory, &meta, error);
 }
 
+static gboolean
+collect_collisions (GFile *directory, const char *prefix, GHashTable *omit,
+                    GFile *stage, GPtrArray *collisions, guint depth,
+                    GCancellable *cancellable, GError **error)
+{
+  if (depth > 128)
+    return TRUE;
+  g_autoptr (GFileEnumerator) entries = g_file_enumerate_children (
+    directory, G_FILE_ATTRIBUTE_STANDARD_NAME "," G_FILE_ATTRIBUTE_STANDARD_TYPE,
+    G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancellable, error);
+  if (entries == NULL)
+    return FALSE;
+
+  GFileInfo *entry = NULL;
+  while (g_file_enumerator_iterate (entries, &entry, NULL, cancellable, error))
+    {
+      if (entry == NULL)
+        return TRUE;
+      const char *name = g_file_info_get_name (entry);
+      g_autofree char *relative = g_build_filename (prefix, name, NULL);
+      if (omit_update_file (omit, relative) || is_personal_path (relative))
+        continue;
+
+      g_autoptr (GFile) child = g_file_get_child (directory, name);
+      g_autoptr (GFile) target = g_file_get_child (stage, name);
+      GFileType type = g_file_info_get_file_type (entry);
+      GFileType target_type =
+        g_file_query_file_type (target, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancellable);
+      if (type == G_FILE_TYPE_DIRECTORY)
+        {
+          if (target_type == G_FILE_TYPE_DIRECTORY &&
+              !collect_collisions (child, relative, omit, target, collisions, depth + 1,
+                                   cancellable, error))
+            return FALSE;
+        }
+      else if (target_type != G_FILE_TYPE_UNKNOWN)
+        g_ptr_array_add (collisions, g_steal_pointer (&relative));
+    }
+  return FALSE;
+}
+
+GPtrArray *
+nuvashalauncher_modpack_list_collisions (const char *directory, const char *stage,
+                                         GCancellable *cancellable, GError **error)
+{
+  g_autoptr (NuvashaLauncherModpackMetadata) meta =
+    nuvashalauncher_modpack_metadata_read (directory);
+  g_autoptr (GHashTable) omit = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  g_autoptr (GPtrArray) collisions = g_ptr_array_new_with_free_func (g_free);
+
+  if (meta != NULL && meta->files != NULL)
+    for (guint i = 0; i < meta->files->len; i++)
+      {
+        const char *p = g_ptr_array_index (meta->files, i);
+        g_hash_table_add (omit, g_strdup (p));
+        if (g_str_has_suffix (p, ".jar"))
+          g_hash_table_add (omit, g_strconcat (p, ".disabled", NULL));
+      }
+
+  g_autoptr (GFile) source = g_file_new_for_path (directory);
+  g_autoptr (GFile) destination = g_file_new_for_path (stage);
+  if (!collect_collisions (source, "", omit, destination, collisions, 0, cancellable, error))
+    return NULL;
+  g_ptr_array_sort (collisions, nuvashalauncher_str_ptr_compare);
+  return g_steal_pointer (&collisions);
+}
+
 gboolean
 nuvashalauncher_modpack_merge_instance (const char *directory, const char *stage,
                                         GCancellable *cancellable, GError **error)

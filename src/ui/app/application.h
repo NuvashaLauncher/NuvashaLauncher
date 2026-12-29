@@ -17,6 +17,10 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherApplication,
                       AdwApplication)
 
 NuvashaLauncherApplication *nuvashalauncher_application_new (void);
+gboolean nuvashalauncher_application_notify_if_inactive (GApplication *app,
+                                                         const char   *id,
+                                                         const char   *title,
+                                                         const char   *body);
 
 G_END_DECLS
 

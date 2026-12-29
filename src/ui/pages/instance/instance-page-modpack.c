@@ -3,6 +3,7 @@
  */
 
 #include "instance-page-private.h"
+#include "app/application.h"
 #include "util/task.h"
 #include "modpack/modpack.h"
 #include "modpack/modpack-curseforge.h"
@@ -60,13 +61,19 @@ finish_update (ModpackUpdate *update, GError *error)
   if (error != NULL)
     {
       if (!nuvashalauncher_error_is_cancelled (error))
-        instance_page_show_error (update->page, error);
+        {
+          instance_page_show_error (update->page, error);
+          nuvashalauncher_application_notify_if_inactive (
+            update->application, "modpack-update", _("Error"), error->message);
+        }
     }
   else
     {
       instance_page_reload_pack_components (update->page);
       invalidate_directory_dependent_tabs (update->page);
       instance_page_show_toast (update->page, _("Modpack updated"));
+      nuvashalauncher_application_notify_if_inactive (
+        update->application, "modpack-update", _("Modpack updated"), NULL);
     }
   if (update->stage != NULL)
     nuvashalauncher_task_scope_release_when_done (
@@ -94,6 +101,10 @@ merge_thread (GTask *task, gpointer source G_GNUC_UNUSED,
 {
   ModpackUpdate *update = data;
   g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) collisions =
+    nuvashalauncher_modpack_list_collisions (update->directory, update->stage, cancellable, NULL);
+  if (collisions != NULL && collisions->len > 0)
+    g_message ("modpack update replaces %u non-personal colliding user file(s)", collisions->len);
   if (nuvashalauncher_modpack_merge_instance (update->directory, update->stage, cancellable, &error))
     g_task_return_boolean (task, TRUE);
   else
