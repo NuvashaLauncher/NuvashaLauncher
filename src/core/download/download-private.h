@@ -25,6 +25,7 @@ struct _NuvashaLauncherDownloadService {
   NuvashaLauncherSettings *cache_settings;
   NuvashaLauncherDownloadRedirectFunc redirect_validator;
   GHashTable *host_cooldowns; /* lowercase host -> gint64* monotonic deadline (us) */
+  GHashTable *host_bulk_active; /* lowercase host -> GUINT_TO_POINTER(count) */
 };
 
 typedef struct _DownloadRequest
@@ -34,6 +35,7 @@ typedef struct _DownloadRequest
 
   /* Set once when the request is created. */
   char *url;
+  char *host_key;        /* lowercase host for per-provider scheduling */
   char *dest_path;       /* NULL for a JSON request */
   char *expected_hash;   /* NULL for an unverified request */
   char *expected_hash2;  /* optional secondary digest */

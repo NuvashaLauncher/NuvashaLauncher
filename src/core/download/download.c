@@ -41,6 +41,7 @@
 #define MAX_CONCURRENT 24
 #define RESERVED_INTERACTIVE_SLOTS 4
 #define MAX_BULK_CONCURRENT (MAX_CONCURRENT - RESERVED_INTERACTIVE_SLOTS)
+#define MAX_HOST_BULK_CONCURRENT 12u
 #define MIN_BULK_CONCURRENT 4u
 #define INITIAL_BULK_CONCURRENT 8u
 G_STATIC_ASSERT (MAX_BULK_CONCURRENT >= INITIAL_BULK_CONCURRENT);
@@ -104,6 +105,7 @@ nuvashalauncher_download_service_new (void)
   service->prefer_interactive = TRUE;
   service->bulk_limit = INITIAL_BULK_CONCURRENT;
   service->host_cooldowns = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+  service->host_bulk_active = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   return service;
 }
 
@@ -126,6 +128,7 @@ nuvashalauncher_download_service_unref (NuvashaLauncherDownloadService *service)
   g_clear_object (&service->session);
   g_clear_object (&service->cache_settings);
   g_clear_pointer (&service->host_cooldowns, g_hash_table_unref);
+  g_clear_pointer (&service->host_bulk_active, g_hash_table_unref);
   g_free (service);
 }
 
@@ -346,6 +349,30 @@ usable_expected_hash (const char *hash, GChecksumType type)
  * Scheduler slot management
  * ---------------------------------------------------------- */
 
+static guint
+host_bulk_count (NuvashaLauncherDownloadService *service, const char *host)
+{
+  if (service == NULL || service->host_bulk_active == NULL || host == NULL)
+    return 0;
+  return GPOINTER_TO_UINT (g_hash_table_lookup (service->host_bulk_active, host));
+}
+
+static void
+host_bulk_adjust (NuvashaLauncherDownloadService *service, const char *host, gint delta)
+{
+  if (service == NULL || service->host_bulk_active == NULL || host == NULL)
+    return;
+  guint cur = host_bulk_count (service, host);
+  if (delta > 0)
+    g_hash_table_replace (service->host_bulk_active, g_strdup (host),
+                          GUINT_TO_POINTER (cur + (guint) delta));
+  else if (cur <= (guint) (-delta))
+    g_hash_table_remove (service->host_bulk_active, host);
+  else
+    g_hash_table_replace (service->host_bulk_active, g_strdup (host),
+                          GUINT_TO_POINTER (cur - (guint) (-delta)));
+}
+
 void
 nuvashalauncher_download_start_transfer (DownloadRequest *request)
 {
@@ -360,17 +387,25 @@ nuvashalauncher_download_start_transfer (DownloadRequest *request)
       return;
     }
 
+  if (request->host_key == NULL)
+    request->host_key = cooldown_host_key (request->url);
+
   gboolean interactive = request->priority >= DOWNLOAD_PRIORITY_INTERACTIVE;
   guint total = nuvashalauncher_download_service_active (service);
+  gboolean host_ok = interactive ||
+                     host_bulk_count (service, request->host_key) < MAX_HOST_BULK_CONCURRENT;
   gboolean has_slot = total < MAX_CONCURRENT &&
-                      (interactive || service->bulk_running < service->bulk_limit);
+                      (interactive || (service->bulk_running < service->bulk_limit && host_ok));
 
   if (has_slot)
     {
       if (interactive)
         service->interactive_running++;
       else
-        service->bulk_running++;
+        {
+          service->bulk_running++;
+          host_bulk_adjust (service, request->host_key, 1);
+        }
       request->holds_slot = TRUE;
       nuvashalauncher_task_scope_set_state (request->scope, NUVASHALAUNCHER_TASK_STATE_RUNNING);
       g_debug ("download operation=%" G_GUINT64_FORMAT " start pool=%s active=%u queued=%u/%u",
@@ -411,22 +446,40 @@ nuvashalauncher_download_release_slot (DownloadRequest *request)
   if (request->priority >= DOWNLOAD_PRIORITY_INTERACTIVE)
     service->interactive_running--;
   else
-    service->bulk_running--;
+    {
+      service->bulk_running--;
+      host_bulk_adjust (service, request->host_key, -1);
+    }
 
   while (nuvashalauncher_download_service_active (service) < MAX_CONCURRENT)
     {
       DownloadRequest *next = NULL;
+      GList *bulk_link = NULL;
       gboolean interactive_available =
         !g_queue_is_empty (&service->interactive_waiting);
-      gboolean bulk_available =
-        service->bulk_running < service->bulk_limit &&
-        !g_queue_is_empty (&service->bulk_waiting);
+
+      if (service->bulk_running < service->bulk_limit)
+        {
+          for (GList *l = service->bulk_waiting.head; l != NULL; l = l->next)
+            {
+              DownloadRequest *cand = l->data;
+              if (host_bulk_count (service, cand->host_key) < MAX_HOST_BULK_CONCURRENT)
+                {
+                  bulk_link = l;
+                  break;
+                }
+            }
+        }
+      gboolean bulk_available = bulk_link != NULL;
 
       /* Alternate when both queues have work, preserving FIFO within each. */
       if (interactive_available && (!bulk_available || service->prefer_interactive))
         next = g_queue_pop_head (&service->interactive_waiting);
       else if (bulk_available)
-        next = g_queue_pop_head (&service->bulk_waiting);
+        {
+          next = bulk_link->data;
+          g_queue_delete_link (&service->bulk_waiting, bulk_link);
+        }
       else
         break;
 
@@ -440,6 +493,7 @@ nuvashalauncher_download_release_slot (DownloadRequest *request)
       else
         {
           service->bulk_running++;
+          host_bulk_adjust (service, next->host_key, 1);
           service->prefer_interactive = TRUE;
         }
       next->holds_slot = TRUE;
@@ -543,6 +597,7 @@ request_free (DownloadRequest *request)
   g_clear_error (&request->worker_error);
   g_clear_pointer (&request->redirect_uri, g_uri_unref);
   g_free (request->url);
+  g_free (request->host_key);
   g_free (request->dest_path);
   g_free (request->expected_hash);
   g_free (request->expected_hash2);
