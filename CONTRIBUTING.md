@@ -33,7 +33,7 @@ Mark translatable text with `_()`, `N_()` for static entries or `ngettext()` for
 ```sh
 meson compile -C build nuvashalauncher-update-po
 bash build-aux/check-translations.sh --check-po
-meson test -C build validate-translations test-i18n
+meson test -C build validate-translations
 ```
 
 Review changed translations before removing fuzzy markers.
