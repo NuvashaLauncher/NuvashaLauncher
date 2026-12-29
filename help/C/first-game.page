@@ -10,7 +10,7 @@
     <item><p>Choose <gui>Add</gui> then <gui>Create Instance</gui>. Pick a Minecraft version and choose <gui>Vanilla</gui> for an unmodified game. For mods, pick the loader they require.</p></item>
     <item><p>Select <gui>Play</gui> while online so Nuvasha can download the game files.</p></item>
   </steps>
-  <note style="warning"><p>If you choose a custom <gui>Directory</gui>, pick an empty folder just for this instance. Nuvasha uses that folder directly. Deleting the instance removes the whole folder.</p></note>
+  <note style="warning"><p>If you change the <gui>Directory</gui>, choose an empty folder just for this instance. Nuvasha stores files directly in it. Deleting the instance removes the entire folder.</p></note>
   <p>Looking for a snapshot? Turn on <gui>Show unstable Minecraft versions</gui> in <gui>Preferences</gui>. For a preview version of a loader, use <gui>Show unstable mod loader versions</gui> instead.</p>
   <p>If Minecraft fails to open, see <link xref="launch-crashes"/>.</p>
 </page>

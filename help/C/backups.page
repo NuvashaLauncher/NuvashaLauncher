@@ -9,7 +9,7 @@
     <item><p>Close Minecraft and Nuvasha. Copy the entire instance folder to your backup drive, including any <file>modpack.json</file>.</p></item>
     <item><p>Repeat for each instance, including those on other drives. The file <file>external-instances.json</file> lists their locations but contains no saves.</p></item>
   </steps>
-  <p>To find all the default instances, open <file>instances</file> in the Nuvasha data folder. For Flatpak, the data folder is <file>~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher</file>. Other installations use <file>~/.local/share/nuvashalauncher</file> unless you changed <code>XDG_DATA_HOME</code>.</p>
+  <p>To find instances stored in the default location, open <file>instances</file> in the Nuvasha data folder. For Flatpak, the data folder is <file>~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher</file>. Other installations use <file>~/.local/share/nuvashalauncher</file> unless you changed <code>XDG_DATA_HOME</code>.</p>
   <p>To keep imported skins, copy <file>skins</file> from the data folder. An instance backup leaves out accounts and global preferences.</p>
   <p>To restore a missing instance, close Nuvasha and copy its folder back into <file>instances</file>. Avoid overwriting an existing folder. Reopen Nuvasha and check your worlds before deleting the backup.</p>
   <p>To move an instance, close Minecraft and choose <gui>Change the Directory</gui> in the instance’s <gui>Settings</gui>. Select the folder that should contain the instance, then choose <gui>Move Here</gui>. Nuvasha keeps the instance folder’s name. If that name is already taken, choose another location.</p>

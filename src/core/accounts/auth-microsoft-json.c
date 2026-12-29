@@ -266,14 +266,14 @@ xsts_refusal (gint64 code, NuvashaLauncherAuthError *reason)
     case 2148916233:
       *reason = NUVASHALAUNCHER_AUTH_ERROR_XBOX_PROFILE;
       /* The Microsoft account has never been an Xbox one. */
-      return _("this Microsoft account has no Xbox profile behind it yet: "
-               "sign in to xbox.com once with it, then sign in here again");
+      return _("This Microsoft account has no Xbox profile. Sign in at "
+               "xbox.com, then sign in here again.");
 
     case 2148916238:
       *reason = NUVASHALAUNCHER_AUTH_ERROR_XBOX_FAMILY;
       /* A child account, which the services do not serve. */
-      return _("this is a child account: it has to be added to a Microsoft "
-               "family by an adult before it can play");
+      return _("An adult must add this child account to a "
+               "Microsoft family before you can play.");
 
     case 2148916235:
     case 2148916236:
@@ -284,8 +284,8 @@ xsts_refusal (gint64 code, NuvashaLauncherAuthError *reason)
     case 2148916222:
     case 2148916223:
       *reason = NUVASHALAUNCHER_AUTH_ERROR_XBOX_AGE;
-      return _("this account needs an adult to verify it before it can play, "
-               "which is what South Korean accounts have to do");
+      return _("An adult must verify this account "
+               "before you can play.");
 
     default:
       return NULL;

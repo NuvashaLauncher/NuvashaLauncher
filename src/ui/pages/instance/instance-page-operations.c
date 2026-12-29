@@ -871,7 +871,7 @@ on_launch_offline_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 
   AdwAlertDialog *alert = ADW_ALERT_DIALOG (
     adw_alert_dialog_new (_("Launch Offline"),
-                          _("Enter a one-shot offline username for this session.")));
+                          _("Choose a username for this offline session only.")));
 
   GtkWidget *entry = gtk_entry_new ();
   gtk_entry_set_placeholder_text (GTK_ENTRY (entry), _("Username"));

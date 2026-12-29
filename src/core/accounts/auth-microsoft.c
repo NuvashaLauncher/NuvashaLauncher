@@ -482,7 +482,7 @@ device_code_answered (AuthRequest *self)
     {
       auth_request_fail (self,
             auth_request_refusal (self->body, self->status, NUVASHALAUNCHER_AUTH_ERROR_DEVICE_CODE,
-                     _("Microsoft would not give a code to sign in with")));
+                     _("Microsoft did not provide a sign-in code.")));
       return;
     }
 

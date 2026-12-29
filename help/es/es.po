@@ -18,8 +18,8 @@ msgstr "Nuvasha Launcher"
 
 #. (itstool) path: info/desc
 #: ../help/C/accounts.page:4
-msgid "Choose a player for an instance or use a temporary name."
-msgstr "Asigna una cuenta a una instancia o juega con un nombre temporal."
+msgid "Choose an account for an instance or use a temporary name."
+msgstr "Elige una cuenta para una instancia o usa un nombre temporal."
 
 #. (itstool) path: page/title
 #: ../help/C/accounts.page:6
@@ -28,28 +28,28 @@ msgstr "Cambiar de cuenta o jugar sin conexión"
 
 #. (itstool) path: page/p
 #: ../help/C/accounts.page:7
-msgid "Choose a player from the accounts menu. To change a skin or cape, choose <gui>Customize</gui>."
-msgstr "Selecciona un jugador en el menú de cuentas. Para cambiar de skin o capa, pulsa <gui>Personalizar</gui>."
+msgid "Select an account from the accounts menu. To change your skin or cape, choose <gui>Customize</gui>."
+msgstr "Elige una cuenta en el menú de cuentas. Para cambiar de skin o de capa, pulsa <gui>Personalizar</gui>."
 
 #. (itstool) path: page/p
 #: ../help/C/accounts.page:8
 msgid "For a custom skin, import a 64×64 or 64×32 PNG. Choose <gui>Classic model</gui> for wider arms or <gui>Slim model</gui> for narrower arms. Importing adds the image to your library. Choosing a skin or cape for a signed-in Microsoft account can change your online profile."
-msgstr "Para usar una skin personalizada, importa una imagen PNG de 64×64 o 64×32 píxeles. Elige <gui>Modelo clásico</gui> para brazos anchos o <gui>Modelo delgado</gui> para brazos finos. Al importarla se guardará en tu biblioteca. Ten en cuenta que cambiar la skin o la capa en una cuenta de Microsoft activa modificará tu perfil en línea."
+msgstr "Para usar una skin personalizada, importa una imagen PNG de 64×64 o 64×32 píxeles. Elige <gui>Modelo clásico</gui> para brazos anchos o <gui>Modelo delgado</gui> para brazos finos. Al importar la imagen, se añade a tu biblioteca. Si has iniciado sesión con una cuenta de Microsoft, elegir una skin o una capa puede cambiar tu perfil en línea."
 
 #. (itstool) path: page/p
 #: ../help/C/accounts.page:9
-msgid "To use a particular player every time you open an instance, go to its <gui>Settings</gui> and choose an <gui>Account</gui>. Choose <gui>Use active account</gui> to follow the accounts menu again."
-msgstr "Si quieres usar siempre la misma cuenta con una instancia concreta, entra en sus <gui>Ajustes</gui> y selecciónala en <gui>Cuenta</gui>. Para volver a usar la cuenta seleccionada en el menú principal, elige <gui>Usar cuenta activa</gui>."
+msgid "To always launch an instance with the same account, open its <gui>Settings</gui> and select that <gui>Account</gui>. To switch back to the account selected in the accounts menu, choose <gui>Use active account</gui>."
+msgstr "Para usar siempre la misma cuenta al iniciar una instancia, abre sus <gui>Ajustes</gui> y elígela en <gui>Cuenta</gui>. Para volver a usar la que elijas en el menú de cuentas, selecciona <gui>Usar cuenta activa</gui>."
 
 #. (itstool) path: page/p
 #: ../help/C/accounts.page:10
-msgid "Before you go offline, add a Microsoft account and play the instance once while connected so Nuvasha can download the files it needs."
-msgstr "Antes de jugar sin conexión, añade una cuenta de Microsoft e inicia la instancia al menos una vez con internet para que Nuvasha descargue los archivos necesarios."
+msgid "Before playing offline, add a Microsoft account and launch the instance once while online so Nuvasha can download the files it needs."
+msgstr "Antes de jugar sin conexión, añade una cuenta de Microsoft e inicia la instancia una vez con conexión a internet. Así Nuvasha podrá descargar los archivos necesarios."
 
 #. (itstool) path: page/p
 #: ../help/C/accounts.page:11
-msgid "For one game, open the instance’s <gui>Settings</gui>, choose <gui>Launch Offline…</gui> and enter a player name. To keep the name for later, choose <gui>Add offline account</gui> in the accounts menu."
-msgstr "Si solo quieres usar un nombre temporal, abre los <gui>Ajustes</gui> de la instancia, elige <gui>Iniciar sin conexión…</gui> y escribe el nombre del jugador. Si prefieres guardarlo para volver a usarlo, elige <gui>Añadir cuenta sin conexión</gui> en el menú de cuentas."
+msgid "To use a name for one session, open the instance’s <gui>Settings</gui>, choose <gui>Launch Offline…</gui> and enter the name. To save a name for future sessions, choose <gui>Add offline account</gui> in the accounts menu."
+msgstr "Para usar un nombre solo durante una sesión, abre los <gui>Ajustes</gui> de la instancia, elige <gui>Iniciar sin conexión…</gui> y escribe el nombre. Si quieres guardarlo para otras partidas, elige <gui>Añadir cuenta sin conexión</gui> en el menú de cuentas."
 
 #. (itstool) path: page/p
 #: ../help/C/accounts.page:12
@@ -64,42 +64,42 @@ msgstr "Localiza tus mundos, ajustes y carpetas de instancias externas."
 #. (itstool) path: page/title
 #: ../help/C/backups.page:6
 msgid "Find and back up your instances"
-msgstr "Encontrar y respaldar tus instancias"
+msgstr "Localizar tus instancias y hacer copias de seguridad"
 
 #. (itstool) path: item/p
 #: ../help/C/backups.page:8
 msgid "Open the instance’s <gui>Settings</gui> and choose <gui>Open Folder</gui>. Find the folder that contains <file>instance.json</file>. Each world has its own folder inside <file>saves</file>."
-msgstr "Abre los <gui>Ajustes</gui> de la instancia y pulsa <gui>Abrir carpeta</gui>. Ahí encontrarás el archivo <file>instance.json</file>; tus mundos están guardados por separado dentro de la carpeta <file>saves</file>."
+msgstr "Abre los <gui>Ajustes</gui> de la instancia y pulsa <gui>Abrir carpeta</gui>. Busca la carpeta que contiene <file>instance.json</file>. Cada mundo tiene su propia carpeta dentro de <file>saves</file>."
 
 #. (itstool) path: item/p
 #: ../help/C/backups.page:9
 msgid "Close Minecraft and Nuvasha. Copy the entire instance folder to your backup drive, including any <file>modpack.json</file>."
-msgstr "Cierra Minecraft y Nuvasha, y copia la carpeta completa de la instancia a tu disco de respaldo (incluido <file>modpack.json</file>, si existe)."
+msgstr "Cierra Minecraft y Nuvasha. Copia toda la carpeta de la instancia al disco donde guardas las copias de seguridad. Incluye el archivo <file>modpack.json</file> si existe."
 
 #. (itstool) path: item/p
 #: ../help/C/backups.page:10
 msgid "Repeat for each instance, including those on other drives. The file <file>external-instances.json</file> lists their locations but contains no saves."
-msgstr "Repite este paso con cada instancia, incluidas las que guardes en otros discos. El archivo <file>external-instances.json</file> solo guarda sus rutas, no los mundos."
+msgstr "Repite el proceso con cada instancia, incluidas las de otros discos. El archivo <file>external-instances.json</file> indica dónde están las instancias externas, pero no contiene las partidas guardadas."
 
 #. (itstool) path: page/p
 #: ../help/C/backups.page:12
-msgid "To find all the default instances, open <file>instances</file> in the Nuvasha data folder. For Flatpak, the data folder is <file>~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher</file>. Other installations use <file>~/.local/share/nuvashalauncher</file> unless you changed <code>XDG_DATA_HOME</code>."
-msgstr "Todas las instancias predeterminadas se guardan dentro de la carpeta <file>instances</file>, en el directorio de datos de Nuvasha: en Flatpak es <file>~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher</file>, y en el resto de instalaciones es <file>~/.local/share/nuvashalauncher</file> (salvo que hayas modificado <code>XDG_DATA_HOME</code>)."
+msgid "To find instances stored in the default location, open <file>instances</file> in the Nuvasha data folder. For Flatpak, the data folder is <file>~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher</file>. Other installations use <file>~/.local/share/nuvashalauncher</file> unless you changed <code>XDG_DATA_HOME</code>."
+msgstr "Para encontrar las instancias guardadas en la ubicación predeterminada, abre <file>instances</file> en la carpeta de datos de Nuvasha. Si usas Flatpak, la carpeta de datos es <file>~/.var/app/io.github.nuvashalauncher.nuvashalauncher/data/nuvashalauncher</file>. En las demás instalaciones es <file>~/.local/share/nuvashalauncher</file>, salvo que hayas cambiado <code>XDG_DATA_HOME</code>."
 
 #. (itstool) path: page/p
 #: ../help/C/backups.page:13
 msgid "To keep imported skins, copy <file>skins</file> from the data folder. An instance backup leaves out accounts and global preferences."
-msgstr "Si también quieres conservar tus skins importadas, copia la carpeta <file>skins</file> del directorio de datos. Ten en cuenta que respaldar una instancia no incluye tus cuentas ni las preferencias globales."
+msgstr "Si también quieres conservar tus skins importadas, copia la carpeta <file>skins</file> del directorio de datos. La copia de seguridad de una instancia no incluye tus cuentas ni las preferencias globales."
 
 #. (itstool) path: page/p
 #: ../help/C/backups.page:14
 msgid "To restore a missing instance, close Nuvasha and copy its folder back into <file>instances</file>. Avoid overwriting an existing folder. Reopen Nuvasha and check your worlds before deleting the backup."
-msgstr "Para restaurar una instancia, cierra Nuvasha y vuelve a copiar su carpeta dentro de <file>instances</file> sin sobrescribir ninguna existente. Abre Nuvasha y comprueba que tus mundos carguen bien antes de borrar el respaldo."
+msgstr "Para recuperar una instancia que ya no aparece, cierra Nuvasha y vuelve a copiar su carpeta dentro de <file>instances</file> sin sobrescribir ninguna existente. Abre Nuvasha y comprueba que tus mundos carguen bien antes de borrar la copia de seguridad."
 
 #. (itstool) path: page/p
 #: ../help/C/backups.page:15
 msgid "To move an instance, close Minecraft and choose <gui>Change the Directory</gui> in the instance’s <gui>Settings</gui>. Select the folder that should contain the instance, then choose <gui>Move Here</gui>. Nuvasha keeps the instance folder’s name. If that name is already taken, choose another location."
-msgstr "Para mover una instancia a otra ubicación, cierra Minecraft, entra en los <gui>Ajustes</gui> de la instancia y elige <gui>Cambiar carpeta</gui>. Selecciona la carpeta de destino y pulsa <gui>Mover aquí</gui>. Nuvasha mantendrá el nombre original de la carpeta; si ya existe otra con ese nombre, elige otro destino."
+msgstr "Para mover una instancia a otra ubicación, cierra Minecraft, entra en los <gui>Ajustes</gui> de la instancia y elige <gui>Cambiar carpeta</gui>. Selecciona la carpeta de destino y pulsa <gui>Mover aquí</gui>. Nuvasha mantendrá el nombre original de la carpeta. Si ya existe otra con ese nombre, elige otro destino."
 
 #. (itstool) path: info/desc
 #: ../help/C/content.page:4
@@ -114,12 +114,12 @@ msgstr "Instalar mods, shaders y paquetes de recursos"
 #. (itstool) path: page/p
 #: ../help/C/content.page:7
 msgid "In <gui>Mods</gui>, <gui>Shader Packs</gui> or <gui>Resource Packs</gui>, use <gui>Browse</gui> for Modrinth or CurseForge. If you see <gui>No mod loader</gui>, select <gui>Choose</gui>. A release must support your Minecraft version and, for mods, your loader."
-msgstr "Desde <gui>Mods</gui>, <gui>Paquetes de shaders</gui> o <gui>Paquetes de recursos</gui>, pulsa <gui>Explorar</gui> para buscar en Modrinth o CurseForge. Si aparece <gui>Sin cargador de mods</gui>, pulsa <gui>Elegir</gui>. Solo se mostrarán versiones compatibles con tu versión de Minecraft y, en el caso de los mods, con tu cargador."
+msgstr "Desde <gui>Mods</gui>, <gui>Paquetes de shaders</gui> o <gui>Paquetes de recursos</gui>, pulsa <gui>Explorar</gui> para buscar en Modrinth o CurseForge. Si aparece <gui>Sin cargador de mods</gui>, pulsa <gui>Elegir</gui>. Elige una versión compatible con tu versión de Minecraft y, si instalas un mod, también con tu cargador."
 
 #. (itstool) path: page/p
 #: ../help/C/content.page:8
 msgid "If CurseForge asks for an API key, enter it under <gui>Mods &amp; modpacks</gui> in <gui>Preferences</gui>. Some projects still require <link xref=\"download-errors\">manual downloads</link>."
-msgstr "Si CurseForge te solicita una clave de API, configúrala en <gui>Preferencias</gui>, dentro de <gui>Mods y modpacks</gui>. Algunos proyectos pueden seguir requiriendo <link xref=\"download-errors\">descarga manual</link>."
+msgstr "Si CurseForge te solicita una clave de API, configúrala en <gui>Preferencias</gui>, dentro de <gui>Mods y modpacks</gui>. En algunos proyectos tendrás que <link xref=\"download-errors\">descargar los archivos manualmente</link> de todos modos."
 
 #. (itstool) path: page/p
 #: ../help/C/content.page:9
@@ -129,27 +129,27 @@ msgstr "Una dependencia es un mod adicional que otro mod necesita para funcionar
 #. (itstool) path: page/p
 #: ../help/C/content.page:10
 msgid "For a downloaded file, choose <gui>Add from File…</gui> in the <gui>Installed</gui> actions menu. If you copied files into the folder yourself, choose <gui>Refresh</gui>. A file marked <gui>Local</gui> can still work even if Nuvasha cannot match it to a project for updates."
-msgstr "Si ya descargaste un archivo por tu cuenta, usa <gui>Añadir desde archivo…</gui> en el menú de acciones de <gui>Instalados</gui>. Si copiaste archivos directamente a la carpeta, pulsa <gui>Actualizar</gui>. Los archivos marcados como <gui>Local</gui> funcionan sin problema, aunque Nuvasha no pueda buscar actualizaciones automáticas para ellos."
+msgstr "Si ya tienes el archivo, abre el menú de acciones de <gui>Instalado</gui> y elige <gui>Añadir desde archivo…</gui>. Si copiaste los archivos directamente a la carpeta, pulsa <gui>Recargar</gui>. Un archivo marcado como <gui>Local</gui> puede funcionar aunque Nuvasha no pueda identificar el proyecto para buscar actualizaciones."
 
 #. (itstool) path: page/p
 #: ../help/C/content.page:11
 msgid "Use <gui>Check for Updates</gui> to update individual projects. <gui>Lock updates</gui> skips an item during these checks. It cannot protect a file replaced by a <link xref=\"modpacks\">modpack update</link>."
-msgstr "Usa <gui>Buscar actualizaciones</gui> para mantener al día tus proyectos individuales. Si activas <gui>Bloquear actualizaciones</gui> en un elemento, Nuvasha lo omitirá al actualizar, aunque una <link xref=\"modpacks\">actualización de modpack</link> sí podrá reemplazar archivos incluidos en el paquete."
+msgstr "Usa <gui>Buscar actualizaciones</gui> para actualizar proyectos por separado. Si activas <gui>Bloquear actualizaciones</gui> para un elemento, Nuvasha lo omitirá en estas búsquedas. Una <link xref=\"modpacks\">actualización del modpack</link> aún puede reemplazar ese archivo."
 
 #. (itstool) path: page/p
 #: ../help/C/content.page:12
-msgid "To include beta and alpha releases in bulk updates, turn on <gui>Allow update all to use unstable releases</gui> in <gui>Preferences</gui>. This is separate from the Minecraft and loader version lists."
-msgstr "Si quieres que las actualizaciones en lote incluyan versiones beta o alfa, activa <gui>Permitir versiones inestables al actualizar todo</gui> en <gui>Preferencias</gui>. Este ajuste es independiente de las versiones inestables de Minecraft o de los cargadores."
+msgid "To include alpha and beta releases in bulk updates, turn on <gui>Include unstable versions when updating all</gui> in <gui>Preferences</gui>. This does not affect the Minecraft or mod loader version lists."
+msgstr "Para incluir versiones alfa y beta al actualizar varios elementos a la vez, activa <gui>Incluir versiones inestables al actualizar todo</gui> en <gui>Preferencias</gui>. Esta opción no afecta a las listas de versiones de Minecraft ni de los cargadores."
 
 #. (itstool) path: info/desc
 #: ../help/C/custom-loaders.page:4
-msgid "Use a Prism or MultiMC patch for a loader or library override."
-msgstr "Usa parches de Prism o MultiMC para cargar un mod loader o biblioteca personalizada."
+msgid "Use a Prism or MultiMC patch to replace a mod loader or library."
+msgstr "Usa un parche de Prism o MultiMC para sustituir un cargador de mods o una biblioteca."
 
 #. (itstool) path: page/title
 #: ../help/C/custom-loaders.page:6
 msgid "Add a custom loader patch"
-msgstr "Añadir un parche de cargador personalizado"
+msgstr "Añadir un parche personalizado para el cargador"
 
 #. (itstool) path: page/p
 #: ../help/C/custom-loaders.page:7
@@ -184,7 +184,7 @@ msgstr "Si un parche impide que el juego arranque, despliega <gui>Parches person
 #. (itstool) path: info/desc
 #: ../help/C/download-errors.page:4
 msgid "Resolve interrupted downloads, invalid packs and storage limits."
-msgstr "Soluciona descargas interrumpidas, modpacks no válidos y límites de tamaño."
+msgstr "Soluciona problemas con las descargas interrumpidas, los modpacks no válidos y los límites de tamaño."
 
 #. (itstool) path: page/title
 #: ../help/C/download-errors.page:6
@@ -194,12 +194,12 @@ msgstr "Fallan las descargas o la instalación de un modpack"
 #. (itstool) path: page/p
 #: ../help/C/download-errors.page:7
 msgid "If you see “too many requests”, wait before trying again. If a file fails verification, download it again. For repeated failures, check your connection, free space and whether you can write to the destination folder."
-msgstr "Si aparece el aviso de «demasiadas solicitudes», espera unos segundos antes de reintentar. Si un archivo falla la comprobación de integridad, vuelve a descargarlo. Si el problema persiste, revisa tu conexión a internet, el espacio libre en disco y los permisos de escritura de la carpeta."
+msgstr "Si aparece el aviso «Demasiadas solicitudes», espera antes de volver a intentarlo. Si un archivo no supera la verificación, descárgalo de nuevo. Si el problema persiste, comprueba tu conexión, el espacio libre en disco y si puedes guardar archivos en la carpeta de destino."
 
 #. (itstool) path: page/p
 #: ../help/C/download-errors.page:8
 msgid "If Nuvasha cannot read a pack, check that you downloaded the <link xref=\"modpacks\">modpack archive</link>. A ZIP of the project’s source code may lack the file that lists the mods."
-msgstr "Si Nuvasha no reconoce el archivo, comprueba que hayas descargado el <link xref=\"modpacks\">archivo del modpack</link> y no el código fuente del proyecto, ya que este suele carecer del manifiesto con los mods."
+msgstr "Si Nuvasha no puede leer un modpack, comprueba que hayas descargado el <link xref=\"modpacks\">archivo del modpack</link>. Puede que el ZIP del código fuente del proyecto no incluya la lista de mods."
 
 #. (itstool) path: page/p
 #: ../help/C/download-errors.page:9
@@ -214,12 +214,12 @@ msgstr "Si el cargador no se instala, asegúrate de que sea compatible con tu ve
 #. (itstool) path: page/p
 #: ../help/C/download-errors.page:11
 msgid "Some CurseForge authors restrict downloads through launchers. If Nuvasha lists mods to download by hand, get those versions from CurseForge and put the files in the instance’s <file>mods</file> folder."
-msgstr "Algunos creadores en CurseForge bloquean las descargas automáticas desde lanzadores. Si Nuvasha te muestra mods pendientes de descarga manual, bájalos desde la web de CurseForge y colócalos en la carpeta <file>mods</file> de la instancia."
+msgstr "Algunos creadores en CurseForge bloquean las descargas automáticas desde lanzadores. Si Nuvasha te muestra mods pendientes de descarga manual, descarga las versiones indicadas de CurseForge y coloca los archivos en la carpeta <file>mods</file> de la instancia."
 
 #. (itstool) path: page/p
 #: ../help/C/download-errors.page:12
 msgid "If a project still shows old results, check <gui>Cache expiration</gui> in <gui>Preferences</gui>. <gui>Clear cache</gui> removes cached responses, images and downloads. Your instances stay in place, but Nuvasha may need to download files again."
-msgstr "Si un proyecto sigue mostrando datos desactualizados, revisa <gui>Caducidad de la caché</gui> en <gui>Preferencias</gui>. Pulsar <gui>Limpiar caché</gui> borra las respuestas, imágenes y descargas temporales sin afectar a tus instancias, aunque Nuvasha podría tener que volver a descargar algunos archivos."
+msgstr "Si un proyecto sigue mostrando datos desactualizados, revisa <gui>Caducidad de la caché</gui> en <gui>Preferencias</gui>. La opción <gui>Vaciar la caché</gui> elimina las respuestas, las imágenes y las descargas almacenadas en caché. Tus instancias se conservan, aunque es posible que Nuvasha tenga que descargar algunos archivos de nuevo."
 
 #. (itstool) path: info/desc
 #: ../help/C/first-game.page:4
@@ -234,7 +234,7 @@ msgstr "Empieza tu primera partida"
 #. (itstool) path: page/p
 #: ../help/C/first-game.page:7
 msgid "An instance keeps a Minecraft version, mods and worlds together. You can play a modpack in one instance and keep another for unmodified Minecraft."
-msgstr "Cada instancia mantiene separados su versión de Minecraft, sus mods y sus mundos. Así puedes jugar un modpack en una instancia y conservar otra limpia para Minecraft sin mods."
+msgstr "Cada instancia reúne una versión de Minecraft, sus mods y sus mundos. Así puedes jugar con un modpack en una instancia y tener otra para jugar a Minecraft sin mods."
 
 #. (itstool) path: item/p
 #: ../help/C/first-game.page:9
@@ -253,8 +253,8 @@ msgstr "Pulsa <gui>Jugar</gui> con conexión a internet para que Nuvasha descarg
 
 #. (itstool) path: note/p
 #: ../help/C/first-game.page:13
-msgid "If you choose a custom <gui>Directory</gui>, pick an empty folder just for this instance. Nuvasha uses that folder directly. Deleting the instance removes the whole folder."
-msgstr "Si eliges un <gui>Carpeta</gui> personalizado, usa una carpeta vacía exclusiva para esta instancia. Nuvasha la usará directamente, así que si eliminas la instancia se borrará todo su contenido."
+msgid "If you change the <gui>Directory</gui>, choose an empty folder just for this instance. Nuvasha stores files directly in it. Deleting the instance removes the entire folder."
+msgstr "Si cambias la <gui>Carpeta</gui>, elige una que esté vacía y úsala solo para esta instancia. Nuvasha guardará los archivos directamente en ella. Si eliminas la instancia, se borrará toda la carpeta."
 
 #. (itstool) path: page/p
 #: ../help/C/first-game.page:14
@@ -289,12 +289,12 @@ msgstr "El ZIP del mundo debe contener el archivo <file>level.dat</file>. Si se 
 #. (itstool) path: page/p
 #: ../help/C/import-world.page:9
 msgid "To try a data pack on a copy, stop Minecraft and choose <gui>Duplicate</gui> from the world’s menu. Open the copy’s menu and choose <gui>Datapacks</gui>. Changes here apply only to that world."
-msgstr "Si quieres probar un paquete de datos sin arriesgar tu partida, cierra Minecraft y elige <gui>Duplicar</gui> en el menú del mundo. Después abre el menú de la copia y selecciona <gui>Paquetes de datos</gui>; los cambios solo afectarán a ese mundo."
+msgstr "Si quieres probar un paquete de datos sin arriesgar tu partida, cierra Minecraft y elige <gui>Duplicar</gui> en el menú del mundo. Después abre el menú de la copia y selecciona <gui>Paquetes de datos</gui>. Los cambios solo afectarán a ese mundo."
 
 #. (itstool) path: page/p
 #: ../help/C/import-world.page:10
 msgid "If a shortcut or play button opens Minecraft’s main menu, the game version may lack singleplayer Quick Play. Choose the world from the singleplayer list."
-msgstr "Si al usar un acceso directo o el botón de jugar se abre el menú principal de Minecraft, es porque esa versión del juego no admite acceso rápido en un jugador; simplemente entra al mundo desde la lista normal."
+msgstr "Si al usar un acceso directo o pulsar el botón de jugar se abre el menú principal de Minecraft, puede que esa versión no permita abrir mundos directamente en el modo de un jugador. Elige el mundo en la lista de partidas de un jugador."
 
 #. (itstool) path: note/p
 #: ../help/C/import-world.page:11
@@ -349,7 +349,7 @@ msgstr "Duplicar una instancia"
 #. (itstool) path: page/p
 #: ../help/C/instances.page:7
 msgid "To try a new Minecraft version or loader, make a copy first. Opening a world in a different version can change the save."
-msgstr "Antes de cambiar la versión de Minecraft o el cargador, duplica la instancia: abrir un mundo en otra versión puede alterar la partida."
+msgstr "Antes de cambiar la versión de Minecraft o el cargador, duplica la instancia. Abrir un mundo en otra versión puede alterar la partida."
 
 #. (itstool) path: item/p
 #: ../help/C/instances.page:9
@@ -364,7 +364,7 @@ msgstr "Marca <gui>Mundos (partidas)</gui> si quieres copiar tus mundos, y añad
 #. (itstool) path: item/p
 #: ../help/C/instances.page:11
 msgid "Open the copy’s <gui>Settings</gui>. Under <gui>Minecraft</gui>, change <gui>Minecraft version</gui> or <gui>Loader</gui>. Check that your mods support both before you play."
-msgstr "Entra en los <gui>Ajustes</gui> de la copia y cambia la <gui>Versión de Minecraft</gui> o el <gui>Cargador</gui> en la sección <gui>Minecraft</gui>. Asegúrate de que tus mods sean compatibles antes de iniciar."
+msgstr "Entra en los <gui>Ajustes</gui> de la copia y cambia la <gui>Versión de Minecraft</gui> o el <gui>Cargador</gui> en la sección <gui>Minecraft</gui>. Asegúrate de que tus mods sean compatibles con ambos antes de jugar."
 
 #. (itstool) path: page/p
 #: ../help/C/instances.page:13
@@ -374,12 +374,12 @@ msgstr "Si solo quieres duplicar un mundo manteniendo los mismos mods y ajustes,
 #. (itstool) path: note/p
 #: ../help/C/instances.page:14
 msgid "<gui>Delete Instance</gui> permanently removes the instance folder. <link xref=\"backups\">Back up any worlds you want to keep</link> first."
-msgstr "<gui>Eliminar instancia</gui> borra para siempre toda la carpeta de la instancia. Haz una <link xref=\"backups\">copia de seguridad de los mundos que quieras conservar</link> primero."
+msgstr "La opción <gui>Eliminar instancia</gui> borra toda la carpeta de forma permanente. Antes de continuar, <link xref=\"backups\">haz una copia de seguridad de los mundos que quieras conservar</link>."
 
 #. (itstool) path: info/desc
 #: ../help/C/java.page:4
-msgid "Fix “No compatible Java runtime was found” and adjust memory for one game."
-msgstr "Soluciona «No se encontró ningún entorno Java compatible» y ajusta la memoria RAM."
+msgid "Fix “No compatible Java runtime was found” and adjust memory for one instance."
+msgstr "Soluciona el error «No se encontró un entorno de ejecución de Java compatible» y ajusta la memoria de una instancia."
 
 #. (itstool) path: page/title
 #: ../help/C/java.page:6
@@ -399,7 +399,7 @@ msgstr "¿Ya tienes Java instalado? Pulsa <gui>Añadir entorno de ejecución de 
 #. (itstool) path: page/p
 #: ../help/C/java.page:9
 msgid "If a download is unavailable for your system, change <gui>Java download provider</gui> in <gui>Preferences</gui>. This affects future downloads. Before removing a downloaded version, stop Minecraft and check whether other instances use it."
-msgstr "Si una descarga no está disponible para tu equipo, cambia el <gui>Proveedor de descargas de Java</gui> en <gui>Preferencias</gui> (solo afectará a nuevas descargas). Antes de borrar un Java descargado, cierra Minecraft y asegúrate de que ninguna otra instancia lo necesite."
+msgstr "Si una descarga no está disponible para tu equipo, cambia el <gui>Proveedor de descargas de Java</gui> en <gui>Preferencias</gui> (solo afectará a nuevas descargas). Antes de eliminar una versión de Java que hayas descargado, cierra Minecraft y asegúrate de que ninguna otra instancia lo necesite."
 
 #. (itstool) path: page/p
 #: ../help/C/java.page:10
@@ -409,12 +409,12 @@ msgstr "En <gui>Preferencias</gui> defines los valores por defecto para todas la
 #. (itstool) path: page/p
 #: ../help/C/java.page:11
 msgid "For <gui>Minimum RAM (MiB)</gui>, zero uses the global setting. A global minimum of zero lets Java choose the starting amount."
-msgstr "En <gui>RAM mínima (MiB)</gui>, dejarlo en 0 usa el ajuste global; si el mínimo global también es 0, Java decidirá automáticamente con cuánta memoria empezar."
+msgstr "En <gui>RAM mínima (MiB)</gui>, usa 0 para aplicar el ajuste global. Si el mínimo global también es 0, Java decidirá con cuánta memoria empezar."
 
 #. (itstool) path: page/p
 #: ../help/C/java.page:12
 msgid "<gui>JVM Arguments</gui> for an instance replace the global arguments. Clear the instance field to use the global arguments again. If the game still fails, check both fields."
-msgstr "Los <gui>Argumentos de la JVM</gui> de una instancia sustituyen por completo a los globales. Si borras el campo de la instancia, volverá a usar los globales. Ante cualquier fallo al iniciar, revisa ambos campos."
+msgstr "Los <gui>Argumentos de la JVM</gui> de una instancia sustituyen por completo a los globales. Deja el campo de la instancia vacío para volver a usar los argumentos globales. Si el juego sigue fallando, revisa ambos campos."
 
 #. (itstool) path: info/desc
 #: ../help/C/launch-crashes.page:4
@@ -429,7 +429,7 @@ msgstr "Minecraft no arranca o se cierra de repente"
 #. (itstool) path: page/p
 #: ../help/C/launch-crashes.page:7
 msgid "If Nuvasha disappears but Minecraft opens, check <gui>Hide launcher while game is running</gui> in <gui>Preferences</gui>. If another launch or update is in progress, let it finish before starting the same instance again."
-msgstr "Si Nuvasha se oculta al abrirse Minecraft, revisa la opción <gui>Ocultar el lanzador mientras se ejecuta el juego</gui> en <gui>Preferencias</gui>. Si ya hay un inicio o una actualización en marcha, espera a que termine antes de volver a pulsar Jugar."
+msgstr "Si Nuvasha se oculta al abrirse Minecraft, revisa la opción <gui>Ocultar el lanzador mientras se ejecuta el juego</gui> en <gui>Preferencias</gui>. Si la instancia ya se está iniciando o actualizando, espera a que termine antes de volver a iniciarla."
 
 #. (itstool) path: page/p
 #: ../help/C/launch-crashes.page:8
@@ -439,12 +439,12 @@ msgstr "Si el error es de Java, <link xref=\"java\">revisa la versión de Java y
 #. (itstool) path: page/p
 #: ../help/C/launch-crashes.page:9
 msgid "If a crash began after installing a mod, open its details under <gui>Mods</gui> and turn off <gui>Enable mod</gui>. You can also use <gui>Disable All</gui> in the installed list’s actions menu, then enable related mods together. Test with a <link xref=\"instances\">copy</link> before opening a modded world without its mods."
-msgstr "Si el juego empezó a fallar tras añadir un mod, entra en sus detalles desde <gui>Mods</gui> y desactiva <gui>Activar mod</gui>. También puedes usar <gui>Desactivar todos</gui> en el menú de acciones e ir activándolos por grupos. Prueba siempre en una <link xref=\"instances\">copia</link> antes de abrir un mundo con mods desactivados."
+msgstr "Si el juego empezó a fallar tras añadir un mod, entra en sus detalles desde <gui>Mods</gui> y desactiva <gui>Activar mod</gui>. También puedes usar <gui>Desactivar todos</gui> en el menú de acciones de la lista de mods instalados y volver a activar juntos los mods relacionados. Prueba siempre en una <link xref=\"instances\">copia</link> antes de abrir un mundo con mods desactivados."
 
 #. (itstool) path: page/p
 #: ../help/C/launch-crashes.page:10
 msgid "If the game fails after changing <gui>Performance</gui>, undo the last change. <gui>Use dedicated GPU</gui> requests the separate graphics card. GameMode adjusts system performance while you play. MangoHud shows performance figures over the game. Both tools need to be available where Nuvasha runs."
-msgstr "Si el fallo apareció al tocar <gui>Rendimiento</gui>, deshaz el último cambio. <gui>Usar GPU dedicada</gui> pide usar la tarjeta gráfica dedicada; GameMode optimiza el sistema al jugar y MangoHud muestra estadísticas en pantalla (ambas herramientas deben estar disponibles en tu sistema)."
+msgstr "Si el juego falla tras cambiar una opción de <gui>Rendimiento</gui>, deshaz el último cambio. La opción <gui>Usar GPU dedicada</gui> solicita al sistema que use la tarjeta gráfica dedicada. GameMode ajusta el rendimiento del sistema mientras juegas y MangoHud muestra estadísticas sobre el juego. Ambas herramientas deben estar disponibles en el entorno donde se ejecuta Nuvasha."
 
 #. (itstool) path: page/p
 #: ../help/C/launch-crashes.page:11
@@ -469,27 +469,27 @@ msgstr "Abre la instancia y entra en <gui>Registros</gui>. Desde el menú de his
 #. (itstool) path: item/p
 #: ../help/C/logs.page:9
 msgid "Search for the first error around the time the game stopped. Look for a mod name or a missing file."
-msgstr "Busca el primer error justo antes de que se cerrara el juego; suele mencionar el nombre de un mod o un archivo que falta."
+msgstr "Busca el primer error que se registró cuando el juego dejó de funcionar. Comprueba si aparece el nombre de algún mod o si falta algún archivo."
 
 #. (itstool) path: item/p
 #: ../help/C/logs.page:10
 msgid "Copy the lines around the error. When you ask for help, include your Minecraft version, loader and what you did just before the crash."
-msgstr "Copia las líneas que rodean al error. Al pedir ayuda, indica tu versión de Minecraft, tu cargador y qué estabas haciendo justo antes del fallo."
+msgstr "Copia las líneas anteriores y posteriores al error junto con el propio mensaje. Al pedir ayuda, indica tu versión de Minecraft, tu cargador y qué estabas haciendo justo antes del fallo."
 
 #. (itstool) path: page/p
 #: ../help/C/logs.page:12
 msgid "If the first lines are missing, use <gui>Open Folder</gui> to look for the saved log. <gui>Line limit</gui> in <gui>Preferences</gui> limits the live log. <gui>Clear</gui> empties the live log and leaves saved files on disk."
-msgstr "Si faltan las primeras líneas, pulsa <gui>Abrir carpeta</gui> para ver el archivo completo en disco. <gui>Límite de líneas</gui> en <gui>Preferencias</gui> solo limita el registro en vivo, y <gui>Limpiar</gui> borra la pantalla sin eliminar los registros guardados."
+msgstr "Si faltan las primeras líneas, pulsa <gui>Abrir carpeta</gui> para buscar el registro guardado. En <gui>Preferencias</gui>, el <gui>Límite de líneas</gui> se aplica al registro en tiempo real. La opción <gui>Limpiar</gui> vacía ese registro sin borrar los archivos guardados en disco."
 
 #. (itstool) path: note/p
 #: ../help/C/logs.page:13
 msgid "<gui>Upload Log</gui> sends the whole displayed log to an external service, even if you selected only a few lines. Nuvasha filters some private details, but check the text before sharing it."
-msgstr "<gui>Subir registro</gui> sube todo el registro visible a un servicio externo, aunque solo hayas seleccionado unas líneas. Nuvasha oculta algunos datos privados, pero conviene revisarlo antes de compartir el enlace."
+msgstr "La opción <gui>Subir registro</gui> envía a un servicio externo todo el registro que se muestra, aunque solo hayas seleccionado unas líneas. Nuvasha oculta algunos datos privados, pero revisa el texto antes de compartirlo."
 
 #. (itstool) path: page/p
 #: ../help/C/logs.page:14
-msgid "In <gui>Preferences</gui>, choose mclo.gs or dpaste.org as your <gui>Log paste service</gui> or turn on <gui>Show logs on crash</gui> to open the log automatically."
-msgstr "En <gui>Preferencias</gui> puedes elegir mclo.gs o dpaste.org como <gui>Servicio para subir registros</gui>, o activar <gui>Mostrar registros al fallar</gui> para abrirlos automáticamente si el juego se cierra con error."
+msgid "In <gui>Preferences</gui>, choose mclo.gs or dpaste.org as your <gui>Log upload service</gui>. To open the logs automatically after a crash, turn on <gui>Show logs on crash</gui>."
+msgstr "En <gui>Preferencias</gui>, elige mclo.gs o dpaste.org como <gui>Servicio para subir registros</gui>. Para abrir los registros automáticamente tras un fallo, activa <gui>Mostrar registros si el juego falla</gui>."
 
 #. (itstool) path: page/p
 #: ../help/C/logs.page:15
@@ -519,7 +519,7 @@ msgstr "Si la instancia está en otro disco, conéctalo y ábrelo en tu gestor d
 #. (itstool) path: page/p
 #: ../help/C/missing-instances.page:9
 msgid "If you find a file ending in <file>.corrupt</file>, copy the entire folder somewhere safe before restoring a backup."
-msgstr "Si ves un archivo terminado en <file>.corrupt</file>, guarda una copia de toda la carpeta en un lugar seguro antes de restaurar un respaldo."
+msgstr "Si ves un archivo terminado en <file>.corrupt</file>, guarda una copia de toda la carpeta en un lugar seguro antes de restaurar una copia de seguridad."
 
 #. (itstool) path: page/p
 #: ../help/C/missing-instances.page:10
@@ -544,12 +544,12 @@ msgstr "Pulsa <gui>Añadir</gui> y elige <gui>Descargar modpack</gui> para busca
 #. (itstool) path: page/p
 #: ../help/C/modpacks.page:8
 msgid "If the pack offers optional files, select the extras you want. Two players can install the same pack version with different extras."
-msgstr "Si el modpack incluye archivos opcionales, marca solo los extras que te interesen; dos personas pueden instalar la misma versión del paquete con distintos opcionales."
+msgstr "Si el modpack ofrece archivos opcionales, selecciona los que quieras. Dos personas pueden instalar la misma versión del modpack con distintos archivos opcionales."
 
 #. (itstool) path: page/p
 #: ../help/C/modpacks.page:9
-msgid "<gui>Modpack Versions</gui> in the instance’s <gui>Settings</gui> switches to the pack author’s set of files. This option appears only when Nuvasha knows the project the pack came from. To update one mod, use <link xref=\"content\">Check for Updates</link> instead."
-msgstr "La opción <gui>Versiones del modpack</gui> en los <gui>Ajustes</gui> de la instancia te permite cambiar a otra versión publicada por el autor (solo aparece si Nuvasha conoce el proyecto original). Para actualizar un mod suelto, usa <link xref=\"content\">Buscar actualizaciones</link>."
+msgid "In the instance’s <gui>Settings</gui>, use <gui>Modpack Versions</gui> to install the files the author published for another version of the pack. This option appears only when Nuvasha knows which project the pack came from. To update just one mod, use <link xref=\"content\">Check for Updates</link>."
+msgstr "En los <gui>Ajustes</gui> de la instancia, usa <gui>Versiones del modpack</gui> para instalar el conjunto de archivos que el autor publicó para otra versión. Esta opción solo aparece si Nuvasha conoce el proyecto de origen. Para actualizar un solo mod, usa <link xref=\"content\">Buscar actualizaciones</link>."
 
 #. (itstool) path: note/p
 #: ../help/C/modpacks.page:10
@@ -564,12 +564,12 @@ msgstr "Para compartir un modpack, elige <gui>Exportar modpack</gui> en <gui>Aju
 #. (itstool) path: page/p
 #: ../help/C/modpacks.page:12
 msgid "Review the archive before sharing it. For Modrinth, <gui>Include extra files</gui> can add worlds, server lists, logs and screenshots. To keep a full backup, copy the instance folder instead."
-msgstr "Revisa el archivo antes de compartirlo. En Modrinth, <gui>Incluir archivos adicionales</gui> puede empaquetar mundos, servidores, registros y capturas. Si buscas un respaldo completo, es mejor copiar directamente la carpeta de la instancia."
+msgstr "Revisa el archivo antes de compartirlo. En Modrinth, <gui>Incluir archivos adicionales</gui> puede añadir mundos, listas de servidores, registros y capturas de pantalla. Para hacer una copia de seguridad completa, copia la carpeta de la instancia."
 
 #. (itstool) path: info/desc
 #: ../help/C/servers.page:4
 msgid "Start an instance with a saved multiplayer address."
-msgstr "Entra directamente a un servidor multijugador guardado."
+msgstr "Inicia una instancia con la dirección de un servidor que hayas guardado."
 
 #. (itstool) path: page/title
 #: ../help/C/servers.page:6
@@ -594,7 +594,7 @@ msgstr "Para lanzar el juego desde el menú de aplicaciones del escritorio, elig
 #. (itstool) path: info/desc
 #: ../help/C/sign-in-fails.page:4
 msgid "Check the sign-in code, account and desktop keyring."
-msgstr "Comprueba el código, la cuenta de Microsoft y el depósito de claves."
+msgstr "Comprueba el código de inicio de sesión, la cuenta y el llavero del sistema."
 
 #. (itstool) path: page/title
 #: ../help/C/sign-in-fails.page:6
@@ -608,8 +608,8 @@ msgstr "Si el código caducó, vuelve a pulsar <gui>Añadir cuenta de Microsoft<
 
 #. (itstool) path: page/p
 #: ../help/C/sign-in-fails.page:8
-msgid "If Nuvasha cannot verify that you own Minecraft, check which account your browser is using. Sign in with the account that owns Java Edition. If asked, create a Java profile on <link href=\"https://www.minecraft.net/\">minecraft.net</link>."
-msgstr "Si Nuvasha no puede verificar tu licencia de Minecraft, comprueba con qué cuenta estás conectado en el navegador y usa la que posee Java Edition. Si es tu primera vez, crea primero un perfil de Java en <link href=\"https://www.minecraft.net/\">minecraft.net</link>."
+msgid "If Nuvasha cannot verify that you own Minecraft, check which account your browser is using. Sign in with the account that owns Java Edition. If prompted, create a Minecraft: Java Edition profile on <link href=\"https://www.minecraft.net/\">minecraft.net</link>."
+msgstr "Si Nuvasha no puede verificar tu licencia de Minecraft, comprueba qué cuenta usas en el navegador. Inicia sesión con la cuenta que tiene la licencia de Java Edition. Si se te pide, crea un perfil de Minecraft: Java Edition en <link href=\"https://www.minecraft.net/\">minecraft.net</link>."
 
 #. (itstool) path: page/p
 #: ../help/C/sign-in-fails.page:9
@@ -619,7 +619,7 @@ msgstr "Si Xbox bloquea el acceso, sigue las indicaciones de Microsoft para term
 #. (itstool) path: page/p
 #: ../help/C/sign-in-fails.page:10
 msgid "If Nuvasha cannot save your account, unlock your desktop keyring. For Flatpak, check that the desktop secret portal is available."
-msgstr "Si Nuvasha no puede guardar la cuenta, asegúrate de que el depósito de claves de tu escritorio esté desbloqueado. En Flatpak, comprueba que el portal de secretos esté funcionando."
+msgstr "Si Nuvasha no puede guardar tu cuenta, desbloquea el llavero del sistema. Si usas Flatpak, comprueba que el portal de secretos del escritorio esté disponible."
 
 #. (itstool) path: page/p
 #: ../help/C/sign-in-fails.page:11

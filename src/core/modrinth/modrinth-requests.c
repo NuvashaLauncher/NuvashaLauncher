@@ -342,7 +342,7 @@ nuvashalauncher_modrinth_fail (GTask *task, GError *error)
       if (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED)
         wrapped = g_error_new_literal (
             NUVASHALAUNCHER_MODRINTH_ERROR, NUVASHALAUNCHER_MODRINTH_ERROR_RATE_LIMIT,
-            _("Modrinth is asking Nuvasha Launcher to slow down, too many requests"));
+            _("Too many requests to Modrinth. Wait a moment and try again."));
       else if (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP)
         wrapped = g_error_new (NUVASHALAUNCHER_MODRINTH_ERROR, NUVASHALAUNCHER_MODRINTH_ERROR_HTTP,
                                "%s", error->message);
@@ -417,7 +417,7 @@ json_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                 task,
                 g_error_new_literal (NUVASHALAUNCHER_MODRINTH_ERROR,
                                      NUVASHALAUNCHER_MODRINTH_ERROR_NOT_FOUND,
-                                     _("Modrinth does not know this file")));
+                                     _("File not found on Modrinth")));
               continue;
             }
 
@@ -478,7 +478,7 @@ nuvashalauncher_modrinth_json_ready (GObject *source G_GNUC_UNUSED,
             task,
             g_error_new_literal (NUVASHALAUNCHER_MODRINTH_ERROR,
                                  NUVASHALAUNCHER_MODRINTH_ERROR_NOT_FOUND,
-                                  _("Modrinth does not know this file")));
+                                  _("File not found on Modrinth")));
           return;
         }
 

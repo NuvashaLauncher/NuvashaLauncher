@@ -1,7 +1,7 @@
 <page xmlns="http://projectmallard.org/1.0/" type="topic" id="custom-loaders">
   <info>
     <link type="guide" xref="index#packs"/>
-    <desc>Use a Prism or MultiMC patch for a loader or library override.</desc>
+    <desc>Use a Prism or MultiMC patch to replace a mod loader or library.</desc>
   </info>
   <title>Add a custom loader patch</title>
   <p>If the author supplies a complete instance ZIP, <link xref="modpacks">import the archive</link>. Only install patches and libraries from sources you trust. For separate files, first make a <link xref="backups">backup</link>.</p>

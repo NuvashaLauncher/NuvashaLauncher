@@ -5,7 +5,7 @@
   </info>
   <title>Microsoft sign-in fails</title>
   <p>If the code expired, choose <gui>Add Microsoft account</gui> again. Enter the new code in your browser.</p>
-  <p>If Nuvasha cannot verify that you own Minecraft, check which account your browser is using. Sign in with the account that owns Java Edition. If asked, create a Java profile on <link href="https://www.minecraft.net/">minecraft.net</link>.</p>
+  <p>If Nuvasha cannot verify that you own Minecraft, check which account your browser is using. Sign in with the account that owns Java Edition. If prompted, create a Minecraft: Java Edition profile on <link href="https://www.minecraft.net/">minecraft.net</link>.</p>
   <p>If Xbox blocks sign-in, follow Microsoft’s instructions to finish setting up your account or review family permissions.</p>
   <p>If Nuvasha cannot save your account, unlock your desktop keyring. For Flatpak, check that the desktop secret portal is available.</p>
   <p>If this build lacks Microsoft sign-in, try an official release.</p>

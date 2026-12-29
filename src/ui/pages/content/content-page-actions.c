@@ -244,5 +244,5 @@ nuvashalauncher_content_page_build_actions (NuvashaLauncherContentPage *self)
   g_signal_connect_object (popover, "show", G_CALLBACK (sync_actions), self, 0);
   nuvashalauncher_filter_entry_set_popover (
     NUVASHALAUNCHER_FILTER_ENTRY (self->installed.search_bar),
-    GTK_POPOVER (popover), _("Installed actions"));
+    GTK_POPOVER (popover), _("Actions for installed content"));
 }

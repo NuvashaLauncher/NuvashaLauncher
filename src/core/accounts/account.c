@@ -123,7 +123,7 @@ name_is_a_player_name (const char *name, const char **why)
 
   if (length < 3 || length > 16)
     {
-      *why = _("A name has to be 3 to 16 characters long.");
+      *why = _("The name must be 3 to 16 characters long.");
       return FALSE;
     }
 
@@ -132,7 +132,7 @@ name_is_a_player_name (const char *name, const char **why)
       if (g_ascii_isalnum (name[i]) || name[i] == '_')
         continue;
 
-      *why = _("A name can only hold letters, digits and underscores.");
+      *why = _("Use only letters, numbers and underscores.");
       return FALSE;
     }
 

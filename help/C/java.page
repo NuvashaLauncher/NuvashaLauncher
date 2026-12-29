@@ -1,7 +1,7 @@
 <page xmlns="http://projectmallard.org/1.0/" type="topic" id="java">
   <info>
     <link type="guide" xref="index#play"/>
-    <desc>Fix “No compatible Java runtime was found” and adjust memory for one game.</desc>
+    <desc>Fix “No compatible Java runtime was found” and adjust memory for one instance.</desc>
   </info>
   <title>Choose Java and memory settings</title>
   <p>Open the instance’s <gui>Settings</gui> and find <gui>Java</gui>. If the version your game needs is missing, choose <gui>Open</gui> beside <gui>Java Downloader</gui>. Install the required version, then select it for the instance.</p>

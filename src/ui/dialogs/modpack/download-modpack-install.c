@@ -303,8 +303,8 @@ build_optional_page (NuvashaLauncherDownloadModpackDialog *self,
                                    _("Optional files"));
   adw_preferences_group_set_description (
     heading,
-    _("The pack lists these files but says they are not needed. Nothing of "
-      "them is installed unless you ask. Default is off"));
+    _("Select any optional files you want to install. "
+      "None are selected by default."));
 
   g_clear_pointer (&self->opt_switch_rows, g_ptr_array_unref);
   self->opt_switch_rows = g_ptr_array_new ();
@@ -551,7 +551,7 @@ dialog_start_features (NuvashaLauncherDownloadModpackDialog *self)
     {
       self->fail_is_install = FALSE;
        push_error (self, _("This version has no pack file"),
-                   _("This project publishes no pack file Nuvasha Launcher can install."),
+                   _("This project has no modpack files that Nuvasha Launcher can install."),
                   G_CALLBACK (on_error_retry_fetch));
       return FALSE;
     }

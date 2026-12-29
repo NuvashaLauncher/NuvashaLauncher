@@ -15,7 +15,7 @@
     </key>
     <key name="allow-unstable-content-updates" type="b">
       <default>false</default>
-      <summary>Allow update all to use unstable releases</summary>
+      <summary>Include unstable versions when updating all</summary>
     </key>
     <key name="cache-modrinth-api-responses" type="b">
       <default>true</default>

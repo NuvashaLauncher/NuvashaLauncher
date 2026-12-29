@@ -392,8 +392,8 @@ nuvashalauncher_ui_confirm_stop (GtkWidget *parent, NuvashaLauncher *launcher)
     _("Stop %s?"), name != NULL && *name != '\0' ? name : _("the game"));
 
   alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (
-      heading, _("The game is running and will close. Progress since the last "
-                 "save is lost.")));
+      heading, _("Minecraft will close. You’ll lose any "
+                 "unsaved progress.")));
   adw_alert_dialog_set_heading_use_markup (alert, FALSE);
   adw_alert_dialog_set_body_use_markup (alert, FALSE);
   adw_alert_dialog_add_response (alert, "cancel", _("Keep playing"));

@@ -105,7 +105,7 @@ msgstr ""
 
 #: data/resources/ui/content-page-views.ui:52
 #: data/resources/ui/content-page-views.ui:54
-msgid "Search installed"
+msgid "Search installed content"
 msgstr ""
 
 #: data/resources/ui/content-page-views.ui:84
@@ -303,7 +303,7 @@ msgid "Minimum RAM (MiB)"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:43
-msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
+msgid "Initial memory for Java (-Xms). Set to 0 to use the global setting."
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:52
@@ -312,8 +312,7 @@ msgid "PermGen (MiB)"
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:53
-msgid ""
-"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
+msgid "Maximum PermGen size for Java 7 (-XX:MaxPermSize). Set to 0 to use the global setting."
 msgstr ""
 
 #: data/resources/ui/instance-settings-page.ui:62
@@ -486,7 +485,7 @@ msgid "Next match"
 msgstr ""
 
 #: data/resources/ui/modpack-browser-states.ui:19
-msgid "No modpack matches what was asked for. Try another word."
+msgid "No modpacks match your search. Try another search term."
 msgstr ""
 
 #: data/resources/ui/modpack-browser-states.ui:31
@@ -538,11 +537,11 @@ msgid "Java download provider"
 msgstr ""
 
 #: data/resources/ui/preferences-dialog.ui:104
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
+msgid "Initial memory for Java (-Xms). Set to 0 to let Java choose."
 msgstr ""
 
 #: data/resources/ui/preferences-dialog.ui:115
-msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
+msgid "Maximum PermGen size for Java 7 (-XX:MaxPermSize). Set to 0 to omit this option."
 msgstr ""
 
 #: data/resources/ui/preferences-dialog.ui:192
@@ -554,7 +553,7 @@ msgid "Show unstable mod loader versions"
 msgstr ""
 
 #: data/resources/ui/preferences-dialog.ui:209
-msgid "Allow update all to use unstable releases"
+msgid "Include unstable versions when updating all"
 msgstr ""
 
 #: data/resources/ui/preferences-dialog.ui:215
@@ -578,7 +577,7 @@ msgid "Show logs on crash"
 msgstr ""
 
 #: data/resources/ui/preferences-dialog.ui:249
-msgid "Log paste service"
+msgid "Log upload service"
 msgstr ""
 
 #: data/resources/ui/preferences-dialog.ui:266
@@ -733,25 +732,21 @@ msgid "A name cannot be empty."
 msgstr ""
 
 #: src/core/accounts/account.c:126
-msgid "A name has to be 3 to 16 characters long."
+msgid "The name must be 3 to 16 characters long."
 msgstr ""
 
 #: src/core/accounts/account.c:135
-msgid "A name can only hold letters, digits and underscores."
+msgid "Use only letters, numbers and underscores."
 msgstr ""
 
 #. The Microsoft account has never been an Xbox one.
 #: src/core/accounts/auth-microsoft-json.c:269
-msgid ""
-"this Microsoft account has no Xbox profile behind it yet: sign in to "
-"xbox.com once with it, then sign in here again"
+msgid "This Microsoft account has no Xbox profile. Sign in at xbox.com, then sign in here again."
 msgstr ""
 
 #. A child account, which the services do not serve.
 #: src/core/accounts/auth-microsoft-json.c:275
-msgid ""
-"this is a child account: it has to be added to a Microsoft family by an "
-"adult before it can play"
+msgid "An adult must add this child account to a Microsoft family before you can play."
 msgstr ""
 
 #: src/core/accounts/auth-microsoft-json.c:281
@@ -760,13 +755,11 @@ msgid ""
 msgstr ""
 
 #: src/core/accounts/auth-microsoft-json.c:287
-msgid ""
-"this account needs an adult to verify it before it can play, which is what "
-"South Korean accounts have to do"
+msgid "An adult must verify this account before you can play."
 msgstr ""
 
 #: src/core/accounts/auth-microsoft.c:485
-msgid "Microsoft would not give a code to sign in with"
+msgid "Microsoft did not provide a sign-in code."
 msgstr ""
 
 #: src/core/accounts/minecraft-services.c:101
@@ -1335,12 +1328,12 @@ msgid "World generation"
 msgstr ""
 
 #: src/core/modrinth/modrinth-requests.c:345
-msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
+msgid "Too many requests to Modrinth. Wait a moment and try again."
 msgstr ""
 
 #: src/core/modrinth/modrinth-requests.c:420
 #: src/core/modrinth/modrinth-requests.c:481
-msgid "Modrinth does not know this file"
+msgid "File not found on Modrinth"
 msgstr ""
 
 #: src/core/modrinth/modrinth.c:943
@@ -1558,12 +1551,8 @@ msgstr ""
 
 #: src/ui/dialogs/modpack/download-modpack-direct.c:341
 #, c-format
-msgid ""
-"%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
-"downloaded manually."
-msgid_plural ""
-"%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
-"downloaded manually."
+msgid "%u mod in “%s” requires a manual download from CurseForge because third-party downloads are disabled."
+msgid_plural "%u mods in “%s” require manual downloads from CurseForge because third-party downloads are disabled."
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
@@ -1604,9 +1593,7 @@ msgid "Optional files"
 msgstr ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c:306
-msgid ""
-"The pack lists these files but says they are not needed. Nothing of them is "
-"installed unless you ask. Default is off"
+msgid "Select any optional files you want to install. None are selected by default."
 msgstr ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c:463
@@ -1618,7 +1605,7 @@ msgid "This version has no pack file"
 msgstr ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c:554
-msgid "This project publishes no pack file Nuvasha Launcher can install."
+msgid "This project has no modpack files that Nuvasha Launcher can install."
 msgstr ""
 
 #: src/ui/dialogs/offline-account-dialog.c:93
@@ -1708,7 +1695,7 @@ msgid "Check for Updates"
 msgstr ""
 
 #: src/ui/pages/content/content-page-actions.c:247
-msgid "Installed actions"
+msgid "Actions for installed content"
 msgstr ""
 
 #: src/ui/pages/content/content-page-browser.c:80
@@ -1854,7 +1841,7 @@ msgid "The required dependency version is unavailable for this instance."
 msgstr ""
 
 #: src/ui/pages/content/content-page-install-plan.c:438
-msgid "This project publishes nothing that fits this instance."
+msgid "This project has no versions compatible with this instance."
 msgstr ""
 
 #: src/ui/pages/content/content-page-install.c:138
@@ -2237,7 +2224,7 @@ msgid "Launch Offline"
 msgstr ""
 
 #: src/ui/pages/instance/instance-page-operations.c:874
-msgid "Enter a one-shot offline username for this session."
+msgid "Choose a username for this offline session only."
 msgstr ""
 
 #: src/ui/pages/instance/instance-page-operations.c:877
@@ -2258,14 +2245,12 @@ msgid "Shortcut name"
 msgstr ""
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c:445
-msgid ""
-"The configured Java was not detected; make sure it is still a usable java "
-"executable"
+msgid "Check that the selected Java executable still exists and can run."
 msgstr ""
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c:451
 #, c-format
-msgid "This game needs Java %d or newer, selected Java is %d"
+msgid "This game requires Java %d or later. Java %d is selected."
 msgstr ""
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c:634
@@ -2580,9 +2565,7 @@ msgid "this account"
 msgstr ""
 
 #: src/ui/users/users-popover.c:241
-msgid ""
-"The account is removed from Nuvasha Launcher and its saved sign-in is "
-"forgotten. The game itself is not touched."
+msgid "Nuvasha Launcher will remove this account and its saved sign-in details. Your game files will stay on this device."
 msgstr ""
 
 #: src/ui/users/users-popover.c:280
@@ -2594,7 +2577,7 @@ msgid "Customize"
 msgstr ""
 
 #: src/ui/widgets/java-row-discovery.c:207
-msgid "the chosen file does not report a Java version"
+msgid "Could not detect the Java version of the selected file."
 msgstr ""
 
 #: src/ui/widgets/java-row-discovery.c:223
@@ -2719,8 +2702,7 @@ msgid "the game"
 msgstr ""
 
 #: src/ui/widgets/ui-feedback.c:395
-msgid ""
-"The game is running and will close. Progress since the last save is lost."
+msgid "Minecraft will close. You’ll lose any unsaved progress."
 msgstr ""
 
 #: src/ui/widgets/ui-feedback.c:399

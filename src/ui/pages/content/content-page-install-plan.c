@@ -435,7 +435,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
           plan->error_heading = g_strdup (
             error != NULL ? _("Could not load versions. Try again.") :
             required != NULL ? _("The required dependency version is unavailable for this instance.") :
-            _("This project publishes nothing that fits this instance."));
+            _("This project has no versions compatible with this instance."));
           plan->first_error = g_steal_pointer (&error);
         }
       g_cancellable_cancel (plan->children_cancellable);

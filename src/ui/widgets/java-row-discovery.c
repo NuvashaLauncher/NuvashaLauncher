@@ -204,7 +204,7 @@ add_chosen (GObject *dialog, GAsyncResult *result, gpointer user_data)
     if (path == NULL)
       adw_action_row_set_subtitle (
         ADW_ACTION_ROW (self),
-        _("the chosen file does not report a Java version"));
+        _("Could not detect the Java version of the selected file."));
     else
       probe_custom_path (self, path);
   }

@@ -6,7 +6,7 @@
   <title>Import, update or share a modpack</title>
   <p>In <gui>Add</gui>, choose <gui>Download Modpack</gui> for Modrinth or CurseForge. For a file on your computer, choose <gui>Import Modpack…</gui>. Leave the Modrinth <file>.mrpack</file>, CurseForge ZIP or Prism Launcher or MultiMC instance ZIP compressed.</p>
   <p>If the pack offers optional files, select the extras you want. Two players can install the same pack version with different extras.</p>
-  <p><gui>Modpack Versions</gui> in the instance’s <gui>Settings</gui> switches to the pack author’s set of files. This option appears only when Nuvasha knows the project the pack came from. To update one mod, use <link xref="content">Check for Updates</link> instead.</p>
+  <p>In the instance’s <gui>Settings</gui>, use <gui>Modpack Versions</gui> to install the files the author published for another version of the pack. This option appears only when Nuvasha knows which project the pack came from. To update just one mod, use <link xref="content">Check for Updates</link>.</p>
   <note style="warning"><p><link xref="backups">Back up the instance</link> before switching versions. A pack update can replace or remove files that came with the pack, including files you edited.</p></note>
   <p>To share a pack, choose <gui>Export Modpack</gui> in <gui>Settings</gui> and select Modrinth or CurseForge. Turn on <gui>Ask for export metadata</gui> in <gui>Preferences</gui> if you want to edit the pack name and version. Modrinth also supports a summary.</p>
   <p>Review the archive before sharing it. For Modrinth, <gui>Include extra files</gui> can add worlds, server lists, logs and screenshots. To keep a full backup, copy the instance folder instead.</p>

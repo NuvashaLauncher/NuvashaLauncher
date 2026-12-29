@@ -238,8 +238,8 @@ on_remove_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
       : _("this account"));
 
   alert = nuvashalauncher_ui_action_dialog (
-    heading, _("The account is removed from Nuvasha Launcher and its saved sign-in is "
-                 "forgotten. The game itself is not touched."),
+    heading, _("Nuvasha Launcher will remove this account and its saved sign-in "
+                 "details. Your game files will stay on this device."),
     "remove", _("Remove"), ADW_RESPONSE_DESTRUCTIVE);
   req = g_new0 (AccountRequest, 1);
   req->popover = g_object_ref (self);

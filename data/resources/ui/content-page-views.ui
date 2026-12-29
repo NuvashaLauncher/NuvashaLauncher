@@ -49,9 +49,9 @@
 
   <object class="GtkButton" id="installed_search_button">
     <property name="icon-name">system-search-symbolic</property>
-    <property name="tooltip-text" translatable="yes">Search installed</property>
+    <property name="tooltip-text" translatable="yes">Search installed content</property>
     <accessibility>
-      <property name="label" translatable="yes">Search installed</property>
+      <property name="label" translatable="yes">Search installed content</property>
     </accessibility>
     <property name="focus-on-click">false</property>
     <property name="valign">center</property>

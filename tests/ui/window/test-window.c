@@ -621,7 +621,7 @@ test_settings_controls (NuvashaLauncherMainWindow *window)
 
   g_assert_nonnull (settings);
   GtkWidget *unstable = find_preferences_row (GTK_WIDGET (page),
-                                             "Allow update all to use unstable releases");
+                                             "Include unstable versions when updating all");
   g_assert_true (ADW_IS_SWITCH_ROW (unstable));
   g_assert_false (adw_switch_row_get_active (ADW_SWITCH_ROW (unstable)));
   adw_switch_row_set_active (ADW_SWITCH_ROW (unstable), TRUE);

@@ -1,13 +1,13 @@
 <page xmlns="http://projectmallard.org/1.0/" type="topic" id="accounts">
   <info>
     <link type="guide" xref="index#play"/>
-    <desc>Choose a player for an instance or use a temporary name.</desc>
+    <desc>Choose an account for an instance or use a temporary name.</desc>
   </info>
   <title>Switch accounts or play offline</title>
-  <p>Choose a player from the accounts menu. To change a skin or cape, choose <gui>Customize</gui>.</p>
+  <p>Select an account from the accounts menu. To change your skin or cape, choose <gui>Customize</gui>.</p>
   <p>For a custom skin, import a 64×64 or 64×32 PNG. Choose <gui>Classic model</gui> for wider arms or <gui>Slim model</gui> for narrower arms. Importing adds the image to your library. Choosing a skin or cape for a signed-in Microsoft account can change your online profile.</p>
-  <p>To use a particular player every time you open an instance, go to its <gui>Settings</gui> and choose an <gui>Account</gui>. Choose <gui>Use active account</gui> to follow the accounts menu again.</p>
-  <p>Before you go offline, add a Microsoft account and play the instance once while connected so Nuvasha can download the files it needs.</p>
-  <p>For one game, open the instance’s <gui>Settings</gui>, choose <gui>Launch Offline…</gui> and enter a player name. To keep the name for later, choose <gui>Add offline account</gui> in the accounts menu.</p>
+  <p>To always launch an instance with the same account, open its <gui>Settings</gui> and select that <gui>Account</gui>. To switch back to the account selected in the accounts menu, choose <gui>Use active account</gui>.</p>
+  <p>Before playing offline, add a Microsoft account and launch the instance once while online so Nuvasha can download the files it needs.</p>
+  <p>To use a name for one session, open the instance’s <gui>Settings</gui>, choose <gui>Launch Offline…</gui> and enter the name. To save a name for future sessions, choose <gui>Add offline account</gui> in the accounts menu.</p>
   <p>You cannot join servers that require Microsoft sign-in while playing offline.</p>
 </page>

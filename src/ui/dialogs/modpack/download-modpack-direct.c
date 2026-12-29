@@ -338,8 +338,8 @@ on_cf_pack_finalize_done (GObject *source G_GNUC_UNUSED,
   if (st->blocked_count > 0)
     {
       g_autofree char *body = g_strdup_printf (
-        ngettext ("%u mod in \"%s\" disabled third-party downloads on CurseForge and must be downloaded manually.",
-                  "%u mods in \"%s\" disabled third-party downloads on CurseForge and must be downloaded manually.",
+        ngettext ("%u mod in “%s” requires a manual download from CurseForge because third-party downloads are disabled.",
+                  "%u mods in “%s” require manual downloads from CurseForge because third-party downloads are disabled.",
                   st->blocked_count),
         st->blocked_count, st->final_name != NULL ? st->final_name : "modpack");
       g_warning ("%s", body);

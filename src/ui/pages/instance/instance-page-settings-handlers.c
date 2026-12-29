@@ -442,13 +442,13 @@ instance_settings_java_status_refresh (NuvashaLauncherInstancePage *self)
 
       if (effective == NULL && current != NULL &&
           !nuvashalauncher_java_is_executable (current))
-        message = _("The configured Java was not detected; make sure it "
-                     "is still a usable java executable");
+        message = _("Check that the selected Java executable "
+                     "still exists and can run.");
       else if (effective != NULL &&
                effective->major_version < self->required_java)
         {
           g_autofree char *description = g_strdup_printf (
-            _("This game needs Java %d or newer, selected Java is %d"),
+            _("This game requires Java %d or later. Java %d is selected."),
             self->required_java, effective->major_version);
 
           adw_action_row_set_subtitle (ADW_ACTION_ROW (row), description);

@@ -101,8 +101,8 @@ msgstr "Explorar"
 
 #: data/resources/ui/content-page-views.ui:52
 #: data/resources/ui/content-page-views.ui:54
-msgid "Search installed"
-msgstr "Buscar instalados"
+msgid "Search installed content"
+msgstr "Buscar en el contenido instalado"
 
 #: data/resources/ui/content-page-views.ui:84
 #: data/resources/ui/modpack-browser-states.ui:18
@@ -178,7 +178,7 @@ msgstr "Cancelar"
 
 #: data/resources/ui/export-modpack-dialog.ui:4
 msgid "Export Modpack Metadata"
-msgstr "Metadatos del modpack"
+msgstr "Exportar metadatos del modpack"
 
 #: data/resources/ui/export-modpack-dialog.ui:21
 msgid "Export"
@@ -186,7 +186,7 @@ msgstr "Exportar"
 
 #: data/resources/ui/export-modpack-dialog.ui:38
 msgid "Pack information"
-msgstr "Información del paquete"
+msgstr "Información del modpack"
 
 #: data/resources/ui/export-modpack-dialog.ui:41
 msgid "Format"
@@ -204,7 +204,7 @@ msgstr "CurseForge (.zip)"
 
 #: data/resources/ui/export-modpack-dialog.ui:66
 msgid "Pack name"
-msgstr "Nombre del paquete"
+msgstr "Nombre del modpack"
 
 #: data/resources/ui/export-modpack-dialog.ui:72
 msgid "Summary"
@@ -299,8 +299,8 @@ msgid "Minimum RAM (MiB)"
 msgstr "RAM mínima (MiB)"
 
 #: data/resources/ui/instance-settings-page.ui:43
-msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
-msgstr "Asignación inicial de memoria (-Xms). Déjalo en 0 para usar el valor global predeterminado."
+msgid "Initial memory for Java (-Xms). Set to 0 to use the global setting."
+msgstr "Memoria inicial de Java (-Xms). Usa 0 para aplicar el ajuste global."
 
 #: data/resources/ui/instance-settings-page.ui:52
 #: data/resources/ui/preferences-dialog.ui:114
@@ -308,9 +308,8 @@ msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
 #: data/resources/ui/instance-settings-page.ui:53
-msgid ""
-"Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
-msgstr "Tamaño de PermGen para Java 7 antiguo (-XX:MaxPermSize). Déjalo en 0 para usar el valor global predeterminado."
+msgid "Maximum PermGen size for Java 7 (-XX:MaxPermSize). Set to 0 to use the global setting."
+msgstr "Tamaño máximo de PermGen en Java 7 (-XX:MaxPermSize). Usa 0 para aplicar el ajuste global."
 
 #: data/resources/ui/instance-settings-page.ui:62
 #: data/resources/ui/preferences-dialog.ui:125
@@ -367,12 +366,12 @@ msgstr "Ventana"
 #: data/resources/ui/instance-settings-page.ui:146
 #: data/resources/ui/preferences-dialog.ui:138
 msgid "Window width"
-msgstr "Ancho de ventana"
+msgstr "Ancho de la ventana"
 
 #: data/resources/ui/instance-settings-page.ui:154
 #: data/resources/ui/preferences-dialog.ui:147
 msgid "Window height"
-msgstr "Alto de ventana"
+msgstr "Alto de la ventana"
 
 #: data/resources/ui/instance-settings-page.ui:162
 #: data/resources/ui/preferences-dialog.ui:156
@@ -409,11 +408,11 @@ msgstr "Tiempo jugado"
 
 #: data/resources/ui/instance-stats-page.ui:34
 msgid "Last played"
-msgstr "Última vez"
+msgstr "Última partida"
 
 #: data/resources/ui/instance-stats-page.ui:49
 msgid "Total launches"
-msgstr "Inicios totales"
+msgstr "Número de inicios"
 
 #: data/resources/ui/instance-stats-page.ui:65
 msgid "Total crashes"
@@ -482,8 +481,8 @@ msgid "Next match"
 msgstr "Coincidencia siguiente"
 
 #: data/resources/ui/modpack-browser-states.ui:19
-msgid "No modpack matches what was asked for. Try another word."
-msgstr "No se encontró ningún modpack. Prueba con otra búsqueda."
+msgid "No modpacks match your search. Try another search term."
+msgstr "No hay modpacks que coincidan con tu búsqueda. Prueba con otro término."
 
 #: data/resources/ui/modpack-browser-states.ui:31
 msgid "Loading more…"
@@ -534,12 +533,12 @@ msgid "Java download provider"
 msgstr "Proveedor de descargas de Java"
 
 #: data/resources/ui/preferences-dialog.ui:104
-msgid "Initial heap allocation (-Xms). Set to 0 to omit."
-msgstr "Asignación inicial de memoria (-Xms). Déjalo en 0 para omitirlo."
+msgid "Initial memory for Java (-Xms). Set to 0 to let Java choose."
+msgstr "Memoria inicial de Java (-Xms). Usa 0 para que Java elija la cantidad."
 
 #: data/resources/ui/preferences-dialog.ui:115
-msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
-msgstr "Tamaño de PermGen para Java 7 antiguo (-XX:MaxPermSize). Déjalo en 0 para desactivarlo."
+msgid "Maximum PermGen size for Java 7 (-XX:MaxPermSize). Set to 0 to omit this option."
+msgstr "Tamaño máximo de PermGen en Java 7 (-XX:MaxPermSize). Usa 0 para omitir esta opción."
 
 #: data/resources/ui/preferences-dialog.ui:192
 msgid "Show unstable Minecraft versions"
@@ -550,8 +549,8 @@ msgid "Show unstable mod loader versions"
 msgstr "Mostrar versiones inestables de cargadores de mods"
 
 #: data/resources/ui/preferences-dialog.ui:209
-msgid "Allow update all to use unstable releases"
-msgstr "Permitir versiones inestables al actualizar todo"
+msgid "Include unstable versions when updating all"
+msgstr "Incluir versiones inestables al actualizar todo"
 
 #: data/resources/ui/preferences-dialog.ui:215
 msgid "Ask for export metadata"
@@ -571,10 +570,10 @@ msgstr "Límite de líneas"
 
 #: data/resources/ui/preferences-dialog.ui:243
 msgid "Show logs on crash"
-msgstr "Mostrar registros al fallar"
+msgstr "Mostrar registros si el juego falla"
 
 #: data/resources/ui/preferences-dialog.ui:249
-msgid "Log paste service"
+msgid "Log upload service"
 msgstr "Servicio para subir registros"
 
 #: data/resources/ui/preferences-dialog.ui:266
@@ -583,7 +582,7 @@ msgstr "Caché"
 
 #: data/resources/ui/preferences-dialog.ui:270
 msgid "Cache API responses"
-msgstr "Guardar respuestas de la API"
+msgstr "Guardar en caché las respuestas de la API"
 
 #: data/resources/ui/preferences-dialog.ui:276
 msgid "Cache expiration"
@@ -594,7 +593,7 @@ msgstr "Caducidad de la caché"
 #: data/resources/ui/preferences-dialog.ui:288
 #: src/ui/window/main-window-settings.c:454
 msgid "Clear cache"
-msgstr "Limpiar caché"
+msgstr "Vaciar la caché"
 
 #: data/resources/ui/server-dialog.ui:20
 msgid "Save"
@@ -732,28 +731,22 @@ msgid "A name cannot be empty."
 msgstr "El nombre no puede estar vacío."
 
 #: src/core/accounts/account.c:126
-msgid "A name has to be 3 to 16 characters long."
+msgid "The name must be 3 to 16 characters long."
 msgstr "El nombre debe tener entre 3 y 16 caracteres."
 
 #: src/core/accounts/account.c:135
-msgid "A name can only hold letters, digits and underscores."
-msgstr "El nombre solo puede contener letras, números y guiones bajos."
+msgid "Use only letters, numbers and underscores."
+msgstr "Usa solo letras, números y guiones bajos."
 
 #. The Microsoft account has never been an Xbox one.
 #: src/core/accounts/auth-microsoft-json.c:269
-msgid ""
-"this Microsoft account has no Xbox profile behind it yet: sign in to "
-"xbox.com once with it, then sign in here again"
-msgstr "Esta cuenta de Microsoft aún no tiene un perfil de Xbox: inicia sesión una vez en xbox.com con ella y vuelve a intentarlo aquí."
+msgid "This Microsoft account has no Xbox profile. Sign in at xbox.com, then sign in here again."
+msgstr "Esta cuenta de Microsoft aún no tiene un perfil de Xbox. Inicia sesión en xbox.com con esa cuenta y vuelve a iniciar sesión aquí."
 
 #. A child account, which the services do not serve.
 #: src/core/accounts/auth-microsoft-json.c:275
-msgid ""
-"this is a child account: it has to be added to a Microsoft family by an "
-"adult before it can play"
-msgstr ""
-"Esta es una cuenta infantil: un adulto debe añadirla a una familia de "
-"Microsoft para que pueda jugar."
+msgid "An adult must add this child account to a Microsoft family before you can play."
+msgstr "Para poder jugar con esta cuenta infantil, un adulto debe añadirla a una familia de Microsoft."
 
 #: src/core/accounts/auth-microsoft-json.c:281
 msgid ""
@@ -763,14 +756,12 @@ msgstr ""
 "cuenta."
 
 #: src/core/accounts/auth-microsoft-json.c:287
-msgid ""
-"this account needs an adult to verify it before it can play, which is what "
-"South Korean accounts have to do"
-msgstr "Esta cuenta necesita que un adulto la verifique antes de poder jugar (como ocurre con las cuentas de Corea del Sur)."
+msgid "An adult must verify this account before you can play."
+msgstr "Un adulto debe verificar esta cuenta para que puedas jugar."
 
 #: src/core/accounts/auth-microsoft.c:485
-msgid "Microsoft would not give a code to sign in with"
-msgstr "Microsoft no devolvió ningún código para iniciar sesión"
+msgid "Microsoft did not provide a sign-in code."
+msgstr "Microsoft no proporcionó un código para iniciar sesión."
 
 # Minecraft Services API errors
 #: src/core/accounts/minecraft-services.c:101
@@ -898,9 +889,7 @@ msgstr ""
 msgid ""
 "This is a child account. It must be added to a Microsoft family by an adult "
 "before it can play."
-msgstr ""
-"Esta es una cuenta infantil. Un adulto debe añadirla a una familia de "
-"Microsoft antes de que pueda jugar."
+msgstr "Para poder jugar con esta cuenta infantil, un adulto debe añadirla a una familia de Microsoft."
 
 #: src/core/app/errors.c:88
 msgid ""
@@ -911,7 +900,7 @@ msgstr ""
 
 #: src/core/app/errors.c:89
 msgid "This account needs an adult to verify it before it can play."
-msgstr "Esta cuenta necesita que un adulto la verifique antes de poder jugar."
+msgstr "Un adulto debe verificar esta cuenta para que puedas jugar."
 
 #: src/core/app/errors.c:98
 msgid "The download is too large."
@@ -991,7 +980,7 @@ msgstr "Los ajustes de la instancia no son válidos. Revisa la versión elegida 
 
 #: src/core/app/errors.c:197
 msgid "The operation was cancelled."
-msgstr "La operación fue cancelada."
+msgstr "Se canceló la operación."
 
 #: src/core/download/downloads.c:311
 msgid "Download"
@@ -1029,7 +1018,7 @@ msgstr "Inicia sesión con una cuenta de Microsoft para jugar."
 
 #: src/core/launcher/launcher-finish.c:91
 msgid "A new crash report was created. Open the logs for details."
-msgstr "Se creó un informe de cierre inesperado. Abre los registros para ver los detalles."
+msgstr "Se ha creado un informe de fallo. Abre los registros para ver los detalles."
 
 #: src/core/launcher/launcher-finish.c:131
 #, c-format
@@ -1063,7 +1052,7 @@ msgstr "No se encontró un entorno de ejecución de Java compatible."
 #: src/ui/pages/instance/instance-page-settings-handlers.c:467
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
-msgstr "Elige un entorno de Java con soporte gráfico, no una instalación sin interfaz gráfica."
+msgstr "Elige una instalación de Java con interfaz gráfica. Las versiones sin interfaz gráfica (headless) no son compatibles."
 
 #: src/core/launcher/launcher-prepare.c:353
 msgid "The server address is invalid."
@@ -1115,7 +1104,7 @@ msgstr "Personalizado"
 #: src/core/modpack/modpack-export.c:187 src/core/modpack/modpack-export.c:636
 #: src/core/modpack/modpack-export.c:683
 msgid "Writing archive"
-msgstr "Escribiendo archivo"
+msgstr "Creando el archivo comprimido"
 
 #: src/core/modpack/modpack-export.c:716
 msgid "Export complete"
@@ -1355,13 +1344,13 @@ msgid "World generation"
 msgstr "Generación del mundo"
 
 #: src/core/modrinth/modrinth-requests.c:345
-msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
-msgstr "Modrinth ha limitado las solicitudes temporalmente; espera un momento."
+msgid "Too many requests to Modrinth. Wait a moment and try again."
+msgstr "Se han enviado demasiadas solicitudes a Modrinth. Espera un momento e inténtalo de nuevo."
 
 #: src/core/modrinth/modrinth-requests.c:420
 #: src/core/modrinth/modrinth-requests.c:481
-msgid "Modrinth does not know this file"
-msgstr "Este archivo no se encontró en Modrinth"
+msgid "File not found on Modrinth"
+msgstr "No se encontró el archivo en Modrinth"
 
 #: src/core/modrinth/modrinth.c:943
 #, c-format
@@ -1540,7 +1529,7 @@ msgstr ""
 #: src/ui/dialogs/modpack/download-modpack-direct.c:351
 #: src/ui/pages/content/content-page-install.c:466
 msgid "Manual Download Required"
-msgstr "Descarga manual requerida"
+msgstr "Se necesita una descarga manual"
 
 #: src/ui/dialogs/modpack/download-modpack-details.c:285
 #: src/ui/dialogs/modpack/download-modpack-details.c:296
@@ -1560,7 +1549,7 @@ msgstr[1] "¿Instalar los siguientes modpacks?"
 
 #: src/ui/dialogs/modpack/download-modpack-dialog.c:256
 msgid "Reading modpack"
-msgstr "Leyendo modpack"
+msgstr "Leyendo el modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-direct.c:96
 #: src/ui/dialogs/modpack/download-modpack-direct.c:175
@@ -1579,23 +1568,15 @@ msgstr "Descargando archivos"
 
 #: src/ui/dialogs/modpack/download-modpack-direct.c:341
 #, c-format
-msgid ""
-"%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
-"downloaded manually."
-msgid_plural ""
-"%u mods in \"%s\" disabled third-party downloads on CurseForge and must be "
-"downloaded manually."
-msgstr[0] ""
-"%u mod en «%s» desactivó las descargas de terceros en CurseForge y debe "
-"descargarse manualmente."
-msgstr[1] ""
-"%u mods en «%s» desactivaron las descargas de terceros en CurseForge y deben "
-"descargarse manualmente."
+msgid "%u mod in “%s” requires a manual download from CurseForge because third-party downloads are disabled."
+msgid_plural "%u mods in “%s” require manual downloads from CurseForge because third-party downloads are disabled."
+msgstr[0] "Debes descargar manualmente %u mod de «%s» desde CurseForge porque las descargas de terceros están desactivadas."
+msgstr[1] "Debes descargar manualmente %u mods de «%s» desde CurseForge porque las descargas de terceros están desactivadas."
 
 #: src/ui/dialogs/modpack/download-modpack-direct.c:408
 #: src/ui/pages/instance/instance-page-modpack-curseforge.c:236
 msgid "Finalizing instance"
-msgstr "Finalizando instancia"
+msgstr "Terminando de preparar la instancia"
 
 #: src/ui/dialogs/modpack/download-modpack-direct.c:520
 #: src/ui/dialogs/modpack/download-modpack-direct.c:567
@@ -1628,10 +1609,8 @@ msgid "Optional files"
 msgstr "Archivos opcionales"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c:306
-msgid ""
-"The pack lists these files but says they are not needed. Nothing of them is "
-"installed unless you ask. Default is off"
-msgstr "Este modpack incluye archivos opcionales que no son necesarios. No se instalará ninguno a menos que los selecciones."
+msgid "Select any optional files you want to install. None are selected by default."
+msgstr "Elige los archivos opcionales que quieras instalar. De forma predeterminada, no hay ninguno seleccionado."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c:463
 msgid "Invalid pack"
@@ -1642,8 +1621,8 @@ msgid "This version has no pack file"
 msgstr "Esta versión no incluye ningún archivo de modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c:554
-msgid "This project publishes no pack file Nuvasha Launcher can install."
-msgstr "Este proyecto no publica ningún archivo de modpack que Nuvasha Launcher pueda instalar."
+msgid "This project has no modpack files that Nuvasha Launcher can install."
+msgstr "Este proyecto no ofrece ningún archivo de modpack que Nuvasha Launcher pueda instalar."
 
 #: src/ui/dialogs/offline-account-dialog.c:93
 msgid "An offline account with this name already exists."
@@ -1732,8 +1711,8 @@ msgid "Check for Updates"
 msgstr "Buscar actualizaciones"
 
 #: src/ui/pages/content/content-page-actions.c:247
-msgid "Installed actions"
-msgstr "Acciones de contenido instalado"
+msgid "Actions for installed content"
+msgstr "Acciones del contenido instalado"
 
 #: src/ui/pages/content/content-page-browser.c:80
 #, c-format
@@ -1866,8 +1845,8 @@ msgstr ""
 "instancia."
 
 #: src/ui/pages/content/content-page-install-plan.c:438
-msgid "This project publishes nothing that fits this instance."
-msgstr "Este proyecto no publica nada compatible con esta instancia."
+msgid "This project has no versions compatible with this instance."
+msgstr "Ninguna versión de este proyecto es compatible con esta instancia."
 
 #: src/ui/pages/content/content-page-install.c:138
 #, c-format
@@ -2088,9 +2067,7 @@ msgstr "Error"
 
 #: src/ui/pages/instance/instance-page-modpack.c:187
 msgid "The following existing files will be replaced by the modpack update:"
-msgstr ""
-"Los siguientes archivos existentes serán reemplazados por la actualización "
-"del modpack:"
+msgstr "Al actualizar el modpack se sobrescribirán los siguientes archivos:"
 
 #: src/ui/pages/instance/instance-page-modpack.c:200
 msgid "Overwrite existing files?"
@@ -2176,7 +2153,7 @@ msgstr "Formato de exportación"
 
 #: src/ui/pages/instance/instance-page-operations.c:419
 msgid "Choose the modpack format to export."
-msgstr "Elige el formato del modpack a exportar."
+msgstr "Elige el formato en el que quieres exportar el modpack."
 
 #: src/ui/pages/instance/instance-page-operations.c:435
 msgid "Include extra files?"
@@ -2195,7 +2172,7 @@ msgstr "Incluir archivos adicionales"
 
 #: src/ui/pages/instance/instance-page-operations.c:545
 msgid "The game is running; stop it before moving its directory"
-msgstr "El juego está en ejecución; ciérralo antes de mover su carpeta"
+msgstr "Cierra el juego antes de mover su carpeta."
 
 #: src/ui/pages/instance/instance-page-operations.c:568
 msgid "Move Here"
@@ -2262,8 +2239,8 @@ msgid "Launch Offline"
 msgstr "Iniciar sin conexión"
 
 #: src/ui/pages/instance/instance-page-operations.c:874
-msgid "Enter a one-shot offline username for this session."
-msgstr "Introduce un nombre de usuario sin conexión para esta sesión."
+msgid "Choose a username for this offline session only."
+msgstr "Elige un nombre de usuario solo para esta sesión sin conexión."
 
 #: src/ui/pages/instance/instance-page-operations.c:877
 msgid "Username"
@@ -2283,15 +2260,13 @@ msgid "Shortcut name"
 msgstr "Nombre del acceso directo"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c:445
-msgid ""
-"The configured Java was not detected; make sure it is still a usable java "
-"executable"
-msgstr "No se detectó el Java configurado; comprueba que siga siendo un ejecutable de Java válido"
+msgid "Check that the selected Java executable still exists and can run."
+msgstr "Comprueba que el ejecutable de Java seleccionado exista y se pueda ejecutar."
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c:451
 #, c-format
-msgid "This game needs Java %d or newer, selected Java is %d"
-msgstr "Este juego necesita Java %d o superior, pero se ha elegido Java %d"
+msgid "This game requires Java %d or later. Java %d is selected."
+msgstr "Este juego requiere Java %d o posterior. Has seleccionado Java %d."
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c:634
 msgid "Default"
@@ -2567,7 +2542,7 @@ msgstr "Skin no válida"
 #: src/ui/users/users-popover-skin-actions.c:98
 #: src/ui/users/users-popover-skin-actions.c:113
 msgid "Skin images must be 64x64 or 64x32 PNG files"
-msgstr "Las imágenes de skin deben ser archivos PNG de 64x64 o 64x32"
+msgstr "Las skins deben ser imágenes PNG de 64 × 64 o 64 × 32 píxeles"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c:65
@@ -2582,7 +2557,7 @@ msgstr "Textura de skin en formato PNG"
 # UI string
 #: src/ui/users/users-popover-skin-actions.c:298
 msgid "Delete skin?"
-msgstr "¿Eliminar skin?"
+msgstr "¿Eliminar la skin?"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c:299
@@ -2616,12 +2591,8 @@ msgid "this account"
 msgstr "esta cuenta"
 
 #: src/ui/users/users-popover.c:241
-msgid ""
-"The account is removed from Nuvasha Launcher and its saved sign-in is "
-"forgotten. The game itself is not touched."
-msgstr ""
-"La cuenta se elimina de Nuvasha Launcher y se borra el inicio de sesión "
-"guardado. El juego en sí no se ve afectado."
+msgid "Nuvasha Launcher will remove this account and its saved sign-in details. Your game files will stay on this device."
+msgstr "Nuvasha Launcher eliminará esta cuenta y sus datos de inicio de sesión guardados. Los archivos del juego se conservarán en este equipo."
 
 #: src/ui/users/users-popover.c:280
 msgid "Microsoft · Needs sign-in"
@@ -2632,8 +2603,8 @@ msgid "Customize"
 msgstr "Personalizar"
 
 #: src/ui/widgets/java-row-discovery.c:207
-msgid "the chosen file does not report a Java version"
-msgstr "el archivo elegido no informa una versión de Java"
+msgid "Could not detect the Java version of the selected file."
+msgstr "No se pudo determinar la versión de Java del archivo seleccionado."
 
 #: src/ui/widgets/java-row-discovery.c:223
 msgid "Choose Java executable"
@@ -2757,9 +2728,8 @@ msgid "the game"
 msgstr "el juego"
 
 #: src/ui/widgets/ui-feedback.c:395
-msgid ""
-"The game is running and will close. Progress since the last save is lost."
-msgstr "El juego está en ejecución y se cerrará. Se perderá el progreso que no se haya guardado."
+msgid "Minecraft will close. You’ll lose any unsaved progress."
+msgstr "Minecraft se cerrará. Perderás todo el progreso que no hayas guardado."
 
 #: src/ui/widgets/ui-feedback.c:399
 msgid "Keep playing"
@@ -2856,15 +2826,15 @@ msgstr "Importar modpack…"
 
 #: src/ui/window/main-window-settings.c:172
 msgid "Cache cleared"
-msgstr "Caché limpiada"
+msgstr "Se ha vaciado la caché"
 
 #: src/ui/window/main-window-settings.c:175
 msgid "Cache cleanup failed"
-msgstr "Falló la limpieza de la caché"
+msgstr "No se pudo vaciar la caché"
 
 #: src/ui/window/main-window-settings.c:207
 msgid "Clear cache?"
-msgstr "¿Limpiar la caché?"
+msgstr "¿Vaciar la caché?"
 
 #: src/ui/window/main-window-settings.c:246
 msgid "Per-file limit (GiB)"
@@ -2880,7 +2850,7 @@ msgstr "Límite de descompresión (GiB)"
 
 #: src/ui/window/main-window-settings.c:251
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
-msgstr "Tamaño total máximo de los archivos extraídos del archivo .mrpack."
+msgstr "Tamaño máximo que pueden ocupar en total los archivos extraídos del paquete .mrpack."
 
 #: src/ui/window/main-window-settings.c:312
 msgid "Could not save setting"
