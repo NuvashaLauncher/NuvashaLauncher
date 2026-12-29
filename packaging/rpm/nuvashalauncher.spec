@@ -19,13 +19,13 @@ BuildRequires:  ninja-build
 BuildRequires:  pkgconfig(epoxy)
 BuildRequires:  pkgconfig(md4c-html)
 BuildRequires:  pkgconfig(libxml-2.0)
-BuildRequires:  pkgconfig(gio-unix-2.0)
-BuildRequires:  pkgconfig(gtk4) >= 4.10
+BuildRequires:  pkgconfig(gio-unix-2.0) >= 2.80
+BuildRequires:  pkgconfig(gtk4) >= 4.18
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libadwaita-1) >= 1.8
 BuildRequires:  pkgconfig(libarchive)
 BuildRequires:  pkgconfig(libsecret-1)
-BuildRequires:  pkgconfig(libsoup-3.0)
+BuildRequires:  pkgconfig(libsoup-3.0) >= 3.0
 
 Requires:       hicolor-icon-theme
 Requires:       shared-mime-info

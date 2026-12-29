@@ -34,12 +34,11 @@
     <color type="primary" scheme_preference="dark">#a04469</color>
   </branding>
   <requires>
-    <display_length compare="ge">360</display_length>
+    <display_length compare="ge">768</display_length>
   </requires>
   <supports>
     <control>pointing</control>
     <control>keyboard</control>
-    <control>touch</control>
   </supports>
   <screenshots>
     <screenshot type="default" environment="gnome">
@@ -76,17 +75,6 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="3.7" date="2026-12-26">
-      <description translate="no">
-        <ul>
-          <li>Browse, install and update mods and modpacks from CurseForge.</li>
-          <li>Import instances from Prism Launcher and MultiMC, and export modpacks in Modrinth or CurseForge format.</li>
-          <li>Create application shortcuts for instances, worlds and servers.</li>
-          <li>Choose which worlds, mods and settings to copy when duplicating an instance.</li>
-          <li>Share game logs directly from the launcher and open the new player guide with F1.</li>
-        </ul>
-      </description>
-    </release>
     <release version="@VERSION@" date="2026-12-22">
       <description translate="no">
         <ul>

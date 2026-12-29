@@ -10,9 +10,9 @@ arch=('x86_64' 'aarch64')
 url='https://nuvashalauncher.github.io/NuvashaLauncher/'
 license=('GPL-3.0-only' 'CC0-1.0')
 depends=(
-  'glib2'
+  'glib2>=2.80'
   'glibc'
-  'gtk4>=4.10'
+  'gtk4>=4.18'
   'hicolor-icon-theme'
   'json-glib'
   'libadwaita>=1.8'
