@@ -13,26 +13,32 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Microsoft"
 msgstr "Microsoft"
 
 #: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Offline"
 msgstr "W trybie offline"
 
 #: src/core/accounts/accounts.c
+#, fuzzy
 msgid "A name cannot be empty."
 msgstr "nazwa nie może być pusta."
 
 #: src/core/accounts/accounts.c
+#, fuzzy
 msgid "A name has to be 3 to 16 characters long."
 msgstr "nazwa musi mieć od 3 do 16 znaków."
 
 #: src/core/accounts/accounts.c
+#, fuzzy
 msgid "A name can only hold letters, digits and underscores."
 msgstr "nazwa może zawierać tylko litery, cyfry i podkreślenia."
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -41,6 +47,7 @@ msgstr ""
 "raz na stronie xbox.com, a następnie zaloguj się ponownie tutaj"
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -49,12 +56,14 @@ msgstr ""
 "do rodziny Microsoft przez osobę dorosłą"
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr ""
 "Usługa Xbox Live nie jest dostępna w kraju, w którym zarejestrowano to konto"
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -63,37 +72,44 @@ msgstr ""
 "korzystać – tak samo jest w przypadku kont z Korei Południowej"
 
 #: src/core/accounts/auth-microsoft.c
+#, fuzzy
 msgid "Microsoft would not give a code to sign in with"
 msgstr "Firma Microsoft nie udostępniła kodu umożliwiającego zalogowanie się"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
+#, fuzzy
 msgid "The file could not be installed"
 msgstr "Nie udało się zainstalować pliku"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Could not open file"
 msgstr "Nie można otworzyć pliku"
 
 #: src/ui/pages/content/content-page-actions.c
-#, c-format
+#, c-format, fuzzy
 msgid "Choose a %s file."
 msgstr "Wybierz plik %s."
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Add from File"
 msgstr "Dodaj z pliku"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "The mod list changed. Try again."
 msgstr "Lista modów uległa zmianie. Spróbuj ponownie."
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Enable all mods?"
 msgstr "Włączyć wszystkie mody?"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Disable all mods?"
 msgstr "Wyłączyć wszystkie mody?"
 
@@ -112,127 +128,146 @@ msgstr "Wyłączyć wszystkie mody?"
 #: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
 #: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Cancel"
 msgstr "Anuluj"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Enable All"
 msgstr "Włącz wszystko"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Disable All"
 msgstr "Wyłącz wszystko"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Add from File…"
 msgstr "Dodaj z pliku…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Open Folder"
 msgstr "Otwórz folder"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Refresh"
 msgstr "Odśwież"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Check for Updates"
 msgstr "Sprawdź aktualizacje"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Installed actions"
 msgstr "Akcje zainstalowanych"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
 msgstr[0] "Wybrano %u mod"
 msgstr[1] "Wybrano %u mody"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
 msgstr[0] "Wybrano %u paczkę zasobów"
 msgstr[1] "Wybrano %u paczki zasobów"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
 msgstr[0] "Wybrano %u shader"
 msgstr[1] "Wybrano %u shadery"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
 msgstr[0] "Wybrano %u paczkę danych"
 msgstr[1] "Wybrano %u paczek danych"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "Wybrano %u element"
 msgstr[1] "Wybrano %u elementy"
 
 #: src/ui/pages/content/content-page-browser.c
+#, fuzzy
 msgid "the next page could not be loaded"
 msgstr "Nie można wczytać następnej strony"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Could not search Modrinth"
 msgstr "Nie udało się wyszukać hasła „Modrinth”"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Could not search CurseForge"
 msgstr "Nie udało się przeszukać CurseForge"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Downloads"
 msgstr "Pobrane"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Relevance"
 msgstr "Trafność"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Newest"
 msgstr "Najnowsze"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Recently updated"
 msgstr "Ostatnio zaktualizowane"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Followers"
 msgstr "Obserwujący"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "Loader"
 msgstr "Ładowacz modów"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Other"
 msgstr "Inne"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Could not load categories"
 msgstr "Nie udało się załadować kategorii"
 
@@ -242,12 +277,14 @@ msgstr "Nie udało się załadować kategorii"
 #: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
 #: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
+#, fuzzy
 msgid "Retry"
 msgstr "Jeszcze raz"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Categories"
 msgstr "Kategorie"
 
@@ -256,78 +293,85 @@ msgstr "Kategorie"
 #: src/ui/pages/content/content-page-updates.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Could not load versions. Try again."
 msgstr "Nie udało się wczytać wersji. Spróbuj ponownie."
 
 #: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible version found for Minecraft %s."
 msgstr "Nie znaleziono kompatybilnej wersji dla Minecrafta %s."
 
 #: src/ui/pages/content/content-page-identify.c
+#, fuzzy
 msgid "The folder cannot be read"
 msgstr "Nie można odczytać folderu"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "Instalowanie %u moda"
 msgstr[1] "Instalowanie %u modów"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "Instalowanie %u paczki zasobów"
 msgstr[1] "Instalowanie %u paczek zasobów"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "Instalowanie %u shadera"
 msgstr[1] "Instalowanie %u shaderów"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u datapack is being installed"
 msgid_plural "%u datapacks are being installed"
 msgstr[0] "Instalowanie %u paczki danych"
 msgstr[1] "Instalowanie %u paczek danych"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "Instalowanie %u elementu"
 msgstr[1] "Instalowanie %u elementów"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "Zainstalować następujący mod?"
 msgstr[1] "Zainstalować następujące mody?"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "Zainstalować następującą paczkę zasobów?"
 msgstr[1] "Zainstalować następujące paczki zasobów?"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "Zainstalować następujący shader?"
 msgstr[1] "Zainstalować następujące shadery?"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following datapack?"
 msgid_plural "Install the following datapacks?"
 msgstr[0] "Zainstalować następującą paczkę danych?"
 msgstr[1] "Zainstalować następujące paczki danych?"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "Zainstalować następujący element?"
@@ -335,6 +379,7 @@ msgstr[1] "Zainstalować następujące elementy?"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "Dependencies:"
 msgstr "Zależności:"
 
@@ -345,37 +390,42 @@ msgstr "Zależności:"
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
 #: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-optional.ui
+#, fuzzy
 msgid "Install"
 msgstr "Zainstaluj"
 
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "The requested dependency versions conflict."
 msgstr "Wymagane wersje zależności są ze sobą niezgodne."
 
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "The required dependency version is unavailable for this instance."
 msgstr "Wymagana wersja zależności nie jest dostępna dla tej instancji."
 
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "This project publishes nothing that fits this instance."
 msgstr "Ten projekt nie publikuje niczego zgodnego z tą instancją."
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format
+#, c-format, fuzzy
 msgid "The duplicate file “%s” could not be removed: %s"
 msgstr "Nie można usunąć duplikatu pliku „%s”: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format
+#, c-format, fuzzy
 msgid "The replaced file “%s” could not be removed"
 msgstr "Nie można usunąć zastąpionego pliku „%s”"
 
 #: src/ui/pages/content/content-page-install.c
+#, fuzzy
 msgid "The folder cannot be created"
 msgstr "Nie udało się utworzyć folderu"
 
 #: src/ui/pages/content/content-page-install.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
@@ -384,7 +434,7 @@ msgstr ""
 "Pobierz plik ręcznie z CurseForge i umieść go w folderze instancji."
 
 #: src/ui/pages/content/content-page-install.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
@@ -397,6 +447,7 @@ msgstr ""
 #: src/ui/pages/content/content-page-install.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Manual Download Required"
 msgstr "Wymagane ręczne pobranie"
 
@@ -405,34 +456,39 @@ msgstr "Wymagane ręczne pobranie"
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 #: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
 #: resources/ui/instance-page.ui
+#, fuzzy
 msgid "Close"
 msgstr "Zamknięty"
 
 #: src/ui/pages/content/content-page-install.c
+#, fuzzy
 msgid "Content"
 msgstr "Treść"
 
 #: src/ui/pages/content/content-page-install.c
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Installing"
 msgstr "Instalacja"
 
 #: src/ui/pages/content/content-page-installed-delete.c
+#, fuzzy
 msgid "Deleted"
 msgstr "Usunięto"
 
 #: src/ui/pages/content/content-page-installed-delete.c
+#, fuzzy
 msgid "The file cannot be deleted"
 msgstr "Nie można usunąć pliku"
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Delete “%s”?"
 msgstr "Usunąć “%s”?"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The following mods depend on %s:\n"
 "%s"
@@ -447,84 +503,104 @@ msgstr ""
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
 #: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
 #: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Delete"
 msgstr "Usuń"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "The file cannot be renamed"
 msgstr "Nie można zmienić nazwy pliku"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Enabled"
 msgstr "Włączono"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Disabled"
 msgstr "Wyłączono"
 
 #: src/ui/pages/content/content-page-installed.c
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Details"
 msgstr "Szczegóły"
 
 #: src/ui/pages/content/content-page-installed.c
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Actions"
 msgstr "Czynności"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Enable mod"
 msgstr "Włącz mod"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Load this mod when launching the game"
 msgstr "Wczytaj ten mod przy uruchamianiu gry"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Lock updates"
 msgstr "Zablokuj aktualizacje"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Skip this item when checking for updates"
 msgstr "Pomiń ten element podczas sprawdzania aktualizacji"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Project page"
 msgstr "Strona projektu"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Open folder"
 msgstr "Otwórz folder"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Local"
 msgstr "Lokalny"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Provider"
 msgstr "Dostawca"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Version"
 msgstr "Wersja"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Authors"
 msgstr "Autorzy"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "License"
 msgstr "Licencja"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Description"
 msgstr "Opis"
 
 #: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "File"
 msgstr "Plik"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Dependencies"
 msgstr "Zależności"
 
@@ -533,36 +609,42 @@ msgstr "Zależności"
 #: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
+#, fuzzy
 msgid "Search"
 msgstr "Szukaj"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "Installed"
 msgstr "Zainstalowane"
 
 #: src/ui/pages/content/content-page-ui.c
+#, fuzzy
 msgid "Filter by category"
 msgstr "Filtruj wg kategorii"
 
 #: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
 #: resources/ui/content-page-views.ui
+#, fuzzy
 msgid "Browse"
 msgstr "Przeglądaj"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Fetching updates"
 msgstr "Pobieranie aktualizacji"
 
 #: src/ui/pages/content/content-page-updates.c
-#, c-format
+#, c-format, fuzzy
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "Zaktualizowano %u element"
 msgstr[1] "Zaktualizowano %u elementów"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
 msgstr ""
@@ -570,128 +652,150 @@ msgstr ""
 "CurseForge."
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Updates are available on CurseForge but require manual download."
 msgstr ""
 "Dostępne są aktualizacje na CurseForge, ale wymagają ręcznego pobrania."
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Everything is up to date"
 msgstr "Wszystko jest aktualne"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following mod?"
 msgid_plural "Update the following mods?"
 msgstr[0] "Zaktualizować następujący mod?"
 msgstr[1] "Zaktualizować następujące mody?"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following resource pack?"
 msgid_plural "Update the following resource packs?"
 msgstr[0] "Zaktualizować następującą paczkę zasobów?"
 msgstr[1] "Zaktualizować następujące paczki zasobów?"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following datapack?"
 msgid_plural "Update the following datapacks?"
 msgstr[0] "Zaktualizować następujący datapack?"
 msgstr[1] "Zaktualizować następujące datapacki?"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following shader pack?"
 msgid_plural "Update the following shader packs?"
 msgstr[0] "Zaktualizować następującą paczkę shaderów?"
 msgstr[1] "Zaktualizować następujące paczki shaderów?"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following item?"
 msgid_plural "Update the following items?"
 msgstr[0] "Zaktualizować następujący element?"
 msgstr[1] "Zaktualizować następujące elementy?"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Confirm"
 msgstr "Potwierdź"
 
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
-#, c-format
+#, c-format, fuzzy
 msgid "The folder could not be opened: %s"
 msgstr "Nie można otworzyć folderu: %s"
 
 #: src/ui/pages/content/content-page.c
-#, c-format
+#, c-format, fuzzy
 msgid "Cannot create “%s”: %s"
 msgstr "Nie można utworzyć „%s”: %s"
 
 #: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "The instance is updating its modpack."
 msgstr "Trwa aktualizowanie paczki modów tej instancji."
 
 #: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Stop Minecraft before changing this world."
 msgstr "Zamknij Minecrafta przed zmianą tego świata."
 
 #: src/ui/dialogs/create-instance-dialog.c
+#, fuzzy
 msgid "Pick a Minecraft version from the list."
 msgstr "Wybierz wersję gry Minecraft z listy."
 
 #: src/ui/dialogs/create-instance-dialog.c
+#, fuzzy
 msgid "Pick a version of the loader, or pick another loader."
 msgstr "Wybierz wersję modułu ładującego lub wybierz inny moduł ładujący."
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Directory"
 msgstr "Katalog"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Choose a Folder"
 msgstr "Wybierz folder"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Move Here"
 msgstr "Przenieś tutaj"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/dialogs/offline-account-dialog.c
 #: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Name"
 msgstr "Nazwa"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Create"
 msgstr "Stwórz"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "Wybrano %u paczkę modów"
 msgstr[1] "Wybrano %u paczki modów"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
+#, fuzzy
 msgid "The service returned an invalid response. Try again later."
 msgstr "Usługa zwróciła nieprawidłową odpowiedź. Spróbuj później."
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#, fuzzy
 msgid "Search modpacks"
 msgstr "Wyszukaj pakiety modów"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "All versions"
 msgstr "Wszystkie wersje"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Filter modpacks"
 msgstr "Filtruj paczki modów"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Browse modpacks"
 msgstr "Przeglądaj modpaki"
 
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
@@ -701,41 +805,50 @@ msgstr ""
 "Nuvasha Launcher."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
+#, fuzzy
 msgid "The requested file, project, or compatible version was not found."
 msgstr "Nie znaleziono żądanego pliku, projektu lub zgodnej wersji."
 
 #: src/ui/dialogs/modpack/download-modpack-details.c
+#, fuzzy
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "Zainstalować następującą paczkę modów?"
 msgstr[1] "Zainstalować następujące paczki modów?"
 
 #: src/ui/dialogs/modpack/download-modpack-dialog.c
+#, fuzzy
 msgid "Reading modpack"
 msgstr "Odczytywanie modpacka"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Extracting files"
 msgstr "Rozpakowywanie plików"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Could not install the modpack"
 msgstr "Nie udało się zainstalować pakietu modów"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
+#, fuzzy
 msgid "Could not copy the instance icon"
 msgstr "Nie można skopiować ikony instancji"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Downloading files"
 msgstr "Pobieranie plików"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Optional files"
 msgstr "Pliki opcjonalne"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid ""
 "The pack lists these files but says they are not needed. Nothing of them is "
 "installed unless you ask. Default is off"
@@ -745,18 +858,22 @@ msgstr ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Pack could not be fetched"
 msgstr "Nie udało się pobrać paczki."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Invalid pack"
 msgstr "Nieprawidłowy pakiet"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "This version has no pack file"
 msgstr "Ta wersja nie zawiera pliku pakietu"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr ""
 "W ramach tego projektu nie udostępniono żadnego pliku pakietu, który Nuvasha "
@@ -764,11 +881,12 @@ msgstr ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Downloading modpack"
 msgstr "Pobieranie modpacka"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
@@ -784,35 +902,43 @@ msgstr[1] ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Finalizing instance"
 msgstr "Finalizowanie instancji"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Downloading mods"
 msgstr "Pobieranie modów"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Resolving mods"
 msgstr "Rozpoznawanie modów"
 
 #: src/core/download/downloads.c
+#, fuzzy
 msgid "Download"
 msgstr "Pobierz"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The connection failed. Check your internet connection and try again."
 msgstr "Połączenie nie powiodło się. Sprawdź internet i spróbuj ponownie."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The service rejected the request. Try again later."
 msgstr "Usługa odrzuciła żądanie. Spróbuj później."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Too many requests. Wait a moment and try again."
 msgstr "Za dużo żądań. Poczekaj chwilę i spróbuj ponownie."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Could not read or write files. Check the location, permissions, and free "
 "disk space."
@@ -821,6 +947,7 @@ msgstr ""
 "i wolne miejsce."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "The downloaded file failed verification. It was not installed. Try "
 "downloading it again."
@@ -829,6 +956,7 @@ msgstr ""
 "go ponownie."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "The archive is invalid or unsafe. Download it again from a trusted source."
 msgstr ""
@@ -836,15 +964,18 @@ msgstr ""
 "zaufanego źródła."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The operation failed. Check the logs for more information."
 msgstr ""
 "Operacja nie powiodła się. Sprawdź dzienniki, aby uzyskać więcej informacji."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The operation was cancelled."
 msgstr "Operacja została anulowana."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Secure connection failed. Check your system clock and network connection."
 msgstr ""
@@ -852,56 +983,68 @@ msgstr ""
 "sieciowe."
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
+#, fuzzy
 msgid "The Java executable could not be used. Select a working Java runtime."
 msgstr ""
 "Nie udało się użyć pliku wykonywalnego Java. Wybierz działające środowisko "
 "Java."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Access was denied. Check the folder permissions."
 msgstr "Odmowa dostępu. Sprawdź uprawnienia folderu."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "There is not enough free disk space."
 msgstr "Za mało wolnego miejsca na dysku."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The file or folder was not found. Check its location."
 msgstr "Nie znaleziono pliku lub folderu. Sprawdź lokalizację."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The destination already exists. Choose another location."
 msgstr "Miejsce docelowe już istnieje. Wybierz inną lokalizację."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The sign-in request expired. Start again to get a new code."
 msgstr "Żądanie logowania wygasło. Zacznij od nowa, aby uzyskać nowy kod."
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
+#, fuzzy
 msgid "Your saved sign-in is no longer valid. Sign in again."
 msgstr "Zapisane logowanie straciło ważność. Zaloguj się ponownie."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Sign-in was declined. Start again if you want to sign in."
 msgstr "Logowanie odrzucone. Zacznij od nowa, jeśli chcesz się zalogować."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "This account does not own Minecraft: Java Edition."
 msgstr "To konto nie posiada Minecraft: Java Edition."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
 msgstr ""
 "Utwórz profil Minecraft: Java Edition na minecraft.net i spróbuj ponownie."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr ""
 "Logowanie Microsoft nie jest skonfigurowane w tej kompilacji. Zaktualizuj "
 "launcher."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
 "with it, then sign in here again."
@@ -910,6 +1053,7 @@ msgstr ""
 "xbox.com, a następnie zaloguj się tutaj ponownie."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "This is a child account. It must be added to a Microsoft family by an adult "
 "before it can play."
@@ -918,25 +1062,30 @@ msgstr ""
 "będzie można grać."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Xbox Live is not available for the country this account is registered in."
 msgstr ""
 "Usługa Xbox Live nie jest dostępna w kraju, w którym zarejestrowano to konto."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "This account needs an adult to verify it before it can play."
 msgstr ""
 "To konto wymaga weryfikacji przez osobę dorosłą przed rozpoczęciem gry."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Logowanie przez Microsoft nie powiodło się. Spróbuj ponownie."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The download is too large."
 msgstr "Pobierany plik jest za duży."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
@@ -945,11 +1094,13 @@ msgstr ""
 "skompiluj z CURSEFORGE_API_KEY."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr ""
 "Osiągnięto limit pobierania paczki modów. Możesz go zwiększyć w ustawieniach."
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
+#, fuzzy
 msgid ""
 "Could not install this mod loader. Choose another version or check the logs."
 msgstr ""
@@ -957,11 +1108,13 @@ msgstr ""
 "dzienniki."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "This system architecture is not supported by the selected Java provider."
 msgstr "Wybrany dostawca Javy nie obsługuje architektury tego systemu."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "The game metadata is invalid or unavailable. Refresh the version list and "
 "try again."
@@ -970,14 +1123,17 @@ msgstr ""
 "spróbuj ponownie."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "This instance is no longer available. Refresh the instance list."
 msgstr "Ta instancja nie jest już dostępna. Odśwież listę instancji."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Choose another instance name or directory."
 msgstr "Wybierz inną nazwę lub folder instancji."
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
+#, fuzzy
 msgid ""
 "Your instance settings are invalid. Check the selected version and JVM "
 "arguments."
@@ -986,16 +1142,19 @@ msgstr ""
 "JVM."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "One or more settings are invalid. Check your preferences and try again."
 msgstr ""
 "Co najmniej jedno ustawienie jest nieprawidłowe. Sprawdź preferencje i "
 "spróbuj ponownie."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Close the game before refreshing this account."
 msgstr "Zamknij grę przed odnowieniem sesji tego konta."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Could not access the account store. Check your system keyring and file "
 "permissions."
@@ -1005,317 +1164,388 @@ msgstr ""
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "The selected account was not found."
 msgstr "Nie znaleziono wybranego konta."
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The account details are invalid."
 msgstr "Dane konta są nieprawidłowe."
 
 #: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Clear"
 msgstr "Wyczyść"
 
 #: src/core/util/i18n.c resources/ui/sign-in.ui
+#, fuzzy
 msgid "Sign in"
 msgstr "Zaloguj się"
 
 #: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Open in browser"
 msgstr "Otwórz w przeglądarce"
 
 #: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Try again"
 msgstr "Ponów"
 
 #: src/core/util/i18n.c resources/ui/offline-account.ui
 #: resources/ui/users-popover.ui
+#, fuzzy
 msgid "Add offline account"
 msgstr "Dodaj konto offline"
 
 #: src/core/util/i18n.c src/ui/widgets/java-row.c
 #: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
+#, fuzzy
 msgid "Add"
 msgstr "Dodaj"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
+#, fuzzy
 msgid "Create Instance"
 msgstr "Utwórz instancję"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
+#, fuzzy
 msgid "Download Modpack"
 msgstr "Pobierz Modpack"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
+#, fuzzy
 msgid "Import Modpack"
 msgstr "Importuj modpack"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
+#, fuzzy
 msgid "Importing modpack…"
 msgstr "Importowanie modpacka…"
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+#, fuzzy
 msgid "Loading more…"
 msgstr "Dalsze ładowanie"
 
 #: src/core/util/i18n.c resources/ui/content-page-views.ui
 #: resources/ui/modpack-browser-states.ui
+#, fuzzy
 msgid "Nothing to show yet"
 msgstr "Nie ma nic do wyświetlenia"
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+#, fuzzy
 msgid "No modpack matches what was asked for. Try another word."
 msgstr ""
 "Nie znaleziono żadnego modpacka odpowiadającego podanemu zapytaniu. Spróbuj "
 "wpisać inne słowo."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
+#, fuzzy
 msgid "Choose Files"
 msgstr "Wybierz pliki"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
+#, fuzzy
 msgid "Could not install"
 msgstr "Nie udało się zainstalować"
 
 #: src/core/util/i18n.c src/ui/pages/worlds-page.c
 #: resources/ui/modpack-error.ui
+#, fuzzy
 msgid "Back"
 msgstr "Tył"
 
 #: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
+#, fuzzy
 msgid "Search the log"
 msgstr "Szukaj w dzienniku"
 
 # UI string
 #: src/core/util/i18n.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Classic model"
 msgstr "Model klasyczny"
 
 # UI string
 #: src/core/util/i18n.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Slim model"
 msgstr "Model smukły"
 
 #: src/core/util/i18n.c src/ui/users/users-popover.c
+#, fuzzy
 msgid "Customize"
 msgstr "Dostosuj"
 
 # UI string
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 #: resources/ui/skin-content.ui
+#, fuzzy
 msgid "Import skin…"
 msgstr "Importuj skórkę…"
 
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
+#, fuzzy
 msgid "Minecraft Services error"
 msgstr "Błąd Minecraft Services"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "The selected modpack file is not local."
 msgstr "Wybrany plik paczki modów nie jest zapisany lokalnie."
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "System default"
 msgstr "Ustawienia domyślne systemu"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "English"
 msgstr "English"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Español"
 msgstr "Español"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Español (Argentina)"
 msgstr "Español (Argentina)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Español (España)"
 msgstr "Español (España)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Português"
 msgstr "Português"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Português (Brasil)"
 msgstr "Português (Brasil)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Português (Portugal)"
 msgstr "Português (Portugal)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Français"
 msgstr "Français"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Deutsch"
 msgstr "Deutsch"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Italiano"
 msgstr "Italiano"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "日本語"
 msgstr "日本語"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "한국어"
 msgstr "한국어"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "简体中文"
 msgstr "简体中文"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "繁體中文"
 msgstr "繁體中文"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Русский"
 msgstr "Русский"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Polski"
 msgstr "Polski"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Čeština"
 msgstr "Čeština"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Magyar"
 msgstr "Magyar"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Українська"
 msgstr "Українська"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Türkçe"
 msgstr "Türkçe"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Nederlands"
 msgstr "Nederlands"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Svenska"
 msgstr "Svenska"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Dansk"
 msgstr "Dansk"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Suomi"
 msgstr "Suomi"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Norsk (bokmål)"
 msgstr "Norsk (bokmål)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Română"
 msgstr "Română"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Tiếng Việt"
 msgstr "Tiếng Việt"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Bahasa Indonesia"
 msgstr "Bahasa Indonesia"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Copy of %s"
 msgstr "Kopia %s"
 
 #: src/core/instance/instance-manager-settings.c
 #: src/core/instance/instance-manager.c
+#, fuzzy
 msgid "the instance name is empty"
 msgstr "nazwa instancji jest pusta"
 
 #: src/core/instance/instance-manager-settings.c
 #: src/core/instance/instance-manager.c
-#, c-format
+#, c-format, fuzzy
 msgid "Instances cannot contain %s in their name"
 msgstr "Instancje nie mogą zawierać %s w swojej nazwie"
 
 #: src/core/instance/instance-manager-settings.c
 #: src/core/instance/instance-manager.c
+#, fuzzy
 msgid "the instance name cannot be used as a directory name"
 msgstr "nazwa instancji nie może być użyta jako nazwa katalogu"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Modpack exported"
 msgstr "Wyeksportowano modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "CurseForge modpack exported"
 msgstr "Wyeksportowano modpack CurseForge"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "The export location is not a local file"
 msgstr "Lokalizacja eksportu nie jest plikiem lokalnym"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Modpack export"
 msgstr "Eksport modpacka"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Exporting modpack"
 msgstr "Eksportowanie modpacka"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Export Modpack"
 msgstr "Eksportuj modpack"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
 msgstr "Paczki CurseForge (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modpacki Modrinth (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Export Format"
 msgstr "Format eksportu"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Choose the modpack format to export."
 msgstr "Wybierz format paczki modów do eksportu."
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "CurseForge (.zip)"
 msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Modrinth (.mrpack)"
 msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Include extra files?"
 msgstr "Dołącz dodatkowe pliki?"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid ""
 "Includes worlds, server lists, logs, screenshots, and other local files."
 msgstr ""
@@ -1323,72 +1553,86 @@ msgstr ""
 "lokalne."
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Include extra files"
 msgstr "Dołącz dodatkowe pliki"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "The game is running; stop it before moving its directory"
 msgstr "Gra jest uruchomiona; zatrzymaj ją przed przeniesieniem jej katalogu"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Duplicated to “%s”"
 msgstr "Skopiowano do “%s”"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Duplicate “%s”"
 msgstr "Duplikuj „%s”"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "New instance name"
 msgstr "Nazwa nowej instancji"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Worlds (saves)"
 msgstr "Światy (zapisy)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Screenshots"
 msgstr "Zrzuty ekranu"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Mods"
 msgstr "Mody"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Resource packs"
 msgstr "Paki zasobów"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Shader packs"
 msgstr "Pakiety shaderów"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Configs and game settings"
 msgstr "Konfiguracje i ustawienia gry"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Logs and crash reports"
 msgstr "Dzienniki i raporty awarii"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Playtime and statistics"
 msgstr "Czas gry i statystyki"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Duplicate"
 msgstr "Duplikat"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "This instance is already running"
 msgstr "Ta instancja jest już uruchomiona"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
 msgstr ""
@@ -1396,68 +1640,82 @@ msgstr ""
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+#, fuzzy
 msgid "Sign in with a Microsoft account to play."
 msgstr "Zaloguj się na konto Microsoft, aby zagrać."
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Launch Offline"
 msgstr "Uruchom offline"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Enter a one-shot offline username for this session."
 msgstr "Wpisz jednorazową nazwę użytkownika offline dla tej sesji."
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Username"
 msgstr "Nazwa użytkownika"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Launch"
 msgstr "Uruchom"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Shortcut created"
 msgstr "Utworzono skrót"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Create Shortcut"
 msgstr "Utwórz skrót"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Shortcut name"
 msgstr "Nazwa skrótu"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Modpack updated"
 msgstr "Zaktualizowano paczkę modów"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Preparing modpack update"
 msgstr "Przygotowywanie aktualizacji paczki modów"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Stop Minecraft to change versions."
 msgstr "Zamknij Minecrafta, aby zmienić wersję."
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Wait for the current instance operation to finish."
 msgstr "Poczekaj na zakończenie bieżącej operacji na tej instancji."
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Updating…"
 msgstr "Aktualizowanie…"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Update"
 msgstr "Aktualizuj"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-#, c-format
+#, c-format, fuzzy
 msgid "Modpack updated (%u mod requires manual download from CurseForge)"
 msgid_plural ""
 "Modpack updated (%u mods require manual download from CurseForge)"
@@ -1467,23 +1725,28 @@ msgstr[1] ""
 "Modpack zaktualizowany (%u mody wymagają ręcznego pobrania z CurseForge)"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Checking files"
 msgstr "Sprawdzanie plików"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgctxt "modpack version"
 msgid "Installed"
 msgstr "Zainstalowana"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "No versions available"
 msgstr "Brak dostępnych wersji"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Modpack Versions"
 msgstr "Wersje paczki modów"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1492,456 +1755,542 @@ msgstr ""
 "plik wykonywalny Java"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
-#, c-format
+#, c-format, fuzzy
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "Ta gra wymaga Java %d lub nowszej, wybrano Java %d"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
 msgstr "Wybierz środowisko Java z obsługą grafiki, a nie instalację headless."
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid "The icon must be a file on this computer"
 msgstr "Ikona musi być plikiem na tym komputerze"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Choose an Icon"
 msgstr "Wybierz Ikonę"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid "Images"
 msgstr "Zdjęcia"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Add Patch File"
 msgstr "Dodaj plik łatki"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "JSON patches (*.json)"
 msgstr "Łatki JSON (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u patch active"
 msgid_plural "%u patches active"
 msgstr[0] "%u aktywna łatka"
 msgstr[1] "%u aktywnych łatek"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
 msgstr "Nadpisz lub zastąp loader modów łatkami JSON Prism/MultiMC"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Remove Patch"
 msgstr "Usuń łatkę"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Use active account"
 msgstr "Użyj aktywnego konta"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Change the Directory"
 msgstr "Zmień katalog"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Account"
 msgstr "Konto"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Account used when launching this instance"
 msgstr "Konto używane podczas uruchamiania tej instancji"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Custom Patches"
 msgstr "Własne łatki"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Open Patches Folder"
 msgstr "Otwórz folder łatek"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Not installed"
 msgstr "Nie zainstalowano"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Launch Offline…"
 msgstr "Uruchom offline…"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Start once in offline mode with a custom username"
 msgstr "Uruchom raz w trybie offline z własną nazwą użytkownika"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Add a .desktop launcher to your application menu or desktop"
 msgstr "Dodaj skrót .desktop do menu aplikacji lub na pulpit"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Delete Instance"
 msgstr "Usuń instancję"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Less than a minute"
 msgstr "Mniej niż minuta"
 
 #: src/ui/pages/instance/instance-page-stats.c
-#, c-format
+#, c-format, fuzzy
 msgid "%llu min"
 msgstr "%llu min"
 
 #: src/ui/pages/instance/instance-page-stats.c
-#, c-format
+#, c-format, fuzzy
 msgid "%llu h %llu min"
 msgstr "%llu godz. %llu min"
 
 #: src/ui/pages/instance/instance-page-stats.c
-#, c-format
+#, c-format, fuzzy
 msgid "Today, %s"
 msgstr "Dzisiaj, %s"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Not played yet"
 msgstr "Jeszcze nie grano"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Never"
 msgstr "Nigdy"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Calculating…"
 msgstr "Obliczanie…"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Activity"
 msgstr "Aktywność"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Time played"
 msgstr "Czas rozgrywki"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Last played"
 msgstr "Ostatnia gra"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Total launches"
 msgstr "Liczba uruchomień"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Total crashes"
 msgstr "Liczba awarii"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Instance"
 msgstr "Instancja"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Total size"
 msgstr "Całkowity rozmiar"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Created on"
 msgstr "Utworzono"
 
 #: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Unknown"
 msgstr "Nieznane"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Resource Packs"
 msgstr "Paki zasobów"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Shader Packs"
 msgstr "Pakiety Shader"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
+#, fuzzy
 msgid "Worlds"
 msgstr "Światy"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Servers"
 msgstr "Serwery"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Logs"
 msgstr "Dzienniki"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Stats"
 msgstr "Statystyki"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Settings"
 msgstr "Ustawienia"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Provider: %s"
 msgstr "Dostawca: %s"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Removing…"
 msgstr "Usuwanie…"
 
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
+#, fuzzy
 msgid "Remove"
 msgstr "Usuń"
 
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Installing…"
 msgstr "Instalowanie…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Downloading…"
 msgstr "Pobieranie…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Installing Java…"
 msgstr "Instalowanie Javy…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Installed %s %d."
 msgstr "Zainstalowano %s %d."
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Stop Minecraft before removing Java."
 msgstr "Zamknij Minecrafta przed usunięciem Javy."
 
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
-#, c-format
+#, c-format, fuzzy
 msgid "Remove %s?"
 msgstr "Usunąć %s?"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d (LTS) (recommended)"
 msgstr "Java %d (LTS) (zalecane)"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d (LTS)"
 msgstr "Java %d (LTS)"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d (recommended)"
 msgstr "Java %d (zalecane)"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d"
 msgstr "Java %d"
 
 #: src/ui/widgets/java-row-discovery.c
+#, fuzzy
 msgid "the chosen file does not report a Java version"
 msgstr "wybrany plik nie podaje wersji Java"
 
 #: src/ui/widgets/java-row-discovery.c
+#, fuzzy
 msgid "Choose Java executable"
 msgstr "Wybierz plik wykonywalny Java"
 
 #: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c
+#, fuzzy
 msgid "Loading…"
 msgstr "Wczytywanie..."
 
 #: src/ui/widgets/java-row.c
-#, c-format
+#, c-format, fuzzy
 msgid "Custom: %s"
 msgstr "Własne: %s"
 
 #: src/ui/widgets/java-row.c
+#, fuzzy
 msgid "Add Java runtime"
 msgstr "Dodaj środowisko uruchomieniowe Java"
 
 #: src/ui/widgets/java-row.c
+#, fuzzy
 msgid "Java runtime"
 msgstr "Środowisko uruchomieniowe Java"
 
 #: src/core/launcher/launcher-finish.c
+#, fuzzy
 msgid "A new crash report was created. Open the logs for details."
 msgstr ""
 "Utworzono nowy raport awarii. Otwórz dzienniki, aby zobaczyć szczegóły."
 
 #: src/core/launcher/launcher-finish.c
-#, c-format
+#, c-format, fuzzy
 msgid "the game was stopped by signal %d"
 msgstr "gra została zatrzymana przez sygnał %d"
 
 #: src/core/launcher/launcher-finish.c
-#, c-format
+#, c-format, fuzzy
 msgid "the game exited with code %d"
 msgstr "gra zakończyła się z kodem %d"
 
 #: src/core/launcher/launcher-loader.c
-#, c-format
+#, c-format, fuzzy
 msgid "Minecraft %s"
 msgstr "Minecraft %s"
 
 #: src/core/launcher/launcher-loader.c
+#, fuzzy
 msgid "Preparing files…"
 msgstr "Przygotowywanie plików…"
 
 #: src/core/launcher/launcher-prepare.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible Java %d runtime was found."
 msgstr "Nie znaleziono zgodnego środowiska Java %d."
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "No compatible Java runtime was found."
 msgstr "Nie znaleziono zgodnego środowiska Java."
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "The server address is invalid."
 msgstr "Adres serwera jest nieprawidłowy."
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "Downloading assets…"
 msgstr "Pobieranie zasobów…"
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "Downloading dependencies…"
 msgstr "Pobieranie zależności…"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "the versions of this loader could not be read"
 msgstr "nie można odczytać wersji tego ładowacza modów"
 
 #: src/ui/widgets/loader-row.c
-#, c-format
+#, c-format, fuzzy
 msgid "%s (unstable)"
 msgstr "%s (niestabilna)"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "None"
 msgstr "Brak"
 
 #: src/ui/widgets/loader-row.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible %s version found for Minecraft %s."
 msgstr "Nie znaleziono kompatybilnej wersji %s dla Minecrafta %s."
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "Pick a Minecraft version first"
 msgstr "Najpierw wybierz wersję Minecrafta"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "Loader version"
 msgstr "Wersja ładowacza modów"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Release"
 msgstr "Wydanie"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Beta"
 msgstr "Beta"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Alpha"
 msgstr "Alfa"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Select"
 msgstr "Wybierz"
 
 #: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Versions"
 msgstr "Wersje"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "View project details"
 msgstr "Wyświetl szczegóły projektu"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Manual download"
 msgstr "Pobieranie ręczne"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Watch on YouTube"
 msgstr "Obejrzyj w YouTube"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "View image"
 msgstr "Wyświetl obraz"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Source"
 msgstr "Kod źródłowy"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Issues"
 msgstr "Błędy"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Wiki"
 msgstr "Wiki"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Could not load project details."
 msgstr "Nie udało się wczytać szczegółów projektu."
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Project details"
 msgstr "Szczegóły projektu"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Open on CurseForge"
 msgstr "Otwórz na CurseForge"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Open on Modrinth"
 msgstr "Otwórz na Modrinth"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Vanilla"
 msgstr "Vanilla"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Fabric"
 msgstr "Fabric"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Quilt"
 msgstr "Quilt"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Forge"
 msgstr "Forge"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Custom"
 msgstr "Własny"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
+#, fuzzy
 msgid "Error"
 msgstr "Błąd"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Upload Failed"
 msgstr "Przesyłanie nie powiodło się"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "The paste service rejected the log upload."
 msgstr "Usługa odrzuciła przesłanie dziennika."
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gs odrzucił przesłanie dziennika."
 
 #: src/ui/pages/logs-page.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
@@ -1950,67 +2299,82 @@ msgstr ""
 "%s"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Log Uploaded"
 msgstr "Przesłano dziennik"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Open"
 msgstr "Otwórz"
 
 #: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Copy"
 msgstr "Kopiuj"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Upload Log"
 msgstr "Prześlij dziennik"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Upload to…"
 msgstr "Prześlij do…"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Log Actions"
 msgstr "Akcje dziennika"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Previous match"
 msgstr "Poprzednie dopasowanie"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Next match"
 msgstr "Następne dopasowanie"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr ""
 "Naciśnij Enter, aby przejść do następnego dopasowania, lub Shift+Enter, aby "
 "przejść do poprzedniego."
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
 msgstr "Paczki modów (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Services & ecosystem"
 msgstr "Usługi i ekosystem"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Minecraft disclaimer"
 msgstr "Zastrzeżenie prawne Minecraft"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -2023,10 +2387,12 @@ msgstr ""
 "Minecraft jest znakiem towarowym firmy Mojang AB."
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth i programy ładujące mody"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "CurseForge and created by their respective authors.\n"
@@ -2041,437 +2407,539 @@ msgstr ""
 "NeoForge."
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "About Nuvasha Launcher"
 msgstr "O Nuvasha Launcher"
 
 #: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "General"
 msgstr "Ogólne"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Lists & Search"
 msgstr "Listy i wyszukiwanie"
 
 #: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Preferences"
 msgstr "Ustawienia"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Help"
 msgstr "Pomoc"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Keyboard Shortcuts"
 msgstr "Skróty klawiaturowe"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Quit"
 msgstr "Wyjdź"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Import Modpack…"
 msgstr "Importuj modpack…"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Cache cleared"
 msgstr "Wyczyszczono pamięć podręczną"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Cache cleanup failed"
 msgstr "Nie udało się wyczyścić pamięci podręcznej"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Clear cache?"
 msgstr "Czy wyczyścić pamięć podręczną Nuvasha Launcher?"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Per-file limit (GiB)"
 msgstr "Limit na plik (GiB)"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Maximum size of each file downloaded during a modpack installation."
 msgstr ""
 "Maksymalny rozmiar każdego pliku pobieranego podczas instalowania paczki "
 "modów."
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Extraction limit (GiB)"
 msgstr "Limit rozpakowywania (GiB)"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr "Maksymalny łączny rozmiar plików wypakowanych z archiwum .mrpack."
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Could not save setting"
 msgstr "Nie udało się zapisać ustawienia"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Could not save API key"
 msgstr "Nie udało się zapisać klucza API"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Mods & modpacks"
 msgstr "Mody i paczki modów"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "CurseForge API key (optional)"
 msgstr "Klucz API CurseForge (opcjonalny)"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "1 hour"
 msgstr "1 godzina"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "6 hours"
 msgstr "6 godzin"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "1 day"
 msgstr "1 dzień"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "7 days"
 msgstr "7 dni"
 
 #: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Clear cache"
 msgstr "Wyczyść pamięć podręczną Nuvasha Launcher"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Accounts"
 msgstr "Konta"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Main menu"
 msgstr "Application menu"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "No instances yet"
 msgstr "Brak instancji"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Utwórz nową instancję lub zaimportuj paczkę modów, aby rozpocząć."
 
 #: src/ui/window/main-window.c
+#, fuzzy
 msgid "Prism/MultiMC instance imported."
 msgstr "Zaimportowano instancję Prism/MultiMC."
 
 #: src/ui/window/main-window.c
+#, fuzzy
 msgid "Minecraft crashed"
 msgstr "Minecraft uległ awarii"
 
 #: src/ui/window/main-window.c
+#, fuzzy
 msgid "Minecraft could not start"
 msgstr "Nie udało się uruchomić Minecrafta"
 
 # Minecraft Services API errors
 #: src/core/accounts/minecraft-services.c
-#, c-format
+#, c-format, fuzzy
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services odrzuciło żądanie (HTTP %u)%s%s"
 
 #: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
+#, fuzzy
 msgid "Writing archive"
 msgstr "Zapisywanie archiwum"
 
 #: src/core/modpack/modpack-export.c
+#, fuzzy
 msgid "Export complete"
 msgstr "Eksport zakończony"
 
 #: src/core/modpack/modpack-install.c
-#, c-format
+#, c-format, fuzzy
 msgid "the loader cannot be resolved: %s"
 msgstr "nie można ustalić ładowacza modów: %s"
 
 #: src/core/modpack/modpack-install.c
+#, fuzzy
 msgid ""
 "There is not enough space for the modpack downloads on the destination drive."
 msgstr "Na dysku docelowym brakuje miejsca na pobranie paczki modów."
 
 #: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Adventure"
 msgstr "Przygoda"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Atmosphere"
 msgstr "Atmosfera"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Audio"
 msgstr "Dźwięk"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Blocks"
 msgstr "Bloki"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Bloom"
 msgstr "Poświata"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Cartoon"
 msgstr "Kreskówkowe"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Colored lighting"
 msgstr "Kolorowe oświetlenie"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Combat"
 msgstr "Walka"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Core shaders"
 msgstr "Shadery gry podstawowej"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Cursed"
 msgstr "Dziwaczne"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Decoration"
 msgstr "Dekoracje"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Economy"
 msgstr "Ekonomia"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Entities"
 msgstr "Byty"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Environment"
 msgstr "Otoczenie"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Equipment"
 msgstr "Ekwipunek"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Fantasy"
 msgstr "Fantastyka"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Features"
 msgstr "Funkcje"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Foliage"
 msgstr "Roślinność"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Fonts"
 msgstr "Czcionki"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Food"
 msgstr "Jedzenie"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Game mechanics"
 msgstr "Mechanika gry"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Interface"
 msgstr "Interfejs"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "High"
 msgstr "Wysoki"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Items"
 msgstr "Przedmioty"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Library"
 msgstr "Biblioteka"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Language"
 msgstr "Język"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Low"
 msgstr "Niski"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Magic"
 msgstr "Magia"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Management"
 msgstr "Zarządzanie"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Medium"
 msgstr "Średni"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Minigame"
 msgstr "Minigra"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Mobs"
 msgstr "Moby"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Modded"
 msgstr "Do modów"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Models"
 msgstr "Modele"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Optimization"
 msgstr "Optymalizacja"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Path tracing"
 msgstr "Śledzenie ścieżek"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Performance impact"
 msgstr "Wpływ na wydajność"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Potato"
 msgstr "Na bardzo słabe komputery"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Realistic"
 msgstr "Realistyczne"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Reflections"
 msgstr "Odbicia"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Resolutions"
 msgstr "Rozdzielczości"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Screenshot"
 msgstr "Zrzut ekranu"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Semi-realistic"
 msgstr "Półrealistyczne"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Shadows"
 msgstr "Cienie"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Simplistic"
 msgstr "Proste"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Social"
 msgstr "Społecznościowe"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Storage"
 msgstr "Przechowywanie"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Technology"
 msgstr "Technologia"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Themed"
 msgstr "Tematyczne"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Transportation"
 msgstr "Transport"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Tweaks"
 msgstr "Usprawnienia"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Utility"
 msgstr "Narzędzia"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Vanilla-like"
 msgstr "W stylu gry podstawowej"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "World generation"
 msgstr "Generowanie świata"
 
 #: src/core/modrinth/modrinth-requests.c
+#, fuzzy
 msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
 msgstr "Modrinth prosi Nuvashę, żeby zwolniła tempo – jest zbyt wiele zleceń"
 
 #: src/core/modrinth/modrinth-requests.c
+#, fuzzy
 msgid "Modrinth does not know this file"
 msgstr "Modrinth nie rozpoznaje tego pliku"
 
 #: src/core/modrinth/modrinth.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Nie znaleziono kompatybilnej wersji dla Minecraft %s i %s."
 
 #: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
 #: resources/ui/users-popover.ui
+#, fuzzy
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "Najpierw dodaj konto Microsoft, aby tworzyć konta offline."
 
 #: src/ui/dialogs/offline-account-dialog.c
+#, fuzzy
 msgid "An offline account with this name already exists."
 msgstr "Konto offline o tej nazwie już istnieje."
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Edit Server"
 msgstr "Edytuj serwer"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
+#, fuzzy
 msgid "Add Server"
 msgstr "Dodaj serwer"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Ask to download"
 msgstr "Pytaj przed pobraniem"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Always download"
 msgstr "Zawsze pobieraj"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Never download"
 msgstr "Nigdy nie pobieraj"
 
 #: src/ui/pages/servers-page-dialogs.c
-#, c-format
+#, c-format, fuzzy
 msgid "Remove server “%s”?"
 msgstr "Usunąć serwer „%s”?"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Remove server"
 msgstr "Usuń serwer"
 
 #: src/ui/pages/servers-page-rows.c
+#, fuzzy
 msgid "Edit"
 msgstr "Edytuj"
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Waiting for sign-in in browser…"
 msgstr "oczekiwanie na logowanie w przeglądarce…"
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Could not open the browser. Open the displayed address manually."
 msgstr "Nie udało się otworzyć przeglądarki. Otwórz wyświetlony adres ręcznie."
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid ""
 "Microsoft returned an unsafe sign-in address. Update the launcher before "
 "trying again."
@@ -2480,27 +2948,32 @@ msgstr ""
 "ponowną próbą."
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Open the page in your browser, then enter this code:"
 msgstr "Otwórz stronę w przeglądarce, a następnie wprowadź ten kod:"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Stop"
 msgstr "Zatrzymaj"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Play"
 msgstr "Graj"
 
 #: src/ui/widgets/ui-feedback.c
-#, c-format
+#, c-format, fuzzy
 msgid "Stop %s?"
 msgstr "Zatrzymać %s?"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "the game"
 msgstr "gra"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid ""
 "The game is running and will close. Progress since the last save is lost."
 msgstr ""
@@ -2508,70 +2981,85 @@ msgstr ""
 "zapisania zostaną utracone."
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Keep playing"
 msgstr "Graj dalej"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Cancel download?"
 msgstr "Anulować pobieranie?"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Keep downloading"
 msgstr "Kontynuuj pobieranie"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Cancel download"
 msgstr "Anuluj pobieranie"
 
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "Obrazy skórek muszą być plikami PNG o wymiarach 64x64 lub 64x32"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "Invalid skin"
 msgstr "Nieprawidłowa skórka"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "OK"
 msgstr "W porządku"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "PNG skin texture"
 msgstr "Tekstura skóry PNG"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "Delete skin?"
 msgstr "Usunąć skórkę?"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "This skin will be removed from the skin library."
 msgstr "Ta skórka zostanie usunięta z biblioteki."
 
 # UI string
 #: src/ui/users/users-popover-skin-library.c
 #: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
+#, fuzzy
 msgid "Skin"
 msgstr "Skin"
 
 #: src/ui/users/users-popover-skin-profile.c
+#, fuzzy
 msgid "Cape"
 msgstr "Peleryna"
 
 # UI string
 #: src/ui/users/users-popover-skin.c
+#, fuzzy
 msgid "No cape"
 msgstr "Bez peleryny"
 
 #: src/ui/users/users-popover.c
+#, fuzzy
 msgid "this account"
 msgstr "to konto"
 
 #: src/ui/users/users-popover.c
+#, fuzzy
 msgid ""
 "The account is removed from Nuvasha Launcher and its saved sign-in is "
 "forgotten. The game itself is not touched."
@@ -2580,113 +3068,139 @@ msgstr ""
 "zostają usunięte. Sama gra pozostaje nienaruszona."
 
 #: src/ui/users/users-popover.c
+#, fuzzy
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Wymagane jest zalogowanie się"
 
 #: src/ui/widgets/version-row.c
+#, fuzzy
 msgid "Minecraft version"
 msgstr "Wersja Minecrafta"
 
 #: src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Rename world"
 msgstr "Zmień nazwę świata"
 
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Rename"
 msgstr "Zmień nazwę"
 
 #: src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Seed copied to clipboard"
 msgstr "Ziarno skopiowano do schowka"
 
 #: src/ui/pages/worlds-page-actions.c
-#, c-format
+#, c-format, fuzzy
 msgid "Delete world “%s”? This cannot be undone."
 msgstr "Usunąć świat „%s”? Tego nie można cofnąć."
 
 #: src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Delete world"
 msgstr "Usuń świat"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Survival"
 msgstr "Przetrwanie"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Creative"
 msgstr "Kreatywny"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Spectator"
 msgstr "Widz"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "World archives (*.zip)"
 msgstr "Archiwa światów (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Add World"
 msgstr "Dodaj świat"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
+#, fuzzy
 msgid "Datapacks"
 msgstr "Paczki danych"
 
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Copy seed"
 msgstr "Kopiuj ziarno"
 
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Hardcore"
 msgstr "Hardcore"
 
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Cheats"
 msgstr "Kody"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
+#, fuzzy
 msgid "Add World…"
 msgstr "Dodaj świat…"
 
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "No mod loader"
 msgstr "Brak ładowacza modów"
 
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "Choose"
 msgstr "Wybierz"
 
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "Dismiss"
 msgstr "Odrzuć"
 
 #: resources/ui/content-page-views.ui
+#, fuzzy
 msgid "Nothing installed yet"
 msgstr "Nic nie zostało zainstalowane…"
 
 #: resources/ui/instance-page.ui
+#, fuzzy
 msgid "Show Sidebar"
 msgstr "Pokaż panel boczny"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Maximum RAM (MiB)"
 msgstr "Maksymalny RAM (MiB)"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Minimum RAM (MiB)"
 msgstr "Minimalny RAM (MiB)"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
 msgstr ""
 "Początkowa alokacja sterty (-Xms). Ustaw 0, aby użyć globalnego ustawienia "
 "domyślnego."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid ""
 "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
 msgstr ""
@@ -2694,201 +3208,250 @@ msgstr ""
 "globalnej wartości domyślnej."
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "JVM Arguments"
 msgstr "Argumenty JVM"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Icon"
 msgstr "Ikona"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Minecraft"
 msgstr "Minecraft"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Java"
 msgstr "Java"
 
 #: resources/ui/instance-settings-page.ui
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Java Downloader"
 msgstr "Pobieranie Javy"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Window"
 msgstr "Okno"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Window width"
 msgstr "Szerokość okna"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Window height"
 msgstr "Wysokość okna"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Start in fullscreen"
 msgstr "Uruchom na pełnym ekranie"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Performance"
 msgstr "Wydajność"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Use dedicated GPU"
 msgstr "Użyj dedykowanej karty graficznej"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Use GameMode"
 msgstr "Użyj GameMode"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Use MangoHud"
 msgstr "Użyj MangoHud"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Export Modpack Metadata"
 msgstr "Metadane eksportu"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Export"
 msgstr "Eksportuj"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Pack information"
 msgstr "Informacje o pakiecie"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Format"
 msgstr "Format"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Pack name"
 msgstr "Nazwa pakietu"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Summary"
 msgstr "Podsumowanie"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Version ID"
 msgstr "Identyfikator wersji"
 
 #: resources/ui/java-downloader-dialog.ui
+#, fuzzy
 msgid "No Java releases found"
 msgstr "Nie znaleziono wydań Javy"
 
 #: resources/ui/java-downloader-dialog.ui
+#, fuzzy
 msgid "No Java builds are available for this system."
 msgstr "Brak dostępnych wersji Javy dla tego systemu."
 
 #: resources/ui/java-downloader-dialog.ui
+#, fuzzy
 msgid "Could not load Java releases"
 msgstr "Nie udało się wczytać wydań Javy"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Interface language"
 msgstr "Język interfejsu"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Hide launcher while game is running"
 msgstr "Ukryj launcher podczas działania gry"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Java download provider"
 msgstr "Źródło pobierania Javy"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Initial heap allocation (-Xms). Set to 0 to omit."
 msgstr "Początkowa alokacja sterty (-Xms). Ustaw 0, aby pominąć."
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
 msgstr ""
 "Starszy rozmiar PermGen dla Java 7 (-XX:MaxPermSize). Ustaw 0, aby wyłączyć."
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show unstable Minecraft versions"
 msgstr "Pokaż niestabilne wersje Minecrafta"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show unstable mod loader versions"
 msgstr "Pokazuj niestabilne wersje ładowacza modów"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Allow update all to use unstable releases"
 msgstr "Zezwalaj na niestabilne wydania przy aktualizacji wszystkiego"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Ask for export metadata"
 msgstr "Pytaj o metadane eksportu"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show name, summary and version fields before exporting."
 msgstr "Pokazuj pola nazwy, podsumowania i wersji przed eksportem."
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Line limit"
 msgstr "Limit wierszy"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show logs on crash"
 msgstr "Pokaż dzienniki po awarii"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Log paste service"
 msgstr "Usługa przesyłania dzienników"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Cache"
 msgstr "Pamięć podręczna"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Cache API responses"
 msgstr "Buforuj odpowiedzi API"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Cache expiration"
 msgstr "Wygasanie pamięci podręcznej"
 
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Save"
 msgstr "Zapisz"
 
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Address"
 msgstr "Adres"
 
 #: resources/ui/servers-page.ui
+#, fuzzy
 msgid "No servers"
 msgstr "Brak serwerów"
 
 #: resources/ui/skin-content.ui
+#, fuzzy
 msgid "No skins"
 msgstr "Brak skórek"
 
 #: resources/ui/skin-content.ui
+#, fuzzy
 msgid "Add skin"
 msgstr "Dodaj skórkę"
 
 #: resources/ui/users-popover.ui
+#, fuzzy
 msgid "Add Microsoft account"
 msgstr "Dodaj konto Microsoft"
 
 #: resources/ui/worlds-page.ui
+#, fuzzy
 msgid "No worlds"
 msgstr "Brak światów"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Simple, powerful Minecraft launcher"
 msgstr "Prosty i rozbudowany launcher Minecrafta"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#, fuzzy
 msgid "game;minecraft;mc;"
 msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid ""
 "Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
 "Linux."
@@ -2897,67 +3460,84 @@ msgstr ""
 "Edition w systemie Linux."
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "modpack"
 msgstr "paczka modów"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "launcher"
 msgstr "launcher"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Main menu (light theme)"
 msgstr "Menu główne (jasny motyw)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Skin and cape manager (light theme)"
 msgstr "Menedżer skórek i peleryn (jasny motyw)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Instance settings (light theme)"
 msgstr "Ustawienia instancji (jasny motyw)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Modpack browser and downloader (light theme)"
 msgstr "Przeglądarka i pobieranie paczek modów (jasny motyw)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Main menu (dark theme)"
 msgstr "Menu główne (ciemny motyw)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Skin and cape manager (dark theme)"
 msgstr "Menedżer skórek i peleryn (ciemny motyw)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Instance settings (dark theme)"
 msgstr "Ustawienia instancji (ciemny motyw)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Przeglądarka i pobieranie paczek modów (ciemny motyw)"
 
-
+#, fuzzy
 msgid "Import world"
 msgstr "Importuj świat"
 
+#, fuzzy
 msgid "Search installed"
 msgstr "Szukaj zainstalowanych"
 
+#, fuzzy
 msgid "Add server"
 msgstr "Dodaj serwer"
 
+#, fuzzy
 msgid "Search log"
 msgstr "Szukaj w dzienniku"
 
+#, fuzzy
 msgid "Clear search"
 msgstr "Wyczyść wyszukiwanie"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid "Default"
 msgstr "Domyślna"
 
+#, fuzzy
 msgid "Overwrite existing files?"
 msgstr "Nadpisać istniejące pliki?"
 
+#, fuzzy
 msgid "The following existing files will be replaced by the modpack update:"
 msgstr "Następujące istniejące pliki zostaną zastąpione przez aktualizację paczki modów:"

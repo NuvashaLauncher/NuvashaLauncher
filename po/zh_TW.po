@@ -13,26 +13,32 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Microsoft"
 msgstr "Microsoft"
 
 #: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Offline"
 msgstr "离线"
 
 #: src/core/accounts/accounts.c
+#, fuzzy
 msgid "A name cannot be empty."
 msgstr "名稱不能為空."
 
 #: src/core/accounts/accounts.c
+#, fuzzy
 msgid "A name has to be 3 to 16 characters long."
 msgstr "名稱長度必須為 3 到 16 個字符."
 
 #: src/core/accounts/accounts.c
+#, fuzzy
 msgid "A name can only hold letters, digits and underscores."
 msgstr "名稱只能包含字母、數字和底線."
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -41,6 +47,7 @@ msgstr ""
 "xbox.com，然后在此处重新登录"
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -48,48 +55,57 @@ msgstr ""
 "这是一个儿童账户：必须由成年人将其添加到 Microsoft 家庭中，该账户才能进行游戏"
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr "该账户注册所在的国家/地区无法使用 Xbox Live"
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
 msgstr "该账号需要经成人验证后才能进行游戏，这正是韩国账号必须完成的步骤"
 
 #: src/core/accounts/auth-microsoft.c
+#, fuzzy
 msgid "Microsoft would not give a code to sign in with"
 msgstr "微软没有提供用于登录的验证码"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
+#, fuzzy
 msgid "The file could not be installed"
 msgstr "該檔案無法安裝"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Could not open file"
 msgstr "無法開啟檔案"
 
 #: src/ui/pages/content/content-page-actions.c
-#, c-format
+#, c-format, fuzzy
 msgid "Choose a %s file."
 msgstr "請選擇一個 %s 檔案。"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Add from File"
 msgstr "從檔案新增"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "The mod list changed. Try again."
 msgstr "模組清單已變更。請重試。"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Enable all mods?"
 msgstr "啟用所有模組？"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Disable all mods?"
 msgstr "停用所有模組？"
 
@@ -108,127 +124,146 @@ msgstr "停用所有模組？"
 #: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
 #: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Cancel"
 msgstr "取消"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Enable All"
 msgstr "全部啟用"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Disable All"
 msgstr "全部停用"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Add from File…"
 msgstr "從檔案新增…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Open Folder"
 msgstr "打開資料夾"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Refresh"
 msgstr "重新整理"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Check for Updates"
 msgstr "檢查更新"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Installed actions"
 msgstr "已安裝操作"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
 msgstr[0] "已選擇 %u 個模組"
 msgstr[1] "已選擇 %u 個模組"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
 msgstr[0] "已選擇 %u 個資源包"
 msgstr[1] "已選擇 %u 個資源包"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
 msgstr[0] "已選擇 %u 個光影"
 msgstr[1] "已選擇 %u 個光影"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
 msgstr[0] "已選擇 %u 個資料包"
 msgstr[1] "已選擇 %u 個資料包"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "已選擇 %u 項"
 msgstr[1] "已選擇 %u 項"
 
 #: src/ui/pages/content/content-page-browser.c
+#, fuzzy
 msgid "the next page could not be loaded"
 msgstr "無法載入下一頁"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Could not search Modrinth"
 msgstr "无法搜索 Modrinth"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Could not search CurseForge"
 msgstr "無法搜尋 CurseForge"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Downloads"
 msgstr "下載"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Relevance"
 msgstr "關聯度"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Newest"
 msgstr "最新發布"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Recently updated"
 msgstr "最近更新"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Followers"
 msgstr "追蹤人數"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "Loader"
 msgstr "裝載機"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Other"
 msgstr "其他"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Could not load categories"
 msgstr "无法加载分类"
 
@@ -238,12 +273,14 @@ msgstr "无法加载分类"
 #: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
 #: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
+#, fuzzy
 msgid "Retry"
 msgstr "重試"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Categories"
 msgstr "類別"
 
@@ -252,78 +289,85 @@ msgstr "類別"
 #: src/ui/pages/content/content-page-updates.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Could not load versions. Try again."
 msgstr "無法載入版本。請重試。"
 
 #: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible version found for Minecraft %s."
 msgstr "找不到 Minecraft %s 的兼容版本。"
 
 #: src/ui/pages/content/content-page-identify.c
+#, fuzzy
 msgid "The folder cannot be read"
 msgstr "無法讀取該資料夾"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "正在安裝 %u 個模組"
 msgstr[1] "正在安裝 %u 個模組"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "正在安裝 %u 個資源包"
 msgstr[1] "正在安裝 %u 個資源包"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "正在安裝 %u 個光影"
 msgstr[1] "正在安裝 %u 個光影"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u datapack is being installed"
 msgid_plural "%u datapacks are being installed"
 msgstr[0] "正在安裝 %u 個資料包"
 msgstr[1] "正在安裝 %u 個資料包"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "正在安裝 %u 項"
 msgstr[1] "正在安裝 %u 項"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "安裝以下模組？"
 msgstr[1] "安裝以下模組？"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "安裝以下資源包？"
 msgstr[1] "安裝以下資源包？"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "安裝以下光影？"
 msgstr[1] "安裝以下光影？"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following datapack?"
 msgid_plural "Install the following datapacks?"
 msgstr[0] "要安裝以下資料包嗎？"
 msgstr[1] "要安裝以下資料包嗎？"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "安裝以下項目？"
@@ -331,6 +375,7 @@ msgstr[1] "安裝以下項目？"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "Dependencies:"
 msgstr "依賴項："
 
@@ -341,37 +386,42 @@ msgstr "依賴項："
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
 #: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-optional.ui
+#, fuzzy
 msgid "Install"
 msgstr "安裝"
 
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "The requested dependency versions conflict."
 msgstr "所需的相依項目版本互相衝突。"
 
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "The required dependency version is unavailable for this instance."
 msgstr "此執行個體沒有可用的所需相依項目版本。"
 
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "This project publishes nothing that fits this instance."
 msgstr "該項目沒有發布任何適合此實例的內容。"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format
+#, c-format, fuzzy
 msgid "The duplicate file “%s” could not be removed: %s"
 msgstr "無法刪除重複的檔案「%s」：%s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format
+#, c-format, fuzzy
 msgid "The replaced file “%s” could not be removed"
 msgstr "無法刪除已被取代的檔案「%s」"
 
 #: src/ui/pages/content/content-page-install.c
+#, fuzzy
 msgid "The folder cannot be created"
 msgstr "無法建立資料夾"
 
 #: src/ui/pages/content/content-page-install.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
@@ -380,7 +430,7 @@ msgstr ""
 "案放入執行個體資料夾。"
 
 #: src/ui/pages/content/content-page-install.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
@@ -392,6 +442,7 @@ msgstr ""
 #: src/ui/pages/content/content-page-install.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Manual Download Required"
 msgstr "需要手動下載"
 
@@ -400,34 +451,39 @@ msgstr "需要手動下載"
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 #: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
 #: resources/ui/instance-page.ui
+#, fuzzy
 msgid "Close"
 msgstr "關閉"
 
 #: src/ui/pages/content/content-page-install.c
+#, fuzzy
 msgid "Content"
 msgstr "内容"
 
 #: src/ui/pages/content/content-page-install.c
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Installing"
 msgstr "安装"
 
 #: src/ui/pages/content/content-page-installed-delete.c
+#, fuzzy
 msgid "Deleted"
 msgstr "已刪除"
 
 #: src/ui/pages/content/content-page-installed-delete.c
+#, fuzzy
 msgid "The file cannot be deleted"
 msgstr "檔案無法刪除"
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Delete “%s”?"
 msgstr "刪除“%s”？"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The following mods depend on %s:\n"
 "%s"
@@ -442,84 +498,104 @@ msgstr ""
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
 #: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
 #: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Delete"
 msgstr "刪除"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "The file cannot be renamed"
 msgstr "該檔案無法重新命名"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Enabled"
 msgstr "啟用"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Disabled"
 msgstr "殘障人士"
 
 #: src/ui/pages/content/content-page-installed.c
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Details"
 msgstr "詳細資訊"
 
 #: src/ui/pages/content/content-page-installed.c
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Actions"
 msgstr "行動"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Enable mod"
 msgstr "啟用模組"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Load this mod when launching the game"
 msgstr "啟動遊戲時載入此模組"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Lock updates"
 msgstr "鎖定更新"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Skip this item when checking for updates"
 msgstr "檢查更新時略過此項目"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Project page"
 msgstr "專案頁面"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Open folder"
 msgstr "開啟資料夾"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Local"
 msgstr "本機"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Provider"
 msgstr "來源"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Version"
 msgstr "版本"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Authors"
 msgstr "作者"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "License"
 msgstr "授權條款"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Description"
 msgstr "說明"
 
 #: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "File"
 msgstr "檔案"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Dependencies"
 msgstr "相依項目"
 
@@ -528,162 +604,190 @@ msgstr "相依項目"
 #: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
+#, fuzzy
 msgid "Search"
 msgstr "搜尋"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "Installed"
 msgstr "已安裝"
 
 #: src/ui/pages/content/content-page-ui.c
+#, fuzzy
 msgid "Filter by category"
 msgstr "按類別過濾"
 
 #: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
 #: resources/ui/content-page-views.ui
+#, fuzzy
 msgid "Browse"
 msgstr "瀏覽"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Fetching updates"
 msgstr "正在取得更新"
 
 #: src/ui/pages/content/content-page-updates.c
-#, c-format
+#, c-format, fuzzy
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "更新了 %u 項"
 msgstr[1] "更新了 %u 項"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
 msgstr "請在偏好設定中設定 CurseForge API 金鑰以檢查 CurseForge 更新。"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Updates are available on CurseForge but require manual download."
 msgstr "CurseForge 上有可用更新，但需要手動下載。"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Everything is up to date"
 msgstr "一切都是最新的"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following mod?"
 msgid_plural "Update the following mods?"
 msgstr[0] "要更新以下模組嗎？"
 msgstr[1] "要更新以下模組嗎？"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following resource pack?"
 msgid_plural "Update the following resource packs?"
 msgstr[0] "要更新以下資源包嗎？"
 msgstr[1] "要更新以下資源包嗎？"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following datapack?"
 msgid_plural "Update the following datapacks?"
 msgstr[0] "要更新以下資料包嗎？"
 msgstr[1] "要更新以下資料包嗎？"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following shader pack?"
 msgid_plural "Update the following shader packs?"
 msgstr[0] "要更新以下光影包嗎？"
 msgstr[1] "要更新以下光影包嗎？"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following item?"
 msgid_plural "Update the following items?"
 msgstr[0] "要更新以下項目嗎？"
 msgstr[1] "要更新以下項目嗎？"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Confirm"
 msgstr "確認"
 
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
-#, c-format
+#, c-format, fuzzy
 msgid "The folder could not be opened: %s"
 msgstr "無法開啟資料夾：%s"
 
 #: src/ui/pages/content/content-page.c
-#, c-format
+#, c-format, fuzzy
 msgid "Cannot create “%s”: %s"
 msgstr "無法創建“%s”：%s"
 
 #: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "The instance is updating its modpack."
 msgstr "正在更新此執行個體的模組包。"
 
 #: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Stop Minecraft before changing this world."
 msgstr "請先結束 Minecraft，再修改此世界。"
 
 #: src/ui/dialogs/create-instance-dialog.c
+#, fuzzy
 msgid "Pick a Minecraft version from the list."
 msgstr "请从列表中选择一个《我的世界》版本。"
 
 #: src/ui/dialogs/create-instance-dialog.c
+#, fuzzy
 msgid "Pick a version of the loader, or pick another loader."
 msgstr "选择一个加载器的版本，或者选择另一个加载器。"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Directory"
 msgstr "目錄"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Choose a Folder"
 msgstr "選擇一個資料夾"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Move Here"
 msgstr "移動到這裡"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/dialogs/offline-account-dialog.c
 #: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Name"
 msgstr "姓名"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Create"
 msgstr "創造"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "已選擇 %u 個整合包"
 msgstr[1] "已選擇 %u 個整合包"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
+#, fuzzy
 msgid "The service returned an invalid response. Try again later."
 msgstr "服務傳回了無效回應。請稍後重試。"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#, fuzzy
 msgid "Search modpacks"
 msgstr "搜尋模組包"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "All versions"
 msgstr "所有版本"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Filter modpacks"
 msgstr "篩選模組包"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Browse modpacks"
 msgstr "浏览模组包"
 
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
@@ -692,41 +796,50 @@ msgstr ""
 "ZIP 檔案並在 Nuvasha Launcher 中匯入。"
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
+#, fuzzy
 msgid "The requested file, project, or compatible version was not found."
 msgstr "找不到要求的檔案、專案或相容版本。"
 
 #: src/ui/dialogs/modpack/download-modpack-details.c
+#, fuzzy
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "安裝以下整合包？"
 msgstr[1] "安裝以下整合包？"
 
 #: src/ui/dialogs/modpack/download-modpack-dialog.c
+#, fuzzy
 msgid "Reading modpack"
 msgstr "閱讀模組包"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Extracting files"
 msgstr "提取文件"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Could not install the modpack"
 msgstr "无法安装模组包"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
+#, fuzzy
 msgid "Could not copy the instance icon"
 msgstr "無法複製實例圖示"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Downloading files"
 msgstr "下載文件"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Optional files"
 msgstr "可選文件"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid ""
 "The pack lists these files but says they are not needed. Nothing of them is "
 "installed unless you ask. Default is off"
@@ -736,28 +849,33 @@ msgstr ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Pack could not be fetched"
 msgstr "無法取得套件。"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Invalid pack"
 msgstr "無效包"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "This version has no pack file"
 msgstr "此版本没有压缩包"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr "该项目未发布任何 Nuvasha Launcher 可安装的包文件。"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Downloading modpack"
 msgstr "下載模組包"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
@@ -771,110 +889,135 @@ msgstr[1] ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Finalizing instance"
 msgstr "正在完成執行個體設定"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Downloading mods"
 msgstr "正在下載模組"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Resolving mods"
 msgstr "正在解析模組"
 
 #: src/core/download/downloads.c
+#, fuzzy
 msgid "Download"
 msgstr "下載"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The connection failed. Check your internet connection and try again."
 msgstr "連線失敗。請檢查網路連線後重試。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The service rejected the request. Try again later."
 msgstr "服務拒絕了要求。請稍後重試。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Too many requests. Wait a moment and try again."
 msgstr "要求過多。請稍候再重試。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Could not read or write files. Check the location, permissions, and free "
 "disk space."
 msgstr "無法讀寫檔案。請檢查位置、權限和磁碟可用空間。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "The downloaded file failed verification. It was not installed. Try "
 "downloading it again."
 msgstr "下載的檔案未通過驗證，未安裝。請重新下載。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "The archive is invalid or unsafe. Download it again from a trusted source."
 msgstr "封存檔無效或不安全。請從可信任來源重新下載。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The operation failed. Check the logs for more information."
 msgstr "操作失敗。請查看記錄檔以取得更多資訊。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The operation was cancelled."
 msgstr "操作已取消。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Secure connection failed. Check your system clock and network connection."
 msgstr "安全連線失敗。請檢查系統時鐘與網路連線。"
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
+#, fuzzy
 msgid "The Java executable could not be used. Select a working Java runtime."
 msgstr "無法使用 Java 執行檔。請選擇正常運作的 Java 執行環境。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Access was denied. Check the folder permissions."
 msgstr "存取遭拒。請檢查資料夾權限。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "There is not enough free disk space."
 msgstr "磁碟可用空間不足。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The file or folder was not found. Check its location."
 msgstr "找不到檔案或資料夾。請檢查其位置。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The destination already exists. Choose another location."
 msgstr "目標已存在。請選擇其他位置。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The sign-in request expired. Start again to get a new code."
 msgstr "登入要求已過期。請重新開始以取得新代碼。"
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
+#, fuzzy
 msgid "Your saved sign-in is no longer valid. Sign in again."
 msgstr "儲存的登入資訊已失效。請重新登入。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Sign-in was declined. Start again if you want to sign in."
 msgstr "登入遭拒。如需登入，請重新開始。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "This account does not own Minecraft: Java Edition."
 msgstr "此帳戶未擁有 Minecraft: Java Edition。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
 msgstr "請在 minecraft.net 設定 Minecraft: Java Edition 個人檔案，然後重試。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr "此建置未設定 Microsoft 登入。請更新啟動器。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
 "with it, then sign in here again."
@@ -883,29 +1026,35 @@ msgstr ""
 "處重新登入。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "This is a child account. It must be added to a Microsoft family by an adult "
 "before it can play."
 msgstr "這是兒童帳戶。必須由成人將其加入 Microsoft 家庭群組後才能遊玩。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Xbox Live is not available for the country this account is registered in."
 msgstr "此帳戶註冊的國家或地區不支援 Xbox Live。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "This account needs an adult to verify it before it can play."
 msgstr "此帳戶需要成人驗證後才能遊玩。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft 登入失敗。請再試一次。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The download is too large."
 msgstr "下載內容過大。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
@@ -914,48 +1063,58 @@ msgstr ""
 "建置。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr "已達模組包下載上限。你可以在設定中提高上限。"
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
+#, fuzzy
 msgid ""
 "Could not install this mod loader. Choose another version or check the logs."
 msgstr "無法安裝此模組載入器。請選擇其他版本或查看記錄檔。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "This system architecture is not supported by the selected Java provider."
 msgstr "所選的 Java 供應商不支援此系統架構。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "The game metadata is invalid or unavailable. Refresh the version list and "
 "try again."
 msgstr "遊戲中繼資料無效或無法使用。請重新整理版本清單後重試。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "This instance is no longer available. Refresh the instance list."
 msgstr "此實例已無法使用。請重新整理實例清單。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Choose another instance name or directory."
 msgstr "請為實例選擇其他名稱或資料夾。"
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
+#, fuzzy
 msgid ""
 "Your instance settings are invalid. Check the selected version and JVM "
 "arguments."
 msgstr "實例設定無效。請檢查所選版本和 JVM 引數。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "One or more settings are invalid. Check your preferences and try again."
 msgstr "一項或多項設定無效。請檢查偏好設定後再試一次。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Close the game before refreshing this account."
 msgstr "請先關閉遊戲，再更新此帳號的工作階段。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Could not access the account store. Check your system keyring and file "
 "permissions."
@@ -963,451 +1122,550 @@ msgstr "無法存取帳戶儲存區。請檢查系統鑰匙圈與檔案權限。
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "The selected account was not found."
 msgstr "找不到所選帳戶。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The account details are invalid."
 msgstr "帳戶資訊無效。"
 
 #: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Clear"
 msgstr "清除"
 
 #: src/core/util/i18n.c resources/ui/sign-in.ui
+#, fuzzy
 msgid "Sign in"
 msgstr "登入"
 
 #: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Open in browser"
 msgstr "在瀏覽器中開啟"
 
 #: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Try again"
 msgstr "再試一次"
 
 #: src/core/util/i18n.c resources/ui/offline-account.ui
 #: resources/ui/users-popover.ui
+#, fuzzy
 msgid "Add offline account"
 msgstr "新增離線帳戶"
 
 #: src/core/util/i18n.c src/ui/widgets/java-row.c
 #: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
+#, fuzzy
 msgid "Add"
 msgstr "添加"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
+#, fuzzy
 msgid "Create Instance"
 msgstr "建立實例"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
+#, fuzzy
 msgid "Download Modpack"
 msgstr "下載模組包"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
+#, fuzzy
 msgid "Import Modpack"
 msgstr "導入模組包"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
+#, fuzzy
 msgid "Importing modpack…"
 msgstr "正在導入模組包..."
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+#, fuzzy
 msgid "Loading more…"
 msgstr "加載更多..."
 
 #: src/core/util/i18n.c resources/ui/content-page-views.ui
 #: resources/ui/modpack-browser-states.ui
+#, fuzzy
 msgid "Nothing to show yet"
 msgstr "尚未顯示任何內容"
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+#, fuzzy
 msgid "No modpack matches what was asked for. Try another word."
 msgstr "没有符合要求的模组包。请尝试输入其他关键词."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
+#, fuzzy
 msgid "Choose Files"
 msgstr "选择文件"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
+#, fuzzy
 msgid "Could not install"
 msgstr "无法安装"
 
 #: src/core/util/i18n.c src/ui/pages/worlds-page.c
 #: resources/ui/modpack-error.ui
+#, fuzzy
 msgid "Back"
 msgstr "後退"
 
 #: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
+#, fuzzy
 msgid "Search the log"
 msgstr "搜尋日誌"
 
 #: src/core/util/i18n.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Classic model"
 msgstr "經典模型"
 
 #: src/core/util/i18n.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Slim model"
 msgstr "修身款"
 
 #: src/core/util/i18n.c src/ui/users/users-popover.c
+#, fuzzy
 msgid "Customize"
 msgstr "自訂"
 
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 #: resources/ui/skin-content.ui
+#, fuzzy
 msgid "Import skin…"
 msgstr "導入皮膚..."
 
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
+#, fuzzy
 msgid "Minecraft Services error"
 msgstr "Minecraft Services 錯誤"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "The selected modpack file is not local."
 msgstr "所選的模組包檔案未儲存在本機。"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "System default"
 msgstr "系统默认值"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "English"
 msgstr "English"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Español"
 msgstr "Español"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Español (Argentina)"
 msgstr "Español (Argentina)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Español (España)"
 msgstr "Español (España)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Português"
 msgstr "Português"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Português (Brasil)"
 msgstr "Português (Brasil)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Português (Portugal)"
 msgstr "Português (Portugal)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Français"
 msgstr "Français"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Deutsch"
 msgstr "Deutsch"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Italiano"
 msgstr "Italiano"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "日本語"
 msgstr "日本語"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "한국어"
 msgstr "한국어"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "简体中文"
 msgstr "简体中文"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "繁體中文"
 msgstr "繁體中文"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Русский"
 msgstr "Русский"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Polski"
 msgstr "Polski"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Čeština"
 msgstr "Čeština"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Magyar"
 msgstr "Magyar"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Українська"
 msgstr "Українська"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Türkçe"
 msgstr "Türkçe"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Nederlands"
 msgstr "Nederlands"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Svenska"
 msgstr "Svenska"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Dansk"
 msgstr "Dansk"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Suomi"
 msgstr "Suomi"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Norsk (bokmål)"
 msgstr "Norsk (bokmål)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Română"
 msgstr "Română"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Tiếng Việt"
 msgstr "Tiếng Việt"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Bahasa Indonesia"
 msgstr "Bahasa Indonesia"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Copy of %s"
 msgstr "%s 的副本"
 
 #: src/core/instance/instance-manager-settings.c
 #: src/core/instance/instance-manager.c
+#, fuzzy
 msgid "the instance name is empty"
 msgstr "实例名称为空"
 
 #: src/core/instance/instance-manager-settings.c
 #: src/core/instance/instance-manager.c
-#, c-format
+#, c-format, fuzzy
 msgid "Instances cannot contain %s in their name"
 msgstr "实例的名称%s中不能包含"
 
 #: src/core/instance/instance-manager-settings.c
 #: src/core/instance/instance-manager.c
+#, fuzzy
 msgid "the instance name cannot be used as a directory name"
 msgstr "实例名称不能用作目录名"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Modpack exported"
 msgstr "模組包已匯出"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "CurseForge modpack exported"
 msgstr "已匯出 CurseForge 模組包"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "The export location is not a local file"
 msgstr "匯出位置不是本機文件"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Modpack export"
 msgstr "模組包匯出"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Exporting modpack"
 msgstr "匯出模組包"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Export Modpack"
 msgstr "匯出模組包"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
 msgstr "CurseForge 模組包 (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth 模組包 (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Export Format"
 msgstr "匯出格式"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Choose the modpack format to export."
 msgstr "選擇要匯出的模組包格式。"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "CurseForge (.zip)"
 msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Modrinth (.mrpack)"
 msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Include extra files?"
 msgstr "要包含額外檔案嗎？"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid ""
 "Includes worlds, server lists, logs, screenshots, and other local files."
 msgstr "包含世界、伺服器清單、日誌、畫面截圖和其他本機檔案。"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Include extra files"
 msgstr "包含額外檔案"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "The game is running; stop it before moving its directory"
 msgstr "遊戲正在運行；在移動其目錄之前停止它"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Duplicated to “%s”"
 msgstr "複製到“%s”"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Duplicate “%s”"
 msgstr "複製「%s」"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "New instance name"
 msgstr "新執行個體名稱"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Worlds (saves)"
 msgstr "世界（存檔）"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Screenshots"
 msgstr "螢幕擷取畫面"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Mods"
 msgstr "模組"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Resource packs"
 msgstr "資源包"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Shader packs"
 msgstr "光影包"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Configs and game settings"
 msgstr "設定檔與遊戲設定"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Logs and crash reports"
 msgstr "日誌與當機報告"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Playtime and statistics"
 msgstr "遊玩時間與統計資料"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Duplicate"
 msgstr "複製"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "This instance is already running"
 msgstr "此執行個體已在執行中"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
 msgstr "使用者名稱必須為 1–16 個字元（僅限字母、數字和底線）。"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+#, fuzzy
 msgid "Sign in with a Microsoft account to play."
 msgstr "請使用 Microsoft 帳戶登入以開始遊戲。"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Launch Offline"
 msgstr "離線啟動"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Enter a one-shot offline username for this session."
 msgstr "輸入本次工作階段的一次性離線使用者名稱。"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Username"
 msgstr "使用者名稱"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Launch"
 msgstr "啟動"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Shortcut created"
 msgstr "已建立捷徑"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Create Shortcut"
 msgstr "建立捷徑"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Shortcut name"
 msgstr "捷徑名稱"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Modpack updated"
 msgstr "模組包已更新"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Preparing modpack update"
 msgstr "正在準備更新模組包"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Stop Minecraft to change versions."
 msgstr "請關閉 Minecraft 後再切換版本。"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Wait for the current instance operation to finish."
 msgstr "請等待此執行個體目前的操作完成。"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Updating…"
 msgstr "正在更新…"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Update"
 msgstr "更新"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-#, c-format
+#, c-format, fuzzy
 msgid "Modpack updated (%u mod requires manual download from CurseForge)"
 msgid_plural ""
 "Modpack updated (%u mods require manual download from CurseForge)"
@@ -1415,478 +1673,569 @@ msgstr[0] "模組包已更新（%u 個模組需要從 CurseForge 手動下載）
 msgstr[1] "模組包已更新（%u 個模組需要從 CurseForge 手動下載）"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Checking files"
 msgstr "正在檢查檔案"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgctxt "modpack version"
 msgid "Installed"
 msgstr "已安裝"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "No versions available"
 msgstr "沒有可用的版本"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Modpack Versions"
 msgstr "模組包版本"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
 msgstr "未偵測到配置的Java；確保它仍然是可用的 java 執行檔"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
-#, c-format
+#, c-format, fuzzy
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "遊戲需要 Java %d 或更高版本，選擇的 Java 是 %d"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
 msgstr "請選擇支援桌面的 Java 執行環境，而非無頭安裝。"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid "The icon must be a file on this computer"
 msgstr "該圖示必須是此計算機上的文件"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Choose an Icon"
 msgstr "選擇一個圖標"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid "Images"
 msgstr "图片"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Add Patch File"
 msgstr "新增修補檔"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "JSON patches (*.json)"
 msgstr "JSON 修補檔 (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u patch active"
 msgid_plural "%u patches active"
 msgstr[0] "已啟用 %u 個修補檔"
 msgstr[1] "已啟用 %u 個修補檔"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
 msgstr "使用 Prism/MultiMC JSON 修補檔覆寫或取代模組載入器"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Remove Patch"
 msgstr "移除修補檔"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Use active account"
 msgstr "使用目前作用中帳號"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Change the Directory"
 msgstr "更改目錄"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Account"
 msgstr "帳號"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Account used when launching this instance"
 msgstr "啟動此執行個體時使用的帳號"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Custom Patches"
 msgstr "自訂修補檔"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Open Patches Folder"
 msgstr "開啟修補檔資料夾"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Not installed"
 msgstr "未安裝"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Launch Offline…"
 msgstr "離線啟動…"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Start once in offline mode with a custom username"
 msgstr "使用自訂使用者名稱以離線模式啟動一次"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Add a .desktop launcher to your application menu or desktop"
 msgstr "將 .desktop 啟動器新增至應用程式選單或桌面"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Delete Instance"
 msgstr "刪除實例"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Less than a minute"
 msgstr "少於 1 分鐘"
 
 #: src/ui/pages/instance/instance-page-stats.c
-#, c-format
+#, c-format, fuzzy
 msgid "%llu min"
 msgstr "%llu 分鐘"
 
 #: src/ui/pages/instance/instance-page-stats.c
-#, c-format
+#, c-format, fuzzy
 msgid "%llu h %llu min"
 msgstr "%llu 小時 %llu 分鐘"
 
 #: src/ui/pages/instance/instance-page-stats.c
-#, c-format
+#, c-format, fuzzy
 msgid "Today, %s"
 msgstr "今天 %s"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Not played yet"
 msgstr "尚未遊玩"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Never"
 msgstr "從未"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Calculating…"
 msgstr "計算中…"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Activity"
 msgstr "活動"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Time played"
 msgstr "已遊玩"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Last played"
 msgstr "最後遊玩"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Total launches"
 msgstr "啟動次數"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Total crashes"
 msgstr "當機次數"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Instance"
 msgstr "實例"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Total size"
 msgstr "佔用空間"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Created on"
 msgstr "建立於"
 
 #: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Unknown"
 msgstr "未知"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Resource Packs"
 msgstr "資源包"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Shader Packs"
 msgstr "著色器包"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
+#, fuzzy
 msgid "Worlds"
 msgstr "世界"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Servers"
 msgstr "伺服器"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Logs"
 msgstr "紀錄"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Stats"
 msgstr "統計"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Settings"
 msgstr "設定"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Provider: %s"
 msgstr "供應商：%s"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Removing…"
 msgstr "正在移除…"
 
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
+#, fuzzy
 msgid "Remove"
 msgstr "消除"
 
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Installing…"
 msgstr "正在安裝…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Downloading…"
 msgstr "正在下載…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Installing Java…"
 msgstr "正在安裝 Java…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Installed %s %d."
 msgstr "已安裝 %s %d。"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Stop Minecraft before removing Java."
 msgstr "請先結束 Minecraft，再移除 Java。"
 
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
-#, c-format
+#, c-format, fuzzy
 msgid "Remove %s?"
 msgstr "删除%s？"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d (LTS) (recommended)"
 msgstr "Java %d (LTS) (建議)"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d (LTS)"
 msgstr "Java %d (LTS)"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d (recommended)"
 msgstr "Java %d (建議)"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d"
 msgstr "Java %d"
 
 #: src/ui/widgets/java-row-discovery.c
+#, fuzzy
 msgid "the chosen file does not report a Java version"
 msgstr "所選檔案不報告 Java 版本"
 
 #: src/ui/widgets/java-row-discovery.c
+#, fuzzy
 msgid "Choose Java executable"
 msgstr "選擇Java執行檔"
 
 #: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c
+#, fuzzy
 msgid "Loading…"
 msgstr "載入中…"
 
 #: src/ui/widgets/java-row.c
-#, c-format
+#, c-format, fuzzy
 msgid "Custom: %s"
 msgstr "自訂：%s"
 
 #: src/ui/widgets/java-row.c
+#, fuzzy
 msgid "Add Java runtime"
 msgstr "新增 Java 運行時"
 
 #: src/ui/widgets/java-row.c
+#, fuzzy
 msgid "Java runtime"
 msgstr "Java運行時"
 
 #: src/core/launcher/launcher-finish.c
+#, fuzzy
 msgid "A new crash report was created. Open the logs for details."
 msgstr "已產生新的當機報告。請開啟日誌查看詳情。"
 
 #: src/core/launcher/launcher-finish.c
-#, c-format
+#, c-format, fuzzy
 msgid "the game was stopped by signal %d"
 msgstr "遊戲因訊號%d而停止"
 
 #: src/core/launcher/launcher-finish.c
-#, c-format
+#, c-format, fuzzy
 msgid "the game exited with code %d"
 msgstr "遊戲退出，代碼為 %d"
 
 #: src/core/launcher/launcher-loader.c
-#, c-format
+#, c-format, fuzzy
 msgid "Minecraft %s"
 msgstr "Minecraft %s"
 
 #: src/core/launcher/launcher-loader.c
+#, fuzzy
 msgid "Preparing files…"
 msgstr "正在準備檔案…"
 
 #: src/core/launcher/launcher-prepare.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible Java %d runtime was found."
 msgstr "未找到相容的 Java %d 執行環境。"
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "No compatible Java runtime was found."
 msgstr "未找到兼容的 Java 运行时环境。"
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "The server address is invalid."
 msgstr "伺服器位址無效。"
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "Downloading assets…"
 msgstr "正在下載資源…"
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "Downloading dependencies…"
 msgstr "正在下載相依項目…"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "the versions of this loader could not be read"
 msgstr "無法讀取該載入程式的版本"
 
 #: src/ui/widgets/loader-row.c
-#, c-format
+#, c-format, fuzzy
 msgid "%s (unstable)"
 msgstr "%s（不穩定）"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "None"
 msgstr "无"
 
 #: src/ui/widgets/loader-row.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible %s version found for Minecraft %s."
 msgstr "找不到 Minecraft %s 的兼容 %s 版本。"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "Pick a Minecraft version first"
 msgstr "首先選擇一個 Minecraft 版本"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "Loader version"
 msgstr "裝載機版本"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Release"
 msgstr "正式版"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Beta"
 msgstr "測試版"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Alpha"
 msgstr "預覽版"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Select"
 msgstr "選擇"
 
 #: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Versions"
 msgstr "版本"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "View project details"
 msgstr "檢視專案詳細資訊"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Manual download"
 msgstr "手動下載"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Watch on YouTube"
 msgstr "在 YouTube 上觀看"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "View image"
 msgstr "檢視圖片"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Source"
 msgstr "原始碼"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Issues"
 msgstr "問題追蹤"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Wiki"
 msgstr "維基"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Could not load project details."
 msgstr "無法載入專案詳細資料。"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Project details"
 msgstr "專案詳細資訊"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Open on CurseForge"
 msgstr "在 CurseForge 上開啟"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Open on Modrinth"
 msgstr "在 Modrinth 上開啟"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Vanilla"
 msgstr "Vanilla"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Fabric"
 msgstr "Fabric"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Quilt"
 msgstr "Quilt"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Forge"
 msgstr "Forge"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Custom"
 msgstr "自訂"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
+#, fuzzy
 msgid "Error"
 msgstr "錯誤"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Upload Failed"
 msgstr "上傳失敗"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "The paste service rejected the log upload."
 msgstr "日誌服務拒絕了本次上傳。"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gs 拒絕了日誌上傳。"
 
 #: src/ui/pages/logs-page.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
@@ -1895,65 +2244,80 @@ msgstr ""
 "%s"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Log Uploaded"
 msgstr "日誌已上傳"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Open"
 msgstr "開啟"
 
 #: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Copy"
 msgstr "複製"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Upload Log"
 msgstr "上傳日誌"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Upload to…"
 msgstr "上傳至…"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Log Actions"
 msgstr "日誌操作"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Previous match"
 msgstr "上一個符合項目"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Next match"
 msgstr "下一個符合項目"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr "按 Enter 跳至下一個符合項目，按 Shift+Enter 跳至上一個。"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
 msgstr "模組包 (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Services & ecosystem"
 msgstr "服務與生態"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Minecraft disclaimer"
 msgstr "Minecraft 免責聲明"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -1965,10 +2329,12 @@ msgstr ""
 "Minecraft 是 Mojang AB 的商標。"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth 與模組載入器"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "CurseForge and created by their respective authors.\n"
@@ -1982,524 +2348,646 @@ msgstr ""
 "模組載入器由 Fabric、Quilt、Forge 與 NeoForge 專案獨立開發。"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "About Nuvasha Launcher"
 msgstr "關於 Nuvasha Launcher 啟動器"
 
 #: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "General"
 msgstr "一般的"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Lists & Search"
 msgstr "清單與搜尋"
 
 #: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Preferences"
 msgstr "設定"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Help"
 msgstr "說明"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Keyboard Shortcuts"
 msgstr "鍵盤快速鍵"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Quit"
 msgstr "辭職"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Import Modpack…"
 msgstr "導入模組包…"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Cache cleared"
 msgstr "快取已清除"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Cache cleanup failed"
 msgstr "快取清理失敗"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Clear cache?"
 msgstr "清除 Nuvasha Launcher 缓存？"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Per-file limit (GiB)"
 msgstr "單一檔案上限（GiB）"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Maximum size of each file downloaded during a modpack installation."
 msgstr "安裝整合包時下載的單一檔案大小上限。"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Extraction limit (GiB)"
 msgstr "解壓縮大小上限（GiB）"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr "從 .mrpack 封存檔解壓縮的檔案總大小上限。"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Could not save setting"
 msgstr "無法儲存設定"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Could not save API key"
 msgstr "無法儲存 API 金鑰"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Mods & modpacks"
 msgstr "模組與整合包"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "CurseForge API key (optional)"
 msgstr "CurseForge API 金鑰（選填）"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "1 hour"
 msgstr "1小時"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "6 hours"
 msgstr "6小時"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "1 day"
 msgstr "1天"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "7 days"
 msgstr "7天"
 
 #: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Clear cache"
 msgstr "清除 Nuvasha Launcher 缓存"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Accounts"
 msgstr "帳戶"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Main menu"
 msgstr "Application menu"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "No instances yet"
 msgstr "還沒有實例"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Create a new instance or import a modpack to get started."
 msgstr "建立新實例或匯入模組包以開始使用。"
 
 #: src/ui/window/main-window.c
+#, fuzzy
 msgid "Prism/MultiMC instance imported."
 msgstr "已匯入 Prism/MultiMC 執行個體。"
 
 #: src/ui/window/main-window.c
+#, fuzzy
 msgid "Minecraft crashed"
 msgstr "我的世界崩潰了"
 
 #: src/ui/window/main-window.c
+#, fuzzy
 msgid "Minecraft could not start"
 msgstr "我的世界無法啟動"
 
 # Minecraft Services API errors
 #: src/core/accounts/minecraft-services.c
-#, c-format
+#, c-format, fuzzy
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services 拒絕了請求（HTTP %u）%s%s"
 
 #: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
+#, fuzzy
 msgid "Writing archive"
 msgstr "寫檔案"
 
 #: src/core/modpack/modpack-export.c
+#, fuzzy
 msgid "Export complete"
 msgstr "匯出完成"
 
 #: src/core/modpack/modpack-install.c
-#, c-format
+#, c-format, fuzzy
 msgid "the loader cannot be resolved: %s"
 msgstr "無法解析載入程式：%s"
 
 #: src/core/modpack/modpack-install.c
+#, fuzzy
 msgid ""
 "There is not enough space for the modpack downloads on the destination drive."
 msgstr "目的磁碟機沒有足夠的空間下載模組包。"
 
 #: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Adventure"
 msgstr "冒險"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Atmosphere"
 msgstr "氛圍"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Audio"
 msgstr "音訊"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Blocks"
 msgstr "方塊"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Bloom"
 msgstr "泛光"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Cartoon"
 msgstr "卡通"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Colored lighting"
 msgstr "彩色光照"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Combat"
 msgstr "戰鬥"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Core shaders"
 msgstr "核心著色器"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Cursed"
 msgstr "獵奇"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Decoration"
 msgstr "裝飾"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Economy"
 msgstr "經濟"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Entities"
 msgstr "實體"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Environment"
 msgstr "環境"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Equipment"
 msgstr "裝備"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Fantasy"
 msgstr "奇幻"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Features"
 msgstr "功能"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Foliage"
 msgstr "植被"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Fonts"
 msgstr "字型"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Food"
 msgstr "食物"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Game mechanics"
 msgstr "遊戲機制"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Interface"
 msgstr "介面"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "High"
 msgstr "高"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Items"
 msgstr "物品"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Library"
 msgstr "程式庫"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Language"
 msgstr "語言"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Low"
 msgstr "低"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Magic"
 msgstr "魔法"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Management"
 msgstr "管理"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Medium"
 msgstr "中"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Minigame"
 msgstr "小遊戲"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Mobs"
 msgstr "生物"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Modded"
 msgstr "模組適配"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Models"
 msgstr "模型"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Optimization"
 msgstr "最佳化"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Path tracing"
 msgstr "路徑追蹤"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Performance impact"
 msgstr "效能影響"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Potato"
 msgstr "超低規格"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Realistic"
 msgstr "寫實"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Reflections"
 msgstr "反射"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Resolutions"
 msgstr "解析度"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Screenshot"
 msgstr "螢幕截圖"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Semi-realistic"
 msgstr "半寫實"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Shadows"
 msgstr "陰影"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Simplistic"
 msgstr "簡約"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Social"
 msgstr "社交"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Storage"
 msgstr "儲存"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Technology"
 msgstr "科技"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Themed"
 msgstr "主題化"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Transportation"
 msgstr "運輸"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Tweaks"
 msgstr "微調"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Utility"
 msgstr "實用工具"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Vanilla-like"
 msgstr "原版風格"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "World generation"
 msgstr "世界生成"
 
 #: src/core/modrinth/modrinth-requests.c
+#, fuzzy
 msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
 msgstr "莫德林斯正要求努瓦莎放慢节奏，请求太多了"
 
 #: src/core/modrinth/modrinth-requests.c
+#, fuzzy
 msgid "Modrinth does not know this file"
 msgstr "Modrinth 不认识这个文件"
 
 #: src/core/modrinth/modrinth.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible version found for Minecraft %s and %s."
 msgstr "找不到 Minecraft %s 和 %s 的兼容版本。"
 
 #: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
 #: resources/ui/users-popover.ui
+#, fuzzy
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "請先新增 Microsoft 帳戶，再建立離線帳戶。"
 
 #: src/ui/dialogs/offline-account-dialog.c
+#, fuzzy
 msgid "An offline account with this name already exists."
 msgstr "已存在同名離線帳戶。"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Edit Server"
 msgstr "編輯伺服器"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
+#, fuzzy
 msgid "Add Server"
 msgstr "新增伺服器"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Ask to download"
 msgstr "下載前詢問"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Always download"
 msgstr "一律下載"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Never download"
 msgstr "永不下載"
 
 #: src/ui/pages/servers-page-dialogs.c
-#, c-format
+#, c-format, fuzzy
 msgid "Remove server “%s”?"
 msgstr "移除伺服器「%s」？"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Remove server"
 msgstr "移除伺服器"
 
 #: src/ui/pages/servers-page-rows.c
+#, fuzzy
 msgid "Edit"
 msgstr "編輯"
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Waiting for sign-in in browser…"
 msgstr "等待瀏覽器登入…"
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Could not open the browser. Open the displayed address manually."
 msgstr "無法開啟瀏覽器。請手動開啟顯示的位址。"
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid ""
 "Microsoft returned an unsafe sign-in address. Update the launcher before "
 "trying again."
 msgstr "Microsoft 傳回了不安全的登入位址。請先更新啟動器再重試。"
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Open the page in your browser, then enter this code:"
 msgstr "在瀏覽器中開啟該頁面，然後輸入以下程式碼："
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Stop"
 msgstr "停止"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Play"
 msgstr "玩"
 
 #: src/ui/widgets/ui-feedback.c
-#, c-format
+#, c-format, fuzzy
 msgid "Stop %s?"
 msgstr "停%s？"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "the game"
 msgstr "这款游戏"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid ""
 "The game is running and will close. Progress since the last save is lost."
 msgstr "游戏正在运行，即将关闭。自上次保存以来的进度将丢失。"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Keep playing"
 msgstr "繼續玩"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Cancel download?"
 msgstr "取消下載？"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Keep downloading"
 msgstr "繼續下載"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Cancel download"
 msgstr "取消下載"
 
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "皮膚圖像必須是 64x64 或 64x32 PNG 文件"
 
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "Invalid skin"
 msgstr "無效皮膚"
 
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "OK"
 msgstr "好的"
 
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "PNG skin texture"
 msgstr "PNG 皮肤纹理"
 
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "Delete skin?"
 msgstr "刪除皮膚？"
 
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "This skin will be removed from the skin library."
 msgstr "該皮膚將從皮膚庫中刪除。"
 
 #: src/ui/users/users-popover-skin-library.c
 #: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
+#, fuzzy
 msgid "Skin"
 msgstr "皮肤"
 
 #: src/ui/users/users-popover-skin-profile.c
+#, fuzzy
 msgid "Cape"
 msgstr "披風"
 
 #: src/ui/users/users-popover-skin.c
+#, fuzzy
 msgid "No cape"
 msgstr "無斗篷"
 
 #: src/ui/users/users-popover.c
+#, fuzzy
 msgid "this account"
 msgstr "该账户"
 
 #: src/ui/users/users-popover.c
+#, fuzzy
 msgid ""
 "The account is removed from Nuvasha Launcher and its saved sign-in is "
 "forgotten. The game itself is not touched."
@@ -2508,377 +2996,469 @@ msgstr ""
 "受到任何影响。"
 
 #: src/ui/users/users-popover.c
+#, fuzzy
 msgid "Microsoft · Needs sign-in"
 msgstr "微软 · 需要登录"
 
 #: src/ui/widgets/version-row.c
+#, fuzzy
 msgid "Minecraft version"
 msgstr "我的世界版本"
 
 #: src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Rename world"
 msgstr "重新命名世界"
 
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Rename"
 msgstr "重新命名"
 
 #: src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Seed copied to clipboard"
 msgstr "種子碼已複製到剪貼簿"
 
 #: src/ui/pages/worlds-page-actions.c
-#, c-format
+#, c-format, fuzzy
 msgid "Delete world “%s”? This cannot be undone."
 msgstr "刪除世界「%s」？此操作無法復原。"
 
 #: src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Delete world"
 msgstr "刪除世界"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Survival"
 msgstr "生存"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Creative"
 msgstr "創造"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Spectator"
 msgstr "旁觀者"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "World archives (*.zip)"
 msgstr "世界封存檔 (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Add World"
 msgstr "新增世界"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
+#, fuzzy
 msgid "Datapacks"
 msgstr "資料包"
 
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Copy seed"
 msgstr "複製種子碼"
 
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Hardcore"
 msgstr "極限模式"
 
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Cheats"
 msgstr "作弊"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
+#, fuzzy
 msgid "Add World…"
 msgstr "新增世界…"
 
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "No mod loader"
 msgstr "沒有模組載入器"
 
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "Choose"
 msgstr "選擇"
 
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "Dismiss"
 msgstr "关闭"
 
 #: resources/ui/content-page-views.ui
+#, fuzzy
 msgid "Nothing installed yet"
 msgstr "尚未安裝任何內容"
 
 #: resources/ui/instance-page.ui
+#, fuzzy
 msgid "Show Sidebar"
 msgstr "顯示側邊欄"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Maximum RAM (MiB)"
 msgstr "最大記憶體 (MiB)"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Minimum RAM (MiB)"
 msgstr "最小記憶體 (MiB)"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
 msgstr "初始堆積記憶體配置 (-Xms)。設為 0 以使用全域預設值。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid ""
 "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
 msgstr "舊版 Java 7 PermGen 大小（-XX:MaxPermSize）。設為 0 以使用全域預設值。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "JVM Arguments"
 msgstr "JVM 參數"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Icon"
 msgstr "圖示"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Minecraft"
 msgstr "我的世界"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Java"
 msgstr "爪哇"
 
 #: resources/ui/instance-settings-page.ui
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Java Downloader"
 msgstr "Java 下載器"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Window"
 msgstr "視窗"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Window width"
 msgstr "視窗寬度"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Window height"
 msgstr "視窗高度"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Start in fullscreen"
 msgstr "以全螢幕啟動"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Performance"
 msgstr "效能"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Use dedicated GPU"
 msgstr "使用獨立顯示卡"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Use GameMode"
 msgstr "使用 GameMode"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Use MangoHud"
 msgstr "使用 MangoHud"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Export Modpack Metadata"
 msgstr "匯出模組包元數據"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Export"
 msgstr "出口"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Pack information"
 msgstr "包裝訊息"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Format"
 msgstr "格式"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Pack name"
 msgstr "套件名稱"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Summary"
 msgstr "概括"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Version ID"
 msgstr "版本號"
 
 #: resources/ui/java-downloader-dialog.ui
+#, fuzzy
 msgid "No Java releases found"
 msgstr "找不到 Java 版本"
 
 #: resources/ui/java-downloader-dialog.ui
+#, fuzzy
 msgid "No Java builds are available for this system."
 msgstr "沒有適用於此系統的 Java 版本。"
 
 #: resources/ui/java-downloader-dialog.ui
+#, fuzzy
 msgid "Could not load Java releases"
 msgstr "無法載入 Java 版本"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Interface language"
 msgstr "介面語言"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Hide launcher while game is running"
 msgstr "遊戲執行時隱藏啟動器"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Java download provider"
 msgstr "Java 下載來源"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Initial heap allocation (-Xms). Set to 0 to omit."
 msgstr "初始堆積記憶體配置 (-Xms)。設為 0 以省略。"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
 msgstr "舊版 Java 7 PermGen 大小（-XX:MaxPermSize）。設為 0 以停用。"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show unstable Minecraft versions"
 msgstr "顯示不穩定的 Minecraft 版本"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show unstable mod loader versions"
 msgstr "顯示不穩定的 Mod Loader 版本"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Allow update all to use unstable releases"
 msgstr "全部更新時允許使用不穩定版本"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Ask for export metadata"
 msgstr "請求導出元數據"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show name, summary and version fields before exporting."
 msgstr "匯出前顯示名稱、摘要和版本欄位。"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Line limit"
 msgstr "線路限制"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show logs on crash"
 msgstr "當機時顯示日誌"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Log paste service"
 msgstr "日誌上傳服務"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Cache"
 msgstr "快取"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Cache API responses"
 msgstr "快取 API 回應"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Cache expiration"
 msgstr "快取過期"
 
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Save"
 msgstr "儲存"
 
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Address"
 msgstr "位址"
 
 #: resources/ui/servers-page.ui
+#, fuzzy
 msgid "No servers"
 msgstr "沒有伺服器"
 
 #: resources/ui/skin-content.ui
+#, fuzzy
 msgid "No skins"
 msgstr "沒有外觀"
 
 #: resources/ui/skin-content.ui
+#, fuzzy
 msgid "Add skin"
 msgstr "新增外觀"
 
 #: resources/ui/users-popover.ui
+#, fuzzy
 msgid "Add Microsoft account"
 msgstr "新增微軟帳戶"
 
 #: resources/ui/worlds-page.ui
+#, fuzzy
 msgid "No worlds"
 msgstr "沒有世界"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Simple, powerful Minecraft launcher"
 msgstr "簡潔而強大的 Minecraft 啟動器"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#, fuzzy
 msgid "game;minecraft;mc;"
 msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid ""
 "Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
 "Linux."
 msgstr "Nuvasha 是 Linux 上自由且開放原始碼的 Minecraft: Java Edition 啟動器。"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "modpack"
 msgstr "模組包"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "launcher"
 msgstr "啟動器"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Main menu (light theme)"
 msgstr "主選單（淺色主題）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Skin and cape manager (light theme)"
 msgstr "外觀與披風管理員（淺色主題）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Instance settings (light theme)"
 msgstr "執行個體設定（淺色主題）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Modpack browser and downloader (light theme)"
 msgstr "模組包瀏覽與下載器（淺色主題）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Main menu (dark theme)"
 msgstr "主選單（深色主題）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Skin and cape manager (dark theme)"
 msgstr "外觀與披風管理員（深色主題）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Instance settings (dark theme)"
 msgstr "執行個體設定（深色主題）"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "模組包瀏覽與下載器（深色主題）"
 
-
+#, fuzzy
 msgid "Import world"
 msgstr "匯入世界"
 
+#, fuzzy
 msgid "Search installed"
 msgstr "搜尋已安裝項目"
 
+#, fuzzy
 msgid "Add server"
 msgstr "新增伺服器"
 
+#, fuzzy
 msgid "Search log"
 msgstr "搜尋日誌"
 
+#, fuzzy
 msgid "Clear search"
 msgstr "清除搜尋"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid "Default"
 msgstr "預設"
 
+#, fuzzy
 msgid "Overwrite existing files?"
 msgstr "覆寫現有檔案？"
 
+#, fuzzy
 msgid "The following existing files will be replaced by the modpack update:"
 msgstr "以下現有檔案將被模組包更新取代："

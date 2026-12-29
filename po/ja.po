@@ -13,26 +13,32 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Microsoft"
 msgstr "Microsoft"
 
 #: src/core/accounts/accounts.c src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Offline"
 msgstr "オフライン"
 
 #: src/core/accounts/accounts.c
+#, fuzzy
 msgid "A name cannot be empty."
 msgstr "名前を空にすることはできません."
 
 #: src/core/accounts/accounts.c
+#, fuzzy
 msgid "A name has to be 3 to 16 characters long."
 msgstr "名前は3文字以上16文字以下にしてください."
 
 #: src/core/accounts/accounts.c
+#, fuzzy
 msgid "A name can only hold letters, digits and underscores."
 msgstr "名前には英字、数字、アンダースコアのみ使用できます."
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "this Microsoft account has no Xbox profile behind it yet: sign in to "
 "xbox.com once with it, then sign in here again"
@@ -42,6 +48,7 @@ msgstr ""
 "さい。"
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "this is a child account: it has to be added to a Microsoft family by an "
 "adult before it can play"
@@ -50,11 +57,13 @@ msgstr ""
 "にこのアカウントを追加する必要があります。"
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "Xbox Live is not available for the country this account is registered in"
 msgstr "このアカウントが登録されている国では、Xbox Liveをご利用いただけません"
 
 #: src/core/accounts/auth-microsoft-json.c
+#, fuzzy
 msgid ""
 "this account needs an adult to verify it before it can play, which is what "
 "South Korean accounts have to do"
@@ -63,37 +72,44 @@ msgstr ""
 "のアカウントでも同様の手続きが必要です。"
 
 #: src/core/accounts/auth-microsoft.c
+#, fuzzy
 msgid "Microsoft would not give a code to sign in with"
 msgstr "マイクロソフトは、ログイン用のコードを提供してくれませんでした"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/content/content-page-install-plan.c
 #: src/ui/pages/content/content-page-install.c
+#, fuzzy
 msgid "The file could not be installed"
 msgstr "ファイルをインストールできませんでした"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Could not open file"
 msgstr "ファイルを開けませんでした"
 
 #: src/ui/pages/content/content-page-actions.c
-#, c-format
+#, c-format, fuzzy
 msgid "Choose a %s file."
 msgstr "%s ファイルを選択してください。"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Add from File"
 msgstr "ファイルから追加"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "The mod list changed. Try again."
 msgstr "MOD一覧が変更されました。もう一度お試しください。"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Enable all mods?"
 msgstr "すべてのModを有効にしますか？"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Disable all mods?"
 msgstr "すべてのModを無効にしますか？"
 
@@ -112,122 +128,141 @@ msgstr "すべてのModを無効にしますか？"
 #: src/ui/pages/worlds-page-actions.c resources/ui/download-row.ui
 #: resources/ui/export-modpack-dialog.ui resources/ui/modpack-optional.ui
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Cancel"
 msgstr "キャンセル"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Enable All"
 msgstr "すべて有効化"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Disable All"
 msgstr "すべて無効化"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Add from File…"
 msgstr "ファイルから追加…"
 
 #: src/ui/pages/content/content-page-actions.c
 #: src/ui/pages/instance/instance-page-settings.c src/ui/pages/logs-page.c
 #: src/ui/users/users-popover-skin.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Open Folder"
 msgstr "フォルダーを開く"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Refresh"
 msgstr "更新"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Check for Updates"
 msgstr "更新を確認"
 
 #: src/ui/pages/content/content-page-actions.c
+#, fuzzy
 msgid "Installed actions"
 msgstr "インストール済みアクション"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
 msgstr[0] "%u 個の Mod を選択中"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
 msgstr[0] "%u 個のリソースパックを選択中"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
 msgstr[0] "%u 個のシェーダーを選択中"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
 msgstr[0] "%u 個のデータパックを選択"
 
 #: src/ui/pages/content/content-page-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u item selected"
 msgid_plural "%u items selected"
 msgstr[0] "%u 個のアイテムを選択中"
 
 #: src/ui/pages/content/content-page-browser.c
+#, fuzzy
 msgid "the next page could not be loaded"
 msgstr "次のページを読み込めませんでした"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Could not search Modrinth"
 msgstr "Modrinth の検索に失敗しました"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Could not search CurseForge"
 msgstr "CurseForgeを検索できませんでした"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Downloads"
 msgstr "ダウンロード"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Relevance"
 msgstr "関連度"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Newest"
 msgstr "新着順"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Recently updated"
 msgstr "更新日時順"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Followers"
 msgstr "フォロワー数"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "Loader"
 msgstr "Mod ローダー"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Other"
 msgstr "その他"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Could not load categories"
 msgstr "カテゴリを読み込めませんでした"
 
@@ -237,12 +272,14 @@ msgstr "カテゴリを読み込めませんでした"
 #: src/ui/widgets/modrinth-project.c src/ui/widgets/version-row.c
 #: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-browser-states.ui resources/ui/modpack-error.ui
+#, fuzzy
 msgid "Retry"
 msgstr "再試行"
 
 #: src/ui/pages/content/content-page-browser.c
 #: src/ui/dialogs/modpack/download-modpack-browser.c
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Categories"
 msgstr "カテゴリー"
 
@@ -251,75 +288,83 @@ msgstr "カテゴリー"
 #: src/ui/pages/content/content-page-updates.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Could not load versions. Try again."
 msgstr "バージョンを読み込めませんでした。再試行してください。"
 
 #: src/ui/pages/content/content-page-details.c src/core/modrinth/modrinth.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible version found for Minecraft %s."
 msgstr "Minecraft %sの互換性のあるバージョンが見つかりません。"
 
 #: src/ui/pages/content/content-page-identify.c
+#, fuzzy
 msgid "The folder cannot be read"
 msgstr "フォルダーを読み取れません"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u mod is being installed"
 msgid_plural "%u mods are being installed"
 msgstr[0] "%u 個の Mod をインストールしています"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
 msgstr[0] "%u 個のリソースパックをインストールしています"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u shader is being installed"
 msgid_plural "%u shaders are being installed"
 msgstr[0] "%u 個のシェーダーをインストールしています"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u datapack is being installed"
 msgid_plural "%u datapacks are being installed"
 msgstr[0] "%u 個のデータパックをインストール中"
 
 #: src/ui/pages/content/content-page-install-batch.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u item is being installed"
 msgid_plural "%u items are being installed"
 msgstr[0] "%u 個のアイテムをインストールしています"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following mod?"
 msgid_plural "Install the following mods?"
 msgstr[0] "次の Mod をインストールしますか？"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
 msgstr[0] "次のリソースパックをインストールしますか？"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following shader?"
 msgid_plural "Install the following shaders?"
 msgstr[0] "次のシェーダーをインストールしますか？"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following datapack?"
 msgid_plural "Install the following datapacks?"
 msgstr[0] "次のデータパックをインストールしますか？"
 
 #: src/ui/pages/content/content-page-install-batch.c
+#, fuzzy
 msgid "Install the following item?"
 msgid_plural "Install the following items?"
 msgstr[0] "次のアイテムをインストールしますか？"
 
 #: src/ui/pages/content/content-page-install-batch.c
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "Dependencies:"
 msgstr "依存関係："
 
@@ -330,37 +375,42 @@ msgstr "依存関係："
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
 #: resources/ui/content-page-views.ui resources/ui/java-downloader-dialog.ui
 #: resources/ui/modpack-optional.ui
+#, fuzzy
 msgid "Install"
 msgstr "インストール"
 
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "The requested dependency versions conflict."
 msgstr "依存関係が要求するバージョンが互いに競合しています。"
 
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "The required dependency version is unavailable for this instance."
 msgstr "このインスタンスでは必要な依存関係のバージョンを利用できません。"
 
 #: src/ui/pages/content/content-page-install-plan.c
+#, fuzzy
 msgid "This project publishes nothing that fits this instance."
 msgstr "このプロジェクトには、このインスタンスに適合する公開物がありません。"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format
+#, c-format, fuzzy
 msgid "The duplicate file “%s” could not be removed: %s"
 msgstr "重複ファイル「%s」を削除できませんでした: %s"
 
 #: src/ui/pages/content/content-page-install.c src/core/util/i18n.c
-#, c-format
+#, c-format, fuzzy
 msgid "The replaced file “%s” could not be removed"
 msgstr "置き換えられたファイル「%s」を削除できませんでした"
 
 #: src/ui/pages/content/content-page-install.c
+#, fuzzy
 msgid "The folder cannot be created"
 msgstr "フォルダーを作成できませんでした"
 
 #: src/ui/pages/content/content-page-install.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "it manually from CurseForge and drop the file into your instance folder."
@@ -370,7 +420,7 @@ msgstr ""
 "い。"
 
 #: src/ui/pages/content/content-page-install.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The authors of these projects disabled third-party downloads on CurseForge: "
 "%s. Download them manually from CurseForge and drop the files into your "
@@ -383,6 +433,7 @@ msgstr ""
 #: src/ui/pages/content/content-page-install.c
 #: src/ui/dialogs/modpack/download-modpack-details.c
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Manual Download Required"
 msgstr "手動ダウンロードが必要"
 
@@ -391,34 +442,39 @@ msgstr "手動ダウンロードが必要"
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
 #: src/ui/pages/logs-page.c src/ui/widgets/ui-feedback.c
 #: resources/ui/instance-page.ui
+#, fuzzy
 msgid "Close"
 msgstr "閉じる"
 
 #: src/ui/pages/content/content-page-install.c
+#, fuzzy
 msgid "Content"
 msgstr "目次"
 
 #: src/ui/pages/content/content-page-install.c
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Installing"
 msgstr "インストール"
 
 #: src/ui/pages/content/content-page-installed-delete.c
+#, fuzzy
 msgid "Deleted"
 msgstr "削除しました"
 
 #: src/ui/pages/content/content-page-installed-delete.c
+#, fuzzy
 msgid "The file cannot be deleted"
 msgstr "ファイルを削除できません"
 
 #: src/ui/pages/content/content-page-installed-delete.c
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Delete “%s”?"
 msgstr "「%s」を削除しますか？"
 
 #: src/ui/pages/content/content-page-installed-delete.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The following mods depend on %s:\n"
 "%s"
@@ -433,84 +489,104 @@ msgstr ""
 #: src/ui/users/users-popover-skin-actions.c src/ui/users/users-popover-skin.c
 #: src/ui/users/users-popover.c src/ui/pages/worlds-page-actions.c
 #: src/ui/pages/worlds-page-rows.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Delete"
 msgstr "削除"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "The file cannot be renamed"
 msgstr "ファイルの名前を変更できません"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Enabled"
 msgstr "有効"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Disabled"
 msgstr "無効"
 
 #: src/ui/pages/content/content-page-installed.c
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Details"
 msgstr "詳細"
 
 #: src/ui/pages/content/content-page-installed.c
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Actions"
 msgstr "アクション"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Enable mod"
 msgstr "Modを有効にする"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Load this mod when launching the game"
 msgstr "ゲーム起動時にこのModを読み込む"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Lock updates"
 msgstr "更新をロック"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Skip this item when checking for updates"
 msgstr "更新確認時にこの項目をスキップする"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Project page"
 msgstr "プロジェクトページ"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Open folder"
 msgstr "フォルダーを開く"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Local"
 msgstr "ローカル"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Provider"
 msgstr "プロバイダー"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Version"
 msgstr "バージョン"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Authors"
 msgstr "作者"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "License"
 msgstr "ライセンス"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Description"
 msgstr "説明"
 
 #: src/ui/pages/content/content-page-details.c src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "File"
 msgstr "ファイル"
 
 #: src/ui/pages/content/content-page-installed.c
+#, fuzzy
 msgid "Dependencies"
 msgstr "依存関係"
 
@@ -519,35 +595,41 @@ msgstr "依存関係"
 #: src/ui/pages/instance/instance-page.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-actions.c src/ui/pages/servers-page.c
 #: src/ui/pages/worlds-page.c
+#, fuzzy
 msgid "Search"
 msgstr "検索"
 
 #: src/ui/pages/content/content-page-ui.c
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "Installed"
 msgstr "インストール済み"
 
 #: src/ui/pages/content/content-page-ui.c
+#, fuzzy
 msgid "Filter by category"
 msgstr "カテゴリーで絞り込む"
 
 #: src/ui/pages/content/content-page-ui.c resources/ui/content-page.ui
 #: resources/ui/content-page-views.ui
+#, fuzzy
 msgid "Browse"
 msgstr "閲覧"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Fetching updates"
 msgstr "更新を取得中"
 
 #: src/ui/pages/content/content-page-updates.c
-#, c-format
+#, c-format, fuzzy
 msgid "Updated %u item"
 msgid_plural "Updated %u items"
 msgstr[0] "%u 個のアイテムを更新しました"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid ""
 "Configure a CurseForge API key in Preferences to check CurseForge updates."
 msgstr ""
@@ -555,122 +637,144 @@ msgstr ""
 "ください。"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Updates are available on CurseForge but require manual download."
 msgstr ""
 "CurseForge にアップデートがありますが、手動でダウンロードする必要があります。"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Everything is up to date"
 msgstr "すべて最新です"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following mod?"
 msgid_plural "Update the following mods?"
 msgstr[0] "次の Mod を更新しますか？"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following resource pack?"
 msgid_plural "Update the following resource packs?"
 msgstr[0] "次のリソースパックを更新しますか？"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following datapack?"
 msgid_plural "Update the following datapacks?"
 msgstr[0] "次のデータパックを更新しますか？"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following shader pack?"
 msgid_plural "Update the following shader packs?"
 msgstr[0] "次のシェーダーパックを更新しますか？"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Update the following item?"
 msgid_plural "Update the following items?"
 msgstr[0] "次の項目を更新しますか？"
 
 #: src/ui/pages/content/content-page-updates.c
+#, fuzzy
 msgid "Confirm"
 msgstr "確認"
 
 #: src/ui/pages/content/content-page.c src/core/util/i18n.c
-#, c-format
+#, c-format, fuzzy
 msgid "The folder could not be opened: %s"
 msgstr "フォルダーを開けませんでした: %s"
 
 #: src/ui/pages/content/content-page.c
-#, c-format
+#, c-format, fuzzy
 msgid "Cannot create “%s”: %s"
 msgstr "「%s」を作成できません: %s"
 
 #: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "The instance is updating its modpack."
 msgstr "このインスタンスのModパックを更新しています。"
 
 #: src/ui/pages/content/content-page.c src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Stop Minecraft before changing this world."
 msgstr "このワールドを変更する前に Minecraft を終了してください。"
 
 #: src/ui/dialogs/create-instance-dialog.c
+#, fuzzy
 msgid "Pick a Minecraft version from the list."
 msgstr "リストからMinecraftのバージョンを選んでください。"
 
 #: src/ui/dialogs/create-instance-dialog.c
+#, fuzzy
 msgid "Pick a version of the loader, or pick another loader."
 msgstr "ローダーのバージョンを選択するか、別のローダーを選択してください。"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Directory"
 msgstr "フォルダー"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Choose a Folder"
 msgstr "フォルダーを選択"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Move Here"
 msgstr "ここに移動"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/dialogs/offline-account-dialog.c
 #: resources/ui/instance-settings-page.ui resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Name"
 msgstr "名前"
 
 #: src/ui/dialogs/create-instance-dialog.c src/core/util/i18n.c
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Create"
 msgstr "作成"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] "%u 個の Modパックを選択中"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/errors.c
+#, fuzzy
 msgid "The service returned an invalid response. Try again later."
 msgstr "サービスから無効な応答が返されました。後で再試行してください。"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c src/core/util/i18n.c
+#, fuzzy
 msgid "Search modpacks"
 msgstr "Modpack を検索"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "All versions"
 msgstr "すべてのバージョン"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Filter modpacks"
 msgstr "Modパックを絞り込む"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c
+#, fuzzy
 msgid "Browse modpacks"
 msgstr "Modパックを閲覧する"
 
 #: src/ui/dialogs/modpack/download-modpack-details.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The author of \"%s\" disabled third-party downloads on CurseForge. Download "
 "the modpack zip manually from CurseForge and import it in Nuvasha Launcher."
@@ -680,41 +784,50 @@ msgstr ""
 "Launcher にインポートしてください。"
 
 #: src/ui/dialogs/modpack/download-modpack-details.c src/core/util/errors.c
+#, fuzzy
 msgid "The requested file, project, or compatible version was not found."
 msgstr ""
 "指定されたファイル、プロジェクト、または対応バージョンが見つかりません。"
 
 #: src/ui/dialogs/modpack/download-modpack-details.c
+#, fuzzy
 msgid "Install the following modpack?"
 msgid_plural "Install the following modpacks?"
 msgstr[0] "次の Modパックをインストールしますか？"
 
 #: src/ui/dialogs/modpack/download-modpack-dialog.c
+#, fuzzy
 msgid "Reading modpack"
 msgstr "Modpack を読み込み中"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Extracting files"
 msgstr "ファイルを展開中"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Could not install the modpack"
 msgstr "MODパックをインストールできませんでした"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/i18n.c
+#, fuzzy
 msgid "Could not copy the instance icon"
 msgstr "インスタンスのアイコンをコピーできませんでした"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Downloading files"
 msgstr "ファイルをダウンロード中"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Optional files"
 msgstr "オプションファイル"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid ""
 "The pack lists these files but says they are not needed. Nothing of them is "
 "installed unless you ask. Default is off"
@@ -724,18 +837,22 @@ msgstr ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c src/core/util/errors.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Pack could not be fetched"
 msgstr "パックを取得できませんでした。"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Invalid pack"
 msgstr "無効なパック"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "This version has no pack file"
 msgstr "このバージョンにはパックファイルが含まれていません"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "This project publishes no pack file Nuvasha Launcher can install."
 msgstr ""
 "このプロジェクトでは、Nuvasha Launcherがインストールできるパックファイルは公"
@@ -743,11 +860,12 @@ msgstr ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Downloading modpack"
 msgstr "Modpack をダウンロード中"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "%u mod in \"%s\" disabled third-party downloads on CurseForge and must be "
 "downloaded manually."
@@ -760,35 +878,43 @@ msgstr[0] ""
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Finalizing instance"
 msgstr "インスタンスを完了しています"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Downloading mods"
 msgstr "Modをダウンロード中"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c
+#, fuzzy
 msgid "Resolving mods"
 msgstr "Modを解決中"
 
 #: src/core/download/downloads.c
+#, fuzzy
 msgid "Download"
 msgstr "ダウンロード"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The connection failed. Check your internet connection and try again."
 msgstr "接続に失敗しました。インターネット接続を確認して再試行してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The service rejected the request. Try again later."
 msgstr "サービスがリクエストを拒否しました。後で再試行してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Too many requests. Wait a moment and try again."
 msgstr "リクエストが多すぎます。少し待ってから再試行してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Could not read or write files. Check the location, permissions, and free "
 "disk space."
@@ -796,6 +922,7 @@ msgstr ""
 "ファイルを読み書きできませんでした。場所、権限、空き容量を確認してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "The downloaded file failed verification. It was not installed. Try "
 "downloading it again."
@@ -804,6 +931,7 @@ msgstr ""
 "ロードしてください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "The archive is invalid or unsafe. Download it again from a trusted source."
 msgstr ""
@@ -811,59 +939,72 @@ msgstr ""
 "てください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The operation failed. Check the logs for more information."
 msgstr "操作に失敗しました。詳細はログを確認してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The operation was cancelled."
 msgstr "操作はキャンセルされました。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Secure connection failed. Check your system clock and network connection."
 msgstr ""
 "安全な接続に失敗しました。システム時計とネットワーク接続を確認してください。"
 
 #: src/core/util/errors.c src/ui/widgets/java-row-discovery.c
+#, fuzzy
 msgid "The Java executable could not be used. Select a working Java runtime."
 msgstr ""
 "Java実行ファイルを使用できませんでした。動作するJavaランタイムを選択してくだ"
 "さい。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Access was denied. Check the folder permissions."
 msgstr "アクセスが拒否されました。フォルダーの権限を確認してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "There is not enough free disk space."
 msgstr "ディスクの空き容量が不足しています。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The file or folder was not found. Check its location."
 msgstr "ファイルまたはフォルダーが見つかりません。場所を確認してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The destination already exists. Choose another location."
 msgstr "保存先が既に存在します。別の場所を選択してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The sign-in request expired. Start again to get a new code."
 msgstr "サインイン要求の有効期限が切れました。最初からやり直して新しいコードを取得してください。"
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
+#, fuzzy
 msgid "Your saved sign-in is no longer valid. Sign in again."
 msgstr "保存されたログイン情報は無効です。再度ログインしてください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Sign-in was declined. Start again if you want to sign in."
 msgstr ""
 "ログインが拒否されました。ログインする場合は最初からやり直してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "This account does not own Minecraft: Java Edition."
 msgstr "このアカウントはMinecraft: Java Editionを所有していません。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
 msgstr ""
@@ -871,12 +1012,14 @@ msgstr ""
 "ください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Microsoft sign-in is not configured in this build. Update the launcher."
 msgstr ""
 "このビルドではMicrosoftログインが設定されていません。ランチャーを更新してくだ"
 "さい。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "This Microsoft account has no Xbox profile yet. Sign in to xbox.com once "
 "with it, then sign in here again."
@@ -885,6 +1028,7 @@ msgstr ""
 "一度サインインしてから、ここで再度サインインしてください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "This is a child account. It must be added to a Microsoft family by an adult "
 "before it can play."
@@ -893,23 +1037,28 @@ msgstr ""
 "する必要があります。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Xbox Live is not available for the country this account is registered in."
 msgstr "このアカウントが登録されている国では Xbox Live を利用できません。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "This account needs an adult to verify it before it can play."
 msgstr "このアカウントはプレイする前に大人の確認が必要です。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Microsoft アカウントでのサインインに失敗しました。もう一度お試しください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The download is too large."
 msgstr "ダウンロードのサイズが大きすぎます。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "No CurseForge API key is configured. Set one in Preferences or build with "
 "CURSEFORGE_API_KEY."
@@ -918,12 +1067,14 @@ msgstr ""
 "を指定してビルドしてください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Modpack download limit reached. You can raise it in Preferences."
 msgstr ""
 "モッドパックのダウンロードが上限に達しました。設定から上限を引き上げられま"
 "す。"
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
+#, fuzzy
 msgid ""
 "Could not install this mod loader. Choose another version or check the logs."
 msgstr ""
@@ -931,6 +1082,7 @@ msgstr ""
 "確認してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "This system architecture is not supported by the selected Java provider."
 msgstr ""
@@ -938,6 +1090,7 @@ msgstr ""
 "ん。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "The game metadata is invalid or unavailable. Refresh the version list and "
 "try again."
@@ -946,16 +1099,19 @@ msgstr ""
 "してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "This instance is no longer available. Refresh the instance list."
 msgstr ""
 "このインスタンスは利用できなくなりました。インスタンス一覧を更新してくださ"
 "い。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Choose another instance name or directory."
 msgstr "別のインスタンス名またはフォルダーを選択してください。"
 
 #: src/core/util/errors.c src/core/launcher/launcher-loader.c
+#, fuzzy
 msgid ""
 "Your instance settings are invalid. Check the selected version and JVM "
 "arguments."
@@ -963,14 +1119,17 @@ msgstr ""
 "インスタンスの設定が無効です。選択したバージョンとJVM引数を確認してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "One or more settings are invalid. Check your preferences and try again."
 msgstr "1 つ以上の設定が無効です。設定を確認してやり直してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "Close the game before refreshing this account."
 msgstr "このアカウントのセッションを更新する前にゲームを終了してください。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid ""
 "Could not access the account store. Check your system keyring and file "
 "permissions."
@@ -980,317 +1139,388 @@ msgstr ""
 
 #: src/core/util/errors.c src/core/launcher/launcher-control.c
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "The selected account was not found."
 msgstr "選択されたアカウントが見つかりませんでした。"
 
 #: src/core/util/errors.c
+#, fuzzy
 msgid "The account details are invalid."
 msgstr "アカウント情報が無効です。"
 
 #: src/ui/widgets/filter-entry.c src/ui/pages/logs-page.c
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Clear"
 msgstr "クリア"
 
 #: src/core/util/i18n.c resources/ui/sign-in.ui
+#, fuzzy
 msgid "Sign in"
 msgstr "サインイン"
 
 #: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Open in browser"
 msgstr "ブラウザーで開く"
 
 #: src/core/util/i18n.c src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Try again"
 msgstr "もう一度お試しください"
 
 #: src/core/util/i18n.c resources/ui/offline-account.ui
 #: resources/ui/users-popover.ui
+#, fuzzy
 msgid "Add offline account"
 msgstr "オフラインアカウントを追加"
 
 #: src/core/util/i18n.c src/ui/widgets/java-row.c
 #: src/ui/window/main-window-ui.c src/ui/dialogs/offline-account-dialog.c
+#, fuzzy
 msgid "Add"
 msgstr "追加"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: src/ui/window/main-window-ui.c resources/ui/create-instance.ui
+#, fuzzy
 msgid "Create Instance"
 msgstr "インスタンスを作成"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-browser-toolbar.ui resources/ui/modpack-dialog.ui
+#, fuzzy
 msgid "Download Modpack"
 msgstr "Modpack をダウンロード"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
 #: resources/ui/modpack-import.ui
+#, fuzzy
 msgid "Import Modpack"
 msgstr "Modpack をインポート"
 
 #: src/core/util/i18n.c resources/ui/modpack-import.ui
+#, fuzzy
 msgid "Importing modpack…"
 msgstr "Modpack をインポート中…"
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+#, fuzzy
 msgid "Loading more…"
 msgstr "読み込み中…"
 
 #: src/core/util/i18n.c resources/ui/content-page-views.ui
 #: resources/ui/modpack-browser-states.ui
+#, fuzzy
 msgid "Nothing to show yet"
 msgstr "表示するものはありません"
 
 #: src/core/util/i18n.c resources/ui/modpack-browser-states.ui
+#, fuzzy
 msgid "No modpack matches what was asked for. Try another word."
 msgstr ""
 "ご指定の内容に一致するモッドパックはありません。別のキーワードをお試しくださ"
 "い。."
 
 #: src/core/util/i18n.c resources/ui/modpack-optional.ui
+#, fuzzy
 msgid "Choose Files"
 msgstr "ファイルを選択"
 
 #: src/core/util/i18n.c resources/ui/modpack-error.ui
+#, fuzzy
 msgid "Could not install"
 msgstr "インストールできませんでした"
 
 #: src/core/util/i18n.c src/ui/pages/worlds-page.c
 #: resources/ui/modpack-error.ui
+#, fuzzy
 msgid "Back"
 msgstr "戻る"
 
 #: src/core/util/i18n.c src/ui/pages/logs-page.c resources/ui/logs-page.ui
+#, fuzzy
 msgid "Search the log"
 msgstr "ログを検索"
 
 # UI string
 #: src/core/util/i18n.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Classic model"
 msgstr "クラシックモデル"
 
 # UI string
 #: src/core/util/i18n.c resources/ui/skin-content.ui
+#, fuzzy
 msgid "Slim model"
 msgstr "スリムモデル"
 
 #: src/core/util/i18n.c src/ui/users/users-popover.c
+#, fuzzy
 msgid "Customize"
 msgstr "カスタマイズ"
 
 # UI string
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
 #: resources/ui/skin-content.ui
+#, fuzzy
 msgid "Import skin…"
 msgstr "スキンをインポート…"
 
 #: src/core/util/i18n.c src/ui/users/users-popover-skin.c
+#, fuzzy
 msgid "Minecraft Services error"
 msgstr "Minecraft Services のエラー"
 
 #: src/core/util/i18n.c src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "The selected modpack file is not local."
 msgstr "選択した Mod パックのファイルはローカルに保存されていません。"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "System default"
 msgstr "システムのデフォルト設定"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "English"
 msgstr "English"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Español"
 msgstr "Español"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Español (Argentina)"
 msgstr "Español (Argentina)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Español (España)"
 msgstr "Español (España)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Português"
 msgstr "Português"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Português (Brasil)"
 msgstr "Português (Brasil)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Português (Portugal)"
 msgstr "Português (Portugal)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Français"
 msgstr "Français"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Deutsch"
 msgstr "Deutsch"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Italiano"
 msgstr "Italiano"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "日本語"
 msgstr "日本語"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "한국어"
 msgstr "한국어"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "简体中文"
 msgstr "简体中文"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "繁體中文"
 msgstr "繁體中文"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Русский"
 msgstr "Русский"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Polski"
 msgstr "Polski"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Čeština"
 msgstr "Čeština"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Magyar"
 msgstr "Magyar"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Українська"
 msgstr "Українська"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Türkçe"
 msgstr "Türkçe"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Nederlands"
 msgstr "Nederlands"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Svenska"
 msgstr "Svenska"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Dansk"
 msgstr "Dansk"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Suomi"
 msgstr "Suomi"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Norsk (bokmål)"
 msgstr "Norsk (bokmål)"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Română"
 msgstr "Română"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Tiếng Việt"
 msgstr "Tiếng Việt"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "Bahasa Indonesia"
 msgstr "Bahasa Indonesia"
 
 #: src/core/util/i18n.c
+#, fuzzy
 msgid "العربية"
 msgstr "العربية"
 
 #: src/core/instance/instance-manager-operations.c
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Copy of %s"
 msgstr "%sのコピー"
 
 #: src/core/instance/instance-manager-settings.c
 #: src/core/instance/instance-manager.c
+#, fuzzy
 msgid "the instance name is empty"
 msgstr "インスタンス名が空です"
 
 #: src/core/instance/instance-manager-settings.c
 #: src/core/instance/instance-manager.c
-#, c-format
+#, c-format, fuzzy
 msgid "Instances cannot contain %s in their name"
 msgstr "インスタンスの名前%sには、以下を含めることはできません"
 
 #: src/core/instance/instance-manager-settings.c
 #: src/core/instance/instance-manager.c
+#, fuzzy
 msgid "the instance name cannot be used as a directory name"
 msgstr "インスタンス名はディレクトリ名として使用できません"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Modpack exported"
 msgstr "Modpack をエクスポートしました"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "CurseForge modpack exported"
 msgstr "CurseForge Modパックをエクスポートしました"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "The export location is not a local file"
 msgstr "エクスポート先がローカルファイルではありません"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Modpack export"
 msgstr "Modpack のエクスポート"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Exporting modpack"
 msgstr "Modpack をエクスポート中"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Export Modpack"
 msgstr "Modpack をエクスポート"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "CurseForge modpacks (*.zip)"
 msgstr "CurseForge Modパック (*.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modrinth Modpack (*.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Export Format"
 msgstr "エクスポート形式"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Choose the modpack format to export."
 msgstr "エクスポートするModパックの形式を選択してください。"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "CurseForge (.zip)"
 msgstr "CurseForge (.zip)"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Modrinth (.mrpack)"
 msgstr "Modrinth (.mrpack)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Include extra files?"
 msgstr "追加ファイルを含めますか？"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid ""
 "Includes worlds, server lists, logs, screenshots, and other local files."
 msgstr ""
@@ -1298,140 +1528,168 @@ msgstr ""
 "めます。"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Include extra files"
 msgstr "追加ファイルを含める"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "The game is running; stop it before moving its directory"
 msgstr "ゲームが実行中です。ディレクトリを移動する前に停止してください"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Duplicated to “%s”"
 msgstr "「%s」に複製しました"
 
 #: src/ui/pages/instance/instance-page-operations.c
-#, c-format
+#, c-format, fuzzy
 msgid "Duplicate “%s”"
 msgstr "「%s」を複製"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "New instance name"
 msgstr "新しいインスタンス名"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Worlds (saves)"
 msgstr "ワールド (セーブ)"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Screenshots"
 msgstr "スクリーンショット"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Mods"
 msgstr "Mod"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Resource packs"
 msgstr "リソースパック"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Shader packs"
 msgstr "シェーダーパック"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Configs and game settings"
 msgstr "設定とゲーム構成"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Logs and crash reports"
 msgstr "ログとクラッシュレポート"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Playtime and statistics"
 msgstr "プレイ時間と統計"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Duplicate"
 msgstr "複製"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "This instance is already running"
 msgstr "このインスタンスはすでに実行中です"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
 msgstr "ユーザー名は1〜16文字（英数字とアンダースコアのみ）にしてください。"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/core/launcher/launcher-control.c src/ui/window/main-window.c
+#, fuzzy
 msgid "Sign in with a Microsoft account to play."
 msgstr "プレイするには Microsoft アカウントでサインインしてください。"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Launch Offline"
 msgstr "オフラインで起動"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Enter a one-shot offline username for this session."
 msgstr "このセッション用のオフラインユーザー名を入力してください。"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Username"
 msgstr "ユーザー名"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Launch"
 msgstr "起動"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Shortcut created"
 msgstr "ショートカットを作成しました"
 
 #: src/ui/pages/instance/instance-page-operations.c
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/pages/servers-page-rows.c src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Create Shortcut"
 msgstr "ショートカットを作成"
 
 #: src/ui/pages/instance/instance-page-operations.c
+#, fuzzy
 msgid "Shortcut name"
 msgstr "ショートカット名"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Modpack updated"
 msgstr "Modパックを更新しました"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Preparing modpack update"
 msgstr "Modパックの更新を準備中"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Stop Minecraft to change versions."
 msgstr "バージョンを変更するにはMinecraftを終了してください。"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Wait for the current instance operation to finish."
 msgstr "このインスタンスで実行中の処理が完了するまでお待ちください。"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Updating…"
 msgstr "更新中…"
 
 #: src/ui/pages/instance/instance-page-modpack.c
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Update"
 msgstr "更新"
 
 #: src/ui/pages/instance/instance-page-modpack.c
-#, c-format
+#, c-format, fuzzy
 msgid "Modpack updated (%u mod requires manual download from CurseForge)"
 msgid_plural ""
 "Modpack updated (%u mods require manual download from CurseForge)"
@@ -1440,23 +1698,28 @@ msgstr[0] ""
 "必要があります）"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Checking files"
 msgstr "ファイルを確認中"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgctxt "modpack version"
 msgid "Installed"
 msgstr "インストール済み"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "No versions available"
 msgstr "利用できるバージョンがありません"
 
 #: src/ui/pages/instance/instance-page-modpack.c
+#, fuzzy
 msgid "Modpack Versions"
 msgstr "Modパックのバージョン"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid ""
 "The configured Java was not detected; make sure it is still a usable java "
 "executable"
@@ -1465,457 +1728,543 @@ msgstr ""
 "さい"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
-#, c-format
+#, c-format, fuzzy
 msgid "This game needs Java %d or newer, selected Java is %d"
 msgstr "このゲームには Java %d 以降が必要です。選択されている Java は %d です"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
 msgstr ""
 "ヘッドレス版ではなく、デスクトップ対応のJavaランタイムを選択してください。"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid "The icon must be a file on this computer"
 msgstr "アイコンはこのコンピューター上のファイルである必要があります"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Choose an Icon"
 msgstr "アイコンを選択"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid "Images"
 msgstr "画像"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Add Patch File"
 msgstr "パッチファイルを追加"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "JSON patches (*.json)"
 msgstr "JSONパッチ (*.json)"
 
 #: src/ui/pages/instance/instance-page-settings.c
-#, c-format
+#, c-format, fuzzy
 msgid "%u patch active"
 msgid_plural "%u patches active"
 msgstr[0] "%u 個のパッチが有効"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Override or replace the mod loader with Prism/MultiMC JSON patches"
 msgstr "Prism/MultiMC JSONパッチでModローダーを上書きまたは置換"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Remove Patch"
 msgstr "パッチを削除"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Use active account"
 msgstr "アクティブなアカウントを使用"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Change the Directory"
 msgstr "フォルダーを変更"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Account"
 msgstr "アカウント"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Account used when launching this instance"
 msgstr "このインスタンスの起動に使用するアカウント"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Custom Patches"
 msgstr "カスタムパッチ"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Open Patches Folder"
 msgstr "パッチフォルダーを開く"
 
 #: src/ui/pages/instance/instance-page-settings.c
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Not installed"
 msgstr "未インストール"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Launch Offline…"
 msgstr "オフラインで起動…"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Start once in offline mode with a custom username"
 msgstr "カスタムユーザー名で一度だけオフライン起動"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Add a .desktop launcher to your application menu or desktop"
 msgstr "アプリケーションメニューまたはデスクトップに .desktop ランチャーを追加"
 
 #: src/ui/pages/instance/instance-page-settings.c
+#, fuzzy
 msgid "Delete Instance"
 msgstr "インスタンスの削除。"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Less than a minute"
 msgstr "1分未満"
 
 #: src/ui/pages/instance/instance-page-stats.c
-#, c-format
+#, c-format, fuzzy
 msgid "%llu min"
 msgstr "%llu 分"
 
 #: src/ui/pages/instance/instance-page-stats.c
-#, c-format
+#, c-format, fuzzy
 msgid "%llu h %llu min"
 msgstr "%llu 時間 %llu 分"
 
 #: src/ui/pages/instance/instance-page-stats.c
-#, c-format
+#, c-format, fuzzy
 msgid "Today, %s"
 msgstr "今日 %s"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Not played yet"
 msgstr "まだプレイしていません"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Never"
 msgstr "なし"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Calculating…"
 msgstr "計算中…"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Activity"
 msgstr "アクティビティ"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Time played"
 msgstr "合計プレイ時間"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Last played"
 msgstr "最終プレイ"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Total launches"
 msgstr "合計起動回数"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Total crashes"
 msgstr "合計クラッシュ数"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Instance"
 msgstr "インスタンス"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Total size"
 msgstr "合計サイズ"
 
 #: src/ui/pages/instance/instance-page-stats.c
+#, fuzzy
 msgid "Created on"
 msgstr "作成日"
 
 #: src/ui/pages/instance/instance-page.c src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Unknown"
 msgstr "不明"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Resource Packs"
 msgstr "リソースパック"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Shader Packs"
 msgstr "シェーダーパック"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/worlds-page.ui
+#, fuzzy
 msgid "Worlds"
 msgstr "ワールド"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Servers"
 msgstr "サーバー"
 
 #: src/ui/pages/instance/instance-page.c resources/ui/logs-page.ui
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Logs"
 msgstr "ログ"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Stats"
 msgstr "統計"
 
 #: src/ui/pages/instance/instance-page.c
+#, fuzzy
 msgid "Settings"
 msgstr "設定"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Provider: %s"
 msgstr "提供元: %s"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Removing…"
 msgstr "削除中…"
 
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
+#, fuzzy
 msgid "Remove"
 msgstr "削除"
 
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Installing…"
 msgstr "インストール中…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Downloading…"
 msgstr "ダウンロード中…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Installing Java…"
 msgstr "Java をインストール中…"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Installed %s %d."
 msgstr "%s %d をインストールしました。"
 
 #: src/ui/dialogs/java-downloader-dialog.c
+#, fuzzy
 msgid "Stop Minecraft before removing Java."
 msgstr "Java を削除する前に Minecraft を終了してください。"
 
 #: src/ui/dialogs/java-downloader-dialog.c src/ui/users/users-popover.c
-#, c-format
+#, c-format, fuzzy
 msgid "Remove %s?"
 msgstr "削除する%s？"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d (LTS) (recommended)"
 msgstr "Java %d (LTS) (推奨)"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d (LTS)"
 msgstr "Java %d (LTS)"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d (recommended)"
 msgstr "Java %d (推奨)"
 
 #: src/ui/dialogs/java-downloader-dialog.c
-#, c-format
+#, c-format, fuzzy
 msgid "Java %d"
 msgstr "Java %d"
 
 #: src/ui/widgets/java-row-discovery.c
+#, fuzzy
 msgid "the chosen file does not report a Java version"
 msgstr "選んだファイルは Java バージョンを報告しません"
 
 #: src/ui/widgets/java-row-discovery.c
+#, fuzzy
 msgid "Choose Java executable"
 msgstr "Java 実行ファイルを選択"
 
 #: src/ui/widgets/java-row.c src/ui/widgets/loader-row.c
 #: src/ui/widgets/version-row.c
+#, fuzzy
 msgid "Loading…"
 msgstr "読み込み中…"
 
 #: src/ui/widgets/java-row.c
-#, c-format
+#, c-format, fuzzy
 msgid "Custom: %s"
 msgstr "カスタム：%s"
 
 #: src/ui/widgets/java-row.c
+#, fuzzy
 msgid "Add Java runtime"
 msgstr "Java ランタイムを追加"
 
 #: src/ui/widgets/java-row.c
+#, fuzzy
 msgid "Java runtime"
 msgstr "Java ランタイム"
 
 #: src/core/launcher/launcher-finish.c
+#, fuzzy
 msgid "A new crash report was created. Open the logs for details."
 msgstr ""
 "新しいクラッシュレポートが作成されました。詳細はログを開いて確認してくださ"
 "い。"
 
 #: src/core/launcher/launcher-finish.c
-#, c-format
+#, c-format, fuzzy
 msgid "the game was stopped by signal %d"
 msgstr "ゲームはシグナル%dによって停止されました"
 
 #: src/core/launcher/launcher-finish.c
-#, c-format
+#, c-format, fuzzy
 msgid "the game exited with code %d"
 msgstr "ゲームはコード%dで終了しました"
 
 #: src/core/launcher/launcher-loader.c
-#, c-format
+#, c-format, fuzzy
 msgid "Minecraft %s"
 msgstr "Minecraft %s"
 
 #: src/core/launcher/launcher-loader.c
+#, fuzzy
 msgid "Preparing files…"
 msgstr "ファイルを準備中…"
 
 #: src/core/launcher/launcher-prepare.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible Java %d runtime was found."
 msgstr "互換性のある Java %d ランタイムが見つかりません。"
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "No compatible Java runtime was found."
 msgstr "互換性のあるJavaランタイムが見つかりません。"
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "The server address is invalid."
 msgstr "サーバーアドレスが無効です。"
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "Downloading assets…"
 msgstr "アセットをダウンロード中…"
 
 #: src/core/launcher/launcher-prepare.c
+#, fuzzy
 msgid "Downloading dependencies…"
 msgstr "依存関係をダウンロード中…"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "the versions of this loader could not be read"
 msgstr "この Mod ローダーのバージョンを読み取れませんでした"
 
 #: src/ui/widgets/loader-row.c
-#, c-format
+#, c-format, fuzzy
 msgid "%s (unstable)"
 msgstr "%s（不安定）"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "None"
 msgstr "なし"
 
 #: src/ui/widgets/loader-row.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible %s version found for Minecraft %s."
 msgstr "Minecraft %sの互換性のある%sバージョンが見つかりません。"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "Pick a Minecraft version first"
 msgstr "先にMinecraftのバージョンを選択してください"
 
 #: src/ui/widgets/loader-row.c
+#, fuzzy
 msgid "Loader version"
 msgstr "Mod ローダーのバージョン"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Release"
 msgstr "リリース"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Beta"
 msgstr "ベータ"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Alpha"
 msgstr "アルファ"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Select"
 msgstr "選択"
 
 #: src/ui/widgets/modrinth-browser-ui.c resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Versions"
 msgstr "バージョン"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "View project details"
 msgstr "プロジェクトの詳細を表示"
 
 #: src/ui/widgets/modrinth-browser-ui.c
+#, fuzzy
 msgid "Manual download"
 msgstr "手動ダウンロード"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Watch on YouTube"
 msgstr "YouTube で視聴"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "View image"
 msgstr "画像を表示"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Source"
 msgstr "ソース"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Issues"
 msgstr "課題"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Wiki"
 msgstr "Wiki"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Could not load project details."
 msgstr "プロジェクトの詳細を読み込めませんでした。"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Project details"
 msgstr "プロジェクトの詳細"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Open on CurseForge"
 msgstr "CurseForgeで開く"
 
 #: src/ui/widgets/modrinth-project.c
+#, fuzzy
 msgid "Open on Modrinth"
 msgstr "Modrinth で開く"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Vanilla"
 msgstr "Vanilla"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Fabric"
 msgstr "Fabric"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Quilt"
 msgstr "Quilt"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Forge"
 msgstr "Forge"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "NeoForge"
 msgstr "NeoForge"
 
 #: src/core/loaders/loader-versions.c
+#, fuzzy
 msgid "Custom"
 msgstr "カスタム"
 
 #: src/ui/pages/logs-page.c src/ui/window/main-window-settings.c
 #: src/ui/widgets/ui-feedback.c src/ui/users/users-popover.c
+#, fuzzy
 msgid "Error"
 msgstr "エラー"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Upload Failed"
 msgstr "アップロードに失敗しました"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "The paste service rejected the log upload."
 msgstr "サービスがログのアップロードを拒否しました。"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "mclo.gs rejected the log upload."
 msgstr "mclo.gsがログのアップロードを拒否しました。"
 
 #: src/ui/pages/logs-page.c
-#, c-format
+#, c-format, fuzzy
 msgid ""
 "The link has been copied to your clipboard:\n"
 "%s"
@@ -1924,65 +2273,80 @@ msgstr ""
 "%s"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Log Uploaded"
 msgstr "ログをアップロードしました"
 
 #: src/ui/pages/logs-page.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Open"
 msgstr "開く"
 
 #: src/ui/pages/logs-page.c src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Copy"
 msgstr "コピー"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Upload Log"
 msgstr "ログをアップロード"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Upload to…"
 msgstr "アップロード先…"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Log Actions"
 msgstr "ログ操作"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Previous match"
 msgstr "前の一致"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Next match"
 msgstr "次の一致"
 
 #: src/ui/pages/logs-page.c
+#, fuzzy
 msgid "Enter for the next match. Shift+Enter for the previous one."
 msgstr "Enter キーで次の一致、Shift+Enter キーで前の一致に移動します。"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Modpacks (*.mrpack, *.zip)"
 msgstr "Modパック (*.mrpack, *.zip)"
 
 #: src/ui/window/main-window-actions.c
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Services & ecosystem"
 msgstr "サービスとエコシステム"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Minecraft disclaimer"
 msgstr "Minecraft免責事項"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -1995,10 +2359,12 @@ msgstr ""
 "MinecraftはMojang ABの商標です。"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Modrinth & mod loaders"
 msgstr "ModrinthとModローダー"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "CurseForge and created by their respective authors.\n"
@@ -2013,150 +2379,184 @@ msgstr ""
 "れています。"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "About Nuvasha Launcher"
 msgstr "Nuvasha Launcherについて"
 
 #: src/ui/window/main-window-actions.c resources/ui/instance-settings-page.ui
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "General"
 msgstr "一般"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Lists & Search"
 msgstr "一覧と検索"
 
 #: src/ui/window/main-window-actions.c resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Preferences"
 msgstr "設定"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Help"
 msgstr "ヘルプ"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Quit"
 msgstr "終了"
 
 #: src/ui/window/main-window-actions.c
+#, fuzzy
 msgid "Import Modpack…"
 msgstr "Modpack をインポート…"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Cache cleared"
 msgstr "キャッシュを消去しました"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Cache cleanup failed"
 msgstr "キャッシュの消去に失敗しました"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Clear cache?"
 msgstr "Nuvasha Launcherのキャッシュを消去しますか？"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Per-file limit (GiB)"
 msgstr "ファイルごとの上限 (GiB)"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Maximum size of each file downloaded during a modpack installation."
 msgstr "モッドパックのインストール時にダウンロードする各ファイルの最大サイズ。"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Extraction limit (GiB)"
 msgstr "展開サイズの上限 (GiB)"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
 msgstr ".mrpack アーカイブから展開するファイルの合計サイズの上限。"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Could not save setting"
 msgstr "設定を保存できませんでした"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Could not save API key"
 msgstr "APIキーを保存できませんでした"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "Mods & modpacks"
 msgstr "モッドとモッドパック"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "CurseForge API key (optional)"
 msgstr "CurseForge API キー (任意)"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "1 hour"
 msgstr "1時間"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "6 hours"
 msgstr "6時間"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "1 day"
 msgstr "1日"
 
 #: src/ui/window/main-window-settings.c
+#, fuzzy
 msgid "7 days"
 msgstr "7日"
 
 #: src/ui/window/main-window-settings.c resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Clear cache"
 msgstr "Nuvasha Launcherのキャッシュをクリアする"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Accounts"
 msgstr "アカウント"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Main menu"
 msgstr "Application menu"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "No instances yet"
 msgstr "インスタンスはまだありません"
 
 #: src/ui/window/main-window-ui.c
+#, fuzzy
 msgid "Create a new instance or import a modpack to get started."
 msgstr "新しいインスタンスを作成するか、Modpack をインポートして始めましょう。"
 
 #: src/ui/window/main-window.c
+#, fuzzy
 msgid "Prism/MultiMC instance imported."
 msgstr "Prism/MultiMCインスタンスをインポートしました。"
 
 #: src/ui/window/main-window.c
+#, fuzzy
 msgid "Minecraft crashed"
 msgstr "Minecraftがクラッシュしました"
 
 #: src/ui/window/main-window.c
+#, fuzzy
 msgid "Minecraft could not start"
 msgstr "Minecraftを起動できませんでした"
 
 # Minecraft Services API errors
 #: src/core/accounts/minecraft-services.c
-#, c-format
+#, c-format, fuzzy
 msgid "Minecraft Services rejected the request (HTTP %u)%s%s"
 msgstr "Minecraft Services がリクエストを拒否しました（HTTP %u）%s%s"
 
 #: src/core/modpack/modpack-curseforge.c src/core/modpack/modpack-export.c
+#, fuzzy
 msgid "Writing archive"
 msgstr "アーカイブを書き込み中"
 
 #: src/core/modpack/modpack-export.c
+#, fuzzy
 msgid "Export complete"
 msgstr "エクスポート完了"
 
 #: src/core/modpack/modpack-install.c
-#, c-format
+#, c-format, fuzzy
 msgid "the loader cannot be resolved: %s"
 msgstr "Mod ローダーを特定できません：%s"
 
 #: src/core/modpack/modpack-install.c
+#, fuzzy
 msgid ""
 "There is not enough space for the modpack downloads on the destination drive."
 msgstr ""
@@ -2164,290 +2564,358 @@ msgstr ""
 "す。"
 
 #: src/core/modrinth/modrinth-categories.c src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Adventure"
 msgstr "冒険"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Atmosphere"
 msgstr "雰囲気"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Audio"
 msgstr "音声"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Blocks"
 msgstr "ブロック"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Bloom"
 msgstr "ブルーム"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Cartoon"
 msgstr "アニメ調"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Colored lighting"
 msgstr "カラーライティング"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Combat"
 msgstr "戦闘"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Core shaders"
 msgstr "コアシェーダー"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Cursed"
 msgstr "奇妙"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Decoration"
 msgstr "装飾"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Economy"
 msgstr "経済"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Entities"
 msgstr "エンティティ"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Environment"
 msgstr "環境"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Equipment"
 msgstr "装備"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Fantasy"
 msgstr "ファンタジー"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Features"
 msgstr "機能"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Foliage"
 msgstr "草木"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Fonts"
 msgstr "フォント"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Food"
 msgstr "食べ物"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Game mechanics"
 msgstr "ゲームの仕組み"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Interface"
 msgstr "インターフェース"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "High"
 msgstr "高"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Items"
 msgstr "アイテム"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Library"
 msgstr "ライブラリ"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Language"
 msgstr "言語"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Low"
 msgstr "低"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Magic"
 msgstr "魔法"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Management"
 msgstr "管理"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Medium"
 msgstr "中"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Minigame"
 msgstr "ミニゲーム"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Mobs"
 msgstr "モブ"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Modded"
 msgstr "Mod対応"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Models"
 msgstr "モデル"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Optimization"
 msgstr "最適化"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Path tracing"
 msgstr "パストレーシング"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Performance impact"
 msgstr "パフォーマンスへの影響"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Potato"
 msgstr "低スペックPC向け"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Realistic"
 msgstr "リアル"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Reflections"
 msgstr "反射"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Resolutions"
 msgstr "解像度"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Screenshot"
 msgstr "スクリーンショット"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Semi-realistic"
 msgstr "セミリアル"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Shadows"
 msgstr "影"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Simplistic"
 msgstr "シンプル"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Social"
 msgstr "交流"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Storage"
 msgstr "収納"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Technology"
 msgstr "技術"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Themed"
 msgstr "テーマ別"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Transportation"
 msgstr "輸送"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Tweaks"
 msgstr "調整"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Utility"
 msgstr "便利機能"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "Vanilla-like"
 msgstr "バニラ風"
 
 #: src/core/modrinth/modrinth-categories.c
+#, fuzzy
 msgid "World generation"
 msgstr "ワールド生成"
 
 #: src/core/modrinth/modrinth-requests.c
+#, fuzzy
 msgid "Modrinth is asking Nuvasha Launcher to slow down, too many requests"
 msgstr ""
 "モドリンスはヌヴァシャにペースを落とすよう頼んでいる。依頼が多すぎるからだ。"
 
 #: src/core/modrinth/modrinth-requests.c
+#, fuzzy
 msgid "Modrinth does not know this file"
 msgstr "Modrinthはこのファイルを知りません"
 
 #: src/core/modrinth/modrinth.c
-#, c-format
+#, c-format, fuzzy
 msgid "No compatible version found for Minecraft %s and %s."
 msgstr "Minecraft %sと%sの互換性のあるバージョンが見つかりません。"
 
 #: src/ui/dialogs/offline-account-dialog.c src/ui/users/users-popover.c
 #: resources/ui/users-popover.ui
+#, fuzzy
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr ""
 "オフラインアカウントを作成するには、まず Microsoft アカウントを追加してくださ"
 "い。"
 
 #: src/ui/dialogs/offline-account-dialog.c
+#, fuzzy
 msgid "An offline account with this name already exists."
 msgstr "この名前のオフラインアカウントは既に存在します。"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Edit Server"
 msgstr "サーバーを編集"
 
 #: src/ui/pages/servers-page-dialogs.c src/ui/pages/servers-page.c
 #: resources/ui/servers-page.ui
+#, fuzzy
 msgid "Add Server"
 msgstr "サーバーを追加"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Ask to download"
 msgstr "ダウンロード時に確認する"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Always download"
 msgstr "常にダウンロード"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Never download"
 msgstr "ダウンロードしない"
 
 #: src/ui/pages/servers-page-dialogs.c
-#, c-format
+#, c-format, fuzzy
 msgid "Remove server “%s”?"
 msgstr "サーバー「%s」を削除しますか？"
 
 #: src/ui/pages/servers-page-dialogs.c
+#, fuzzy
 msgid "Remove server"
 msgstr "サーバーを削除"
 
 #: src/ui/pages/servers-page-rows.c
+#, fuzzy
 msgid "Edit"
 msgstr "編集"
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Waiting for sign-in in browser…"
 msgstr "ブラウザでサインインを待っています…"
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Could not open the browser. Open the displayed address manually."
 msgstr ""
 "ブラウザーを開けませんでした。表示されたアドレスを手動で開いてください。"
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid ""
 "Microsoft returned an unsafe sign-in address. Update the launcher before "
 "trying again."
@@ -2456,27 +2924,32 @@ msgstr ""
 "新してください。"
 
 #: src/ui/dialogs/sign-in-dialog.c
+#, fuzzy
 msgid "Open the page in your browser, then enter this code:"
 msgstr "ブラウザでページを開き、次のコードを入力します。"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Stop"
 msgstr "停止"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Play"
 msgstr "プレイ"
 
 #: src/ui/widgets/ui-feedback.c
-#, c-format
+#, c-format, fuzzy
 msgid "Stop %s?"
 msgstr "ストップ%s？"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "the game"
 msgstr "そのゲーム"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid ""
 "The game is running and will close. Progress since the last save is lost."
 msgstr ""
@@ -2484,70 +2957,85 @@ msgstr ""
 "れます。"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Keep playing"
 msgstr "プレイを続ける"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Cancel download?"
 msgstr "ダウンロードを中止しますか？"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Keep downloading"
 msgstr "ダウンロードを続行"
 
 #: src/ui/widgets/ui-feedback.c
+#, fuzzy
 msgid "Cancel download"
 msgstr "ダウンロードを中止"
 
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "Skin images must be 64x64 or 64x32 PNG files"
 msgstr "スキン画像は64x64または64x32のPNGファイルである必要があります"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "Invalid skin"
 msgstr "無効なスキン"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "OK"
 msgstr "わかった"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "PNG skin texture"
 msgstr "PNGのスキンテクスチャ"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "Delete skin?"
 msgstr "スキンを削除しますか？"
 
 # UI string
 #: src/ui/users/users-popover-skin-actions.c
+#, fuzzy
 msgid "This skin will be removed from the skin library."
 msgstr "このスキンはスキンライブラリから削除されます。"
 
 # UI string
 #: src/ui/users/users-popover-skin-library.c
 #: src/ui/users/users-popover-skin-profile.c src/ui/users/users-popover-skin.c
+#, fuzzy
 msgid "Skin"
 msgstr "スキン"
 
 #: src/ui/users/users-popover-skin-profile.c
+#, fuzzy
 msgid "Cape"
 msgstr "マント"
 
 # UI string
 #: src/ui/users/users-popover-skin.c
+#, fuzzy
 msgid "No cape"
 msgstr "マントなし"
 
 #: src/ui/users/users-popover.c
+#, fuzzy
 msgid "this account"
 msgstr "このアカウント"
 
 #: src/ui/users/users-popover.c
+#, fuzzy
 msgid ""
 "The account is removed from Nuvasha Launcher and its saved sign-in is "
 "forgotten. The game itself is not touched."
@@ -2556,111 +3044,137 @@ msgstr ""
 "去されます。ゲーム本体には一切影響はありません。"
 
 #: src/ui/users/users-popover.c
+#, fuzzy
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · サインインが必要です"
 
 #: src/ui/widgets/version-row.c
+#, fuzzy
 msgid "Minecraft version"
 msgstr "Minecraftバージョン"
 
 #: src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Rename world"
 msgstr "ワールド名を変更"
 
 #: src/ui/pages/worlds-page-actions.c src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Rename"
 msgstr "名前を変更"
 
 #: src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Seed copied to clipboard"
 msgstr "シード値をクリップボードにコピーしました"
 
 #: src/ui/pages/worlds-page-actions.c
-#, c-format
+#, c-format, fuzzy
 msgid "Delete world “%s”? This cannot be undone."
 msgstr "ワールド「%s」を削除しますか？この操作は取り消せません。"
 
 #: src/ui/pages/worlds-page-actions.c
+#, fuzzy
 msgid "Delete world"
 msgstr "ワールドを削除"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Survival"
 msgstr "サバイバル"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Creative"
 msgstr "クリエイティブ"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Spectator"
 msgstr "スペクテイター"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "World archives (*.zip)"
 msgstr "ワールドアーカイブ (*.zip)"
 
 #: src/ui/pages/worlds-page-import.c
+#, fuzzy
 msgid "Add World"
 msgstr "ワールドを追加"
 
 #: src/ui/pages/worlds-page-rows.c src/ui/pages/worlds-page.c
+#, fuzzy
 msgid "Datapacks"
 msgstr "データパック"
 
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Copy seed"
 msgstr "シード値をコピー"
 
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Hardcore"
 msgstr "ハードコア"
 
 #: src/ui/pages/worlds-page-rows.c
+#, fuzzy
 msgid "Cheats"
 msgstr "チート"
 
 #: src/ui/pages/worlds-page.c resources/ui/worlds-page.ui
+#, fuzzy
 msgid "Add World…"
 msgstr "ワールドを追加…"
 
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "No mod loader"
 msgstr "Mod ローダーがありません"
 
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "Choose"
 msgstr "選択"
 
 #: resources/ui/content-page.ui
+#, fuzzy
 msgid "Dismiss"
 msgstr "閉じる"
 
 #: resources/ui/content-page-views.ui
+#, fuzzy
 msgid "Nothing installed yet"
 msgstr "なにもインストールされていません…"
 
 #: resources/ui/instance-page.ui
+#, fuzzy
 msgid "Show Sidebar"
 msgstr "サイドバーを表示"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Maximum RAM (MiB)"
 msgstr "最大 RAM (MiB)"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Minimum RAM (MiB)"
 msgstr "最小 RAM (MiB)"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Initial heap allocation (-Xms). Set to 0 to use global default."
 msgstr "初期ヒープ割り当て (-Xms)。0にするとグローバル設定を使用します。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid ""
 "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to use global default."
 msgstr ""
@@ -2668,202 +3182,251 @@ msgstr ""
 "を使用します。"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "JVM Arguments"
 msgstr "JVM 引数"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Icon"
 msgstr "アイコン"
 
 #: resources/ui/instance-settings-page.ui
+#, fuzzy
 msgid "Minecraft"
 msgstr "Minecraft"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Java"
 msgstr "Java"
 
 #: resources/ui/instance-settings-page.ui
 #: resources/ui/java-downloader-dialog.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Java Downloader"
 msgstr "Java ダウンローダー"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Window"
 msgstr "ウィンドウ"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Window width"
 msgstr "ウィンドウの幅"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Window height"
 msgstr "ウィンドウの高さ"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Start in fullscreen"
 msgstr "フルスクリーンで起動"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Performance"
 msgstr "パフォーマンス"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Use dedicated GPU"
 msgstr "専用 GPU を使用"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Use GameMode"
 msgstr "GameMode を使用"
 
 #: resources/ui/instance-settings-page.ui resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Use MangoHud"
 msgstr "MangoHud を使用"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Export Modpack Metadata"
 msgstr "エクスポートメタデータ"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Export"
 msgstr "エクスポート"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Pack information"
 msgstr "パック情報"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Format"
 msgstr "形式"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Pack name"
 msgstr "パック名"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Summary"
 msgstr "概要"
 
 #: resources/ui/export-modpack-dialog.ui
+#, fuzzy
 msgid "Version ID"
 msgstr "バージョン ID"
 
 #: resources/ui/java-downloader-dialog.ui
+#, fuzzy
 msgid "No Java releases found"
 msgstr "Java リリースが見つかりません"
 
 #: resources/ui/java-downloader-dialog.ui
+#, fuzzy
 msgid "No Java builds are available for this system."
 msgstr "このシステムで利用できる Java ビルドはありません。"
 
 #: resources/ui/java-downloader-dialog.ui
+#, fuzzy
 msgid "Could not load Java releases"
 msgstr "Java リリースを読み込めませんでした"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Interface language"
 msgstr "インターフェース言語"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Hide launcher while game is running"
 msgstr "ゲーム実行中はランチャーを隠す"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Java download provider"
 msgstr "Java のダウンロード元"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Initial heap allocation (-Xms). Set to 0 to omit."
 msgstr "初期ヒープ割り当て (-Xms)。0 で省略。"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Legacy Java 7 PermGen size (-XX:MaxPermSize). Set to 0 to disable."
 msgstr ""
 "レガシー Java 7 の PermGen サイズ (-XX:MaxPermSize)。0 にすると無効になりま"
 "す。"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show unstable Minecraft versions"
 msgstr "不安定な Minecraft バージョンを表示"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show unstable mod loader versions"
 msgstr "不安定なMod ローダーのバージョンを表示"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Allow update all to use unstable releases"
 msgstr "すべて更新するときに不安定版を許可する"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Ask for export metadata"
 msgstr "エクスポート時にメタデータを確認"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show name, summary and version fields before exporting."
 msgstr "エクスポート前に名前、概要、バージョンの入力欄を表示します。"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Line limit"
 msgstr "行数の上限"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Show logs on crash"
 msgstr "クラッシュ時にログを表示"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Log paste service"
 msgstr "ログアップロードサービス"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Cache"
 msgstr "キャッシュ"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Cache API responses"
 msgstr "API 応答をキャッシュ"
 
 #: resources/ui/preferences-dialog.ui
+#, fuzzy
 msgid "Cache expiration"
 msgstr "キャッシュの有効期限"
 
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Save"
 msgstr "保存"
 
 #: resources/ui/server-dialog.ui
+#, fuzzy
 msgid "Address"
 msgstr "アドレス"
 
 #: resources/ui/servers-page.ui
+#, fuzzy
 msgid "No servers"
 msgstr "サーバーがありません"
 
 #: resources/ui/skin-content.ui
+#, fuzzy
 msgid "No skins"
 msgstr "スキンがありません"
 
 #: resources/ui/skin-content.ui
+#, fuzzy
 msgid "Add skin"
 msgstr "スキンを追加"
 
 #: resources/ui/users-popover.ui
+#, fuzzy
 msgid "Add Microsoft account"
 msgstr "Microsoft アカウントを追加"
 
 #: resources/ui/worlds-page.ui
+#, fuzzy
 msgid "No worlds"
 msgstr "ワールドがありません"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Simple, powerful Minecraft launcher"
 msgstr "シンプルで高機能な Minecraft ランチャー"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
+#, fuzzy
 msgid "game;minecraft;mc;"
 msgstr "game;minecraft;mc;"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid ""
 "Nuvasha is a free and open-source launcher for Minecraft: Java Edition on "
 "Linux."
@@ -2872,67 +3435,84 @@ msgstr ""
 "チャーです。"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "modpack"
 msgstr "モッドパック"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "launcher"
 msgstr "ランチャー"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Main menu (light theme)"
 msgstr "メインメニュー (ライトテーマ)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Skin and cape manager (light theme)"
 msgstr "スキンとマント管理 (ライトテーマ)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Instance settings (light theme)"
 msgstr "インスタンス設定 (ライトテーマ)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Modpack browser and downloader (light theme)"
 msgstr "Modパックブラウザとダウンローダー (ライトテーマ)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Main menu (dark theme)"
 msgstr "メインメニュー (ダークテーマ)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Skin and cape manager (dark theme)"
 msgstr "スキンとマント管理 (ダークテーマ)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Instance settings (dark theme)"
 msgstr "インスタンス設定 (ダークテーマ)"
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+#, fuzzy
 msgid "Modpack browser and downloader (dark theme)"
 msgstr "Modパックブラウザとダウンローダー (ダークテーマ)"
 
-
+#, fuzzy
 msgid "Import world"
 msgstr "ワールドをインポート"
 
+#, fuzzy
 msgid "Search installed"
 msgstr "インストール済みを検索"
 
+#, fuzzy
 msgid "Add server"
 msgstr "サーバーを追加"
 
+#, fuzzy
 msgid "Search log"
 msgstr "ログを検索"
 
+#, fuzzy
 msgid "Clear search"
 msgstr "検索をクリア"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c
+#, fuzzy
 msgid "Default"
 msgstr "デフォルト"
 
+#, fuzzy
 msgid "Overwrite existing files?"
 msgstr "既存のファイルを上書きしますか？"
 
+#, fuzzy
 msgid "The following existing files will be replaced by the modpack update:"
 msgstr "次の既存ファイルはModpackの更新によって置き換えられます："
