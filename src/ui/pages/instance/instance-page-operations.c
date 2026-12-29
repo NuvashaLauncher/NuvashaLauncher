@@ -672,6 +672,7 @@ on_duplicate_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
   GtkWidget *name_entry = gtk_entry_new ();
+  gtk_entry_set_max_length (GTK_ENTRY (name_entry), NUVASHALAUNCHER_INSTANCE_MAX_NAME_CHARS);
   gtk_entry_set_placeholder_text (GTK_ENTRY (name_entry), _("New instance name"));
   gtk_entry_set_activates_default (GTK_ENTRY (name_entry), TRUE);
   gtk_editable_set_text (GTK_EDITABLE (name_entry), default_copy_name);

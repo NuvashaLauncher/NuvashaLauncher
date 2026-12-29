@@ -71,6 +71,16 @@ modpack_zip_read_text (ModpackZipReader *a, guint max_bytes, gboolean *too_large
   return (char *) g_byte_array_free (g_steal_pointer (&buf), FALSE);
 }
 
+goffset
+nuvashalauncher_modpack_get_file_limit (void)
+{
+  g_autoptr (GSettings) settings = nuvashalauncher_settings_open_modpack_downloads ();
+  guint file_limit = settings != NULL
+    ? g_settings_get_uint (settings, NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY)
+    : NUVASHALAUNCHER_SETTINGS_DEFAULT_MODPACK_FILE_LIMIT_GIB;
+  return (goffset) file_limit * 1024 * 1024 * 1024;
+}
+
 /* Maximum inflated archive size. Tests may lower this limit. */
 static guint64 test_content_limit;
 

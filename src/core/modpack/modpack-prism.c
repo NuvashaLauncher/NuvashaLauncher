@@ -755,14 +755,14 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
   parse_instance_cfg (instance_cfg_text, &cfg);
 
   g_autofree char *name = (cfg.name != NULL && cfg.name[0] != '\0')
-    ? nuvashalauncher_instance_sanitize_name (cfg.name) : NULL;
+    ? nuvashalauncher_instance_sanitize_display_name (cfg.name) : NULL;
   if (name == NULL || name[0] == '\0')
     {
       g_clear_pointer (&name, g_free);
       g_autofree char *base = g_path_get_basename (zip_path);
       if (g_str_has_suffix (base, ".zip"))
         base[strlen (base) - 4] = '\0';
-      name = nuvashalauncher_instance_sanitize_name (base);
+      name = nuvashalauncher_instance_sanitize_display_name (base);
     }
 
   g_autoptr (NuvashaLauncherInstance) instance =
@@ -875,14 +875,14 @@ prism_import_stage_thread (GTask        *task,
 
   parse_instance_cfg (instance_cfg_text, &r->cfg);
   r->name = (r->cfg.name != NULL && r->cfg.name[0] != '\0')
-    ? nuvashalauncher_instance_sanitize_name (r->cfg.name) : NULL;
+    ? nuvashalauncher_instance_sanitize_display_name (r->cfg.name) : NULL;
   if (r->name == NULL || r->name[0] == '\0')
     {
       g_clear_pointer (&r->name, g_free);
       g_autofree char *base = g_path_get_basename (r->zip_path);
       if (g_str_has_suffix (base, ".zip"))
         base[strlen (base) - 4] = '\0';
-      r->name = nuvashalauncher_instance_sanitize_name (base);
+      r->name = nuvashalauncher_instance_sanitize_display_name (base);
     }
 
   r->staging_dir = nuvashalauncher_modpack_create_staging_dir ("prism", &error);

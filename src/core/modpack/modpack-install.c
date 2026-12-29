@@ -781,11 +781,7 @@ install_async (gboolean staging, NuvashaLauncherModpack *modpack,
   run = g_new0 (InstallRun, 1);
   g_atomic_ref_count_init (&run->refs);
 
-  g_autoptr (GSettings) settings = nuvashalauncher_settings_open_modpack_downloads ();
-  guint file_limit = settings != NULL
-    ? g_settings_get_uint (settings, NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY)
-    : NUVASHALAUNCHER_SETTINGS_DEFAULT_MODPACK_FILE_LIMIT_GIB;
-  run->max_file_size = (goffset) file_limit * 1024 * 1024 * 1024;
+  run->max_file_size = nuvashalauncher_modpack_get_file_limit ();
   run->max_extracted_size = nuvashalauncher_modpack_get_content_limit ();
 
   run->pack = modpack;

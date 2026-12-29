@@ -136,6 +136,43 @@ test_create_sanitized_name (void)
 
 
 static void
+test_create_unicode_names (void)
+{
+  g_autofree char *data_dir = make_tmp_dir ();
+  g_autoptr (NuvashaLauncherInstanceManager) manager =
+    nuvashalauncher_instance_manager_new (data_dir);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GString) name = g_string_new (NULL);
+  for (guint i = 0; i < 64; i++)
+    g_string_append (name, "界");
+
+  for (guint i = 0; i < 2; i++)
+    {
+      g_autoptr (NuvashaLauncherInstance) instance =
+        nuvashalauncher_instance_manager_create (manager, name->str, NULL, "1.21.1",
+                                                NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
+      g_assert_no_error (error);
+      g_assert_nonnull (instance);
+      g_autofree char *display = prop_string (instance, "name");
+      g_autofree char *directory = prop_string (instance, "directory");
+      g_assert_cmpint (g_utf8_strlen (display, -1), ==, 64);
+      if (i == 0)
+        g_assert_cmpstr (display, ==, name->str);
+      else
+        g_assert_true (g_str_has_suffix (display, " 1"));
+      g_assert_true (g_utf8_validate (directory, -1, NULL));
+      g_assert_true (g_file_test (directory, G_FILE_TEST_IS_DIR));
+    }
+
+  g_string_append (name, "界");
+  g_assert_null (nuvashalauncher_instance_manager_create (
+    manager, name->str, NULL, "1.21.1", NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error));
+  g_assert_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH);
+  remove_recursive (data_dir);
+}
+
+static void
 test_create_duplicate_names (void)
 {
   g_autofree char *data_dir = make_tmp_dir ();
@@ -637,6 +674,7 @@ main (int argc, char **argv)
   test_create_and_persist ();
   test_create_explicit_directory ();
   test_create_sanitized_name ();
+  test_create_unicode_names ();
   test_create_duplicate_names ();
   test_path_validation ();
   test_load_missing_file ();

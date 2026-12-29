@@ -249,7 +249,7 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
   g_autofree char *raw_name = (new_name != NULL && new_name[0] != '\0')
     ? g_strdup (new_name)
     : g_strdup_printf (_("Copy of %s"), source_name);
-  g_autofree char *name = nuvashalauncher_instance_sanitize_name (raw_name);
+  g_autofree char *name = nuvashalauncher_instance_sanitize_display_name (raw_name);
   g_autofree char *unique_name = unique_instance_name (self, name);
   g_autofree char *directory = unused_instance_directory (self, unique_name);
   g_autofree char *canonical = NULL;

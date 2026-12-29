@@ -646,7 +646,9 @@ test_settings_controls (NuvashaLauncherMainWindow *window)
   g_assert_cmpfloat (gtk_adjustment_get_step_increment (total_adjustment), ==, 2);
   g_assert_cmpuint (nuvashalauncher_modpack_get_content_limit (), ==, 32ULL * 1024 * 1024 * 1024);
 
+  g_assert_cmpint (nuvashalauncher_modpack_get_file_limit (), ==, 4LL * 1024 * 1024 * 1024);
   gtk_adjustment_set_value (file_adjustment, 8);
+  g_assert_cmpint (nuvashalauncher_modpack_get_file_limit (), ==, 8LL * 1024 * 1024 * 1024);
   gtk_editable_set_text (GTK_EDITABLE (total), "128");
   adw_spin_row_update (ADW_SPIN_ROW (total));
   g_assert_cmpfloat (adw_spin_row_get_value (ADW_SPIN_ROW (total)), ==, 128);

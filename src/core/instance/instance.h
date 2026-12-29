@@ -70,6 +70,11 @@ const char *nuvashalauncher_loader_version_strip_mc (NuvashaLauncherLoader loade
                                                      const char           *mc_version,
                                                      const char           *loader_version);
 
+#define NUVASHALAUNCHER_INSTANCE_MAX_NAME_CHARS 64
+
+/* Sanitize a display name without applying the shorter filesystem byte cap. */
+char *nuvashalauncher_instance_sanitize_display_name (const char *name);
+
 /* A name that is safe to use as a directory component: no slashes, no
  * "..", no leading or trailing dots or spaces, never empty. Never
  * returns NULL or an empty string. */

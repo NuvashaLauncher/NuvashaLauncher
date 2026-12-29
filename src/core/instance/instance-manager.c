@@ -67,7 +67,7 @@ instance_name_key (const char *name)
 gboolean
 instance_name_is_usable (const char *name)
 {
-  g_autofree char *safe = nuvashalauncher_instance_sanitize_name (name);
+  g_autofree char *safe = nuvashalauncher_instance_sanitize_display_name (name);
 
   return g_strcmp0 (name, safe) == 0;
 }
@@ -202,40 +202,13 @@ unique_instance_name (NuvashaLauncherInstanceManager *self, const char *name)
   if (!instance_name_is_taken (self, NULL, name))
     return g_strdup (name);
 
-  gsize name_len = strlen (name);
-
   for (guint suffix = 1; ; suffix++)
     {
       char suffix_buf[32];
       g_snprintf (suffix_buf, sizeof (suffix_buf), " %u", suffix);
-      gsize suffix_len = strlen (suffix_buf);
-      g_autofree char *candidate = NULL;
-
-      if (name_len + suffix_len <= NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES)
-        {
-          candidate = g_strconcat (name, suffix_buf, NULL);
-        }
-      else
-        {
-          gsize max_prefix = NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES > suffix_len
-                               ? NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES - suffix_len
-                               : 0;
-          gsize offset = 0;
-          gsize limit = 0;
-
-          while (offset <= max_prefix && offset < name_len)
-            {
-              limit = offset;
-              offset = (gsize) (g_utf8_next_char (name + offset) - name);
-            }
-          while (limit > 0 && (name[limit - 1] == ' ' || name[limit - 1] == '.'))
-            limit--;
-
-          g_autofree char *prefix = limit > 0
-                                      ? g_strndup (name, limit)
-                                      : g_strdup ("instance");
-          candidate = g_strconcat (prefix, suffix_buf, NULL);
-        }
+      gsize room = NUVASHALAUNCHER_INSTANCE_MAX_NAME_CHARS - strlen (suffix_buf);
+      g_autofree char *prefix = g_utf8_substring (name, 0, MIN ((glong) room, g_utf8_strlen (name, -1)));
+      g_autofree char *candidate = g_strconcat (g_strchomp (prefix), suffix_buf, NULL);
 
       if (!instance_name_is_taken (self, NULL, candidate))
         return g_steal_pointer (&candidate);

@@ -89,8 +89,8 @@ nuvashalauncher_loader_from_string (const char *string, NuvashaLauncherLoader *l
   return FALSE;
 }
 
-char *
-nuvashalauncher_instance_sanitize_name (const char *name)
+static char *
+sanitize_name (const char *name, gboolean for_directory)
 {
   g_autofree char *valid =
     g_utf8_make_valid (name != NULL ? name : "", -1);
@@ -114,19 +114,16 @@ nuvashalauncher_instance_sanitize_name (const char *name)
       last_dot = (c == '.');
     }
 
-  if (out->len > NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES)
+  if (for_directory && out->len > NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES)
     {
-      gsize offset = 0;
-      gsize limit = 0;
-
-      while (offset <= NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES && offset < out->len)
-        {
-          limit = offset;
-          offset = g_utf8_next_char (out->str + offset) - out->str;
-        }
-
-      g_string_truncate (out, limit);
+      const char *end = out->str + NUVASHALAUNCHER_INSTANCE_MAX_NAME_BYTES;
+      while ((*end & 0xc0) == 0x80)
+        end--;
+      g_string_truncate (out, end - out->str);
     }
+  else if (g_utf8_strlen (out->str, -1) > NUVASHALAUNCHER_INSTANCE_MAX_NAME_CHARS)
+    g_string_truncate (out, g_utf8_offset_to_pointer (
+      out->str, NUVASHALAUNCHER_INSTANCE_MAX_NAME_CHARS) - out->str);
 
   /* No leading or trailing dots and spaces: they are hidden files or
    * awkward directory names on their own. */
@@ -142,6 +139,18 @@ nuvashalauncher_instance_sanitize_name (const char *name)
     return g_strdup (FALLBACK_NAME);
 
   return g_strndup (start, end - start);
+}
+
+char *
+nuvashalauncher_instance_sanitize_name (const char *name)
+{
+  return sanitize_name (name, TRUE);
+}
+
+char *
+nuvashalauncher_instance_sanitize_display_name (const char *name)
+{
+  return sanitize_name (name, FALSE);
 }
 
 char *

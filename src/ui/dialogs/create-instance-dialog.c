@@ -243,10 +243,7 @@ nuvashalauncher_create_instance_dialog_init (NuvashaLauncherCreateInstanceDialog
   g_signal_connect (self, "notify::css-classes",
                     G_CALLBACK (sync_create_dialog_height), NULL);
   adw_entry_row_set_activates_default (self->name_row, TRUE);
-  /* Keep the entry in sync with the model's 64-byte sanitized name limit.
-   * The model remains authoritative because names can also come from imports
-   * and modpack metadata. */
-  adw_entry_row_set_max_length (self->name_row, 64);
+  adw_entry_row_set_max_length (self->name_row, NUVASHALAUNCHER_INSTANCE_MAX_NAME_CHARS);
 
   self->version_row = nuvashalauncher_version_row_new ();
   self->loader_row = nuvashalauncher_loader_row_new ();

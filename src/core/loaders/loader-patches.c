@@ -331,8 +331,9 @@ read_patch_info (const char *path)
   if (info->uid == NULL)
     {
       g_autofree char *base = g_path_get_basename (path);
-      if (g_str_has_suffix (base, ".json"))
-        base[strlen (base) - 5] = '\0';
+      char *suffix = strrchr (base, '.');
+      if (suffix != NULL)
+        *suffix = '\0';
       info->uid = g_steal_pointer (&base);
     }
 
@@ -395,7 +396,8 @@ nuvashalauncher_loader_patches_list (const char *instance_dir)
   const char *name = NULL;
   while ((name = g_dir_read_name (dir)) != NULL)
     {
-      if (name[0] == '.' || !g_str_has_suffix (name, ".json"))
+      const char *suffix = strrchr (name, '.');
+      if (name[0] == '.' || suffix == NULL || g_ascii_strcasecmp (suffix, ".json") != 0)
         continue;
       g_autofree char *full = g_build_filename (patches_dir, name, NULL);
       if (g_file_test (full, G_FILE_TEST_IS_REGULAR))

@@ -605,8 +605,8 @@ dialog_start_features (NuvashaLauncherDownloadModpackDialog *self)
     self->pack_path = g_steal_pointer (&template);
 
     nuvashalauncher_task_scope_release_when_done (
-      nuvashalauncher_download_file_async (nuvashalauncher_downloads_get_service (), file->url, self->pack_path, file->sha1,
-                               G_CHECKSUM_SHA1, on_pack_progress,
+      nuvashalauncher_download_file_limited_async (nuvashalauncher_downloads_get_service (), file->url, self->pack_path, file->sha1,
+                               G_CHECKSUM_SHA1, nuvashalauncher_modpack_get_file_limit (), on_pack_progress,
                                on_pack_downloaded, g_object_ref (self)),
       nuvashalauncher_download_get_cancellable (self->pack_download));
   }

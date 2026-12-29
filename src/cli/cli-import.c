@@ -214,6 +214,7 @@ typedef struct {
   GPtrArray *downloaded;     /* borrowed files, in completion order */
   GPtrArray *active_scopes;  /* owned NuvashaLauncherTaskScope* */
   CliProgressBar *progress;
+  goffset max_file_size;
   guint next_index;
   gboolean failed;
   int received_signal;
@@ -297,10 +298,10 @@ cf_parallel_pump (CfParallelDl *ctx)
       CfDlItem *item = g_new0 (CfDlItem, 1);
       item->ctx = ctx;
       item->cf = cf;
-      item->scope = nuvashalauncher_download_file_async (
+      item->scope = nuvashalauncher_download_file_limited_async (
         ctx->dl, cf->download_url, dest,
         (cf->sha1 != NULL && cf->sha1[0] != '\0') ? cf->sha1 : NULL,
-        G_CHECKSUM_SHA1, NULL, on_cf_parallel_file_done, item);
+        G_CHECKSUM_SHA1, ctx->max_file_size, NULL, on_cf_parallel_file_done, item);
       if (item->scope != NULL)
         g_ptr_array_add (ctx->active_scopes, item->scope);
       else
@@ -322,6 +323,7 @@ download_cf_files (GMainLoop *loop, GPtrArray *dl_queue, const char *stage_dir,
     .downloaded = downloaded,
     .loop = loop,
     .dl = dl,
+    .max_file_size = nuvashalauncher_modpack_get_file_limit (),
     .stage_dir = stage_dir,
     .mod_classes = mod_classes,
     .queue = dl_queue,

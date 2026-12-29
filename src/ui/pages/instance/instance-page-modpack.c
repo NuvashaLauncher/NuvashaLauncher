@@ -267,7 +267,9 @@ start_modpack_update (NuvashaLauncherInstancePage *page,
     nuvashalauncher_download_file_dual_hash_async (
       nuvashalauncher_downloads_get_service (), file->url, update->archive,
       file->sha1, G_CHECKSUM_SHA1, file->sha512, G_CHECKSUM_SHA512,
-      (goffset) nuvashalauncher_modpack_get_content_limit (), NULL, on_archive_downloaded, update),
+      MIN (nuvashalauncher_modpack_get_file_limit (),
+           (goffset) nuvashalauncher_modpack_get_content_limit ()),
+      NULL, on_archive_downloaded, update),
     nuvashalauncher_download_get_cancellable (update->download));
 }
 

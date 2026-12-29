@@ -34,6 +34,7 @@ typedef struct {
   GHashTable *mod_classes;   /* GUINT_TO_POINTER(mod_id) -> GUINT_TO_POINTER(class_id) */
   GPtrArray *override_files; /* owned char* relative paths extracted from overrides */
   GPtrArray *to_download;    /* borrowed NuvashaLauncherCurseforgeFile* from resolved_files */
+  goffset max_file_size;
   guint next_index;
   guint in_flight;
   guint completed;
@@ -288,9 +289,9 @@ cf_modpack_update_pump (CfModpackUpdate *up)
       g_autofree char *dest = g_build_filename (staged_dir, f->file_name, NULL);
       up->in_flight++;
       nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_download_file_async (
+        nuvashalauncher_download_file_limited_async (
           nuvashalauncher_downloads_get_service (),
-          f->download_url, dest, f->sha1, G_CHECKSUM_SHA1, NULL,
+          f->download_url, dest, f->sha1, G_CHECKSUM_SHA1, up->max_file_size, NULL,
           on_cf_update_mod_downloaded, up),
         cancellable);
     }
@@ -508,6 +509,7 @@ instance_page_start_cf_modpack_update (NuvashaLauncherInstancePage *page,
     }
 
   CfModpackUpdate *up = g_new0 (CfModpackUpdate, 1);
+  up->max_file_size = nuvashalauncher_modpack_get_file_limit ();
   up->lock_fd = lock_fd;
   up->page = g_object_ref (page);
   up->application = g_object_ref (g_application_get_default ());
@@ -526,8 +528,8 @@ instance_page_start_cf_modpack_update (NuvashaLauncherInstancePage *page,
   nuvashalauncher_instance_set_updating_modpack (page->instance, TRUE);
 
   nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_download_file_async (
+    nuvashalauncher_download_file_limited_async (
       nuvashalauncher_downloads_get_service (), file->url, up->archive_path,
-      file->sha1, G_CHECKSUM_SHA1, NULL, on_cf_update_zip_downloaded, up),
+      file->sha1, G_CHECKSUM_SHA1, up->max_file_size, NULL, on_cf_update_zip_downloaded, up),
     nuvashalauncher_download_get_cancellable (up->download));
 }

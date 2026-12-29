@@ -134,6 +134,14 @@ test_prism_patch_parse_and_apply (void)
 
   /* Cleanup */
   g_remove (patch_path);
+  g_autofree char *mixed = g_build_filename (patches_dir, "my.patch.JsON", NULL);
+  g_assert_true (g_file_set_contents (mixed, "{}", -1, &error));
+  g_assert_no_error (error);
+  g_autoptr (GPtrArray) fallback = nuvashalauncher_loader_patches_list (tmp_dir);
+  g_assert_cmpuint (fallback->len, ==, 1);
+  NuvashaLauncherPatchInfo *item = g_ptr_array_index (fallback, 0);
+  g_assert_cmpstr (item->uid, ==, "my.patch");
+  g_remove (mixed);
   g_remove (local_jar);
   g_rmdir (patches_dir);
   g_rmdir (libs_dir);

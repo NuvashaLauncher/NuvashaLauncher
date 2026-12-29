@@ -161,6 +161,8 @@ gboolean nuvashalauncher_modpack_verify_file_finish (GAsyncResult *result, GErro
 gboolean nuvashalauncher_modpack_path_is_safe (const char *path);
 gboolean nuvashalauncher_modpack_has_archive_suffix (const char *path);
 
+goffset nuvashalauncher_modpack_get_file_limit (void);
+
 /* The configured cap on unpacked bytes. Tests can override it, then reset
  * the override by passing zero. */
 void nuvashalauncher_modpack_set_content_limit (guint64 bytes);

@@ -201,6 +201,7 @@ typedef struct {
   char *mods_dir;
   GHashTable *mod_classes;  /* GUINT_TO_POINTER(mod_id) -> GUINT_TO_POINTER(class_id) */
   GPtrArray *override_files; /* owned char* relative paths extracted from overrides */
+  goffset max_file_size;
   guint next_index;
   guint total;
   guint done;
@@ -477,9 +478,9 @@ cf_pack_pump (CfPackDownloadState *st)
       g_autofree char *dest = g_build_filename (target_dir, f->file_name, NULL);
       st->in_flight++;
       nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_download_file_async (
+        nuvashalauncher_download_file_limited_async (
           nuvashalauncher_downloads_get_service (), f->download_url, dest,
-          f->sha1, G_CHECKSUM_SHA1, NULL, on_cf_pack_mod_downloaded, st),
+          f->sha1, G_CHECKSUM_SHA1, st->max_file_size, NULL, on_cf_pack_mod_downloaded, st),
         cancellable);
     }
 
@@ -655,6 +656,7 @@ on_cf_pack_extract_done (GObject *source G_GNUC_UNUSED,
   g_autofree char *final_name = modpack_install_unique_instance_name (job->manager, base_name);
 
   CfPackDownloadState *st = g_new0 (CfPackDownloadState, 1);
+  st->max_file_size = nuvashalauncher_modpack_get_file_limit ();
   st->job = job;
   st->pack = g_steal_pointer (&w->pack);
   st->final_name = g_steal_pointer (&final_name);
@@ -787,9 +789,9 @@ start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manag
   job->destroy_data = destroy_data;
 
   nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_download_file_async (
+    nuvashalauncher_download_file_limited_async (
       nuvashalauncher_downloads_get_service (), file->url, job->pack_path,
-      file->sha1, G_CHECKSUM_SHA1, on_direct_pack_progress,
+      file->sha1, G_CHECKSUM_SHA1, nuvashalauncher_modpack_get_file_limit (), on_direct_pack_progress,
       on_direct_pack_downloaded, job),
     nuvashalauncher_download_get_cancellable (job->download));
 }

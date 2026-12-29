@@ -458,6 +458,7 @@ create_settings_page (NuvashaLauncherInstancePage *self)
   GtkWidget *change_icon = NULL;
 
   /* General */
+  adw_entry_row_set_max_length (name_row, NUVASHALAUNCHER_INSTANCE_MAX_NAME_CHARS);
   gtk_editable_set_text (GTK_EDITABLE (name_row), name);
   g_signal_connect_object (name_row, "apply", G_CALLBACK (instance_settings_on_name_apply), self, 0);
   nuvashalauncher_preferences_search_add_row (general_group, GTK_WIDGET (name_row));
