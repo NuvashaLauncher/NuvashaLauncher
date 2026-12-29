@@ -380,7 +380,6 @@ test_invalid_external_registry (void)
 {
   const char *invalid[] = {
     "{", "[]", "{\"schema_version\":\"1\",\"directories\":[]}",
-    "{\"schema_version\":99,\"directories\":[]}",
     "{\"schema_version\":1,\"directories\":false}"
   };
   for (guint i = 0; i < G_N_ELEMENTS (invalid); i++)
@@ -396,6 +395,31 @@ test_invalid_external_registry (void)
       assert_quarantined_file (path, invalid[i]);
       remove_recursive (dir);
     }
+
+  /* Unsupported external-instances.json schema_version must stay intact even after saving. */
+  {
+    g_autofree char *dir = make_tmp_dir ();
+    g_autofree char *path = g_build_filename (dir, "external-instances.json", NULL);
+    g_autofree char *corrupt_path = g_strconcat (path, ".corrupt", NULL);
+    const char *future = "{\"schema_version\":99,\"directories\":[\"/tmp/future\"]}";
+    write_file (path, future);
+
+    g_autoptr (NuvashaLauncherInstanceManager) manager = nuvashalauncher_instance_manager_new (dir);
+    g_autoptr (GError) error = NULL;
+    g_assert_true (nuvashalauncher_instance_manager_load (manager, &error));
+    g_assert_no_error (error);
+    g_assert_true (g_file_test (path, G_FILE_TEST_EXISTS));
+    g_assert_false (g_file_test (corrupt_path, G_FILE_TEST_EXISTS));
+
+    g_autoptr (NuvashaLauncherInstance) created =
+      nuvashalauncher_instance_manager_create (manager, "Local", NULL, "1.21.1",
+                                               NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
+    g_assert_no_error (error);
+    g_assert_nonnull (created);
+    g_autofree char *kept = read_file (path);
+    g_assert_cmpstr (kept, ==, future);
+    remove_recursive (dir);
+  }
 }
 
 static void
@@ -467,9 +491,27 @@ test_version_mismatch (void)
     "\"name\": \"BadVersion\","
     "\"minecraft_version\": \"1.21.1\","
     "\"loader\": \"vanilla\"}";
-  assert_invalid_metadata_quarantined ("BadVersion", text);
+  g_autofree char *data_dir = make_tmp_dir ();
+  g_autofree char *inst_dir = g_build_filename (data_dir, "instances", "BadVersion", NULL);
+  g_autofree char *metadata_path = g_build_filename (inst_dir, "instance.json", NULL);
+  g_autofree char *corrupt_path = g_strconcat (metadata_path, ".corrupt", NULL);
+  g_mkdir_with_parents (inst_dir, 0755);
+  write_file (metadata_path, text);
 
-  g_print ("ok - unsupported metadata schema_version\n");
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherInstanceManager) manager =
+    nuvashalauncher_instance_manager_new (data_dir);
+
+  g_assert_true (nuvashalauncher_instance_manager_load (manager, &error));
+  g_assert_no_error (error);
+  g_assert_cmpuint (manager_count (manager), ==, 0);
+  g_assert_true (g_file_test (metadata_path, G_FILE_TEST_EXISTS));
+  g_assert_false (g_file_test (corrupt_path, G_FILE_TEST_EXISTS));
+  g_autofree char *kept = read_file (metadata_path);
+  g_assert_cmpstr (kept, ==, text);
+
+  remove_recursive (data_dir);
+  g_print ("ok - unsupported metadata schema_version stays intact\n");
 }
 
 static void

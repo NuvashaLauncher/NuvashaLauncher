@@ -336,26 +336,17 @@ typedef struct {
 } DeleteWorldData;
 
 static void
-delete_world_thread (GTask        *task,
-                     gpointer      source_object G_GNUC_UNUSED,
-                     gpointer      task_data,
-                     GCancellable *cancellable G_GNUC_UNUSED)
+on_delete_world_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                      gpointer user_data)
 {
-  const char *world_path = task_data;
+  g_autoptr (NuvashaLauncherWorldsPage) self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
+  g_autoptr (GError) error = NULL;
 
-  nuvashalauncher_fs_remove_tree (world_path);
-  g_task_return_boolean (task, TRUE);
-}
-
-static void
-on_delete_world_done (GObject *source, GAsyncResult *result,
-                      gpointer user_data G_GNUC_UNUSED)
-{
-  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (source);
   if (self->instance != NULL)
     nuvashalauncher_instance_track_file_change (self->instance, FALSE);
 
-  g_task_propagate_boolean (G_TASK (result), NULL);
+  if (!nuvashalauncher_fs_remove_tree_finish (result, &error) && error != NULL)
+    nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), error);
   nuvashalauncher_worlds_page_reload (self);
 }
 
@@ -383,9 +374,10 @@ on_delete_world_response (GObject      *source,
     {
       if (d->page->instance != NULL)
         nuvashalauncher_instance_track_file_change (d->page->instance, TRUE);
-      nuvashalauncher_task_scope_run_worker (
-        nuvashalauncher_task_scope_new (d->page, NULL, on_delete_world_done, NULL),
-        delete_world_thread, g_steal_pointer (&d->world_path), g_free);
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_fs_remove_tree_async (d->world_path, on_delete_world_done,
+                                              g_object_ref (d->page)),
+        NULL);
     }
   delete_world_data_free (d);
 }

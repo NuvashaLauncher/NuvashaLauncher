@@ -423,6 +423,7 @@ nuvashalauncher_instance_manager_finalize (GObject *object)
 {
   NuvashaLauncherInstanceManager *self = NUVASHALAUNCHER_INSTANCE_MANAGER (object);
 
+  g_clear_pointer (&self->preserved_external_dirs, g_ptr_array_unref);
   g_mutex_clear (&self->save_io_mutex);
   g_free (self->data_dir);
   g_free (self->metadata_path);

@@ -38,6 +38,7 @@ typedef struct {
   char *data_dir;
   char *external_path;
   char *external_json; /* NULL when no external instances exist */
+  gboolean skip_external_write;
   GPtrArray *items;    /* InstanceSaveItem* */
   guint64 generation;
 } SaveBatch;
@@ -105,9 +106,17 @@ build_save_batch (NuvashaLauncherInstanceManager *self, GError **error)
   SaveBatch *batch = g_new0 (SaveBatch, 1);
   batch->data_dir = g_strdup (self->data_dir);
   batch->external_path = g_strdup (self->metadata_path);
+  batch->skip_external_write = self->external_registry_unsupported;
   batch->items = g_steal_pointer (&items);
 
-  if (external_dirs->len > 0)
+  if (self->preserved_external_dirs != NULL)
+    {
+      for (guint i = 0; i < self->preserved_external_dirs->len; i++)
+        g_ptr_array_add (external_dirs,
+                         g_strdup (g_ptr_array_index (self->preserved_external_dirs, i)));
+    }
+
+  if (!batch->skip_external_write && external_dirs->len > 0)
     {
       g_ptr_array_sort (external_dirs, nuvashalauncher_str_ptr_compare);
       g_autoptr (JsonBuilder) b = json_builder_new ();
@@ -181,20 +190,23 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
         }
     }
 
-  if (batch->external_json != NULL)
+  if (!batch->skip_external_write)
     {
-      if (!nuvashalauncher_fs_replace_contents (batch->external_path, batch->external_json,
-                                                -1, 0600, &local_error))
+      if (batch->external_json != NULL)
         {
-          g_mutex_unlock (&self->save_io_mutex);
-          g_prefix_error (&local_error, "cannot save \"%s\": ", batch->external_path);
-          g_propagate_error (error, g_steal_pointer (&local_error));
-          return FALSE;
+          if (!nuvashalauncher_fs_replace_contents (batch->external_path, batch->external_json,
+                                                    -1, 0600, &local_error))
+            {
+              g_mutex_unlock (&self->save_io_mutex);
+              g_prefix_error (&local_error, "cannot save \"%s\": ", batch->external_path);
+              g_propagate_error (error, g_steal_pointer (&local_error));
+              return FALSE;
+            }
         }
-    }
-  else
-    {
-      nuvashalauncher_fs_unlink (batch->external_path, NULL);
+      else
+        {
+          nuvashalauncher_fs_unlink (batch->external_path, NULL);
+        }
     }
 
   g_mutex_unlock (&self->save_io_mutex);
@@ -435,11 +447,14 @@ quarantine_corrupt_file (const char *path)
 }
 
 static JsonNode *
-load_versioned_metadata (const char *path, gint64 schema_version)
+load_versioned_metadata (const char *path, gint64 schema_version, gboolean *out_unsupported)
 {
   g_autofree char *contents = NULL;
   gsize length = 0;
   g_autoptr (GError) error = NULL;
+
+  if (out_unsupported != NULL)
+    *out_unsupported = FALSE;
 
   if (!nuvashalauncher_fs_get_contents_within (path,
                                                NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
@@ -461,21 +476,32 @@ load_versioned_metadata (const char *path, gint64 schema_version)
 
   JsonNode *version = json_object_get_member (object, "schema_version");
   if (version == NULL || !JSON_NODE_HOLDS_VALUE (version) ||
-      json_node_get_value_type (version) != G_TYPE_INT64 ||
-      json_node_get_int (version) != schema_version)
+      json_node_get_value_type (version) != G_TYPE_INT64)
     {
-      g_message ("invalid %s: unsupported schema_version", path);
+      g_message ("invalid %s: missing or non-integer schema_version", path);
       quarantine_corrupt_file (path);
+      return NULL;
+    }
+
+  gint64 found = json_node_get_int (version);
+  if (found != schema_version)
+    {
+      g_message ("%s uses unsupported schema version %" G_GINT64_FORMAT
+                 " (this launcher supports version %" G_GINT64_FORMAT "); leaving it untouched",
+                 path, found, schema_version);
+      if (out_unsupported != NULL)
+        *out_unsupported = TRUE;
       return NULL;
     }
   return g_steal_pointer (&root);
 }
 
 static NuvashaLauncherInstance *
-load_single_instance_json (const char *dir)
+load_single_instance_json (const char *dir, gboolean *out_unsupported)
 {
   g_autofree char *path = g_build_filename (dir, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
-  g_autoptr (JsonNode) root = load_versioned_metadata (path, INSTANCE_SCHEMA_VERSION);
+  g_autoptr (JsonNode) root =
+    load_versioned_metadata (path, INSTANCE_SCHEMA_VERSION, out_unsupported);
   g_autoptr (GError) local_error = NULL;
   if (root == NULL)
     return NULL;
@@ -495,10 +521,11 @@ load_single_instance_json (const char *dir)
 static void
 collect_external_directories (const char *external_path,
                               GPtrArray  *dirs,
-                              gboolean   *needs_resave)
+                              gboolean   *needs_resave,
+                              gboolean   *out_unsupported)
 {
   g_autoptr (JsonNode) root =
-    load_versioned_metadata (external_path, EXTERNAL_REGISTRY_SCHEMA_VERSION);
+    load_versioned_metadata (external_path, EXTERNAL_REGISTRY_SCHEMA_VERSION, out_unsupported);
   if (root == NULL)
     return;
 
@@ -546,6 +573,8 @@ typedef struct {
   char *metadata_path;
   char *instances_dir;
   GPtrArray *instances; /* NuvashaLauncherInstance* */
+  GPtrArray *preserved_external_dirs; /* char* */
+  gboolean external_registry_unsupported;
   gboolean needs_resave;
 } LoadWorkResult;
 
@@ -559,6 +588,7 @@ load_work_result_free (gpointer ptr)
   g_free (res->metadata_path);
   g_free (res->instances_dir);
   g_clear_pointer (&res->instances, g_ptr_array_unref);
+  g_clear_pointer (&res->preserved_external_dirs, g_ptr_array_unref);
   g_free (res);
 }
 
@@ -591,7 +621,8 @@ perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
   g_autoptr (GPtrArray) external_dirs = g_ptr_array_new_with_free_func (g_free);
   g_autoptr (GHashTable) external_set =
     g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  collect_external_directories (res->metadata_path, external_dirs, &res->needs_resave);
+  collect_external_directories (res->metadata_path, external_dirs, &res->needs_resave,
+                                &res->external_registry_unsupported);
   for (guint i = 0; i < external_dirs->len; i++)
     {
       const char *ext = g_ptr_array_index (external_dirs, i);
@@ -617,14 +648,22 @@ perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
   g_autoptr (GHashTable) seen_keys =
     g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 
+  res->preserved_external_dirs = g_ptr_array_new_with_free_func (g_free);
+
   for (guint i = 0; i < candidate_dirs->len; i++)
     {
       const char *inst_dir = g_ptr_array_index (candidate_dirs, i);
-      g_autoptr (NuvashaLauncherInstance) instance = load_single_instance_json (inst_dir);
+      gboolean unsupported = FALSE;
+      g_autoptr (NuvashaLauncherInstance) instance = load_single_instance_json (inst_dir, &unsupported);
       if (instance == NULL)
         {
           if (g_hash_table_contains (external_set, inst_dir))
-            res->needs_resave = TRUE;
+            {
+              if (unsupported)
+                g_ptr_array_add (res->preserved_external_dirs, g_strdup (inst_dir));
+              else
+                res->needs_resave = TRUE;
+            }
           continue;
         }
 
@@ -703,6 +742,16 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
     {
       g_list_store_splice (self->instances, 0, existing,
                            res->instances->pdata, res->instances->len);
+    }
+
+  self->external_registry_unsupported = res->external_registry_unsupported;
+  g_clear_pointer (&self->preserved_external_dirs, g_ptr_array_unref);
+  if (res->preserved_external_dirs != NULL && res->preserved_external_dirs->len > 0)
+    {
+      self->preserved_external_dirs = g_ptr_array_new_with_free_func (g_free);
+      for (guint i = 0; i < res->preserved_external_dirs->len; i++)
+        g_ptr_array_add (self->preserved_external_dirs,
+                         g_strdup (g_ptr_array_index (res->preserved_external_dirs, i)));
     }
 
   if (res->needs_resave || recovered->len > 0)

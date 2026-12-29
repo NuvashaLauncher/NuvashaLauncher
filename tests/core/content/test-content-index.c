@@ -202,9 +202,24 @@ test_invalid_entry_fails_without_partial_results (void)
   GMainLoop *loop = g_main_loop_new (NULL, FALSE);
 
   g_assert_cmpint (g_mkdir_with_parents (directory, 0700), ==, 0);
-  g_assert_true (g_file_set_contents (consolidated,
-                                      "{\"schema_version\":99,\"entries\":{}}",
-                                      -1, NULL));
+
+  /* Unsupported schema_version must be left intact and report an error, not quarantined. */
+  const char *future = "{\"schema_version\":99,\"entries\":{}}";
+  g_assert_true (g_file_set_contents (consolidated, future, -1, NULL));
+  {
+    LoadWait wait = { .loop = loop };
+    wait.operation = nuvashalauncher_content_index_load_async (
+      root, NUVASHALAUNCHER_CONTENT_MOD, load_done, &wait);
+    g_main_loop_run (loop);
+    g_assert_error (wait.error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED);
+    g_clear_error (&wait.error);
+    g_assert_null (wait.entries);
+    g_assert_true (g_file_test (consolidated, G_FILE_TEST_EXISTS));
+    g_assert_false (g_file_test (corrupt, G_FILE_TEST_EXISTS));
+  }
+
+  /* Truly corrupt JSON is quarantined cleanly. */
+  g_assert_true (g_file_set_contents (consolidated, "{not valid json", -1, NULL));
   {
     LoadWait wait = { .loop = loop };
     wait.operation = nuvashalauncher_content_index_load_async (
@@ -219,7 +234,7 @@ test_invalid_entry_fails_without_partial_results (void)
 
   g_main_loop_unref (loop);
   test_remove_tree (root);
-  g_print ("ok - an invalid content index is quarantined cleanly\n");
+  g_print ("ok - unsupported content index stays intact and corrupt index is quarantined\n");
 }
 
 static void

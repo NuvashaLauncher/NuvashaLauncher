@@ -318,13 +318,43 @@ nuvashalauncher_modpack_identify_publication (NuvashaLauncherInstance *instance)
 }
 
 static gboolean
+is_personal_path (const char *relative)
+{
+  static const char *const personal_files[] = {
+    "options.txt", "optionsof.txt", "optionsshaders.txt",
+    "servers.dat", "servers.dat_old", "hotbar.nbt",
+    "command_history.txt", "usercache.json", "realms_persistence.json", NULL
+  };
+  static const char *const personal_dirs[] = {
+    "saves", "screenshots", "logs", "crash-reports", NULL
+  };
+
+  if (relative == NULL || *relative == '\0')
+    return FALSE;
+  if (g_strv_contains (personal_files, relative))
+    return TRUE;
+  for (gsize i = 0; personal_dirs[i] != NULL; i++)
+    {
+      gsize len = strlen (personal_dirs[i]);
+      if (g_str_equal (relative, personal_dirs[i]) ||
+          (strncmp (relative, personal_dirs[i], len) == 0 && relative[len] == '/'))
+        return TRUE;
+    }
+  return FALSE;
+}
+
+static gboolean
 omit_update_file (GHashTable *omit, const char *relative)
 {
   static const char *const reserved[] = {
     NUVASHALAUNCHER_MODPACK_INVENTORY_FILE, NUVASHALAUNCHER_MODPACK_RECOVERY_FILE,
     NUVASHALAUNCHER_INSTANCE_FILE, NULL
   };
-  return g_strv_contains (reserved, relative) || g_hash_table_contains (omit, relative);
+  if (g_strv_contains (reserved, relative))
+    return TRUE;
+  if (is_personal_path (relative))
+    return FALSE;
+  return g_hash_table_contains (omit, relative);
 }
 
 static gboolean
@@ -382,9 +412,24 @@ visit_tree (GFile *directory, const char *prefix, GPtrArray *inventory,
         }
       else if (inventory != NULL)
         g_ptr_array_add (inventory, g_steal_pointer (&relative));
-      else if (target_type == G_FILE_TYPE_UNKNOWN &&
-               !nuvashalauncher_fs_copy_file (child, target, G_FILE_COPY_NOFOLLOW_SYMLINKS, cancellable, error))
-        return FALSE;
+      else if (target_type == G_FILE_TYPE_UNKNOWN)
+        {
+          if (!nuvashalauncher_fs_copy_file (child, target, G_FILE_COPY_NOFOLLOW_SYMLINKS,
+                                             cancellable, error))
+            return FALSE;
+        }
+      else if (is_personal_path (relative))
+        {
+          if (target_type == G_FILE_TYPE_DIRECTORY)
+            {
+              g_autofree char *target_path = g_file_get_path (target);
+              nuvashalauncher_fs_remove_tree (target_path);
+            }
+          if (!nuvashalauncher_fs_copy_file (child, target,
+                                             G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS,
+                                             cancellable, error))
+            return FALSE;
+        }
     }
 
   return FALSE;

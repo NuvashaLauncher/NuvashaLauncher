@@ -462,12 +462,24 @@ load_folder_map_locked (const char *folder,
     JsonObject *root_obj = json_node_get_object (root);
     JsonNode *ver = json_object_get_member (root_obj, "schema_version");
     if (ver == NULL || !JSON_NODE_HOLDS_VALUE (ver) ||
-        json_node_get_value_type (ver) != G_TYPE_INT64 ||
-        json_node_get_int (ver) != CONTENT_INDEX_SCHEMA_VERSION)
+        json_node_get_value_type (ver) != G_TYPE_INT64)
       {
-        quarantine_corrupt_index (index_path, "unsupported schema_version");
+        quarantine_corrupt_index (index_path, "missing or invalid schema_version");
         *out_map = g_steal_pointer (&map);
         return TRUE;
+      }
+
+    gint64 schema_ver = json_node_get_int (ver);
+    if (schema_ver != CONTENT_INDEX_SCHEMA_VERSION)
+      {
+        g_message ("%s uses unsupported schema version %" G_GINT64_FORMAT
+                   " (supported: %d); leaving file untouched",
+                   index_path, schema_ver, CONTENT_INDEX_SCHEMA_VERSION);
+        g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
+                     "Content index uses unsupported schema version %" G_GINT64_FORMAT
+                     " (this launcher supports version %d)",
+                     schema_ver, CONTENT_INDEX_SCHEMA_VERSION);
+        return FALSE;
       }
 
     JsonNode *entries_node = json_object_get_member (root_obj, "entries");

@@ -808,6 +808,73 @@ test_cleanup_abandoned_staging (void)
   remove_recursive (tmp_root);
 }
 
+static void
+test_update_protects_personal_files (void)
+{
+  g_autofree char *root = make_tmp_dir ();
+  g_autofree char *inst_dir = g_build_filename (root, "instance", NULL);
+  g_autofree char *stage_dir = g_build_filename (root, "stage", NULL);
+  g_autoptr (GError) error = NULL;
+
+  g_assert_cmpint (g_mkdir_with_parents (inst_dir, 0700), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (stage_dir, 0700), ==, 0);
+
+  /* Old pack inventory claimed options.txt and config/pack.cfg. */
+  g_autoptr (GPtrArray) old_files = g_ptr_array_new_with_free_func (g_free);
+  g_ptr_array_add (old_files, g_strdup ("options.txt"));
+  g_ptr_array_add (old_files, g_strdup ("config/pack.cfg"));
+  NuvashaLauncherModpackMetadata meta = {
+    .provider = (char *) "Modrinth",
+    .name = (char *) "Pack",
+    .version_name = (char *) "1.0",
+    .files = old_files,
+  };
+  g_assert_true (nuvashalauncher_modpack_metadata_write (inst_dir, &meta, &error));
+  g_assert_no_error (error);
+
+  /* Player's personal files + edited pack config in existing instance. */
+  g_autofree char *inst_opts = g_build_filename (inst_dir, "options.txt", NULL);
+  g_autofree char *inst_servers = g_build_filename (inst_dir, "servers.dat", NULL);
+  g_autofree char *inst_save_dir = g_build_filename (inst_dir, "saves", "MyWorld", NULL);
+  g_autofree char *inst_save = g_build_filename (inst_save_dir, "level.dat", NULL);
+  g_autofree char *inst_cfg_dir = g_build_filename (inst_dir, "config", NULL);
+  g_autofree char *inst_cfg = g_build_filename (inst_cfg_dir, "pack.cfg", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (inst_save_dir, 0700), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (inst_cfg_dir, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (inst_opts, "player-keybinds", -1, NULL));
+  g_assert_true (g_file_set_contents (inst_servers, "player-servers", -1, NULL));
+  g_assert_true (g_file_set_contents (inst_save, "player-world-data", -1, NULL));
+  g_assert_true (g_file_set_contents (inst_cfg, "old-pack-cfg", -1, NULL));
+
+  /* New pack stage ships colliding files at all of those paths. */
+  g_autofree char *stage_opts = g_build_filename (stage_dir, "options.txt", NULL);
+  g_autofree char *stage_servers = g_build_filename (stage_dir, "servers.dat", NULL);
+  g_autofree char *stage_save_dir = g_build_filename (stage_dir, "saves", "MyWorld", NULL);
+  g_autofree char *stage_save = g_build_filename (stage_save_dir, "level.dat", NULL);
+  g_autofree char *stage_cfg_dir = g_build_filename (stage_dir, "config", NULL);
+  g_autofree char *stage_cfg = g_build_filename (stage_cfg_dir, "pack.cfg", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (stage_save_dir, 0700), ==, 0);
+  g_assert_cmpint (g_mkdir_with_parents (stage_cfg_dir, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (stage_opts, "pack-default-options", -1, NULL));
+  g_assert_true (g_file_set_contents (stage_servers, "pack-default-servers", -1, NULL));
+  g_assert_true (g_file_set_contents (stage_save, "pack-default-world", -1, NULL));
+  g_assert_true (g_file_set_contents (stage_cfg, "new-pack-cfg", -1, NULL));
+
+  g_assert_true (nuvashalauncher_modpack_merge_instance (inst_dir, stage_dir, NULL, &error));
+  g_assert_no_error (error);
+
+  g_autofree char *merged_opts = read_file (stage_opts);
+  g_autofree char *merged_servers = read_file (stage_servers);
+  g_autofree char *merged_save = read_file (stage_save);
+  g_autofree char *merged_cfg = read_file (stage_cfg);
+  g_assert_cmpstr (merged_opts, ==, "player-keybinds");
+  g_assert_cmpstr (merged_servers, ==, "player-servers");
+  g_assert_cmpstr (merged_save, ==, "player-world-data");
+  g_assert_cmpstr (merged_cfg, ==, "new-pack-cfg");
+
+  remove_recursive (root);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -822,6 +889,7 @@ main (int argc, char **argv)
   g_test_add_func ("/modpack/install-icon-and-remove", test_install_icon_and_remove_archive);
   g_test_add_func ("/modpack/install-cancel", test_install_cancellation_cleans_up);
   g_test_add_func ("/modpack/update-preserves-instance-data", test_update_preserves_instance_data);
+  g_test_add_func ("/modpack/update-protects-personal-files", test_update_protects_personal_files);
   g_test_add_func ("/modpack/metadata-roundtrip", test_modpack_metadata_roundtrip);
   g_test_add_func ("/modpack/cleanup-abandoned-staging", test_cleanup_abandoned_staging);
   return g_test_run ();

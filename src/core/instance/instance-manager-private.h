@@ -31,6 +31,9 @@ struct _NuvashaLauncherInstanceManager
   gboolean dir_check_in_flight;
   gboolean dir_check_again;
 
+  gboolean external_registry_unsupported;
+  GPtrArray *preserved_external_dirs;
+
   NuvashaLauncherInstanceRecoveryFunc recovery_func;
   NuvashaLauncherInstanceRecoveryClearFunc recovery_clear_func;
 };
