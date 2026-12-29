@@ -70,8 +70,12 @@ set_heading_id (Document *document, xmlNode *node)
 {
   g_autoptr (xmlChar) label = xmlNodeGetContent (node);
   g_autoptr (xmlChar) explicit_id = xmlGetProp (node, BAD_CAST "id");
+  /* Keep bookmarks from the original bracketed release headings. */
+  const char *text = (const char *) label;
+  if (document->changelog_toc && g_str_has_prefix (text, "Version "))
+    text += strlen ("Version ");
   g_autofree char *slug = explicit_id ? g_strdup ((const char *) explicit_id)
-                                      : website_heading_slug ((const char *) label);
+                                      : website_heading_slug (text);
   g_autofree char *base = NULL;
   if (document->prefix != NULL)
     {
@@ -224,8 +228,10 @@ process_nodes (Document *document, xmlNode *node)
 static char *
 changelog_version_label (const char *title)
 {
-  const char *end = title != NULL && title[0] == '[' ? strchr (title, ']') : NULL;
-  return end != NULL ? g_strndup (title + 1, end - title - 1) : NULL;
+  if (title == NULL || !g_str_has_prefix (title, "Version "))
+    return NULL;
+  const char *version = title + strlen ("Version ");
+  return g_strndup (version, strcspn (version, " "));
 }
 
 static void

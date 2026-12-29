@@ -70,4 +70,4 @@ find %{buildroot}%{_datadir}/mime -mindepth 1 -maxdepth 1 ! -name packages -exec
 
 %changelog
 * Wed Dec 16 2026 aKpobzwviq <nuvashalauncher@gmail.com> - %{version}-%{release}
-- Release notes for every version are in CHANGELOG.md
+- Release notes for every version are in NEWS

@@ -15,11 +15,11 @@ Static site for Nuvasha Launcher. `src/build.c` renders the sources below into `
 
 Most documentation pages are not written in this directory. They are generated from repository documents and other sources:
 
-- `docs/install.md` (installation page and homepage commands), `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`
-- `docs/formats.md` and `docs/development/*.md` (including `architecture.md`)
+- `docs/install.md` (installation page and homepage commands), `CONTRIBUTING.md` (including reporting policies)
+- `docs/formats.md`, `docs/architecture.md`, `docs/testing.md` and `docs/releasing.md`
 - `data/man/nuvashalauncher.1` (the CLI man page)
 - `packaging/*/README.md`
-- `CHANGELOG.md`
+- `NEWS`
 
 Shared AppStream screenshots live in `data/desktop/screenshots/` and are copied into the build. Change the source document, not `build/`.
 
@@ -27,11 +27,11 @@ Shared AppStream screenshots live in `data/desktop/screenshots/` and are copied 
 
 Edit the Mallard pages in `help/C/` at the repository root. List each filename once
 in `help/pages`. The launcher installs those files for Yelp. The site validates the
-same guide and runs `yelp-build` before publishing. Open `help/index.html` in the preview.
+same guide and wraps each Yelp article in the shared documentation template. Open `help/index.html` in the preview.
 
 ## Build
 
-Install Python 3, Yelp Tools, Yelp XSL, the Mallard RNG schemas and xmllint
+Install Python 3 with lxml, Yelp Tools, Yelp XSL, the Mallard RNG schemas and xmllint
 in addition to the packages below. Set `MALLARD_SCHEMA` if the Mallard 1.0
 schema is outside `/usr/share/xml/mallard/1.0/`.
 

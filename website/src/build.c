@@ -41,7 +41,7 @@ typedef struct {
 static const Page main_pages[] = {
   { "index", "Nuvasha Launcher - Minecraft launcher for Linux", "website/pages/index.html", NULL, HOME },
   { "docs", "Documentation", NULL, NULL, DOCS_HUB },
-  { "changelog", "Changelog", "CHANGELOG.md", NULL, CHANGELOG },
+  { "changelog", "Changelog", "NEWS", NULL, CHANGELOG },
 };
 
 static const Page user_docs[] = {
@@ -51,34 +51,17 @@ static const Page user_docs[] = {
   { "docs-cli", "Command-line interface", "data/man/nuvashalauncher.1", "Command-line usage, available options, examples and exit codes.", MAN_PAGE },
 };
 
-static const Page technical_docs[] = {
-  { "docs-architecture", "Architecture", "docs/development/architecture.md", "Explore the internal architecture, modules and application design.", MARKDOWN },
-  { "docs-releasing", "Releasing", "docs/development/releasing.md", "Prepare, build, and publish a release.", MARKDOWN },
-  { "docs-packaging", "Packaging", NULL, "Build and package Nuvasha for supported Linux distributions.", PACKAGING },
-};
-
-static const Page development_docs[] = {
-  { "docs-development", "Development handbook", "docs/development/index.md", "How to work on the codebase: structure, features, modules, UI, conventions, errors and tests.", MARKDOWN },
-  { "docs-development-structure", "Project structure", "docs/development/structure.md", "Where files live and how the source tree is organised.", MARKDOWN },
-  { "docs-development-features", "Adding features", "docs/development/adding-features.md", "The end-to-end path from core API to UI, tests and documentation.", MARKDOWN },
-  { "docs-development-core", "Core modules", "docs/development/core-modules.md", "Create core modules, error domains, GObjects and async APIs.", MARKDOWN },
-  { "docs-development-ui", "UI components", "docs/development/ui-components.md", "Build GTK 4 / libadwaita dialogs, widgets and template resources.", MARKDOWN },
-  { "docs-development-conventions", "Coding conventions", "docs/development/conventions.md", "GNOME C style, naming, ownership and memory management.", MARKDOWN },
-  { "docs-development-errors", "Errors and async work", "docs/development/errors-async.md", "Map GErrors, show them to users and keep async callbacks safe.", MARKDOWN },
-  { "docs-development-tests", "Writing tests", "docs/development/tests.md", "Add test binaries and fixtures and run them with the test runner.", MARKDOWN },
-};
-
-static const Page project_docs[] = {
-  { "docs-contributing", "Contributing", "CONTRIBUTING.md", "Set up a development environment and learn how to contribute.", MARKDOWN },
-  { "docs-security", "Security policy", "SECURITY.md", "Report security vulnerabilities and review supported versions.", MARKDOWN },
-  { "docs-conduct", "Code of conduct", "CODE_OF_CONDUCT.md", "Community standards and contribution guidelines.", MARKDOWN },
+static const Page developer_docs[] = {
+  { "docs-contributing", "Contributing", "CONTRIBUTING.md", "Build the app, propose changes or report a problem privately.", MARKDOWN },
+  { "docs-architecture", "Architecture", "docs/architecture.md", "Trace a launch and choose where a change belongs.", MARKDOWN },
+  { "docs-development-tests", "Testing", "docs/testing.md", "Run a suite, choose fixtures and reproduce failures.", MARKDOWN },
+  { "docs-releasing", "Releasing", "docs/releasing.md", "Prepare and verify a release.", MARKDOWN },
+  { "docs-packaging", "Packaging", NULL, "Build packages for supported Linux distributions.", PACKAGING },
 };
 
 static const DocGroup groups[] = {
-  { "User documentation", user_docs, G_N_ELEMENTS (user_docs) },
-  { "Technical documentation", technical_docs, G_N_ELEMENTS (technical_docs) },
-  { "Development", development_docs, G_N_ELEMENTS (development_docs) },
-  { "Project policies and community", project_docs, G_N_ELEMENTS (project_docs) },
+  { "Using Nuvasha", user_docs, G_N_ELEMENTS (user_docs) },
+  { "Contributing", developer_docs, G_N_ELEMENTS (developer_docs) },
 };
 
 static const struct {
@@ -138,7 +121,7 @@ document_links (void)
   for (gsize i = 0; i < G_N_ELEMENTS (packaging); i++)
     g_hash_table_insert (links, (gpointer) packaging[i].source,
                          g_strconcat ("docs-packaging.html#", packaging[i].id, NULL));
-  g_hash_table_insert (links, (gpointer) "CHANGELOG.md", g_strdup ("changelog.html"));
+  g_hash_table_insert (links, (gpointer) "NEWS", g_strdup ("changelog.html"));
   return links;
 }
 
@@ -182,16 +165,16 @@ expand_template (const char *source, GHashTable *values, const char *name, GErro
 static char *
 release_notes_url (const char *root, const char *version, GError **error)
 {
-  g_autofree char *changelog = read_source (root, "CHANGELOG.md", error);
+  g_autofree char *changelog = read_source (root, "NEWS", error);
   if (changelog == NULL)
     return NULL;
 
-  g_autofree char *heading_prefix = g_strdup_printf ("## [%s]", version);
+  g_autofree char *heading_prefix = g_strdup_printf ("Version %s - ", version);
   g_auto (GStrv) lines = g_strsplit (changelog, "\n", -1);
   for (guint i = 0; lines[i] != NULL; i++)
     if (g_str_has_prefix (lines[i], heading_prefix))
       {
-        g_autofree char *slug = website_heading_slug (lines[i] + 3);
+        g_autofree char *slug = website_heading_slug (lines[i] + strlen ("Version "));
         return g_strconcat ("changelog.html#", slug, NULL);
       }
 
@@ -318,7 +301,9 @@ render_body (const char *root, const Page *page, const char *version,
 
   g_autofree char *path = page->source != NULL ? g_build_filename (root, page->source, NULL) : NULL;
   g_autofree char *content = NULL;
-  if (page->type == PACKAGING)
+  if (page->type == HELP_LINK)
+    content = g_strdup ("");
+  else if (page->type == PACKAGING)
     content = render_packaging (root, links, error);
   else if (page->type == MAN_PAGE)
     content = website_render_man (path, error);
@@ -343,13 +328,15 @@ render_body (const char *root, const Page *page, const char *version,
 
 static gboolean
 write_page (const char *root, const char *out, const Page *page, const char *template,
-            const char *version, GHashTable *links, GError **error)
+            const char *version, const char *style_id, GHashTable *links, GError **error)
 {
   g_autofree char *body = render_body (root, page, version, links, error);
   if (body == NULL)
     return FALSE;
 
-  g_autofree char *name = g_strconcat (page->name, ".html", NULL);
+  /* The Help builder fills this shared page shell with each Yelp article. */
+  g_autofree char *name = g_strconcat (page->type == HELP_LINK ? "help-shell" : page->name,
+                                      ".html", NULL);
   g_autofree char *title = g_markup_escape_text (page->title, -1);
   g_autofree char *full_title = page->type == HOME ? g_strdup (title)
                                                    : g_strconcat (title, " - Nuvasha Launcher", NULL);
@@ -359,6 +346,7 @@ write_page (const char *root, const char *out, const Page *page, const char *tem
   g_hash_table_insert (values, "CONTENT", body);
   g_autofree char *escaped_version = g_markup_escape_text (version, -1);
   g_hash_table_insert (values, "VERSION", escaped_version);
+  g_hash_table_insert (values, "STYLE_ID", (gpointer) style_id);
   g_hash_table_insert (values, "ACTIVE_index", (gpointer) (page->type == HOME ? active : ""));
   g_hash_table_insert (values, "ACTIVE_changelog", (gpointer) (page->type == CHANGELOG ? active : ""));
   g_hash_table_insert (values, "ACTIVE_docs", (gpointer) (page->type != HOME &&
@@ -373,23 +361,26 @@ build_site (const char *root, const char *out, gsize *count, GError **error)
   g_autofree char *template = read_source (root, "website/templates/template.html", error);
   if (template == NULL)
     return FALSE;
+  g_autofree char *css = read_source (root, "website/resources/style.css", error);
+  if (css == NULL)
+    return FALSE;
+  g_autofree char *style_id = g_compute_checksum_for_string (G_CHECKSUM_SHA256, css, -1);
   const char *version = NUVASHALAUNCHER_VERSION;
   g_autoptr (GHashTable) links = document_links ();
 
   for (gsize i = 0; i < G_N_ELEMENTS (main_pages); i++)
     {
-      if (!write_page (root, out, &main_pages[i], template, version, links, error))
+      if (!write_page (root, out, &main_pages[i], template, version, style_id, links, error))
         return FALSE;
       (*count)++;
     }
   for (gsize i = 0; i < G_N_ELEMENTS (groups); i++)
     for (gsize j = 0; j < groups[i].count; j++)
       {
-        if (groups[i].pages[j].type == HELP_LINK)
-          continue;
-        if (!write_page (root, out, &groups[i].pages[j], template, version, links, error))
+        if (!write_page (root, out, &groups[i].pages[j], template, version, style_id, links, error))
           return FALSE;
-        (*count)++;
+        if (groups[i].pages[j].type != HELP_LINK)
+          (*count)++;
       }
 
   g_autofree char *asset_dir = g_build_filename (out, "assets", NULL);

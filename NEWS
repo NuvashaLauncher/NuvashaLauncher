@@ -1,8 +1,8 @@
-# Changelog
+Changelog
+=========
 
-All notable changes to Nuvasha Launcher are documented in this file.
-
-## [Unreleased]
+Unreleased
+----------
 
 ### CurseForge & PrismLauncher
 
@@ -27,7 +27,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 - Unified Modrinth and CurseForge disk caches under separate provider directories with credential-isolated keys, standardized all launcher JSON files (`schema_version: 1` and atomic writes), and organized cached images (`images/`) and shared Minecraft/loader runtimes (`minecraft/`).
 - Migrated the build system from Make to Meson with hardened compiler/linker flags, moved GResource assets into `data/resources/` and helper scripts into `build-aux/`, and moved the project version into `meson.build` with `v*` tag-triggered releases.
 
-## [3.6] - 2026-12-22
+Version 3.6 - 2026-12-22
+------------------------
 
 ### Content & modpack browser
 
@@ -48,7 +49,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.5...v3.6
 
-## [3.5] - 2026-12-22
+Version 3.5 - 2026-12-22
+------------------------
 
 ### Modrinth browser & modpacks
 
@@ -67,7 +69,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.4...v3.5
 
-## [3.4] - 2026-12-19
+Version 3.4 - 2026-12-19
+------------------------
 
 ### Java
 
@@ -81,7 +84,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.3...v3.4
 
-## [3.3] - 2026-12-16
+Version 3.3 - 2026-12-16
+------------------------
 
 ### Fixes
 
@@ -91,7 +95,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.2...v3.3
 
-## [3.2] - 2026-12-16
+Version 3.2 - 2026-12-16
+------------------------
 
 ### UI & Dialogs
 
@@ -118,7 +123,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.1...v3.2
 
-## [3.1] - 2026-12-15
+Version 3.1 - 2026-12-15
+------------------------
 
 ### UI & Website
 
@@ -127,7 +133,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v3.0...v3.1
 
-## [3.0] - 2026-12-15
+Version 3.0 - 2026-12-15
+------------------------
 
 ### Instances & Game Launch
 
@@ -152,7 +159,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.9...v3.0
 
-## [2.9] - 2026-12-10
+Version 2.9 - 2026-12-10
+------------------------
 
 ### Launcher & CLI
 
@@ -163,7 +171,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 - Switched the Flatpak release branch from `master` to `stable` (with an end-of-life notice on `master`) so software centers no longer label the Flatpak as Beta/Development.
 - Bundled `flite` in the Flatpak manifest for Minecraft's in-game Narrator and added `flite` as an optional dependency in the Arch (`optdepends`), Debian (`Suggests`), and Fedora RPM (`Suggests`) packages.
 
-## [2.8] - 2026-12-09
+Version 2.8 - 2026-12-09
+------------------------
 
 ### Application ID & Migration
 
@@ -190,7 +199,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 - Unified GitHub Pages deployment into the `Release` workflow so the website and signed package repositories deploy together only when `VERSION` changes and every check, package build, and GitHub Release succeeds.
 - Parallelized unsigned release package builds, added CI compiler timing reports, and enabled headless `gnome-keyring-daemon` testing for `test-secret-service`.
 
-## [2.7] - 2026-12-05
+Version 2.7 - 2026-12-05
+------------------------
 
 ### Website & Documentation
 
@@ -214,7 +224,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.6...v2.7
 
-## [2.6] - 2026-12-03
+Version 2.6 - 2026-12-03
+------------------------
 
 ### CI, Workflows & Releases
 - **Clearer Check Names**: Renamed the `CI` workflow to `Checks` and every job to a descriptive name (Compile and test, Memory sanitizers, Static analysis, Desktop and AppStream metadata, Translations, Flatpak build, All checks passed). Inner jobs are now just the architecture, and release jobs read `Package (<distro>)`.
@@ -223,7 +234,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.5...v2.6
 
-## [2.5] - 2026-12-03
+Version 2.5 - 2026-12-03
+------------------------
 
 ### Skin & Logs UI Fixes
 - **Visible Skin & Cape Upload Errors**: Capped automatic HTTP 429 rate-limit retries to 3 attempts in `skin-service.c` and surfaced exhausted rate-limit errors as user-visible error toasts instead of retrying indefinitely in silence.
@@ -238,7 +250,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.4...v2.5
 
-## [2.4] - 2026-12-02
+Version 2.4 - 2026-12-02
+------------------------
 
 ### CLI Improvements
 - **Headless `-l` / `--launch` & Quiet Output**: Removed `--headless` so `-l` / `--launch` always runs headlessly, and silenced game stdout/stderr and `[state]` log lines in CLI mode (printing only launch failure/crash/sign-in details).
@@ -248,7 +261,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.3...v2.4
 
-## [2.3] - 2026-12-02
+Version 2.3 - 2026-12-02
+------------------------
 
 ### Skin & Cape Manager Fixes
 - **Slim-to-Classic Arm & Sleeve Expansion**: Expanded all four slim 64×64 arm/sleeve regions cleanly to the classic 4-pixel layout in both the 3D preview and classic uploads, and hardened slim-atlas detection to recognize slim skins padded with opaque black pixels in unused columns.
@@ -256,7 +270,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.2...v2.3
 
-## [2.2] - 2026-12-02
+Version 2.2 - 2026-12-02
+------------------------
 
 ### Performance & I/O Optimizations
 - **Fast-Path ZIP Reader & Extraction**: Added an in-house ZIP reader (`zip-reader.c`), `openat2()` safe extraction, single-pass dual-hash verification, and `FICLONE` reflink restores.
@@ -277,7 +292,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.1...v2.2
 
-## [2.1] - 2026-12-01
+Version 2.1 - 2026-12-01
+------------------------
 
 ### Async Account & Secret Storage
 - **Non-Blocking Keyring I/O**: Switched `libsecret` / XDG Secret Portal account loading and saving to fully asynchronous operations with serialized background writes so keyring access never stalls the GTK main loop, keeping the main window alive until pending account writes flush and exposing explicit synchronous load/flush helpers for the headless CLI.
@@ -300,7 +316,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v2.0...v2.1
 
-## [2.0] - 2026-11-28
+Version 2.0 - 2026-11-28
+------------------------
 
 ### Java Runtime Downloader
 - **Built-in Eclipse Temurin Downloader**: Added an in-app Java downloader in Instance Settings that fetches Adoptium Eclipse Temurin releases for the host architecture (`x64` / `aarch64`), verifies SHA-256 checksums, extracts `.tar.gz` archives safely into the launcher data directory, and automatically detects installed runtimes.
@@ -352,7 +369,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.9...v2.0
 
-## [1.9] - 2026-11-25
+Version 1.9 - 2026-11-25
+------------------------
 
 ### Security & Flatpak Sandbox
 - **XDG Secret Portal in Flatpak**: Removed `--talk-name=org.freedesktop.secrets` from `packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml` so `libsecret` uses the sandboxed XDG Secret Portal instead of direct host keyring access.
@@ -368,7 +386,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.8...v1.9
 
-## [1.8] - 2026-11-24
+Version 1.8 - 2026-11-24
+------------------------
 
 ### Flatpak & Display Compatibility
 - **X11/XWayland Socket Access**: Replaced `--socket=fallback-x11` with `--socket=x11` in `packaging/flatpak/com.github.NuvashaLauncher.NuvashaLauncher.yml` so XWayland (`DISPLAY`) remains accessible inside the Flatpak sandbox on Wayland desktop sessions when Minecraft/LWJGL initializes GLFW over X11.
@@ -383,7 +402,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.7...v1.8
 
-## [1.7] - 2026-11-24
+Version 1.7 - 2026-11-24
+------------------------
 
 ### Multi-Selection & Batch Installation
 - **Browser Checkboxes & `GtkActionBar` Selection Footer**: Added a `GtkCheckButton` to each Modrinth result row for mods, resource packs, shaders, and modpacks (`nuvashalauncher-content-page-browser.c`, `nuvashalauncher-download-modpack-browser.c`), paired with a native `GtkActionBar` bottom selection footer showing the active selection count and an **Install** action button. Clicking anywhere on a result row toggles its selection checkbox.
@@ -405,7 +425,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.6...v1.7
 
-## [1.6] - 2026-11-24
+Version 1.6 - 2026-11-24
+------------------------
 
 ### GNOME HIG Alignment & UI Polish
 - **Header Bar Dialogs**: Modernized dialog windows (`nuvashalauncher-create-instance.ui`, `nuvashalauncher-offline-account.ui`, `nuvashalauncher-modpack-optional.ui`, `nuvashalauncher-modpack-error.ui`) by moving action buttons to `AdwHeaderBar` and eliminating legacy button boxes.
@@ -432,7 +453,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.5...v1.6
 
-## [1.5] - 2026-11-23
+Version 1.5 - 2026-11-23
+------------------------
 
 ### UI Streamlining & Selection Simplification
 - **Removal of Multi-Selection Overhead**: Removed complex multi-selection checkboxes, circular selection badge overlays, and sticky bottom selection footers across the Instance list, Worlds tab, Servers tab, and Installed Content tabs (`nuvashalauncher-content-page-installed.c`, `nuvashalauncher-worlds-page.c`, `nuvashalauncher-servers-page.c`, `nuvashalauncher-main-window-instance-row.c`).
@@ -461,7 +483,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.4...v1.5
 
-## [1.4] - 2026-11-23
+Version 1.4 - 2026-11-23
+------------------------
 
 ### Instance Management & UI
 - **Sidebar Groups & Stats Tab**: Added instance grouping in the sidebar (`nuvashalauncher-instance-manager.c`, `nuvashalauncher-main-window.c`) and a new **Stats** tab (`nuvashalauncher-instance-page-stats.c`) in the instance view, with updated translations across all 26 `po/*.po` files.
@@ -478,7 +501,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.3...v1.4
 
-## [1.3] - 2026-11-15
+Version 1.3 - 2026-11-15
+------------------------
 
 ### Main Window & Instance Selection
 - **Direct Multi-Selection & Row Settings Button**: Removed the main window's old edit mode (header edit toggle, `Ctrl+E`, per-row edit action buttons, and drag-and-drop row reordering). Clicking an instance row now toggles its circular selection badge directly and reveals the selection footer (`Delete`, `Export`, `Escape` to clear, `Ctrl+D` to delete), while a new Settings gear button (`emblem-system-symbolic`) to the left of the Play button opens instance settings.
@@ -499,7 +523,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.2...v1.3
 
-## [1.2] - 2026-11-14
+Version 1.2 - 2026-11-14
+------------------------
 
 ### Instance Management & Content
 - **Datapacks, Worlds & Servers Tabs**: Added dedicated `Datapacks`, `Worlds`, and `Servers` tabs to the instance view (`Settings`, `Resource Packs`, `Shader Packs`, `Datapacks`, `Worlds`, `Servers`, `Mods`, `Logs`) with `level.dat` / `servers.dat` NBT parsing (`nuvashalauncher-nbt`), server editing/reordering/deletion, world import/deletion, and direct QuickPlay launch into a world or server.
@@ -527,7 +552,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.1...v1.2
 
-## [1.1] - 2026-11-14
+Version 1.1 - 2026-11-14
+------------------------
 
 ### Performance, Caching & Network Efficiency
 - **Mojang Manifest & Modrinth Caching**:
@@ -559,7 +585,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v1.0...v1.1
 
-## [1.0] - 2026-11-08
+Version 1.0 - 2026-11-08
+------------------------
 
 ### User Interface & GNOME Experience
 - **Microsoft Sign-In Dialog**: Added an `external-link-symbolic` icon to the right of the "Open in browser" action button.
@@ -633,7 +660,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v0.9...v1.0
 
-## [0.9] - 2026-10-30
+Version 0.9 - 2026-10-30
+------------------------
 
 ### Highlights
 - Localized user-facing error handling across accounts, instances, Java, loaders, launching, content browsing, modpacks, skins, cache, and export flows.
@@ -650,7 +678,8 @@ All notable changes to Nuvasha Launcher are documented in this file.
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v0.8...v0.9
 
-## [0.8] - 2026-10-28
+Version 0.8 - 2026-10-28
+------------------------
 
 Nuvasha Launcher 0.8 replaces the account JSON/keyring split with a complete Secret Service-backed account store and strengthens headless and sanitizer test coverage.
 
@@ -681,7 +710,8 @@ Nuvasha Launcher 0.8 replaces the account JSON/keyring split with a complete Sec
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v0.7...v0.8
 
-## [0.7] - 2026-10-27
+Version 0.7 - 2026-10-27
+------------------------
 
 Nuvasha Launcher 0.7 is a broad reliability, usability, testing, and native GTK polish release.
 
@@ -718,7 +748,8 @@ Nuvasha Launcher 0.7 is a broad reliability, usability, testing, and native GTK 
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v0.6...v0.7
 
-## [0.6] - 2026-10-26
+Version 0.6 - 2026-10-26
+------------------------
 
 0.6 splits several launcher modules, tightens filesystem/archive/cache handling, adds command-line controls for accounts and instances, and adds session caches for skins and capes. The technical branding was also unified under the `nuvashalauncher` application ID.
 
@@ -758,7 +789,8 @@ Nuvasha Launcher 0.7 is a broad reliability, usability, testing, and native GTK 
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v0.5...v0.6
 
-## [0.5] - 2026-10-25
+Version 0.5 - 2026-10-25
+------------------------
 
 ### Flatpak
 - Added a Flatpak manifest for the GNOME 51 runtime, with install instructions in the README and a packaging guide under `packaging/flatpak`.
@@ -783,7 +815,8 @@ Nuvasha Launcher 0.7 is a broad reliability, usability, testing, and native GTK 
 
 **Full Changelog**: https://github.com/NuvashaLauncher/NuvashaLauncher/compare/v0.4...v0.5
 
-## [0.4] - 2026-10-25
+Version 0.4 - 2026-10-25
+------------------------
 
 ### Instance Management
 - Added instance edit mode with multi-selection checkboxes.
@@ -810,7 +843,8 @@ Nuvasha Launcher 0.7 is a broad reliability, usability, testing, and native GTK 
 ### Validation
 - Full test suite passes: 39 test suites.
 
-## [0.3] - 2026-10-24
+Version 0.3 - 2026-10-24
+------------------------
 
 ### Branding & UI Architecture
 - Renamed project to **Nuvasha Launcher** with updated application metadata, icons, repository links, and README logo lockup.
@@ -828,7 +862,8 @@ Nuvasha Launcher 0.7 is a broad reliability, usability, testing, and native GTK 
 - Preserved modpack manifests across import/export round trips and hardened download validation, sandbox, and skin upload flows.
 - Added architecture documentation in `docs/architecture.md`.
 
-## [0.2] - 2026-10-18
+Version 0.2 - 2026-10-18
+------------------------
 
 ### 3D Skin Preview & Skin Management
 - Added an OpenGL (`libepoxy`) 3D skin preview renderer with legacy 64x32 skin texture support and fixed skin layer atlas dimensions.
@@ -841,7 +876,8 @@ Nuvasha Launcher 0.7 is a broad reliability, usability, testing, and native GTK 
 ### Packaging, CI & Branding
 - Updated application icon assets, expanded Linux distribution installation guides, and migrated CI pipelines to GitHub Actions across Debian, Fedora, and Arch Linux.
 
-## [0.1] - 2026-10-14
+Version 0.1 - 2026-10-14
+------------------------
 
 Initial release of the launcher.
 

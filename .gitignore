@@ -1,5 +1,6 @@
 # Build artifacts
 /build*/
+!/build-aux/
 /website/build/
 
 # Core dumps

@@ -35,39 +35,36 @@ read_version (void)
 }
 
 static void
-test_changelog_md (void)
+test_news (void)
 {
   g_autofree char *version = read_version ();
-  g_autofree char *text = read_repo_file ("CHANGELOG.md");
-  g_autofree char *expected = g_strdup_printf ("## [%s]", version);
+  g_autofree char *text = read_repo_file ("NEWS");
+  g_autofree char *expected = g_strdup_printf ("Version %s - ", version);
   g_auto (GStrv) lines = g_strsplit (text, "\n", -1);
 
   for (guint i = 0; lines[i] != NULL; i++)
     {
-      if (g_str_has_prefix (lines[i], "## ["))
+      if (g_str_has_prefix (lines[i], "Version "))
         {
-          /* Allow an unreleased draft section above the current meson.build version entry. */
-          if (strstr (lines[i], "Unreleased") != NULL)
-            continue;
           if (!g_str_has_prefix (lines[i], expected))
-            g_test_fail_printf ("CHANGELOG.md top release is \"%s\", expected prefix \"%s\"",
+            g_test_fail_printf ("NEWS top release is \"%s\", expected prefix \"%s\"",
                                 lines[i], expected);
           return;
         }
     }
 
-  g_test_fail_printf ("CHANGELOG.md has no release heading matching \"%s\"", expected);
+  g_test_fail_printf ("NEWS has no release heading matching \"%s\"", expected);
 }
 
 static void
 test_metainfo_xml (void)
 {
   g_autofree char *version = read_version ();
-  g_autofree char *changelog = read_repo_file ("CHANGELOG.md");
+  g_autofree char *news = read_repo_file ("NEWS");
   g_autofree char *metainfo = read_repo_file (
     "data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in");
-  g_autofree char *heading = g_strdup_printf ("## [%s] - ", version);
-  const char *pos = strstr (changelog, heading);
+  g_autofree char *heading = g_strdup_printf ("Version %s - ", version);
+  const char *pos = strstr (news, heading);
 
   g_assert_nonnull (pos);
   pos += strlen (heading);
@@ -88,7 +85,7 @@ main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
 
-  g_test_add_func ("/version-sync/changelog-md", test_changelog_md);
+  g_test_add_func ("/version-sync/news", test_news);
   g_test_add_func ("/version-sync/metainfo-xml", test_metainfo_xml);
 
   return g_test_run ();

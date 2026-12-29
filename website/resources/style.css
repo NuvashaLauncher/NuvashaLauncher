@@ -329,6 +329,13 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .prose img { max-width: 100%; height: auto; }
 
 /* Documentation */
+.prose .mermaid {
+  margin: 24px 0; padding: 16px; overflow-x: auto; text-align: center;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+}
+.prose .mermaid svg { display: block; margin: auto; width: max(100%, 640px); }
+.prose .mermaid:not(:has(svg)) { white-space: pre; text-align: left; font-family: monospace; }
+
 .docs-hub { padding: 48px 0 72px; max-width: 980px; }
 .docs-hub h1 { font-size: 2.2rem; letter-spacing: -0.025em; margin: 0 0 8px; }
 .docs-intro { color: var(--muted); margin: 0 0 32px; max-width: 60ch; }
@@ -369,6 +376,24 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .docs-body { max-width: none; margin: 0; padding: 0; min-width: 0; }
 .docs-body h1:first-child { margin-top: 0; }
 .docs-body img { max-width: 100%; height: auto; }
+
+/* Mallard topics share the documentation layout and theme. */
+.mallard .trails { margin-bottom: 16px; color: var(--muted); font-size: 0.9rem; }
+.mallard section[id] { scroll-margin-top: 76px; }
+.mallard .docs-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.mallard .docs-card { height: 100%; }
+.mallard .gui { font-weight: 600; }
+.mallard kbd {
+  padding: 1px 5px; border: 1px solid var(--border); border-radius: 5px;
+  background: var(--surface-2); font-size: 0.9em;
+}
+.mallard .note-warning > svg { flex: none; fill: var(--accent); }
+.mallard .note-warning {
+  display: flex; align-items: flex-start; gap: 12px;
+  margin: 1.5em 0; padding: 14px 18px; border-left: 3px solid var(--accent);
+  border-radius: 4px; background: var(--accent-soft); color: var(--text); font-size: 1rem;
+}
+.mallard .note-warning p { margin: 0; }
 
 /* Footer */
 footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--muted); font-size: 0.85rem; }

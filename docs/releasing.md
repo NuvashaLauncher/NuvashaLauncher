@@ -1,0 +1,29 @@
+# Release Nuvasha Launcher
+
+## Prepare a version
+
+1. Set the two-part version in the root `meson.build`. Package scripts and the website read it from there.
+2. Move the current draft in [NEWS](../NEWS) under a heading such as `Version 3.7 - 2026-12-31`. Use the actual release date and underline the heading with hyphens. Keep any remaining unreleased changes above it.
+3. In the AppStream template under `data/desktop/`, replace the previous release’s `@VERSION@` with its actual version. Add the new release first with `@VERSION@`, the same date as NEWS and a short summary for players.
+4. Run the checks below from a [configured build](../CONTRIBUTING.md#build-and-run). Check the website’s latest release link and the version selector.
+
+```sh
+meson test -C build test-version-sync --print-errorlogs
+meson test -C build --print-errorlogs
+meson setup build-web -Dlauncher=false -Dtests=false -Dwebsite=true
+meson compile -C build-web website
+```
+
+## Verify packages
+
+Run individual package workflows to build artifacts without publishing. For local instructions, see [Arch](../packaging/arch/README.md), [Debian](../packaging/debian/README.md), [Fedora](../packaging/rpm/README.md) and [Flatpak](../packaging/flatpak/README.md).
+
+Check a clean install and an upgrade. Open a saved instance, press F1 and verify that the installed manual works offline with Yelp.
+
+## Publish
+
+Confirm that Checks passed for the exact commit. Pushing a tag matching the version, for example `v3.7`, starts the [release workflow](../.github/workflows/release.yml). A manual run without a test tag can also publish a release.
+
+**A test tag still publishes a GitHub prerelease.** Use a unique `ci-test-` prefix for that workflow. It skips Pages deployment.
+
+After publication, check the release notes, package downloads and SHA256SUMS. Verify the website and signed package repositories after Pages finishes deploying.

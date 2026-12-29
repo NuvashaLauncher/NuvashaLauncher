@@ -154,7 +154,12 @@ if (mermaidNodes.length > 0) {
       el.removeAttribute('data-processed');
       el.textContent = el.dataset.mermaidSource;
     });
-    mermaidMod.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+    mermaidMod.initialize({
+      startOnLoad: false,
+      theme: dark ? 'dark' : 'default',
+      flowchart: { rankSpacing: 30, nodeSpacing: 25, padding: 10 },
+      sequence: { actorMargin: 24, messageMargin: 24, mirrorActors: false }
+    });
     mermaidMod.run({ nodes: mermaidNodes });
   }
   import('https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs').then(function (m) {
