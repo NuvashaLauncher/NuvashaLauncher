@@ -3,7 +3,7 @@ description: Cache dnf packages and install the dependencies for a CI profile.
 
 inputs:
   profile:
-    description: "Dependency profile: build | sanitize | lint | metadata | i18n"
+    description: "Dependency profile: build | coverage | sanitize | lint | metadata | i18n"
     required: true
 
 runs:
@@ -24,6 +24,7 @@ runs:
       run: |
         case "${{ inputs.profile }}" in
           build) PKGS="gcc ccache meson ninja-build pkgconf-pkg-config gettext dbus-daemon gnome-keyring adwaita-icon-theme java-latest-openjdk-headless glib2-devel gtk4-devel libadwaita-devel libepoxy-devel md4c-devel libxml2-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel desktop-file-utils appstream" ;;
+          coverage) PKGS="gcc ccache meson ninja-build pkgconf-pkg-config gettext dbus-daemon gnome-keyring adwaita-icon-theme java-latest-openjdk-headless gcovr glib2-devel gtk4-devel libadwaita-devel libepoxy-devel md4c-devel libxml2-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel desktop-file-utils appstream" ;;
           sanitize) PKGS="gcc ccache meson ninja-build pkgconf-pkg-config gettext dbus-daemon gnome-keyring adwaita-icon-theme java-latest-openjdk-headless glib2-devel gtk4-devel libadwaita-devel libepoxy-devel md4c-devel libxml2-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel libasan libubsan" ;;
           lint) PKGS="gcc meson ninja-build pkgconf-pkg-config gettext glib2-devel gtk4-devel libadwaita-devel libepoxy-devel md4c-devel libxml2-devel json-glib-devel libsoup3-devel libarchive-devel libsecret-devel" ;;
           metadata) PKGS="gcc meson ninja-build gettext desktop-file-utils appstream" ;;

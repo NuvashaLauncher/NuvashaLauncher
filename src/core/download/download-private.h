@@ -17,6 +17,8 @@ struct _NuvashaLauncherDownloadService {
   SoupSession *session;
   guint interactive_running;
   guint bulk_running;
+  guint bulk_limit;
+  guint bulk_success_streak;
   GQueue interactive_waiting;
   GQueue bulk_waiting;
   gboolean prefer_interactive;
@@ -114,6 +116,10 @@ void nuvashalauncher_download_service_note_cooldown (NuvashaLauncherDownloadServ
                                                      guint                           delay_ms);
 guint nuvashalauncher_download_service_cooldown_ms (NuvashaLauncherDownloadService *service,
                                                     const char                     *url);
+void nuvashalauncher_download_service_note_success (NuvashaLauncherDownloadService *service,
+                                                    gboolean                        is_bulk);
+void nuvashalauncher_download_service_note_throttle (NuvashaLauncherDownloadService *service);
+guint nuvashalauncher_download_service_bulk_limit (const NuvashaLauncherDownloadService *service);
 
 NuvashaLauncherSettings *nuvashalauncher_download_get_cache_settings (DownloadRequest *request);
 NuvashaLauncherCacheProvider nuvashalauncher_download_cache_provider_for_url (const char *url);

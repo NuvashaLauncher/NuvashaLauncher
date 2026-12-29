@@ -1,0 +1,41 @@
+name: Coverage
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Line and branch coverage
+    runs-on: ubuntu-26.04
+    container:
+      image: fedora:45
+      options: --cap-add=IPC_LOCK
+    env:
+      NUVASHALAUNCHER_REQUIRE_INTEGRATION_TOOLS: "1"
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Fedora
+        uses: ./.github/actions/setup-fedora
+        with:
+          profile: coverage
+
+      - name: Build and measure coverage
+        run: |
+          meson setup build-cov --buildtype=debug -Db_coverage=true -Dwerror=true
+          meson compile -C build-cov
+          dbus-run-session -- meson test -C build-cov --print-errorlogs
+          {
+            echo "## Test Coverage Summary"
+            echo '```'
+            gcovr --root . build-cov --filter 'src/' --txt-summary
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -41,7 +41,10 @@
 #define MAX_CONCURRENT 24
 #define RESERVED_INTERACTIVE_SLOTS 4
 #define MAX_BULK_CONCURRENT (MAX_CONCURRENT - RESERVED_INTERACTIVE_SLOTS)
-G_STATIC_ASSERT (MAX_BULK_CONCURRENT > 0);
+#define MIN_BULK_CONCURRENT 4u
+#define INITIAL_BULK_CONCURRENT 8u
+G_STATIC_ASSERT (MAX_BULK_CONCURRENT >= INITIAL_BULK_CONCURRENT);
+G_STATIC_ASSERT (INITIAL_BULK_CONCURRENT >= MIN_BULK_CONCURRENT);
 
 /* API documents are parsed in the main context. Refuse unexpectedly huge
  * responses before they can monopolize memory or freeze the UI. */
@@ -99,6 +102,7 @@ nuvashalauncher_download_service_new (void)
   g_queue_init (&service->interactive_waiting);
   g_queue_init (&service->bulk_waiting);
   service->prefer_interactive = TRUE;
+  service->bulk_limit = INITIAL_BULK_CONCURRENT;
   service->host_cooldowns = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
   return service;
 }
@@ -185,6 +189,35 @@ nuvashalauncher_download_service_cooldown_ms (NuvashaLauncherDownloadService *se
 
   gint64 remaining_us = *until - now;
   return (guint) ((remaining_us + G_TIME_SPAN_MILLISECOND - 1) / G_TIME_SPAN_MILLISECOND);
+}
+
+void
+nuvashalauncher_download_service_note_success (NuvashaLauncherDownloadService *service,
+                                               gboolean                        is_bulk)
+{
+  if (service == NULL || !is_bulk)
+    return;
+  service->bulk_success_streak++;
+  if (service->bulk_success_streak >= 4 && service->bulk_limit < MAX_BULK_CONCURRENT)
+    {
+      service->bulk_success_streak = 0;
+      service->bulk_limit = MIN (service->bulk_limit + 2u, (guint) MAX_BULK_CONCURRENT);
+    }
+}
+
+void
+nuvashalauncher_download_service_note_throttle (NuvashaLauncherDownloadService *service)
+{
+  if (service == NULL)
+    return;
+  service->bulk_success_streak = 0;
+  service->bulk_limit = MAX (service->bulk_limit / 2u, MIN_BULK_CONCURRENT);
+}
+
+guint
+nuvashalauncher_download_service_bulk_limit (const NuvashaLauncherDownloadService *service)
+{
+  return service != NULL ? service->bulk_limit : INITIAL_BULK_CONCURRENT;
 }
 
 void
@@ -330,7 +363,7 @@ nuvashalauncher_download_start_transfer (DownloadRequest *request)
   gboolean interactive = request->priority >= DOWNLOAD_PRIORITY_INTERACTIVE;
   guint total = nuvashalauncher_download_service_active (service);
   gboolean has_slot = total < MAX_CONCURRENT &&
-                      (interactive || service->bulk_running < MAX_BULK_CONCURRENT);
+                      (interactive || service->bulk_running < service->bulk_limit);
 
   if (has_slot)
     {
@@ -386,7 +419,7 @@ nuvashalauncher_download_release_slot (DownloadRequest *request)
       gboolean interactive_available =
         !g_queue_is_empty (&service->interactive_waiting);
       gboolean bulk_available =
-        service->bulk_running < MAX_BULK_CONCURRENT &&
+        service->bulk_running < service->bulk_limit &&
         !g_queue_is_empty (&service->bulk_waiting);
 
       /* Alternate when both queues have work, preserving FIFO within each. */
@@ -562,6 +595,10 @@ request_succeed (DownloadRequest *request)
     g_debug ("download operation=%" G_GUINT64_FORMAT " completed",
              nuvashalauncher_task_scope_get_id (scope));
 
+  if (request->attempts > 0)
+    nuvashalauncher_download_service_note_success (
+      request->service, request->priority < DOWNLOAD_PRIORITY_INTERACTIVE);
+
   request_free (request);
   if (scope != NULL)
     nuvashalauncher_task_scope_return_boolean (scope, TRUE);
@@ -575,6 +612,10 @@ nuvashalauncher_download_request_succeed_json (DownloadRequest *request, JsonPar
   if (scope != NULL)
     g_debug ("download operation=%" G_GUINT64_FORMAT " completed",
              nuvashalauncher_task_scope_get_id (scope));
+
+  if (request->attempts > 0)
+    nuvashalauncher_download_service_note_success (
+      request->service, request->priority < DOWNLOAD_PRIORITY_INTERACTIVE);
 
   request_free (request);
   if (scope != NULL)

@@ -12,7 +12,6 @@
 #define SHOW_UNSTABLE_VERSIONS_KEY "show-unstable-versions"
 #define LOG_LINE_LIMIT_KEY "log-line-limit"
 #define SHOW_UNSTABLE_LOADERS_KEY "show-unstable-loaders"
-#define LANGUAGE_KEY "language"
 #define CACHE_MODRINTH_API_RESPONSES_KEY "cache-modrinth-api-responses"
 #define CACHE_EXPIRATION_KEY "cache-expiration"
 #define EXPORT_METADATA_KEY "export-metadata"
@@ -50,7 +49,6 @@ struct _NuvashaLauncherSettings
   gboolean show_unstable_versions;
   guint log_line_limit;
   gboolean show_unstable_loaders;
-  char *language;
   gboolean cache_modrinth_api_responses;
   NuvashaLauncherSettingsCacheExpiration cache_expiration;
   gboolean export_metadata;
@@ -91,7 +89,6 @@ enum {
   PROP_HIDE_ON_LAUNCH,
   PROP_SHOW_LOGS_ON_CRASH,
   PROP_LOG_PASTE_SERVICE,
-  PROP_LANGUAGE,
   PROP_CACHE_EXPIRATION,
   PROP_DEFAULT_JVM_ARGS,
   PROP_CURSEFORGE_API_KEY,
@@ -196,11 +193,6 @@ load (NuvashaLauncherSettings *self)
     self->log_line_limit = MAX (LOG_LINE_LIMIT_FLOOR,
                                 g_settings_get_uint (self->desktop_settings,
                                                      LOG_LINE_LIMIT_KEY));
-  if (has_schema_key (self, LANGUAGE_KEY))
-    {
-      g_free (self->language);
-      self->language = g_settings_get_string (self->desktop_settings, LANGUAGE_KEY);
-    }
   if (has_schema_key (self, CACHE_EXPIRATION_KEY))
     {
       guint exp = g_settings_get_uint (self->desktop_settings, CACHE_EXPIRATION_KEY);
@@ -371,26 +363,6 @@ nuvashalauncher_settings_set_log_line_limit (NuvashaLauncherSettings *self,
 
   return set_uint_setting (self, &self->log_line_limit, LOG_LINE_LIMIT_KEY,
                            PROP_LOG_LINE_LIMIT, limit, error);
-}
-
-const char *
-nuvashalauncher_settings_get_language (NuvashaLauncherSettings *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), "system");
-
-  return (self->language != NULL && *self->language != '\0') ? self->language : "system";
-}
-
-gboolean
-nuvashalauncher_settings_set_language (NuvashaLauncherSettings *self,
-                           const char *language,
-                           GError    **error)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
-  g_return_val_if_fail (language != NULL && *language != '\0', FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  return set_string_setting (self, &self->language, LANGUAGE_KEY, language, error);
 }
 
 NuvashaLauncherSettingsCacheExpiration
@@ -701,9 +673,6 @@ nuvashalauncher_settings_get_property (GObject    *object,
     case PROP_LOG_PASTE_SERVICE:
       g_value_set_string (value, nuvashalauncher_settings_get_log_paste_service (self));
       break;
-    case PROP_LANGUAGE:
-      g_value_set_string (value, self->language);
-      break;
     case PROP_CACHE_EXPIRATION:
       g_value_set_uint (value, (guint) self->cache_expiration);
       break;
@@ -756,9 +725,6 @@ nuvashalauncher_settings_set_property (GObject      *object,
     case PROP_LOG_PASTE_SERVICE:
       nuvashalauncher_settings_set_log_paste_service (self, g_value_get_string (value), NULL);
       break;
-    case PROP_LANGUAGE:
-      nuvashalauncher_settings_set_language (self, g_value_get_string (value), NULL);
-      break;
     case PROP_CACHE_EXPIRATION:
       nuvashalauncher_settings_set_cache_expiration (
         self, (NuvashaLauncherSettingsCacheExpiration) g_value_get_uint (value), NULL);
@@ -791,7 +757,6 @@ nuvashalauncher_settings_finalize (GObject *object)
 {
   NuvashaLauncherSettings *self = NUVASHALAUNCHER_SETTINGS (object);
 
-  g_clear_pointer (&self->language, g_free);
   g_clear_pointer (&self->default_jvm_args, g_free);
   g_clear_pointer (&self->curseforge_api_key, g_free);
   g_clear_pointer (&self->log_paste_service, g_free);
@@ -869,9 +834,6 @@ nuvashalauncher_settings_class_init (NuvashaLauncherSettingsClass *klass)
   settings_props[PROP_LOG_PASTE_SERVICE] = g_param_spec_string (
     LOG_PASTE_SERVICE_KEY, NULL, NULL, "mclogs",
     G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
-  settings_props[PROP_LANGUAGE] = g_param_spec_string (
-    LANGUAGE_KEY, NULL, NULL, "",
-    G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
   settings_props[PROP_CACHE_EXPIRATION] = g_param_spec_uint (
     CACHE_EXPIRATION_KEY, NULL, NULL, 0, G_MAXUINT,
     NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION,
@@ -896,7 +858,6 @@ nuvashalauncher_settings_init (NuvashaLauncherSettings *self)
   self->show_unstable_versions = TRUE;
   self->log_line_limit = NUVASHALAUNCHER_SETTINGS_DEFAULT_LOG_LINE_LIMIT;
   self->show_unstable_loaders = TRUE;
-  self->language = g_strdup ("");
   self->cache_modrinth_api_responses = TRUE;
   self->cache_expiration = NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION;
   self->export_metadata = FALSE;

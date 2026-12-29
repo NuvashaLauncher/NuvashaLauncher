@@ -29,7 +29,6 @@ struct _NuvashaLauncherPreferencesDialog
   GtkAdjustment *width_adjustment;
   GtkAdjustment *height_adjustment;
   AdwPreferencesGroup *mods_group;
-  AdwComboRow *language_row;
   AdwComboRow *cache_expiration_row;
   AdwComboRow *paste_service_row;
   AdwEntryRow *jvm_row;
@@ -82,7 +81,6 @@ nuvashalauncher_preferences_dialog_class_init (NuvashaLauncherPreferencesDialogC
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, width_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, height_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, mods_group);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, language_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, cache_expiration_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, paste_service_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, jvm_row);
@@ -112,25 +110,6 @@ static void
 nuvashalauncher_preferences_dialog_init (NuvashaLauncherPreferencesDialog *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
-}
-
-static void
-on_language_selected (GObject *object,
-                      GParamSpec *pspec G_GNUC_UNUSED,
-                      gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-  AdwComboRow *row = ADW_COMBO_ROW (object);
-  gsize length = 0;
-  const NuvashaLauncherLanguage *languages = nuvashalauncher_i18n_languages (&length);
-  guint selected = adw_combo_row_get_selected (row);
-  g_autoptr (GError) error = NULL;
-
-  if (self->model == NULL || self->model->settings == NULL || selected >= length)
-    return;
-
-  if (!nuvashalauncher_settings_set_language (self->model->settings, languages[selected].code, &error))
-    nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
 }
 
 static void
@@ -443,26 +422,6 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   configure_optional_tool_row (
     prefs->mangohud_row, "mangohud",
     nuvashalauncher_settings_get_default_use_mangohud (settings));
-
-  {
-    gsize length = 0;
-    const NuvashaLauncherLanguage *languages = nuvashalauncher_i18n_languages (&length);
-    g_autoptr (GtkStringList) model = gtk_string_list_new (NULL);
-    guint selected = 0;
-    const char *current = nuvashalauncher_settings_get_language (settings);
-
-    for (gsize i = 0; i < length; i++)
-      {
-        gtk_string_list_append (model, _(languages[i].name));
-        if (g_strcmp0 (current, languages[i].code) == 0)
-          selected = (guint) i;
-      }
-
-    adw_combo_row_set_model (prefs->language_row, G_LIST_MODEL (model));
-    adw_combo_row_set_selected (prefs->language_row, selected);
-    g_signal_connect_object (prefs->language_row, "notify::selected",
-                             G_CALLBACK (on_language_selected), self, 0);
-  }
 
   {
     g_autoptr (GtkStringList) model = gtk_string_list_new (NULL);

@@ -621,20 +621,8 @@ main (void)
            leftover > 0 ? " (what each catalog has left over is named)"
                         : "");
 
-  /* Exercise runtime language table and initialization */
-  {
-    gsize n_languages = 0;
-    const NuvashaLauncherLanguage *languages = nuvashalauncher_i18n_languages (&n_languages);
-    g_assert_nonnull (languages);
-    g_assert_cmpuint (n_languages, ==, paths->len + 2);
-    g_assert_cmpstr (languages[0].code, ==, "system");
-    g_assert_cmpstr (languages[1].code, ==, "en");
-
-    nuvashalauncher_i18n_init ("es");
-    nuvashalauncher_i18n_init ("pt");
-    nuvashalauncher_i18n_init ("system");
-    nuvashalauncher_i18n_init (NULL);
-  }
+  /* Exercise runtime locale initialization */
+  nuvashalauncher_i18n_init ();
 
   return EXIT_SUCCESS;
 }

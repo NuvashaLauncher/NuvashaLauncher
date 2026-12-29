@@ -34,7 +34,7 @@ Unreleased
 ### Other changes
 
 - Switch from Make to Meson for builds from source.
-- Align translation catalogs with 45 GNOME Core locales.
+- Follow the system language automatically and align translation catalogs with 45 GNOME Core locales.
 
 Version 3.6 - 2026-12-22
 ------------------------

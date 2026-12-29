@@ -787,7 +787,14 @@ attempt_failed (DownloadRequest *request, GError *error)
         delay_ms = 1;
       if (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_RATE_LIMITED ||
           (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP && request->http_status == 503))
-        nuvashalauncher_download_service_note_cooldown (request->service, request->url, delay_ms);
+        {
+          nuvashalauncher_download_service_note_cooldown (request->service, request->url, delay_ms);
+          nuvashalauncher_download_service_note_throttle (request->service);
+        }
+      else if (error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_NETWORK)
+        {
+          nuvashalauncher_download_service_note_throttle (request->service);
+        }
       nuvashalauncher_download_discard_temporary (request);
       nuvashalauncher_download_release_slot (request);
       g_clear_error (&error);

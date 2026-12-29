@@ -105,11 +105,6 @@ gboolean nuvashalauncher_settings_set_show_unstable_loaders (NuvashaLauncherSett
                                                  gboolean     value,
                                                  GError     **error);
 
-const char *nuvashalauncher_settings_get_language (NuvashaLauncherSettings *self);
-gboolean nuvashalauncher_settings_set_language (NuvashaLauncherSettings *self,
-                                    const char *language,
-                                    GError    **error);
-
 gboolean nuvashalauncher_settings_get_cache_modrinth_api_responses (NuvashaLauncherSettings *self);
 gboolean nuvashalauncher_settings_set_cache_modrinth_api_responses (NuvashaLauncherSettings *self,
                                                         gboolean     value,

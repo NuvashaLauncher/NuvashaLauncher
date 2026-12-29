@@ -167,7 +167,6 @@ test_missing_schema_fallback (void)
   g_assert_nonnull (settings);
   g_assert_true (nuvashalauncher_settings_get_show_unstable_versions (settings));
   g_assert_cmpuint (nuvashalauncher_settings_get_log_line_limit (settings), ==, 20000);
-  g_assert_cmpstr (nuvashalauncher_settings_get_language (settings), ==, "system");
 
   /* Setters and in-memory persistence should succeed without errors */
   g_autoptr (GError) error = NULL;
@@ -207,17 +206,6 @@ test_settings_all_properties (void)
   g_assert_true (nuvashalauncher_settings_set_show_unstable_loaders (settings, TRUE, &error));
   g_assert_no_error (error);
   g_assert_true (nuvashalauncher_settings_get_show_unstable_loaders (settings));
-
-  /* Language */
-  g_autofree char *orig_lang = g_strdup (nuvashalauncher_settings_get_language (settings));
-  g_assert_true (nuvashalauncher_settings_set_language (settings, "es", &error));
-  g_assert_no_error (error);
-  g_assert_cmpstr (nuvashalauncher_settings_get_language (settings), ==, "es");
-  /* Restore language to what it was */
-  if (orig_lang != NULL && *orig_lang != '\0')
-    nuvashalauncher_settings_set_language (settings, orig_lang, NULL);
-  else
-    nuvashalauncher_settings_set_language (settings, "system", NULL);
 
   /* CurseForge API key: trims whitespace and rejects control characters. */
   g_assert_true (nuvashalauncher_settings_set_curseforge_api_key (settings, "  $2a$10$testkey  ", &error));

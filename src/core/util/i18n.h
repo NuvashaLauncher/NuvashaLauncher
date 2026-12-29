@@ -14,13 +14,7 @@ G_BEGIN_DECLS
 #define _(message) gettext (message)
 #define N_(message) (message)
 
-typedef struct {
-  const char *code;
-  const char *name;
-} NuvashaLauncherLanguage;
-
-const NuvashaLauncherLanguage *nuvashalauncher_i18n_languages (gsize *length);
-void nuvashalauncher_i18n_init (const char *override_code);
+void nuvashalauncher_i18n_init (void);
 
 G_END_DECLS
 

@@ -50,10 +50,7 @@ main (int argc, char **argv)
 
   g_set_prgname (program_name);
   use_development_schema ();
-  {
-    g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
-    nuvashalauncher_i18n_init (nuvashalauncher_settings_get_language (settings));
-  }
+  nuvashalauncher_i18n_init ();
 
   int cli_exit = 0;
   if (nuvashalauncher_cli_try_run (&argc, &argv, &cli_exit))

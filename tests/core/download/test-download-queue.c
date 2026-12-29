@@ -118,6 +118,30 @@ test_released_download_outlives_its_row (void)
   g_print ("ok - a released download outlives the row that cancelled it\n");
 }
 
+#include "download/download-private.h"
+
+static void
+test_adaptive_bulk_concurrency (void)
+{
+  NuvashaLauncherDownloadService *service = nuvashalauncher_downloads_get_service ();
+
+  /* Throttle backs off to the floor (4) without dropping below it. */
+  for (guint i = 0; i < 6; i++)
+    nuvashalauncher_download_service_note_throttle (service);
+  g_assert_cmpuint (nuvashalauncher_download_service_bulk_limit (service), ==, 4);
+
+  /* Clean bulk completions ramp concurrency back up toward the 20-slot ceiling. */
+  for (guint i = 0; i < 32; i++)
+    nuvashalauncher_download_service_note_success (service, TRUE);
+  g_assert_cmpuint (nuvashalauncher_download_service_bulk_limit (service), ==, 20);
+
+  /* A single throttle event halves the limit cleanly. */
+  nuvashalauncher_download_service_note_throttle (service);
+  g_assert_cmpuint (nuvashalauncher_download_service_bulk_limit (service), ==, 10);
+
+  g_print ("ok - adaptive bulk concurrency ramps up on success and backs off on throttling\n");
+}
+
 int
 main (void)
 {
@@ -127,6 +151,7 @@ main (void)
     test_many_at_once ();
   g_print ("ok - download queue survives repeated bursts\n");
   test_released_download_outlives_its_row ();
+  test_adaptive_bulk_concurrency ();
   finish_download_tests (root);
   return EXIT_SUCCESS;
 }

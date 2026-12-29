@@ -50,11 +50,6 @@
           <object class="AdwPreferencesGroup" id="general_group">
             <property name="title" translatable="yes">General</property>
             <child>
-              <object class="AdwComboRow" id="language_row">
-                <property name="title" translatable="yes">Interface language</property>
-              </object>
-            </child>
-            <child>
               <object class="AdwSwitchRow" id="hide_on_launch_row">
                 <property name="use-markup">false</property>
                 <property name="title" translatable="yes">Hide launcher while game is running</property>
