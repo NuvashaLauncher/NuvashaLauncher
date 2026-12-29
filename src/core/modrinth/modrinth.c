@@ -277,7 +277,7 @@ nuvashalauncher_modrinth_dependency_versions_async (
   const char *project_id, NuvashaLauncherContentType type, const char *minecraft_version,
   const char *loader, GAsyncReadyCallback callback, gpointer user_data)
 {
-  g_autoptr (GTask) task = g_task_new (NULL, NULL, callback, user_data);
+  g_autoptr (GTask) task = nuvashalauncher_task_new (NULL, NULL, callback, user_data);
   nuvashalauncher_task_scope_attach_task (task);
   NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_peek_attached (task);
   g_task_set_task_data (task, instance_ask_new (type, minecraft_version, loader), instance_ask_free);

@@ -239,7 +239,7 @@ nuvashalauncher_fs_remove_tree_async (const char *path, GAsyncReadyCallback call
   data->scope = nuvashalauncher_task_scope_ref (scope);
   g_task_set_task_data (task, data,
                         (GDestroyNotify) remove_tree_data_free);
-  g_task_run_in_thread (task, remove_tree_thread);
+  nuvashalauncher_task_run_in_thread (task, remove_tree_thread);
   return g_steal_pointer (&scope);
 }
 
@@ -497,7 +497,7 @@ nuvashalauncher_fs_copy_tree_filtered_async (GFile *source, GFile *destination,
   data->filter_data = filter_data;
   data->filter_destroy = filter_destroy;
   g_task_set_task_data (task, data, (GDestroyNotify) copy_tree_data_free);
-  g_task_run_in_thread (task, copy_tree_thread);
+  nuvashalauncher_task_run_in_thread (task, copy_tree_thread);
   return g_steal_pointer (&scope);
 }
 

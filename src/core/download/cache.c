@@ -304,7 +304,7 @@ nuvashalauncher_cache_prune_async (gint64              api_max_age_seconds,
   data->api_max_age_seconds = api_max_age_seconds;
   data->scope = nuvashalauncher_task_scope_ref (scope);
   g_task_set_task_data (task, data, (GDestroyNotify) cache_prune_data_free);
-  g_task_run_in_thread (task, cache_prune_thread);
+  nuvashalauncher_task_run_in_thread (task, cache_prune_thread);
   return g_steal_pointer (&scope);
 }
 

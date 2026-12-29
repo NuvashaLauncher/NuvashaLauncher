@@ -453,7 +453,7 @@ nuvashalauncher_modpack_new_from_zip_async (const char *zip_path,
   read->scope = nuvashalauncher_task_scope_ref (scope);
   read->path = g_strdup (zip_path);
   g_task_set_task_data (task, read, (GDestroyNotify) modpack_read_free);
-  g_task_run_in_thread (task, modpack_read_thread);
+  nuvashalauncher_task_run_in_thread (task, modpack_read_thread);
 
   return g_steal_pointer (&scope);
 }

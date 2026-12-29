@@ -199,7 +199,7 @@ begin_instance_operation (NuvashaLauncherInstanceManager *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), NULL);
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
 
-  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
+  g_autoptr (GTask) task = nuvashalauncher_task_new (self, NULL, callback, user_data);
   nuvashalauncher_task_scope_attach_task (task);
   NuvashaLauncherTaskScope *task_scope = nuvashalauncher_task_scope_from_task (task);
   if (nuvashalauncher_instance_is_updating_modpack (instance))

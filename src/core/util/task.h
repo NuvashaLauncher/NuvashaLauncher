@@ -141,6 +141,19 @@ void nuvashalauncher_task_scope_release_attached (GTask *task);
 GTask *nuvashalauncher_task_scope_task (const NuvashaLauncherTaskScope *scope);
 void nuvashalauncher_task_scope_take_task (NuvashaLauncherTaskScope *scope);
 
+/* Centralized GTask creation and thread dispatch helpers for callers that
+ * expose GAsyncResult directly without returning NuvashaLauncherTaskScope. */
+GTask *nuvashalauncher_task_new_tagged (GObject             *source_object,
+                                        GCancellable        *cancellable,
+                                        GAsyncReadyCallback  callback,
+                                        gpointer             user_data,
+                                        const char          *source_tag);
+#define nuvashalauncher_task_new(source_object, cancellable, callback, user_data) \
+  nuvashalauncher_task_new_tagged ((GObject *) (source_object), (cancellable), (callback), \
+                                   (user_data), G_STRFUNC)
+void nuvashalauncher_task_run_in_thread (GTask           *task,
+                                         GTaskThreadFunc  worker);
+
 /* Runs @worker on a thread for a scope made with nuvashalauncher_task_scope_new().
  * The worker completes the task with g_task_return_*(). The task owns @data
  * until after the callback returns. This hands the caller's scope reference

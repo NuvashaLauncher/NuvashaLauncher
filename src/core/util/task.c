@@ -767,6 +767,30 @@ scope_worker_thread (GTask *task, gpointer source, gpointer data, GCancellable *
   nuvashalauncher_task_scope_unref (scope);
 }
 
+GTask *
+nuvashalauncher_task_new_tagged (GObject             *source_object,
+                                 GCancellable        *cancellable,
+                                 GAsyncReadyCallback  callback,
+                                 gpointer             user_data,
+                                 const char          *source_tag)
+{
+  GTask *task = g_task_new (source_object, cancellable, callback, user_data);
+
+  if (source_tag != NULL)
+    g_task_set_source_tag (task, (gpointer) source_tag);
+  return task;
+}
+
+void
+nuvashalauncher_task_run_in_thread (GTask           *task,
+                                    GTaskThreadFunc  worker)
+{
+  g_return_if_fail (G_IS_TASK (task));
+  g_return_if_fail (worker != NULL);
+
+  g_task_run_in_thread (task, worker);
+}
+
 void
 nuvashalauncher_task_scope_run_worker (NuvashaLauncherTaskScope *scope, GTaskThreadFunc worker,
                                        gpointer data, GDestroyNotify destroy)

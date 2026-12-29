@@ -507,7 +507,7 @@ extract_overrides_async (const char *archive_path, const char *directory,
   run->directory = g_strdup (directory);
   run->max_size = max_size;
   g_task_set_task_data (task, run, (GDestroyNotify) extract_run_free);
-  g_task_run_in_thread (task, extract_thread);
+  nuvashalauncher_task_run_in_thread (task, extract_thread);
 
   return g_steal_pointer (&scope);
 }

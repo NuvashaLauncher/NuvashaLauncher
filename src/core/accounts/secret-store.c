@@ -8,6 +8,7 @@
 #include "app/errors.h"
 #include "accounts-private.h"
 #include "util/fs.h"
+#include "util/task.h"
 
 #include <json-glib/json-glib.h>
 #include <libsecret/secret.h>
@@ -556,7 +557,7 @@ start_account_file_op (GTask *task, FileOpKind kind, const char *account_id,
     op->account = nuvashalauncher_account_copy (account);
   op->account_id = g_strdup (account_id);
   g_task_set_task_data (task, op, file_op_data_free);
-  g_task_run_in_thread (task, file_op_thread);
+  nuvashalauncher_task_run_in_thread (task, file_op_thread);
   g_object_unref (task);
   return TRUE;
 }
@@ -567,7 +568,7 @@ nuvashalauncher_secret_store_load_async (GCancellable        *cancellable,
                                          GAsyncReadyCallback  callback,
                                          gpointer             user_data)
 {
-  GTask *task = g_task_new (NULL, cancellable, callback, user_data);
+  GTask *task = nuvashalauncher_task_new (NULL, cancellable, callback, user_data);
   nuvashalauncher_task_scope_attach_task (task);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD
@@ -647,7 +648,7 @@ nuvashalauncher_secret_store_save_account_async (const NuvashaLauncherAccount *a
 {
   g_return_if_fail (account != NULL);
 
-  GTask *task = g_task_new (NULL, cancellable, callback, user_data);
+  GTask *task = nuvashalauncher_task_new (NULL, cancellable, callback, user_data);
 
   nuvashalauncher_task_scope_attach_task (task);
 
@@ -679,7 +680,7 @@ nuvashalauncher_secret_store_save_active_async (const char          *account_id,
 {
   g_return_if_fail (account_id != NULL);
 
-  GTask *task = g_task_new (NULL, cancellable, callback, user_data);
+  GTask *task = nuvashalauncher_task_new (NULL, cancellable, callback, user_data);
 
   nuvashalauncher_task_scope_attach_task (task);
 
@@ -709,7 +710,7 @@ nuvashalauncher_secret_store_remove_account_async (const char          *account_
 {
   g_return_if_fail (account_id != NULL);
 
-  GTask *task = g_task_new (NULL, cancellable, callback, user_data);
+  GTask *task = nuvashalauncher_task_new (NULL, cancellable, callback, user_data);
 
   nuvashalauncher_task_scope_attach_task (task);
 
@@ -735,7 +736,7 @@ nuvashalauncher_secret_store_clear_active_async (GCancellable        *cancellabl
                                                  GAsyncReadyCallback  callback,
                                                  gpointer             user_data)
 {
-  GTask *task = g_task_new (NULL, cancellable, callback, user_data);
+  GTask *task = nuvashalauncher_task_new (NULL, cancellable, callback, user_data);
   nuvashalauncher_task_scope_attach_task (task);
 
 #ifdef NUVASHALAUNCHER_TEST_BUILD

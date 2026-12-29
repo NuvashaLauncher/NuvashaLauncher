@@ -839,7 +839,7 @@ nuvashalauncher_instance_manager_load_async (NuvashaLauncherInstanceManager *sel
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self));
 
-  g_autoptr (GTask) outer = g_task_new (self, cancellable, callback, user_data);
+  g_autoptr (GTask) outer = nuvashalauncher_task_new (self, cancellable, callback, user_data);
 
   nuvashalauncher_task_scope_attach_task (outer);
 

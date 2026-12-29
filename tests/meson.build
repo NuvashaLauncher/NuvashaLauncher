@@ -81,6 +81,7 @@ core_test_sources = [
   'core/util/test-settings.c',
   'core/util/test-task.c',
   'core/util/test-unit-json.c',
+  'project/test-architecture.c',
   'project/test-i18n.c',
   'project/test-unit-desktop-entry.c',
   'project/test-version-sync.c',

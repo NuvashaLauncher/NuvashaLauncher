@@ -679,7 +679,7 @@ nuvashalauncher_desktop_shortcut_create_async (NuvashaLauncherInstance *instance
   g_autofree char *raw_filename = make_shortcut_filename (
     file_base, op->instance_id, target_world, target_server, offline_username);
   op->desktop_file_id = g_strdup_printf (NUVASHALAUNCHER_APP_ID ".%s", raw_filename);
-  op->task = g_task_new (NULL, cancellable, callback, user_data);
+  op->task = nuvashalauncher_task_new (NULL, cancellable, callback, user_data);
   nuvashalauncher_task_scope_attach_task (op->task);
 
   g_bus_get (G_BUS_TYPE_SESSION, cancellable, on_portal_bus_ready, op);

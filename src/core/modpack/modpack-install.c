@@ -173,7 +173,7 @@ nuvashalauncher_modpack_cleanup_abandoned_staging_async (gint64              max
   data->max_age_seconds = max_age_seconds;
   data->scope = nuvashalauncher_task_scope_ref (scope);
   g_task_set_task_data (task, data, (GDestroyNotify) staging_cleanup_data_free);
-  g_task_run_in_thread (task, staging_cleanup_thread);
+  nuvashalauncher_task_run_in_thread (task, staging_cleanup_thread);
   return g_steal_pointer (&scope);
 }
 

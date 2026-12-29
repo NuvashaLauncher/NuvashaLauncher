@@ -873,7 +873,7 @@ nuvashalauncher_modpack_export_async (NuvashaLauncherInstance *instance, const c
 
   run->scope = nuvashalauncher_task_scope_ref (task_scope);
   g_task_set_task_data (task, run, (GDestroyNotify) export_run_free);
-  g_task_run_in_thread (task, export_thread);
+  nuvashalauncher_task_run_in_thread (task, export_thread);
   return nuvashalauncher_task_scope_ref (task_scope);
 }
 

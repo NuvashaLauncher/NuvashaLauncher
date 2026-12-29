@@ -186,10 +186,10 @@ nuvashalauncher_content_delete_async (GFile *file, int io_priority,
       g_file_query_file_type (file, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL) ==
         G_FILE_TYPE_DIRECTORY)
     {
-      g_autoptr (GTask) task = g_task_new (file, cancellable, callback, user_data);
+      g_autoptr (GTask) task = nuvashalauncher_task_new (file, cancellable, callback, user_data);
       nuvashalauncher_task_scope_attach_task (task);
       g_task_set_source_tag (task, (gpointer) delete_dir_tag);
-      g_task_run_in_thread (task, delete_directory_thread);
+      nuvashalauncher_task_run_in_thread (task, delete_directory_thread);
       return;
     }
 
@@ -432,7 +432,7 @@ nuvashalauncher_content_metadata_async (GPtrArray *files, NuvashaLauncherContent
 
   if (needed == 0 || metadata_pool == NULL)
     {
-      task = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
+      task = nuvashalauncher_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
                          local_metadata_done, run);
       nuvashalauncher_task_scope_attach_task (task);
       g_task_return_boolean (task, TRUE);

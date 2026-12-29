@@ -599,7 +599,7 @@ nuvashalauncher_content_index_load_async (const char *instance_directory,
   args->type = type;
   args->scope = nuvashalauncher_task_scope_ref (scope);
   g_task_set_task_data (task, args, (GDestroyNotify) load_args_free);
-  g_task_run_in_thread (task, load_thread);
+  nuvashalauncher_task_run_in_thread (task, load_thread);
 
   return g_steal_pointer (&scope);
 }

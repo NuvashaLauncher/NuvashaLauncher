@@ -141,12 +141,12 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
 
   {
     g_autoptr (GTask) save_task =
-      g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (probe->scope),
+      nuvashalauncher_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (probe->scope),
                   probe_save_ready, probe);
     nuvashalauncher_task_scope_attach_task (save_task);
     g_task_set_check_cancellable (save_task, FALSE);
     g_task_set_task_data (save_task, probe, NULL);
-    g_task_run_in_thread (save_task, probe_save_worker_thread);
+    nuvashalauncher_task_run_in_thread (save_task, probe_save_worker_thread);
   }
 }
 
@@ -379,12 +379,12 @@ java_probe_async_internal (const char         *executable,
   probe->cache_path = nuvashalauncher_java_probe_cache_file_path ();
   probe->defer_cache_save = defer_cache_save;
 
-  fast_task = g_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
+  fast_task = nuvashalauncher_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
                           fast_probe_ready, probe);
   nuvashalauncher_task_scope_attach_task (fast_task);
   g_task_set_check_cancellable (fast_task, FALSE);
   g_task_set_task_data (fast_task, probe, NULL);
-  g_task_run_in_thread (fast_task, fast_probe_thread);
+  nuvashalauncher_task_run_in_thread (fast_task, fast_probe_thread);
 
   return g_steal_pointer (&scope);
 }

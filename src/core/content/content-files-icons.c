@@ -176,7 +176,7 @@ nuvashalauncher_content_load_local_icon_async (NuvashaLauncherContentFile *file,
   extract->sha1 = g_strdup (file->sha1);
   g_task_set_task_data (nuvashalauncher_task_scope_task (scope), extract,
                         (GDestroyNotify) local_icon_extract_free);
-  g_task_run_in_thread (nuvashalauncher_task_scope_task (scope), local_icon_extract_thread);
+  nuvashalauncher_task_run_in_thread (nuvashalauncher_task_scope_task (scope), local_icon_extract_thread);
 
   return g_steal_pointer (&scope);
 }
