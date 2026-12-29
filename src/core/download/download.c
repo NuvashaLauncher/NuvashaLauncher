@@ -95,41 +95,70 @@ nuvashalauncher_download_service_queued_bulk (const NuvashaLauncherDownloadServi
     g_queue_get_length ((GQueue *) &service->bulk_waiting);
 }
 
-NuvashaLauncherDownloadService *
-nuvashalauncher_download_service_new (void)
+G_DEFINE_FINAL_TYPE (NuvashaLauncherDownloadService,
+                     nuvashalauncher_download_service,
+                     G_TYPE_OBJECT)
+
+static void
+nuvashalauncher_download_service_dispose (GObject *object)
 {
-  NuvashaLauncherDownloadService *service = g_new0 (NuvashaLauncherDownloadService, 1);
-  g_atomic_ref_count_init (&service->ref_count);
+  NuvashaLauncherDownloadService *service = NUVASHALAUNCHER_DOWNLOAD_SERVICE (object);
+
+  if (service->session != NULL)
+    soup_session_abort (service->session);
+  g_clear_object (&service->session);
+  g_clear_object (&service->cache_settings);
+  G_OBJECT_CLASS (nuvashalauncher_download_service_parent_class)->dispose (object);
+}
+
+static void
+nuvashalauncher_download_service_finalize (GObject *object)
+{
+  NuvashaLauncherDownloadService *service = NUVASHALAUNCHER_DOWNLOAD_SERVICE (object);
+
+  g_clear_pointer (&service->host_cooldowns, g_hash_table_unref);
+  g_clear_pointer (&service->host_bulk_active, g_hash_table_unref);
+  G_OBJECT_CLASS (nuvashalauncher_download_service_parent_class)->finalize (object);
+}
+
+static void
+nuvashalauncher_download_service_class_init (NuvashaLauncherDownloadServiceClass *klass)
+{
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+
+  object_class->dispose = nuvashalauncher_download_service_dispose;
+  object_class->finalize = nuvashalauncher_download_service_finalize;
+}
+
+static void
+nuvashalauncher_download_service_init (NuvashaLauncherDownloadService *service)
+{
   g_queue_init (&service->interactive_waiting);
   g_queue_init (&service->bulk_waiting);
   service->prefer_interactive = TRUE;
   service->bulk_limit = INITIAL_BULK_CONCURRENT;
   service->host_cooldowns = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
   service->host_bulk_active = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  return service;
+}
+
+NuvashaLauncherDownloadService *
+nuvashalauncher_download_service_new (void)
+{
+  return g_object_new (NUVASHALAUNCHER_TYPE_DOWNLOAD_SERVICE, NULL);
 }
 
 NuvashaLauncherDownloadService *
 nuvashalauncher_download_service_ref (NuvashaLauncherDownloadService *service)
 {
-  g_return_val_if_fail (service != NULL, NULL);
-  g_atomic_ref_count_inc (&service->ref_count);
-  return service;
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_DOWNLOAD_SERVICE (service), NULL);
+  return g_object_ref (service);
 }
 
 void
 nuvashalauncher_download_service_unref (NuvashaLauncherDownloadService *service)
 {
-  if (service == NULL || !g_atomic_ref_count_dec (&service->ref_count))
-    return;
-
-  if (service->session != NULL)
-    soup_session_abort (service->session);
-  g_clear_object (&service->session);
-  g_clear_object (&service->cache_settings);
-  g_clear_pointer (&service->host_cooldowns, g_hash_table_unref);
-  g_clear_pointer (&service->host_bulk_active, g_hash_table_unref);
-  g_free (service);
+  if (service != NULL)
+    g_object_unref (service);
 }
 
 static char *

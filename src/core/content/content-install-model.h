@@ -5,20 +5,22 @@
 #ifndef NUVASHALAUNCHER_CONTENT_INSTALL_MODEL_H
 #define NUVASHALAUNCHER_CONTENT_INSTALL_MODEL_H
 
-#include <glib.h>
+#include <glib-object.h>
 
 G_BEGIN_DECLS
 
-typedef struct _NuvashaLauncherContentInstallModel NuvashaLauncherContentInstallModel;
+#define NUVASHALAUNCHER_TYPE_CONTENT_INSTALL_MODEL (nuvashalauncher_content_install_model_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherContentInstallModel,
+                      nuvashalauncher_content_install_model,
+                      NUVASHALAUNCHER, CONTENT_INSTALL_MODEL,
+                      GObject)
 
 NuvashaLauncherContentInstallModel *nuvashalauncher_content_install_model_new (void);
 void nuvashalauncher_content_install_model_free (NuvashaLauncherContentInstallModel *model);
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherContentInstallModel,
-                               nuvashalauncher_content_install_model_free)
-
 struct _NuvashaLauncherContentInstallModel
 {
+  GObject parent_instance;
   gboolean updating;
   GPtrArray *updates; /* UpdateItem* */
   guint update_index;

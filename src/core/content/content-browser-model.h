@@ -12,18 +12,20 @@
 
 G_BEGIN_DECLS
 
-typedef struct _NuvashaLauncherContentBrowserModel NuvashaLauncherContentBrowserModel;
+#define NUVASHALAUNCHER_TYPE_CONTENT_BROWSER_MODEL (nuvashalauncher_content_browser_model_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherContentBrowserModel,
+                      nuvashalauncher_content_browser_model,
+                      NUVASHALAUNCHER, CONTENT_BROWSER_MODEL,
+                      GObject)
 
 NuvashaLauncherContentBrowserModel *nuvashalauncher_content_browser_model_new (void);
 void nuvashalauncher_content_browser_model_free (NuvashaLauncherContentBrowserModel *model);
-
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherContentBrowserModel,
-                               nuvashalauncher_content_browser_model_free)
 
 #define NUVASHALAUNCHER_CONTENT_BROWSER_META_CACHE_MAX 1024
 
 struct _NuvashaLauncherContentBrowserModel
 {
+  GObject parent_instance;
   GHashTable *project_icons;        /* project id -> icon URL */
   GQueue *project_icon_order;       /* oldest head -> newest tail (char*) */
   GHashTable *project_icon_nodes;   /* project id -> GList* in order */

@@ -4,20 +4,41 @@
 
 #include "content-install-model.h"
 
+G_DEFINE_FINAL_TYPE (NuvashaLauncherContentInstallModel,
+                     nuvashalauncher_content_install_model,
+                     G_TYPE_OBJECT)
+
+static void
+nuvashalauncher_content_install_model_finalize (GObject *object)
+{
+  NuvashaLauncherContentInstallModel *model = NUVASHALAUNCHER_CONTENT_INSTALL_MODEL (object);
+
+  g_clear_pointer (&model->updates, g_ptr_array_unref);
+  G_OBJECT_CLASS (nuvashalauncher_content_install_model_parent_class)->finalize (object);
+}
+
+static void
+nuvashalauncher_content_install_model_class_init (NuvashaLauncherContentInstallModelClass *klass)
+{
+  G_OBJECT_CLASS (klass)->finalize = nuvashalauncher_content_install_model_finalize;
+}
+
+static void
+nuvashalauncher_content_install_model_init (NuvashaLauncherContentInstallModel *model G_GNUC_UNUSED)
+{
+}
+
 NuvashaLauncherContentInstallModel *
 nuvashalauncher_content_install_model_new (void)
 {
-  return g_new0 (NuvashaLauncherContentInstallModel, 1);
+  return g_object_new (NUVASHALAUNCHER_TYPE_CONTENT_INSTALL_MODEL, NULL);
 }
 
 void
 nuvashalauncher_content_install_model_free (NuvashaLauncherContentInstallModel *model)
 {
-  if (model == NULL)
-    return;
-
-  g_clear_pointer (&model->updates, g_ptr_array_unref);
-  g_free (model);
+  if (model != NULL)
+    g_object_unref (model);
 }
 
 void

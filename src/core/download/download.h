@@ -23,7 +23,11 @@
 
 G_BEGIN_DECLS
 
-typedef struct _NuvashaLauncherDownloadService NuvashaLauncherDownloadService;
+#define NUVASHALAUNCHER_TYPE_DOWNLOAD_SERVICE (nuvashalauncher_download_service_get_type ())
+G_DECLARE_FINAL_TYPE (NuvashaLauncherDownloadService,
+                      nuvashalauncher_download_service,
+                      NUVASHALAUNCHER, DOWNLOAD_SERVICE,
+                      GObject)
 
 typedef gboolean (*NuvashaLauncherDownloadRedirectFunc) (const char *original_url,
                                                          const char *final_url);

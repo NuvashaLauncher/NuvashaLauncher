@@ -13,7 +13,7 @@
 #define DOWNLOAD_PRIORITY_INTERACTIVE 100
 
 struct _NuvashaLauncherDownloadService {
-  gatomicrefcount ref_count;
+  GObject parent_instance;
   SoupSession *session;
   guint interactive_running;
   guint bulk_running;

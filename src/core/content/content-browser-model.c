@@ -4,27 +4,71 @@
 
 #include "content-browser-model.h"
 
-NuvashaLauncherContentBrowserModel *
-nuvashalauncher_content_browser_model_new (void)
-{
-  NuvashaLauncherContentBrowserModel *model = g_new0 (NuvashaLauncherContentBrowserModel, 1);
+G_DEFINE_FINAL_TYPE (NuvashaLauncherContentBrowserModel,
+                     nuvashalauncher_content_browser_model,
+                     G_TYPE_OBJECT)
 
+static void
+nuvashalauncher_content_browser_model_finalize (GObject *object)
+{
+  NuvashaLauncherContentBrowserModel *model = NUVASHALAUNCHER_CONTENT_BROWSER_MODEL (object);
+
+  if (model->debounce_source != 0)
+    nuvashalauncher_task_scope_remove_source (model->scope, model->debounce_source);
+  g_clear_pointer (&model->scope, nuvashalauncher_task_scope_unref);
+  if (model->more != NULL)
+    g_cancellable_cancel (model->more);
+  if (model->cancellable != NULL)
+    g_cancellable_cancel (model->cancellable);
+  g_clear_object (&model->more);
+  g_clear_object (&model->cancellable);
+  g_clear_pointer (&model->seen_ids, g_hash_table_unref);
+  g_clear_pointer (&model->project_icon_nodes, g_hash_table_unref);
+  g_clear_pointer (&model->project_title_nodes, g_hash_table_unref);
+  if (model->project_icon_order != NULL)
+    {
+      g_queue_free_full (model->project_icon_order, g_free);
+      model->project_icon_order = NULL;
+    }
+  if (model->project_title_order != NULL)
+    {
+      g_queue_free_full (model->project_title_order, g_free);
+      model->project_title_order = NULL;
+    }
+  g_clear_pointer (&model->project_icons, g_hash_table_unref);
+  g_clear_pointer (&model->project_titles, g_hash_table_unref);
+  g_clear_pointer (&model->categories, g_ptr_array_unref);
+  g_clear_pointer (&model->results, g_ptr_array_unref);
+  g_clear_pointer (&model->query, g_free);
+  G_OBJECT_CLASS (nuvashalauncher_content_browser_model_parent_class)->finalize (object);
+}
+
+static void
+nuvashalauncher_content_browser_model_class_init (NuvashaLauncherContentBrowserModelClass *klass)
+{
+  G_OBJECT_CLASS (klass)->finalize = nuvashalauncher_content_browser_model_finalize;
+}
+
+static void
+nuvashalauncher_content_browser_model_init (NuvashaLauncherContentBrowserModel *model)
+{
   model->more = g_cancellable_new ();
   model->cancellable = g_cancellable_new ();
   model->scope = nuvashalauncher_task_scope_new (NULL, model->cancellable, NULL, NULL);
-  model->seen_ids = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
-                                           NULL);
+  model->seen_ids = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   model->categories = g_ptr_array_new_with_free_func (g_free);
-  model->project_icons = g_hash_table_new_full (g_str_hash, g_str_equal,
-                                                g_free, g_free);
+  model->project_icons = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
   model->project_icon_order = g_queue_new ();
   model->project_icon_nodes = g_hash_table_new (g_str_hash, g_str_equal);
-  model->project_titles = g_hash_table_new_full (g_str_hash, g_str_equal,
-                                                 g_free, g_free);
+  model->project_titles = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
   model->project_title_order = g_queue_new ();
   model->project_title_nodes = g_hash_table_new (g_str_hash, g_str_equal);
+}
 
-  return model;
+NuvashaLauncherContentBrowserModel *
+nuvashalauncher_content_browser_model_new (void)
+{
+  return g_object_new (NUVASHALAUNCHER_TYPE_CONTENT_BROWSER_MODEL, NULL);
 }
 
 static void
@@ -70,35 +114,8 @@ bounded_string_cache_put (GHashTable *values,
 void
 nuvashalauncher_content_browser_model_free (NuvashaLauncherContentBrowserModel *model)
 {
-  if (model == NULL)
-    return;
-
-  if (model->debounce_source != 0)
-    nuvashalauncher_task_scope_remove_source (model->scope, model->debounce_source);
-  nuvashalauncher_task_scope_unref (model->scope);
-  g_cancellable_cancel (model->more);
-  g_cancellable_cancel (model->cancellable);
-  g_clear_object (&model->more);
-  g_clear_object (&model->cancellable);
-  g_clear_pointer (&model->seen_ids, g_hash_table_unref);
-  g_clear_pointer (&model->project_icon_nodes, g_hash_table_unref);
-  g_clear_pointer (&model->project_title_nodes, g_hash_table_unref);
-  if (model->project_icon_order != NULL)
-    {
-      g_queue_free_full (model->project_icon_order, g_free);
-      model->project_icon_order = NULL;
-    }
-  if (model->project_title_order != NULL)
-    {
-      g_queue_free_full (model->project_title_order, g_free);
-      model->project_title_order = NULL;
-    }
-  g_clear_pointer (&model->project_icons, g_hash_table_unref);
-  g_clear_pointer (&model->project_titles, g_hash_table_unref);
-  g_clear_pointer (&model->categories, g_ptr_array_unref);
-  g_clear_pointer (&model->results, g_ptr_array_unref);
-  g_free (model->query);
-  g_free (model);
+  if (model != NULL)
+    g_object_unref (model);
 }
 
 GCancellable *
