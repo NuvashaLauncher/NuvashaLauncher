@@ -14,6 +14,7 @@ BuildRequires:  appstream
 BuildRequires:  desktop-file-utils
 BuildRequires:  gcc
 BuildRequires:  gettext
+BuildRequires:  itstool
 BuildRequires:  meson
 BuildRequires:  ninja-build
 BuildRequires:  pkgconfig(epoxy)
@@ -55,7 +56,7 @@ find %{buildroot}%{_datadir}/mime -mindepth 1 -maxdepth 1 ! -name packages -exec
 %files -f %{name}.lang
 %license LICENSE
 %doc README.md
-%{_datadir}/help/C/io.github.nuvashalauncher.nuvashalauncher/
+%{_datadir}/help/*/io.github.nuvashalauncher.nuvashalauncher/
 %{_bindir}/nuvashalauncher
 %{_datadir}/nuvashalauncher/
 %{_datadir}/applications/io.github.nuvashalauncher.nuvashalauncher.desktop

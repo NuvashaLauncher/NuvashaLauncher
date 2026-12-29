@@ -32,6 +32,7 @@ optdepends=(
 makedepends=(
   'gcc'
   'gettext'
+  'itstool'
   'meson'
   'ninja'
   'pkgconf'
