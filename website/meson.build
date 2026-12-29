@@ -10,6 +10,7 @@ website_deps = [
 website_exe = executable('nuvasha-website',
   [
     'src/build.c',
+    'src/help.c',
     'src/render.c',
     'src/man.c',
     '../src/core/util/fs.c',

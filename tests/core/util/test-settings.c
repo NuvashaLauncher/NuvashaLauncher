@@ -210,9 +210,9 @@ test_settings_all_properties (void)
 
   /* Language */
   g_autofree char *orig_lang = g_strdup (nuvashalauncher_settings_get_language (settings));
-  g_assert_true (nuvashalauncher_settings_set_language (settings, "es_ES", &error));
+  g_assert_true (nuvashalauncher_settings_set_language (settings, "es", &error));
   g_assert_no_error (error);
-  g_assert_cmpstr (nuvashalauncher_settings_get_language (settings), ==, "es_ES");
+  g_assert_cmpstr (nuvashalauncher_settings_get_language (settings), ==, "es");
   /* Restore language to what it was */
   if (orig_lang != NULL && *orig_lang != '\0')
     nuvashalauncher_settings_set_language (settings, orig_lang, NULL);

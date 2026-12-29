@@ -6,18 +6,18 @@
   <title>{{TITLE}}</title>
   <meta name="description" content="A lightweight launcher for Minecraft: Java Edition, built with GTK4 and libadwaita.">
   <meta name="theme-color" content="#a04469">
-  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-  <link rel="stylesheet" href="style.css?v={{STYLE_ID}}">
+  <link rel="icon" type="image/svg+xml" href="{{BASE}}assets/icon.svg">
+  <link rel="stylesheet" href="{{BASE}}style.css?v={{STYLE_ID}}">
 </head>
 <body>
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="index.html" aria-label="Nuvasha Launcher"><img src="assets/icon.svg" alt=""><span>Nuvasha Launcher</span></a>
+      <a class="brand" href="{{BASE}}index.html" aria-label="Nuvasha Launcher"><img src="{{BASE}}assets/icon.svg" alt=""><span>Nuvasha Launcher</span></a>
       <div class="nav-right">
         <nav>
-          <a href="index.html"{{ACTIVE_index}}>Home</a>
-          <a href="docs.html"{{ACTIVE_docs}}>Docs</a>
-          <a href="changelog.html"{{ACTIVE_changelog}}>Changelog</a>
+          <a href="{{BASE}}index.html"{{ACTIVE_index}}>Home</a>
+          <a href="{{BASE}}docs.html"{{ACTIVE_docs}}>Docs</a>
+          <a href="{{BASE}}changelog.html"{{ACTIVE_changelog}}>Changelog</a>
         </nav>
         <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
       </div>
@@ -38,6 +38,6 @@
       <div>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</div>
     </div>
   </footer>
-  <script src="site.js?v={{VERSION}}"></script>
+  <script src="{{BASE}}site.js?v={{VERSION}}"></script>
 </body>
 </html>

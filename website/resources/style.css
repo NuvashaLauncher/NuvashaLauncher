@@ -344,7 +344,7 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
   color: var(--muted); margin: 0 0 14px;
 }
-.docs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.docs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
 .docs-card {
   display: block; background: var(--surface); border: 1px solid var(--border);
   border-radius: 12px; padding: 18px 20px; color: var(--text);
@@ -377,23 +377,14 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
 .docs-body h1:first-child { margin-top: 0; }
 .docs-body img { max-width: 100%; height: auto; }
 
-/* Mallard topics share the documentation layout and theme. */
-.mallard .trails { margin-bottom: 16px; color: var(--muted); font-size: 0.9rem; }
-.mallard section[id] { scroll-margin-top: 76px; }
-.mallard .docs-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-.mallard .docs-card { height: 100%; }
-.mallard .gui { font-weight: 600; }
-.mallard kbd {
-  padding: 1px 5px; border: 1px solid var(--border); border-radius: 5px;
-  background: var(--surface-2); font-size: 0.9em;
+.docs-section[id] { scroll-margin-top: 76px; }
+.docs-section h2 { padding-bottom: 0; border-bottom: none; }
+.docs-back { margin: 32px 0 0; padding-top: 16px; border-top: 1px solid var(--border); }
+.docs-back a { font-size: 0.9rem; font-weight: 500; }
+.docs-warning {
+  margin: 1.4em 0; padding: 2px 16px; border-left: 3px solid var(--accent);
 }
-.mallard .note-warning > svg { flex: none; fill: var(--accent); }
-.mallard .note-warning {
-  display: flex; align-items: flex-start; gap: 12px;
-  margin: 1.5em 0; padding: 14px 18px; border-left: 3px solid var(--accent);
-  border-radius: 4px; background: var(--accent-soft); color: var(--text); font-size: 1rem;
-}
-.mallard .note-warning p { margin: 0; }
+.docs-warning p { margin: 0; }
 
 /* Footer */
 footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--muted); font-size: 0.85rem; }

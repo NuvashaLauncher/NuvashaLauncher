@@ -10,17 +10,15 @@ Run the [build commands](#build) from the repository root. Each build replaces `
 | Contributor and developer guides | `CONTRIBUTING.md`, `docs/*.md` and `packaging/*/README.md` |
 | Terminal reference and release history | `data/man/nuvashalauncher.1` and `NEWS` |
 
-For rendering changes, start with `src/build.c` for page registration, `src/render.c` for Markdown and Mermaid, or `src/man.c` for the supported roff macros.
+For rendering changes, start with `src/build.c` for page registration, `src/help.c` for Mallard Help rendering and link validation, `src/render.c` for Markdown and Mermaid, or `src/man.c` for the supported roff macros.
 
 ## Player help
 
-[Edit the Mallard source](../CONTRIBUTING.md#update-documentation) once for Yelp and the website. The site checks the pages and links in `tools/build-help.py`. Compare a topic at `http://localhost:8000/help/index.html` with the same topic in Yelp.
+[Edit the Mallard source](../CONTRIBUTING.md#update-documentation) once for Yelp and the website. The C generator validates the Mallard pages, converts them directly to the site's native HTML, and checks all local links and fragments in `src/help.c`. Compare a topic at `http://localhost:8000/help/index.html` with the same topic in Yelp.
 
 ## Build
 
-Install Python 3 with lxml, Yelp Tools, Yelp XSL, the Mallard RNG schemas and xmllint
-in addition to the packages below. Set `MALLARD_SCHEMA` if the Mallard 1.0
-schema is outside `/usr/share/xml/mallard/1.0/`.
+If the Mallard 1.0 RelaxNG schema is installed (or pointed to by `MALLARD_SCHEMA`), the generator also validates every `.page` file against it via libxml2.
 
 The homepage and asset URLs use the version from the root `meson.build`. Rebuild the site after changing it.
 

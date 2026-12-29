@@ -227,7 +227,7 @@ render_home (const char *root, const Page *page, const char *version, GError **e
 }
 
 static void
-render_doc_groups (GString *out, const Page *active)
+render_doc_groups (GString *out, const Page *active, const char *base)
 {
   for (gsize i = 0; i < G_N_ELEMENTS (groups); i++)
     {
@@ -247,13 +247,14 @@ render_doc_groups (GString *out, const Page *active)
           if (active == NULL)
             {
               g_autofree char *description = g_markup_escape_text (page->description, -1);
-              g_string_append_printf (out, "<a class=\"docs-card\" href=\"%s.html\">"
+              g_string_append_printf (out, "<a class=\"docs-card\" href=\"%s%s.html\">"
                                       "<h3>%s</h3><p>%s</p></a>\n",
-                                      page->name, title, description);
+                                      base, page->name, title, description);
             }
           else
-            g_string_append_printf (out, "<li><a href=\"%s.html\"%s>%s</a></li>\n",
-                                    page->name, page == active ? " class=\"active\" aria-current=\"page\"" : "",
+            g_string_append_printf (out, "<li><a href=\"%s%s.html\"%s>%s</a></li>\n",
+                                    base, page->name,
+                                    page == active ? " class=\"active\" aria-current=\"page\"" : "",
                                     title);
         }
 
@@ -268,7 +269,7 @@ render_docs_hub (void)
     "<section class=\"docs-hub\"><h1>Documentation</h1>"
     "<p class=\"docs-intro\">Practical instructions for using Nuvasha Launcher, "
     "plus the technical documentation behind it.</p>\n");
-  render_doc_groups (html, NULL);
+  render_doc_groups (html, NULL, "");
   g_string_append (html, "</section>\n");
   return g_string_free (g_steal_pointer (&html), FALSE);
 }
@@ -291,6 +292,18 @@ render_packaging (const char *root, GHashTable *links, GError **error)
 }
 
 static char *
+wrap_docs_layout (const Page *active, const char *base, const char *content)
+{
+  g_autoptr (GString) html = g_string_new (
+    "<div class=\"docs-layout\"><aside class=\"docs-nav\" aria-label=\"Documentation\">\n"
+    "<details id=\"docs-navigation\" open><summary>Documentation navigation</summary>\n");
+  render_doc_groups (html, active, base);
+  g_string_append_printf (html, "</details></aside><article class=\"docs-body prose\">\n%s\n</article></div>\n",
+                          content);
+  return g_string_free (g_steal_pointer (&html), FALSE);
+}
+
+static char *
 render_body (const char *root, const Page *page, const char *version,
              GHashTable *links, GError **error)
 {
@@ -301,9 +314,7 @@ render_body (const char *root, const Page *page, const char *version,
 
   g_autofree char *path = page->source != NULL ? g_build_filename (root, page->source, NULL) : NULL;
   g_autofree char *content = NULL;
-  if (page->type == HELP_LINK)
-    content = g_strdup ("");
-  else if (page->type == PACKAGING)
+  if (page->type == PACKAGING)
     content = render_packaging (root, links, error);
   else if (page->type == MAN_PAGE)
     content = website_render_man (path, error);
@@ -317,13 +328,27 @@ render_body (const char *root, const Page *page, const char *version,
   if (page->type == CHANGELOG)
     return g_strdup_printf ("<div class=\"prose\">\n%s\n</div>\n", content);
 
-  g_autoptr (GString) html = g_string_new (
-    "<div class=\"docs-layout\"><aside class=\"docs-nav\" aria-label=\"Documentation\">\n"
-    "<details id=\"docs-navigation\" open><summary>Documentation navigation</summary>\n");
-  render_doc_groups (html, page);
-  g_string_append_printf (html, "</details></aside><article class=\"docs-body prose\">\n%s\n</article></div>\n",
-                          content);
-  return g_string_free (g_steal_pointer (&html), FALSE);
+  return wrap_docs_layout (page, "", content);
+}
+
+static char *
+render_document (const char *template, const char *name, const char *full_title,
+                 const char *body, const char *version, const char *style_id,
+                 const char *base, PageType type, GError **error)
+{
+  const char *active = " class=\"active\"";
+  g_autoptr (GHashTable) values = g_hash_table_new (g_str_hash, g_str_equal);
+  g_autofree char *escaped_version = g_markup_escape_text (version, -1);
+  g_hash_table_insert (values, "TITLE", (gpointer) full_title);
+  g_hash_table_insert (values, "CONTENT", (gpointer) body);
+  g_hash_table_insert (values, "VERSION", escaped_version);
+  g_hash_table_insert (values, "STYLE_ID", (gpointer) style_id);
+  g_hash_table_insert (values, "BASE", (gpointer) base);
+  g_hash_table_insert (values, "ACTIVE_index", (gpointer) (type == HOME ? active : ""));
+  g_hash_table_insert (values, "ACTIVE_changelog", (gpointer) (type == CHANGELOG ? active : ""));
+  g_hash_table_insert (values, "ACTIVE_docs", (gpointer) (type != HOME &&
+                                                         type != CHANGELOG ? active : ""));
+  return expand_template (template, values, name, error);
 }
 
 static gboolean
@@ -334,25 +359,32 @@ write_page (const char *root, const char *out, const Page *page, const char *tem
   if (body == NULL)
     return FALSE;
 
-  /* The Help builder fills this shared page shell with each Yelp article. */
-  g_autofree char *name = g_strconcat (page->type == HELP_LINK ? "help-shell" : page->name,
-                                      ".html", NULL);
+  g_autofree char *name = g_strconcat (page->name, ".html", NULL);
   g_autofree char *title = g_markup_escape_text (page->title, -1);
   g_autofree char *full_title = page->type == HOME ? g_strdup (title)
                                                    : g_strconcat (title, " - Nuvasha Launcher", NULL);
-  const char *active = " class=\"active\"";
-  g_autoptr (GHashTable) values = g_hash_table_new (g_str_hash, g_str_equal);
-  g_hash_table_insert (values, "TITLE", full_title);
-  g_hash_table_insert (values, "CONTENT", body);
-  g_autofree char *escaped_version = g_markup_escape_text (version, -1);
-  g_hash_table_insert (values, "VERSION", escaped_version);
-  g_hash_table_insert (values, "STYLE_ID", (gpointer) style_id);
-  g_hash_table_insert (values, "ACTIVE_index", (gpointer) (page->type == HOME ? active : ""));
-  g_hash_table_insert (values, "ACTIVE_changelog", (gpointer) (page->type == CHANGELOG ? active : ""));
-  g_hash_table_insert (values, "ACTIVE_docs", (gpointer) (page->type != HOME &&
-                                                         page->type != CHANGELOG ? active : ""));
-  g_autofree char *html = expand_template (template, values, name, error);
+  g_autofree char *html = render_document (template, name, full_title, body,
+                                           version, style_id, "", page->type, error);
   return html != NULL && write_file (out, name, html, error);
+}
+
+typedef struct {
+  const char *template;
+  const char *version;
+  const char *style_id;
+  const Page *help_nav;
+} HelpWrapContext;
+
+static char *
+wrap_help_page (const char *title, const char *article_html,
+                gpointer user_data, GError **error)
+{
+  const HelpWrapContext *ctx = user_data;
+  g_autofree char *escaped_title = g_markup_escape_text (title, -1);
+  g_autofree char *full_title = g_strconcat (escaped_title, " - Nuvasha Launcher", NULL);
+  g_autofree char *body = wrap_docs_layout (ctx->help_nav, "../", article_html);
+  return render_document (ctx->template, title, full_title, body,
+                          ctx->version, ctx->style_id, "../", HELP_LINK, error);
 }
 
 static gboolean
@@ -374,13 +406,18 @@ build_site (const char *root, const char *out, gsize *count, GError **error)
         return FALSE;
       (*count)++;
     }
+  const Page *help_nav = NULL;
   for (gsize i = 0; i < G_N_ELEMENTS (groups); i++)
     for (gsize j = 0; j < groups[i].count; j++)
       {
+        if (groups[i].pages[j].type == HELP_LINK)
+          {
+            help_nav = &groups[i].pages[j];
+            continue;
+          }
         if (!write_page (root, out, &groups[i].pages[j], template, version, style_id, links, error))
           return FALSE;
-        if (groups[i].pages[j].type != HELP_LINK)
-          (*count)++;
+        (*count)++;
       }
 
   g_autofree char *asset_dir = g_build_filename (out, "assets", NULL);
@@ -394,10 +431,16 @@ build_site (const char *root, const char *out, gsize *count, GError **error)
         return FALSE;
     }
 
-  char *args[] = { "python3", "website/tools/build-help.py", (char *) out, NULL };
-  int status;
-  if (!g_spawn_sync (root, args, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, NULL,
-                     &status, error) || !g_spawn_check_wait_status (status, error))
+  HelpWrapContext help_ctx = {
+    .template = template,
+    .version = version,
+    .style_id = style_id,
+    .help_nav = help_nav,
+  };
+  gsize help_count = 0;
+  if (!website_build_help (root, out, wrap_help_page, &help_ctx, &help_count, error))
+    return FALSE;
+  if (!website_validate_site (out, error))
     return FALSE;
 
   return write_file (out, ".nojekyll", "", error) &&

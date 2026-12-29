@@ -12,35 +12,52 @@
 
 static const NuvashaLauncherLanguage languages[] = {
   { "system", N_("System default") },
-  { "en", N_("English") },
-  { "es", N_("Español") },
-  { "es_AR", N_("Español (Argentina)") },
-  { "es_ES", N_("Español (España)") },
-  { "pt", N_("Português") },
-  { "pt_BR", N_("Português (Brasil)") },
-  { "pt_PT", N_("Português (Portugal)") },
-  { "fr", N_("Français") },
-  { "de", N_("Deutsch") },
-  { "it", N_("Italiano") },
-  { "ja", N_("日本語") },
-  { "ko", N_("한국어") },
-  { "zh_CN", N_("简体中文") },
-  { "zh_TW", N_("繁體中文") },
-  { "ru", N_("Русский") },
-  { "pl", N_("Polski") },
-  { "cs", N_("Čeština") },
-  { "hu", N_("Magyar") },
-  { "uk", N_("Українська") },
-  { "tr", N_("Türkçe") },
-  { "nl", N_("Nederlands") },
-  { "sv", N_("Svenska") },
-  { "da", N_("Dansk") },
-  { "fi", N_("Suomi") },
-  { "nb", N_("Norsk (bokmål)") },
-  { "ro", N_("Română") },
-  { "vi", N_("Tiếng Việt") },
-  { "id", N_("Bahasa Indonesia") },
-  { "ar", N_("العربية") },
+  { "en", "English" },
+  { "az", "Azərbaycanca" },
+  { "be", "Беларуская" },
+  { "bg", "Български" },
+  { "ca", "Català" },
+  { "cs", "Čeština" },
+  { "da", "Dansk" },
+  { "de", "Deutsch" },
+  { "el", "Ελληνικά" },
+  { "eo", "Esperanto" },
+  { "es", "Español" },
+  { "eu", "Euskara" },
+  { "fa", "فارسی" },
+  { "fi", "Suomi" },
+  { "fr", "Français" },
+  { "fur", "Furlan" },
+  { "gl", "Galego" },
+  { "he", "עברית" },
+  { "hu", "Magyar" },
+  { "id", "Bahasa Indonesia" },
+  { "it", "Italiano" },
+  { "ja", "日本語" },
+  { "kk", "Қазақша" },
+  { "ko", "한국어" },
+  { "lt", "Lietuvių" },
+  { "lv", "Latviešu" },
+  { "nb", "Norsk (bokmål)" },
+  { "ne", "नेपाली" },
+  { "nl", "Nederlands" },
+  { "oc", "Occitan" },
+  { "pa", "ਪੰਜਾਬੀ" },
+  { "pl", "Polski" },
+  { "pt", "Português" },
+  { "ro", "Română" },
+  { "ru", "Русский" },
+  { "sk", "Slovenčina" },
+  { "sl", "Slovenščina" },
+  { "sr", "Српски" },
+  { "sv", "Svenska" },
+  { "th", "ไทย" },
+  { "tr", "Türkçe" },
+  { "ug", "ئۇيغۇرچە" },
+  { "uk", "Українська" },
+  { "uz", "Oʻzbekcha" },
+  { "zh_CN", "简体中文" },
+  { "zh_TW", "繁體中文" },
 };
 
 const NuvashaLauncherLanguage *
@@ -83,21 +100,8 @@ nuvashalauncher_i18n_init (const char *override_code)
        * never falls back to the system locale) without mutating LC_MESSAGES,
        * which would make GTK's setlocale(LC_ALL, "") warn when the selected
        * language has no installed glibc locale. */
-      if (g_str_has_prefix (override_code, "es_"))
-        {
-          g_autofree char *compound = g_strdup_printf ("%s:es:C", override_code);
-          g_setenv ("LANGUAGE", compound, TRUE);
-        }
-      else if (g_str_has_prefix (override_code, "pt_"))
-        {
-          g_autofree char *compound = g_strdup_printf ("%s:pt:C", override_code);
-          g_setenv ("LANGUAGE", compound, TRUE);
-        }
-      else
-        {
-          g_autofree char *compound = g_strdup_printf ("%s:C", override_code);
-          g_setenv ("LANGUAGE", compound, TRUE);
-        }
+      g_autofree char *compound = g_strdup_printf ("%s:C", override_code);
+      g_setenv ("LANGUAGE", compound, TRUE);
     }
   else
     {

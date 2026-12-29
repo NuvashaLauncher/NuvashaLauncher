@@ -298,6 +298,92 @@ test_duplicate_delete (void)
   remove_recursive (root);
 }
 
+static GtkWidget *
+find_preferences_row_by_title (GtkWidget *root, const char *title)
+{
+  if (ADW_IS_PREFERENCES_ROW (root) &&
+      g_strcmp0 (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (root)), title) == 0)
+    return root;
+
+  for (GtkWidget *child = gtk_widget_get_first_child (root); child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *found = find_preferences_row_by_title (child, title);
+      if (found != NULL)
+        return found;
+    }
+
+  return NULL;
+}
+
+static void
+test_independent_overrides (void)
+{
+  g_autofree char *root = make_tmp_dir ();
+  g_autoptr (NuvashaLauncherInstanceManager) manager =
+    nuvashalauncher_instance_manager_new (root);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherInstance) instance =
+    nuvashalauncher_instance_manager_create (
+      manager, "Overrides", NULL, "1.21.4", NUVASHALAUNCHER_LOADER_VANILLA, NULL, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (instance);
+
+  g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
+  g_autoptr (NuvashaLauncher) launcher =
+    nuvashalauncher_launcher_new (instance, settings, NULL);
+  AdwWindow *window = ADW_WINDOW (adw_window_new ());
+  NuvashaLauncherInstancePage *page =
+    nuvashalauncher_instance_page_new (manager, instance, settings, launcher);
+  adw_window_set_content (window, GTK_WIDGET (page));
+  gtk_window_present (GTK_WINDOW (window));
+
+  GtkWidget *fullscreen_row = find_preferences_row_by_title (GTK_WIDGET (page), "Start in fullscreen");
+  GtkWidget *width_row = find_preferences_row_by_title (GTK_WIDGET (page), "Window width");
+  GtkWidget *gpu_row = find_preferences_row_by_title (GTK_WIDGET (page), "Use dedicated GPU");
+  g_assert_true (ADW_IS_SWITCH_ROW (fullscreen_row));
+  g_assert_true (ADW_IS_SPIN_ROW (width_row));
+  g_assert_true (ADW_IS_SWITCH_ROW (gpu_row));
+
+  gboolean next_fullscreen = !adw_switch_row_get_active (ADW_SWITCH_ROW (fullscreen_row));
+  adw_switch_row_set_active (ADW_SWITCH_ROW (fullscreen_row), next_fullscreen);
+
+  guint width = 999, height = 999;
+  gint fullscreen = -1;
+  g_object_get (instance,
+                "game-width", &width,
+                "game-height", &height,
+                "game-fullscreen", &fullscreen,
+                NULL);
+  g_assert_cmpint (fullscreen, ==, next_fullscreen ? 1 : 0);
+  g_assert_cmpuint (width, ==, 0);
+  g_assert_cmpuint (height, ==, 0);
+
+  adw_spin_row_set_value (ADW_SPIN_ROW (width_row), 1024);
+  g_object_get (instance,
+                "game-width", &width,
+                "game-height", &height,
+                NULL);
+  g_assert_cmpuint (width, ==, 1024);
+  g_assert_cmpuint (height, ==, 0);
+
+  gboolean next_gpu = !adw_switch_row_get_active (ADW_SWITCH_ROW (gpu_row));
+  adw_switch_row_set_active (ADW_SWITCH_ROW (gpu_row), next_gpu);
+
+  gint gpu = -1, gamemode = 99, mangohud = 99;
+  g_object_get (instance,
+                "use-dedicated-gpu", &gpu,
+                "use-gamemode", &gamemode,
+                "use-mangohud", &mangohud,
+                NULL);
+  g_assert_cmpint (gpu, ==, next_gpu ? 1 : 0);
+  g_assert_cmpint (gamemode, ==, -1);
+  g_assert_cmpint (mangohud, ==, -1);
+
+  gtk_window_destroy (GTK_WINDOW (window));
+  remove_recursive (root);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -311,6 +397,7 @@ main (int argc, char **argv)
     }
   adw_init ();
   g_test_add_func ("/instance-page/duplicate-delete", test_duplicate_delete);
+  g_test_add_func ("/instance-page/independent-overrides", test_independent_overrides);
   int status = g_test_run ();
   remove_recursive (data_dir);
   return status;

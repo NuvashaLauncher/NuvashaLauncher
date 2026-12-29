@@ -38,7 +38,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential meson ninja-build pkg-config libglib2.0-dev libxml2-dev libmd4c-dev libmd4c-html0-dev \
-            python3-lxml yelp-tools yelp-xsl mallard-rng libxml2-utils xsltproc
+            mallard-rng
 
       - name: Build site
         run: |

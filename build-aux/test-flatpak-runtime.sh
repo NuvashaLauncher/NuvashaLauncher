@@ -27,7 +27,7 @@ fi
 
 flatpak run --command=sh io.github.nuvashalauncher.nuvashalauncher -c '
   set -eu
-  test -f /app/share/locale/es_AR/LC_MESSAGES/nuvashalauncher.mo
+  test -f /app/share/locale/es/LC_MESSAGES/nuvashalauncher.mo
   test -w "$XDG_DATA_HOME"
   probe="$XDG_DATA_HOME/.runtime-smoke"
   printf flatpak-runtime > "$probe"

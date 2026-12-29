@@ -187,19 +187,30 @@ instance_settings_on_account_selected (GObject *object,
 }
 
 static void
-window_override_controls_save (WindowOverrideControls *ctrl)
+window_override_controls_save (WindowOverrideControls *ctrl, GObject *changed)
 {
   NuvashaLauncherInstancePage *self = ctrl->page;
-  guint width, height;
-  gint fullscreen;
+  guint width = 0, height = 0;
+  gint fullscreen = -1;
   g_autoptr (GError) error = NULL;
 
   if (ctrl->syncing)
     return;
 
-  width = (guint) adw_spin_row_get_value (ctrl->width_row);
-  height = (guint) adw_spin_row_get_value (ctrl->height_row);
-  fullscreen = adw_switch_row_get_active (ctrl->fullscreen_row) ? 1 : 0;
+  g_object_get (self->instance,
+                "game-width", &width,
+                "game-height", &height,
+                "game-fullscreen", &fullscreen,
+                NULL);
+
+  if (changed == G_OBJECT (ctrl->width_row))
+    width = (guint) adw_spin_row_get_value (ctrl->width_row);
+  else if (changed == G_OBJECT (ctrl->height_row))
+    height = (guint) adw_spin_row_get_value (ctrl->height_row);
+  else if (changed == G_OBJECT (ctrl->fullscreen_row))
+    fullscreen = adw_switch_row_get_active (ctrl->fullscreen_row) ? 1 : 0;
+  else
+    return;
 
   if (!nuvashalauncher_instance_manager_set_window_settings (
         self->manager, self->instance, width, height, fullscreen, &error))
@@ -207,19 +218,19 @@ window_override_controls_save (WindowOverrideControls *ctrl)
 }
 
 void
-instance_settings_on_window_override_changed (GObject *object G_GNUC_UNUSED,
+instance_settings_on_window_override_changed (GObject *object,
                             GParamSpec *pspec G_GNUC_UNUSED,
                             gpointer user_data)
 {
-  window_override_controls_save (user_data);
+  window_override_controls_save (user_data, object);
 }
 
 
 static void
-performance_override_controls_save (PerformanceOverrideControls *ctrl)
+performance_override_controls_save (PerformanceOverrideControls *ctrl, GObject *changed)
 {
   NuvashaLauncherInstancePage *self = ctrl->page;
-  gint gpu, gamemode, mangohud;
+  gint gpu = -1, gamemode = -1, mangohud = -1;
   g_autoptr (GError) error = NULL;
 
   if (ctrl->syncing)
@@ -232,9 +243,20 @@ performance_override_controls_save (PerformanceOverrideControls *ctrl)
                             ctrl->has_mangohud ||
                             adw_switch_row_get_active (ctrl->mangohud_row));
 
-  gpu = adw_switch_row_get_active (ctrl->gpu_row) ? 1 : 0;
-  gamemode = adw_switch_row_get_active (ctrl->gamemode_row) ? 1 : 0;
-  mangohud = adw_switch_row_get_active (ctrl->mangohud_row) ? 1 : 0;
+  g_object_get (self->instance,
+                "use-dedicated-gpu", &gpu,
+                "use-gamemode", &gamemode,
+                "use-mangohud", &mangohud,
+                NULL);
+
+  if (changed == G_OBJECT (ctrl->gpu_row))
+    gpu = adw_switch_row_get_active (ctrl->gpu_row) ? 1 : 0;
+  else if (changed == G_OBJECT (ctrl->gamemode_row))
+    gamemode = adw_switch_row_get_active (ctrl->gamemode_row) ? 1 : 0;
+  else if (changed == G_OBJECT (ctrl->mangohud_row))
+    mangohud = adw_switch_row_get_active (ctrl->mangohud_row) ? 1 : 0;
+  else
+    return;
 
   if (!nuvashalauncher_instance_manager_set_performance_settings (
         self->manager, self->instance, gpu, gamemode, mangohud, &error))
@@ -242,11 +264,11 @@ performance_override_controls_save (PerformanceOverrideControls *ctrl)
 }
 
 void
-instance_settings_on_performance_override_changed (GObject *object G_GNUC_UNUSED,
+instance_settings_on_performance_override_changed (GObject *object,
                                  GParamSpec *pspec G_GNUC_UNUSED,
                                  gpointer user_data)
 {
-  performance_override_controls_save (user_data);
+  performance_override_controls_save (user_data, object);
 }
 
 

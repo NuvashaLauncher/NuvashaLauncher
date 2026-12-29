@@ -548,6 +548,20 @@ main (void)
       gpointer key = NULL;
       gpointer value = NULL;
 
+      /* Catalogs with no translations yet (blank stubs) must still contain
+         every source msgid, while translated catalogs must translate all of
+         them. */
+      gboolean has_translations = FALSE;
+      g_hash_table_iter_init (&iter, catalog->translations);
+      while (g_hash_table_iter_next (&iter, &key, &value))
+        {
+          if (value != NULL && *(const char *) value != '\0')
+            {
+              has_translations = TRUE;
+              break;
+            }
+        }
+
       g_hash_table_iter_init (&iter, used);
 
       while (g_hash_table_iter_next (&iter, &key, &value))
@@ -555,11 +569,22 @@ main (void)
           const char *msgstr = g_hash_table_lookup (catalog->translations,
                                                     key);
 
-          if (msgstr == NULL || *msgstr == '\0')
+          if (msgstr == NULL)
             {
-              g_printerr ("%s: \"%s\" is not translated\n", catalog->name,
+              g_printerr ("%s: \"%s\" is missing from catalog\n", catalog->name,
                           (const char *) key);
               missing++;
+              continue;
+            }
+
+          if (*msgstr == '\0')
+            {
+              if (has_translations)
+                {
+                  g_printerr ("%s: \"%s\" is not translated\n", catalog->name,
+                              (const char *) key);
+                  missing++;
+                }
               continue;
             }
 
@@ -601,10 +626,12 @@ main (void)
     gsize n_languages = 0;
     const NuvashaLauncherLanguage *languages = nuvashalauncher_i18n_languages (&n_languages);
     g_assert_nonnull (languages);
-    g_assert_cmpuint (n_languages, >, 0);
+    g_assert_cmpuint (n_languages, ==, paths->len + 2);
     g_assert_cmpstr (languages[0].code, ==, "system");
+    g_assert_cmpstr (languages[1].code, ==, "en");
 
-    nuvashalauncher_i18n_init ("es_ES");
+    nuvashalauncher_i18n_init ("es");
+    nuvashalauncher_i18n_init ("pt");
     nuvashalauncher_i18n_init ("system");
     nuvashalauncher_i18n_init (NULL);
   }
