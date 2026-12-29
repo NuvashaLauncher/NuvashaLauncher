@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <object class="AdwClamp" id="root">
+    <property name="maximum-size">800</property>
+    <property name="hexpand">true</property>
+    <property name="child">
+      <object class="GtkBox" id="card">
+        <property name="orientation">horizontal</property>
+        <property name="spacing">12</property>
+        <property name="hexpand">true</property>
+        <style>
+          <class name="card"/>
+          <class name="nuvashalauncher-virtual-row"/>
+          <class name="nuvashalauncher-content-file-row"/>
+          <class name="nuvashalauncher-reorder-target"/>
+          <class name="nuvashalauncher-server-row-box"/>
+        </style>
+        <child>
+          <object class="GtkBox" id="labels">
+            <property name="orientation">vertical</property>
+            <property name="spacing">2</property>
+            <property name="valign">center</property>
+            <property name="hexpand">true</property>
+            <child>
+              <object class="GtkLabel" id="title">
+                <property name="xalign">0.0</property>
+                <property name="ellipsize">end</property>
+                <style>
+                  <class name="heading"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="subtitle">
+                <property name="xalign">0.0</property>
+                <property name="ellipsize">end</property>
+                <style>
+                  <class name="caption"/>
+                  <class name="dim-label"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkMenuButton" id="menu_button">
+            <property name="icon-name">view-more-symbolic</property>
+            <property name="valign">center</property>
+            <property name="tooltip-text" translatable="yes">Actions</property>
+            <accessibility>
+              <property name="label" translatable="yes">Actions</property>
+            </accessibility>
+            <style>
+              <class name="flat"/>
+            </style>
+            <property name="popover">
+              <object class="GtkPopover" id="popover">
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">2</property>
+                    <child>
+                      <object class="GtkButton" id="edit_btn">
+                        <property name="label" translatable="yes">Edit</property>
+                        <property name="halign">fill</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="shortcut_btn">
+                        <property name="label" translatable="yes">Create Shortcut</property>
+                        <property name="halign">fill</property>
+                        <style>
+                          <class name="flat"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="delete_btn">
+                        <property name="label" translatable="yes">Delete</property>
+                        <property name="halign">fill</property>
+                        <style>
+                          <class name="flat"/>
+                          <class name="destructive-action"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </property>
+  </object>
+</interface>

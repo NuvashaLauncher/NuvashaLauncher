@@ -1,11 +1,13 @@
 # Source files containing translatable strings.
 data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
+data/resources/ui/catalog-row.ui
 data/resources/ui/content-page-views.ui
 data/resources/ui/content-page.ui
 data/resources/ui/create-instance.ui
 data/resources/ui/download-row.ui
 data/resources/ui/export-modpack-dialog.ui
+data/resources/ui/installed-content-row.ui
 data/resources/ui/instance-page.ui
 data/resources/ui/instance-settings-page.ui
 data/resources/ui/java-downloader-dialog.ui
@@ -20,11 +22,13 @@ data/resources/ui/modpack-optional.ui
 data/resources/ui/offline-account.ui
 data/resources/ui/preferences-dialog.ui
 data/resources/ui/server-dialog.ui
+data/resources/ui/server-row.ui
 data/resources/ui/servers-page.ui
 data/resources/ui/sign-in.ui
 data/resources/ui/skin-content.ui
 data/resources/ui/users-popover.ui
 data/resources/ui/version-row.ui
+data/resources/ui/world-row.ui
 data/resources/ui/worlds-page.ui
 src/cli/cli-headless.c
 src/cli/cli-import.c

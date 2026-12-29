@@ -2951,3 +2951,9 @@ msgstr "Очистить поиск"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "По умолчанию"
+
+msgid "Overwrite existing files?"
+msgstr "Перезаписать существующие файлы?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "Следующие существующие файлы будут заменены при обновлении сборки модов:"

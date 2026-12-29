@@ -2992,3 +2992,9 @@ msgstr "Șterge căutarea"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "Implicit"
+
+msgid "Overwrite existing files?"
+msgstr "Suprascrieți fișierele existente?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "Următoarele fișiere existente vor fi înlocuite de actualizarea pachetului de moduri:"

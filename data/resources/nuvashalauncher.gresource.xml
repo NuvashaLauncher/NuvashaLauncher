@@ -17,6 +17,11 @@
     <file>ui/filter-entry.ui</file>
     <file>ui/java-row.ui</file>
     <file>ui/version-row.ui</file>
+    <file>ui/instance-row.ui</file>
+    <file>ui/installed-content-row.ui</file>
+    <file>ui/catalog-row.ui</file>
+    <file>ui/world-row.ui</file>
+    <file>ui/server-row.ui</file>
     <file>ui/main-shell.ui</file>
     <file>ui/skin-content.ui</file>
     <file>ui/worlds-page.ui</file>

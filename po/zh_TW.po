@@ -2876,3 +2876,9 @@ msgstr "清除搜尋"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "預設"
+
+msgid "Overwrite existing files?"
+msgstr "覆寫現有檔案？"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "以下現有檔案將被模組包更新取代："

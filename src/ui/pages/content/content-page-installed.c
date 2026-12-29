@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "content-page-private.h"
 #include "content/content-index.h"
 #include "content/content-files.h"
@@ -775,40 +776,21 @@ installed_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->page = self;
   g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &rw->page);
 
-  AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
-  adw_clamp_set_maximum_size (clamp, 800);
-  gtk_widget_set_hexpand (GTK_WIDGET (clamp), TRUE);
-
-  GtkBox *card = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12));
-  gtk_widget_add_css_class (GTK_WIDGET (card), "card");
-  gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-virtual-row");
-  gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-content-file-row");
-  gtk_widget_set_hexpand (GTK_WIDGET (card), TRUE);
+  g_autoptr (GtkBuilder) builder =
+    gtk_builder_new_from_resource (NUVASHALAUNCHER_RESOURCE_PATH "/ui/installed-content-row.ui");
+  GtkWidget *root = GTK_WIDGET (gtk_builder_get_object (builder, "root"));
+  GtkBox *card = GTK_BOX (gtk_builder_get_object (builder, "card"));
 
   rw->icon = nuvashalauncher_icon_widget_new_pack_placeholder ();
   gtk_widget_set_valign (rw->icon, GTK_ALIGN_CENTER);
-  gtk_box_append (card, rw->icon);
+  gtk_box_prepend (card, rw->icon);
 
-  nuvashalauncher_ui_append_row_labels (card, &rw->title, &rw->subtitle);
-  gtk_label_set_wrap_mode (rw->subtitle, PANGO_WRAP_WORD_CHAR);
-
+  rw->title = GTK_LABEL (gtk_builder_get_object (builder, "title"));
+  rw->subtitle = GTK_LABEL (gtk_builder_get_object (builder, "subtitle"));
   if (self->type == NUVASHALAUNCHER_CONTENT_MOD)
-    {
-      rw->disabled_badge = gtk_label_new (_("Disabled"));
-      gtk_widget_add_css_class (rw->disabled_badge, "caption");
-      gtk_widget_add_css_class (rw->disabled_badge, "dim-label");
-      gtk_widget_set_valign (rw->disabled_badge, GTK_ALIGN_CENTER);
-      gtk_widget_set_visible (rw->disabled_badge, FALSE);
-      gtk_box_append (card, rw->disabled_badge);
-    }
+    rw->disabled_badge = GTK_WIDGET (gtk_builder_get_object (builder, "disabled_badge"));
 
-  GtkWidget *chevron = gtk_image_new_from_icon_name ("go-next-symbolic");
-  gtk_widget_add_css_class (chevron, "dim-label");
-  gtk_widget_set_valign (chevron, GTK_ALIGN_CENTER);
-  gtk_box_append (card, chevron);
-
-  adw_clamp_set_child (clamp, GTK_WIDGET (card));
-  gtk_list_item_set_child (list_item, GTK_WIDGET (clamp));
+  gtk_list_item_set_child (list_item, root);
   gtk_list_item_set_activatable (list_item, TRUE);
   g_object_set_data_full (G_OBJECT (list_item), "nuvashalauncher-installed-rw",
                           rw, installed_row_widgets_free);

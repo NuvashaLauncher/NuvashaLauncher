@@ -14,11 +14,10 @@ GtkListView *nuvashalauncher_reorder_list_new (GtkFilterListModel *model,
                                                GCallback setup,
                                                GCallback bind,
                                                GCallback unbind);
-GtkBox *nuvashalauncher_reorder_row_new (GtkListItem *item,
-                                         GCallback prepare,
-                                         GCallback drop,
-                                         gpointer row);
-GtkBox *nuvashalauncher_reorder_row_append_menu (GtkBox *card, GtkWidget **popover);
+void nuvashalauncher_reorder_row_attach_dnd (GtkWidget *card,
+                                             GCallback prepare,
+                                             GCallback drop,
+                                             gpointer row);
 char *nuvashalauncher_reorder_list_search_key (const char *name, const char *location);
 GtkSearchEntry *nuvashalauncher_reorder_list_search_new (GtkWidget *page,
                                                          GCallback changed,

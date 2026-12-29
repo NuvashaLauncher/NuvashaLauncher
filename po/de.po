@@ -2990,3 +2990,9 @@ msgstr "Suche leeren"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "Standard"
+
+msgid "Overwrite existing files?"
+msgstr "Vorhandene Dateien überschreiben?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "Die folgenden vorhandenen Dateien werden durch das Modpack-Update ersetzt:"

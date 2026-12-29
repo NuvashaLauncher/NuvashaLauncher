@@ -2863,3 +2863,9 @@ msgstr ""
 #: src/ui/window/main-window.c:257
 msgid "Minecraft could not start"
 msgstr ""
+
+msgid "Overwrite existing files?"
+msgstr ""
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr ""

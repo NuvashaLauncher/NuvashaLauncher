@@ -2955,3 +2955,9 @@ msgstr "Wyczyść wyszukiwanie"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "Domyślna"
+
+msgid "Overwrite existing files?"
+msgstr "Nadpisać istniejące pliki?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "Następujące istniejące pliki zostaną zastąpione przez aktualizację paczki modów:"

@@ -405,31 +405,36 @@ server_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->page = self;
   g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &rw->page);
 
-  GtkBox *card = nuvashalauncher_reorder_row_new (
-    list_item, G_CALLBACK (on_server_drag_prepare), G_CALLBACK (on_server_drop), rw);
-  gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-server-row-box");
+  g_autoptr (GtkBuilder) builder =
+    gtk_builder_new_from_resource (NUVASHALAUNCHER_RESOURCE_PATH "/ui/server-row.ui");
+  GtkWidget *root = GTK_WIDGET (gtk_builder_get_object (builder, "root"));
+  GtkBox *card = GTK_BOX (gtk_builder_get_object (builder, "card"));
+  GtkWidget *labels = GTK_WIDGET (gtk_builder_get_object (builder, "labels"));
+
+  nuvashalauncher_reorder_row_attach_dnd (
+    GTK_WIDGET (card), G_CALLBACK (on_server_drag_prepare), G_CALLBACK (on_server_drop), rw);
 
   rw->icon = nuvashalauncher_icon_widget_new ("network-server-symbolic");
   gtk_widget_set_valign (rw->icon, GTK_ALIGN_CENTER);
-  gtk_box_append (card, rw->icon);
+  gtk_box_prepend (card, rw->icon);
 
-  nuvashalauncher_ui_append_row_labels (card, &rw->name_label, &rw->subtitle_label);
-  gtk_label_set_wrap (rw->subtitle_label, FALSE);
-  gtk_label_set_lines (rw->subtitle_label, -1);
+  rw->name_label = GTK_LABEL (gtk_builder_get_object (builder, "title"));
+  rw->subtitle_label = GTK_LABEL (gtk_builder_get_object (builder, "subtitle"));
+  rw->popover = GTK_WIDGET (gtk_builder_get_object (builder, "popover"));
 
   rw->play_btn = nuvashalauncher_ui_play_button_new_for_target (NULL, NULL, NULL);
   g_signal_connect (rw->play_btn, "clicked", G_CALLBACK (on_server_row_join_clicked), rw);
-  gtk_box_append (card, rw->play_btn);
+  gtk_box_insert_child_after (card, rw->play_btn, labels);
 
-  GtkBox *menu = nuvashalauncher_reorder_row_append_menu (card, &rw->popover);
-  nuvashalauncher_ui_append_popover_button (
-    menu, _("Edit"), G_CALLBACK (on_server_row_edit_clicked), rw);
-  nuvashalauncher_ui_append_popover_button (
-    menu, _("Create Shortcut"), G_CALLBACK (on_server_row_shortcut_clicked), rw);
-  GtkWidget *delete_btn = nuvashalauncher_ui_append_popover_button (
-    menu, _("Delete"), G_CALLBACK (on_server_row_delete_clicked), rw);
-  gtk_widget_add_css_class (delete_btn, "destructive-action");
+  g_signal_connect (gtk_builder_get_object (builder, "edit_btn"), "clicked",
+                    G_CALLBACK (on_server_row_edit_clicked), rw);
+  g_signal_connect (gtk_builder_get_object (builder, "shortcut_btn"), "clicked",
+                    G_CALLBACK (on_server_row_shortcut_clicked), rw);
+  g_signal_connect (gtk_builder_get_object (builder, "delete_btn"), "clicked",
+                    G_CALLBACK (on_server_row_delete_clicked), rw);
 
+  gtk_list_item_set_child (list_item, root);
+  gtk_list_item_set_activatable (list_item, FALSE);
   g_object_set_data_full (G_OBJECT (list_item), ROW_WIDGETS_KEY,
                           rw, server_row_widgets_free);
 }

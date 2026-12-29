@@ -2945,3 +2945,9 @@ msgstr "Aramayı temizle"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "Varsayılan"
+
+msgid "Overwrite existing files?"
+msgstr "Mevcut dosyaların üzerine yazılsın mı?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "Aşağıdaki mevcut dosyalar mod paketi güncellemesiyle değiştirilecek:"

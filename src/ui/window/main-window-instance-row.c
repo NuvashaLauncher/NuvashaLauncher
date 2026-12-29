@@ -413,52 +413,18 @@ instance_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->main_window = self;
   rw->list_item = list_item;
 
-  AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
-  adw_clamp_set_maximum_size (clamp, 860);
-  adw_clamp_set_tightening_threshold (clamp, 600);
+  g_autoptr (GtkBuilder) builder =
+    gtk_builder_new_from_resource (NUVASHALAUNCHER_RESOURCE_PATH "/ui/instance-row.ui");
+  AdwClamp *clamp = ADW_CLAMP (gtk_builder_get_object (builder, "root"));
+  GtkBox *card = GTK_BOX (gtk_builder_get_object (builder, "card"));
 
-  GtkBox *card = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12));
   rw->card = GTK_WIDGET (card);
-  gtk_widget_add_css_class (GTK_WIDGET (card), "card");
-  gtk_widget_add_css_class (GTK_WIDGET (card), "activatable");
-  gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-virtual-row");
-  gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-instance-row");
-  gtk_widget_set_hexpand (GTK_WIDGET (card), TRUE);
-
-  rw->image = GTK_IMAGE (gtk_image_new_from_icon_name ("applications-games-symbolic"));
-  gtk_image_set_pixel_size (rw->image, INSTANCE_ROW_ICON_PIXEL_SIZE);
-  gtk_widget_set_size_request (GTK_WIDGET (rw->image),
-                               INSTANCE_ROW_ICON_PIXEL_SIZE,
-                               INSTANCE_ROW_ICON_PIXEL_SIZE);
-  gtk_widget_set_valign (GTK_WIDGET (rw->image), GTK_ALIGN_CENTER);
-  gtk_widget_add_css_class (GTK_WIDGET (rw->image), "nuvashalauncher-instance-icon");
-  gtk_widget_set_overflow (GTK_WIDGET (rw->image), GTK_OVERFLOW_HIDDEN);
-
-  GtkBox *text_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
-  gtk_widget_set_valign (GTK_WIDGET (text_box), GTK_ALIGN_CENTER);
-  gtk_widget_set_hexpand (GTK_WIDGET (text_box), TRUE);
-
-  rw->title = GTK_LABEL (gtk_label_new (NULL));
-  gtk_label_set_xalign (rw->title, 0.0f);
-  gtk_label_set_ellipsize (rw->title, PANGO_ELLIPSIZE_END);
-  gtk_label_set_single_line_mode (rw->title, TRUE);
-  gtk_widget_add_css_class (GTK_WIDGET (rw->title), "heading");
-
-  rw->subtitle = GTK_LABEL (gtk_label_new (NULL));
-  gtk_label_set_xalign (rw->subtitle, 0.0f);
-  gtk_label_set_ellipsize (rw->subtitle, PANGO_ELLIPSIZE_END);
-  gtk_label_set_single_line_mode (rw->subtitle, TRUE);
-  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "dim-label");
-  gtk_widget_add_css_class (GTK_WIDGET (rw->subtitle), "caption");
-
-  gtk_box_append (text_box, GTK_WIDGET (rw->title));
-  gtk_box_append (text_box, GTK_WIDGET (rw->subtitle));
+  rw->image = GTK_IMAGE (gtk_builder_get_object (builder, "image"));
+  rw->title = GTK_LABEL (gtk_builder_get_object (builder, "title"));
+  rw->subtitle = GTK_LABEL (gtk_builder_get_object (builder, "subtitle"));
 
   rw->play = nuvashalauncher_ui_play_button_new (NULL);
   g_signal_connect (rw->play, "clicked", G_CALLBACK (on_play_clicked), rw);
-
-  gtk_box_append (card, GTK_WIDGET (rw->image));
-  gtk_box_append (card, GTK_WIDGET (text_box));
   gtk_box_append (card, rw->play);
 
   GtkDragSource *drag = gtk_drag_source_new ();
@@ -469,10 +435,8 @@ instance_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
 
   GtkDropTarget *drop = gtk_drop_target_new (NUVASHALAUNCHER_TYPE_INSTANCE, GDK_ACTION_MOVE);
   g_signal_connect (drop, "drop", G_CALLBACK (on_instance_drop), rw);
-  gtk_widget_add_css_class (GTK_WIDGET (clamp), "nuvashalauncher-reorder-target");
   gtk_widget_add_controller (GTK_WIDGET (clamp), GTK_EVENT_CONTROLLER (drop));
 
-  adw_clamp_set_child (clamp, GTK_WIDGET (card));
   gtk_list_item_set_child (list_item, GTK_WIDGET (clamp));
   g_object_set_data_full (G_OBJECT (list_item), "nuvashalauncher-row-widgets",
                           rw, instance_row_widgets_free);

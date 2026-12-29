@@ -2968,3 +2968,9 @@ msgstr "Zoekopdracht wissen"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "Standaard"
+
+msgid "Overwrite existing files?"
+msgstr "Bestaande bestanden overschrijven?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "De volgende bestaande bestanden worden vervangen door de modpack-update:"

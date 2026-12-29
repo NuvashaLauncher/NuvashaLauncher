@@ -2939,3 +2939,9 @@ msgstr "Tyhjennä haku"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "Oletus"
+
+msgid "Overwrite existing files?"
+msgstr "Korvataanko olemassa olevat tiedostot?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "Seuraavat olemassa olevat tiedostot korvataan modpack-päivityksessä:"

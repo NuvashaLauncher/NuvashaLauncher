@@ -2938,3 +2938,9 @@ msgstr "Ryd søgning"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "Standard"
+
+msgid "Overwrite existing files?"
+msgstr "Overskriv eksisterende filer?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "Følgende eksisterende filer vil blive erstattet af modpack-opdateringen:"

@@ -51,6 +51,11 @@ test_builder_templates_parse (void)
     "/io/github/nuvashalauncher/nuvashalauncher/ui/modpack-error.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/instance-settings-page.ui",
     "/io/github/nuvashalauncher/nuvashalauncher/ui/content-page-views.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/instance-row.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/installed-content-row.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/catalog-row.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/world-row.ui",
+    "/io/github/nuvashalauncher/nuvashalauncher/ui/server-row.ui",
   };
 
   for (guint i = 0; i < G_N_ELEMENTS (paths); i++)

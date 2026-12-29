@@ -2930,3 +2930,9 @@ msgstr "検索をクリア"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "デフォルト"
+
+msgid "Overwrite existing files?"
+msgstr "既存のファイルを上書きしますか？"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "次の既存ファイルはModpackの更新によって置き換えられます："

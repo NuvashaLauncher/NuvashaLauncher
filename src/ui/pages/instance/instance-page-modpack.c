@@ -101,10 +101,6 @@ merge_thread (GTask *task, gpointer source G_GNUC_UNUSED,
 {
   ModpackUpdate *update = data;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) collisions =
-    nuvashalauncher_modpack_list_collisions (update->directory, update->stage, cancellable, NULL);
-  if (collisions != NULL && collisions->len > 0)
-    g_message ("modpack update replaces %u non-personal colliding user file(s)", collisions->len);
   if (nuvashalauncher_modpack_merge_instance (update->directory, update->stage, cancellable, &error))
     g_task_return_boolean (task, TRUE);
   else
@@ -123,6 +119,94 @@ on_merged (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_da
                                             update->pack, update->directory, stage, &error);
     }
   finish_update (update, error);
+}
+
+static void
+start_merge (ModpackUpdate *update)
+{
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_download_get_cancellable (update->download),
+                                    on_merged, update),
+    merge_thread, update, NULL);
+}
+
+static void
+on_collision_confirmed (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  ModpackUpdate *update = user_data;
+  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+
+  if (g_strcmp0 (response, "update") == 0)
+    {
+      start_merge (update);
+      return;
+    }
+
+  g_autoptr (GError) cancelled =
+    g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "cancelled");
+  finish_update (update, cancelled);
+}
+
+static void
+collisions_thread (GTask *task, gpointer source G_GNUC_UNUSED,
+                   gpointer data, GCancellable *cancellable)
+{
+  ModpackUpdate *update = data;
+  g_autoptr (GError) error = NULL;
+  GPtrArray *collisions =
+    nuvashalauncher_modpack_list_collisions (update->directory, update->stage, cancellable, &error);
+
+  if (collisions != NULL)
+    g_task_return_pointer (task, collisions, (GDestroyNotify) g_ptr_array_unref);
+  else
+    g_task_return_error (task, g_steal_pointer (&error));
+}
+
+static void
+on_collisions_checked (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  ModpackUpdate *update = user_data;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) collisions = g_task_propagate_pointer (G_TASK (result), &error);
+
+  if (error != NULL)
+    {
+      finish_update (update, error);
+      return;
+    }
+
+  if (collisions == NULL || collisions->len == 0 ||
+      gtk_widget_get_root (GTK_WIDGET (update->page)) == NULL)
+    {
+      start_merge (update);
+      return;
+    }
+
+  g_autoptr (GString) body = g_string_new (
+    _("The following existing files will be replaced by the modpack update:"));
+  g_string_append (body, "\n\n");
+  guint shown = MIN (collisions->len, 8);
+  for (guint i = 0; i < shown; i++)
+    {
+      g_string_append (body, g_ptr_array_index (collisions, i));
+      if (i + 1 < shown)
+        g_string_append_c (body, '\n');
+    }
+  if (collisions->len > shown)
+    g_string_append (body, "\n…");
+
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (
+    adw_alert_dialog_new (_("Overwrite existing files?"), body->str));
+  adw_alert_dialog_add_responses (dialog,
+                                  "cancel", _("Cancel"),
+                                  "update", _("Update"),
+                                  NULL);
+  adw_alert_dialog_set_response_appearance (dialog, "update", ADW_RESPONSE_DESTRUCTIVE);
+  adw_alert_dialog_set_default_response (dialog, "cancel");
+  adw_alert_dialog_set_close_response (dialog, "cancel");
+  adw_alert_dialog_choose (dialog, GTK_WIDGET (update->page),
+                           nuvashalauncher_download_get_cancellable (update->download),
+                           on_collision_confirmed, update);
 }
 
 static void
@@ -145,8 +229,9 @@ on_staged (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_da
     }
 
   nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_download_get_cancellable (update->download), on_merged, update),
-    merge_thread, update, NULL);
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_download_get_cancellable (update->download),
+                                    on_collisions_checked, update),
+    collisions_thread, update, NULL);
 }
 
 static void

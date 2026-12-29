@@ -2896,3 +2896,9 @@ msgstr "검색 지우기"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "기본값"
+
+msgid "Overwrite existing files?"
+msgstr "기존 파일을 덮어쓸까요?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "다음 기존 파일은 모드팩 업데이트로 대체됩니다:"

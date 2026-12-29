@@ -26,23 +26,12 @@ nuvashalauncher_reorder_list_new (GtkFilterListModel *model,
   return GTK_LIST_VIEW (list);
 }
 
-GtkBox *
-nuvashalauncher_reorder_row_new (GtkListItem *item,
-                                 GCallback prepare,
-                                 GCallback drop,
-                                 gpointer row)
+void
+nuvashalauncher_reorder_row_attach_dnd (GtkWidget *card,
+                                        GCallback prepare,
+                                        GCallback drop,
+                                        gpointer row)
 {
-  AdwClamp *clamp = ADW_CLAMP (adw_clamp_new ());
-  adw_clamp_set_maximum_size (clamp, 800);
-  gtk_widget_set_hexpand (GTK_WIDGET (clamp), TRUE);
-
-  GtkWidget *card = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
-  gtk_widget_add_css_class (card, "card");
-  gtk_widget_add_css_class (card, "nuvashalauncher-virtual-row");
-  gtk_widget_add_css_class (card, "nuvashalauncher-content-file-row");
-  gtk_widget_add_css_class (card, "nuvashalauncher-reorder-target");
-  gtk_widget_set_hexpand (card, TRUE);
-
   /* The page supplies the original index, even when a filter hides rows. */
   GtkDragSource *source = gtk_drag_source_new ();
   gtk_drag_source_set_actions (source, GDK_ACTION_MOVE);
@@ -53,30 +42,6 @@ nuvashalauncher_reorder_row_new (GtkListItem *item,
   GtkDropTarget *target = gtk_drop_target_new (G_TYPE_UINT, GDK_ACTION_MOVE);
   g_signal_connect (target, "drop", drop, row);
   gtk_widget_add_controller (card, GTK_EVENT_CONTROLLER (target));
-
-  adw_clamp_set_child (clamp, card);
-  gtk_list_item_set_child (item, GTK_WIDGET (clamp));
-  gtk_list_item_set_activatable (item, FALSE);
-  return GTK_BOX (card);
-}
-
-GtkBox *
-nuvashalauncher_reorder_row_append_menu (GtkBox *card, GtkWidget **popover)
-{
-  GtkWidget *button = gtk_menu_button_new ();
-  gtk_menu_button_set_icon_name (GTK_MENU_BUTTON (button), "view-more-symbolic");
-  gtk_widget_set_tooltip_text (button, _("Actions"));
-  gtk_accessible_update_property (GTK_ACCESSIBLE (button),
-                                  GTK_ACCESSIBLE_PROPERTY_LABEL, _("Actions"), -1);
-  gtk_widget_add_css_class (button, "flat");
-  gtk_widget_set_valign (button, GTK_ALIGN_CENTER);
-
-  *popover = gtk_popover_new ();
-  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
-  gtk_popover_set_child (GTK_POPOVER (*popover), box);
-  gtk_menu_button_set_popover (GTK_MENU_BUTTON (button), *popover);
-  gtk_box_append (card, button);
-  return GTK_BOX (box);
 }
 
 char *

@@ -2948,3 +2948,9 @@ msgstr "Keresés törlése"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "Alapértelmezett"
+
+msgid "Overwrite existing files?"
+msgstr "Felülírja a meglévő fájlokat?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "A következő meglévő fájlokat felülírja a modpack-frissítés:"

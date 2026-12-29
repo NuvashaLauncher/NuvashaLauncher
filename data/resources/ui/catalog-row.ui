@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <object class="GtkBox" id="card">
+    <property name="orientation">horizontal</property>
+    <property name="spacing">12</property>
+    <property name="hexpand">true</property>
+    <style>
+      <class name="card"/>
+      <class name="nuvashalauncher-virtual-row"/>
+    </style>
+    <child>
+      <object class="GtkBox" id="labels">
+        <property name="orientation">vertical</property>
+        <property name="spacing">2</property>
+        <property name="valign">center</property>
+        <property name="hexpand">true</property>
+        <child>
+          <object class="GtkLabel" id="title">
+            <property name="xalign">0.0</property>
+            <property name="ellipsize">end</property>
+            <style>
+              <class name="heading"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="subtitle">
+            <property name="xalign">0.0</property>
+            <property name="lines">2</property>
+            <property name="wrap">true</property>
+            <property name="ellipsize">end</property>
+            <style>
+              <class name="caption"/>
+              <class name="dim-label"/>
+            </style>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="check">
+        <property name="valign">center</property>
+        <property name="tooltip-text" translatable="yes">Select</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkButton" id="versions_btn">
+        <property name="icon-name">pan-down-symbolic</property>
+        <property name="valign">center</property>
+        <property name="tooltip-text" translatable="yes">Versions</property>
+        <accessibility>
+          <property name="label" translatable="yes">Versions</property>
+        </accessibility>
+        <style>
+          <class name="flat"/>
+        </style>
+      </object>
+    </child>
+    <child>
+      <object class="GtkButton" id="details_btn">
+        <property name="icon-name">help-about-symbolic</property>
+        <property name="valign">center</property>
+        <property name="tooltip-text" translatable="yes">View project details</property>
+        <accessibility>
+          <property name="label" translatable="yes">View project details</property>
+        </accessibility>
+        <style>
+          <class name="flat"/>
+        </style>
+      </object>
+    </child>
+  </object>
+</interface>

@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "modrinth-browser-ui.h"
 #include "modrinth-project.h"
 #include "icons.h"
@@ -408,46 +409,31 @@ modrinth_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
 
   rw->config = cfg;
 
-  GtkBox *card = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12));
-  gtk_widget_add_css_class (GTK_WIDGET (card), "card");
-  gtk_widget_add_css_class (GTK_WIDGET (card), "nuvashalauncher-virtual-row");
-  gtk_widget_set_hexpand (GTK_WIDGET (card), TRUE);
+  g_autoptr (GtkBuilder) builder =
+    gtk_builder_new_from_resource (NUVASHALAUNCHER_RESOURCE_PATH "/ui/catalog-row.ui");
+  GtkBox *card = GTK_BOX (gtk_builder_get_object (builder, "card"));
+  GtkWidget *labels = GTK_WIDGET (gtk_builder_get_object (builder, "labels"));
 
   rw->icon = nuvashalauncher_icon_widget_new_pack_placeholder ();
   gtk_widget_set_valign (rw->icon, GTK_ALIGN_CENTER);
-  gtk_box_append (card, rw->icon);
+  gtk_box_prepend (card, rw->icon);
 
-  GtkBox *labels = nuvashalauncher_ui_append_row_labels (card, &rw->title, &rw->subtitle);
-
-  rw->check = GTK_CHECK_BUTTON (gtk_check_button_new ());
-  gtk_widget_set_valign (GTK_WIDGET (rw->check), GTK_ALIGN_CENTER);
-  gtk_widget_set_tooltip_text (GTK_WIDGET (rw->check), _("Select"));
+  rw->title = GTK_LABEL (gtk_builder_get_object (builder, "title"));
+  rw->subtitle = GTK_LABEL (gtk_builder_get_object (builder, "subtitle"));
+  rw->check = GTK_CHECK_BUTTON (gtk_builder_get_object (builder, "check"));
   rw->check_handler = g_signal_connect (rw->check, "toggled",
                                         G_CALLBACK (on_row_check_toggled), rw);
-  gtk_box_append (card, GTK_WIDGET (rw->check));
 
-  rw->versions_btn = GTK_BUTTON (gtk_button_new_from_icon_name ("pan-down-symbolic"));
-  gtk_widget_add_css_class (GTK_WIDGET (rw->versions_btn), "flat");
-  gtk_widget_set_valign (GTK_WIDGET (rw->versions_btn), GTK_ALIGN_CENTER);
-  gtk_widget_set_tooltip_text (GTK_WIDGET (rw->versions_btn), _("Versions"));
-  gtk_accessible_update_property (GTK_ACCESSIBLE (rw->versions_btn),
-                                  GTK_ACCESSIBLE_PROPERTY_LABEL, _("Versions"), -1);
+  rw->versions_btn = GTK_BUTTON (gtk_builder_get_object (builder, "versions_btn"));
   g_signal_connect (rw->versions_btn, "clicked",
                     G_CALLBACK (on_row_versions_clicked), rw);
-  gtk_box_append (card, GTK_WIDGET (rw->versions_btn));
 
-  GtkWidget *details = gtk_button_new_from_icon_name ("help-about-symbolic");
-  gtk_widget_add_css_class (details, "flat");
-  gtk_widget_set_valign (details, GTK_ALIGN_CENTER);
-  gtk_widget_set_tooltip_text (details, _("View project details"));
-  gtk_accessible_update_property (GTK_ACCESSIBLE (details),
-                                  GTK_ACCESSIBLE_PROPERTY_LABEL, _("View project details"), -1);
+  GtkWidget *details = GTK_WIDGET (gtk_builder_get_object (builder, "details_btn"));
   g_signal_connect (details, "clicked", G_CALLBACK (on_row_details_clicked), rw);
-  gtk_box_append (card, details);
 
   GtkGesture *click = gtk_gesture_click_new ();
   g_signal_connect (click, "released", G_CALLBACK (on_row_card_released), rw);
-  gtk_widget_add_controller (GTK_WIDGET (labels), GTK_EVENT_CONTROLLER (click));
+  gtk_widget_add_controller (labels, GTK_EVENT_CONTROLLER (click));
 
   if (cfg->clamp_max_width > 0)
     {

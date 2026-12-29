@@ -2926,3 +2926,9 @@ msgstr "Hapus pencarian"
 #: src/ui/pages/instance/instance-page-settings-handlers.c
 msgid "Default"
 msgstr "Bawaan"
+
+msgid "Overwrite existing files?"
+msgstr "Timpa file yang ada?"
+
+msgid "The following existing files will be replaced by the modpack update:"
+msgstr "File yang ada berikut ini akan digantikan oleh pembaruan modpack:"
