@@ -601,23 +601,9 @@ add_detail_info_row (AdwPreferencesGroup *group, const char *title, const char *
   adw_preferences_group_add (group, GTK_WIDGET (row));
 }
 
-static AdwActionRow *
-add_detail_action (AdwPreferencesGroup *group, const char *title, const char *icon,
-                   GCallback callback, gpointer data)
-{
-  AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
-  adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
-  gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (row), TRUE);
-  adw_action_row_add_suffix (row, gtk_image_new_from_icon_name (icon));
-  g_signal_connect (row, "activated", callback, data);
-  adw_preferences_group_add (group, GTK_WIDGET (row));
-  return row;
-}
-
 static void
-add_project_link (AdwPreferencesGroup *actions_group, NuvashaLauncherContentFile *file,
-                  const char *provider, gboolean has_project)
+configure_project_link (AdwActionRow *link, NuvashaLauncherContentFile *file,
+                        const char *provider, gboolean has_project)
 {
   g_autofree char *url = NULL;
   if (file->homepage != NULL &&
@@ -632,22 +618,17 @@ add_project_link (AdwPreferencesGroup *actions_group, NuvashaLauncherContentFile
 
   if (url != NULL)
     {
-      AdwActionRow *link = add_detail_action (actions_group, _("Project page"),
-                                              "external-link-symbolic",
-                                              G_CALLBACK (on_details_open_url_activated), NULL);
       adw_action_row_set_subtitle (link, url);
       g_object_set_data_full (G_OBJECT (link), "nuvasha-url", g_steal_pointer (&url), g_free);
+      g_signal_connect (link, "activated", G_CALLBACK (on_details_open_url_activated), NULL);
+      gtk_widget_set_visible (GTK_WIDGET (link), TRUE);
     }
 }
 
 static void
-add_file_metadata (AdwPreferencesPage *pref_page, NuvashaLauncherContentFile *file,
+add_file_metadata (AdwPreferencesGroup *info_group, NuvashaLauncherContentFile *file,
                    const char *provider)
 {
-  AdwPreferencesGroup *info_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  adw_preferences_group_set_title (info_group, _("Details"));
-  adw_preferences_page_add (pref_page, info_group);
-
   add_detail_info_row (info_group, _("Provider"), provider);
   add_detail_info_row (info_group, _("Version"),
                        (file->version_name != NULL && *file->version_name != '\0')
@@ -687,7 +668,9 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
   if (self == NULL || file == NULL || file->path == NULL)
     return;
 
-  AdwDialog *dialog = adw_preferences_dialog_new ();
+  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
+    NUVASHALAUNCHER_RESOURCE_PATH "/ui/installed-file-details-dialog.ui");
+  AdwDialog *dialog = ADW_DIALOG (gtk_builder_get_object (builder, "dialog"));
   const char *title = nuvashalauncher_content_page_file_display_name (file);
   adw_dialog_set_title (dialog, title != NULL ? title : _("Details"));
 
@@ -699,33 +682,18 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
   g_object_add_weak_pointer (G_OBJECT (dialog), (gpointer *) &d->dialog);
   g_object_set_data_full (G_OBJECT (dialog), "nuvasha-details-data", d, details_dialog_data_free);
 
-  AdwPreferencesPage *pref_page = ADW_PREFERENCES_PAGE (adw_preferences_page_new ());
-  adw_preferences_dialog_add (ADW_PREFERENCES_DIALOG (dialog), pref_page);
-
-  /* Actions group at top for quick access. */
-  AdwPreferencesGroup *actions_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  adw_preferences_group_set_title (actions_group, _("Actions"));
-  adw_preferences_page_add (pref_page, actions_group);
-
   if (self->type == NUVASHALAUNCHER_CONTENT_MOD)
     {
-      AdwSwitchRow *enabled_row = ADW_SWITCH_ROW (adw_switch_row_new ());
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (enabled_row), _("Enable mod"));
-      adw_action_row_set_subtitle (ADW_ACTION_ROW (enabled_row),
-                                   _("Load this mod when launching the game"));
+      AdwSwitchRow *enabled_row = ADW_SWITCH_ROW (gtk_builder_get_object (builder, "enabled_row"));
       adw_switch_row_set_active (enabled_row, file->enabled);
       d->enabled_handler = g_signal_connect (enabled_row, "notify::active",
                                              G_CALLBACK (on_details_enabled_changed), d);
-      adw_preferences_group_add (actions_group, GTK_WIDGET (enabled_row));
+      gtk_widget_set_visible (GTK_WIDGET (enabled_row), TRUE);
     }
 
-  AdwSwitchRow *lock_row = ADW_SWITCH_ROW (adw_switch_row_new ());
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (lock_row), _("Lock updates"));
-  adw_action_row_set_subtitle (ADW_ACTION_ROW (lock_row),
-                               _("Skip this item when checking for updates"));
+  AdwSwitchRow *lock_row = ADW_SWITCH_ROW (gtk_builder_get_object (builder, "lock_row"));
   adw_switch_row_set_active (lock_row, file->update_locked);
   g_signal_connect (lock_row, "notify::active", G_CALLBACK (on_details_update_lock_changed), d);
-  adw_preferences_group_add (actions_group, GTK_WIDGET (lock_row));
 
   gboolean has_project = file->project_id != NULL && *file->project_id != '\0';
   const char *provider = file->provider;
@@ -733,21 +701,16 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
     provider = !has_project ? _("Local") :
       content_is_curseforge_project_id (file->project_id) ? "CurseForge" : "Modrinth";
 
-  add_project_link (actions_group, file, provider, has_project);
-  add_detail_action (actions_group, _("Open folder"), "folder-symbolic",
-                     G_CALLBACK (on_details_open_folder_activated), d);
+  configure_project_link (ADW_ACTION_ROW (gtk_builder_get_object (builder, "project_link_row")),
+                          file, provider, has_project);
+  g_signal_connect (gtk_builder_get_object (builder, "open_folder_row"), "activated",
+                    G_CALLBACK (on_details_open_folder_activated), d);
 
-  add_file_metadata (pref_page, file, provider);
+  add_file_metadata (ADW_PREFERENCES_GROUP (gtk_builder_get_object (builder, "info_group")),
+                     file, provider);
 
-  /* Destructive delete group at the bottom. */
-  AdwPreferencesGroup *danger_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  adw_preferences_page_add (pref_page, danger_group);
-
-  AdwButtonRow *delete_row = ADW_BUTTON_ROW (adw_button_row_new ());
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (delete_row), _("Delete"));
-  gtk_widget_add_css_class (GTK_WIDGET (delete_row), "destructive-action");
-  g_signal_connect (delete_row, "activated", G_CALLBACK (on_details_delete_activated), d);
-  adw_preferences_group_add (danger_group, GTK_WIDGET (delete_row));
+  g_signal_connect (gtk_builder_get_object (builder, "delete_row"), "activated",
+                    G_CALLBACK (on_details_delete_activated), d);
 
   adw_dialog_present (dialog, GTK_WIDGET (self));
 }

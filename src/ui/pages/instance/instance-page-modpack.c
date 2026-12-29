@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include "config.h"
 #include "instance-page-private.h"
 #include "app/application.h"
 #include "util/task.h"
@@ -567,28 +568,13 @@ populate_picker (ModpackPicker *picker, GPtrArray *versions, NuvashaLauncherInst
   refresh_installed_version (picker, page->instance);
   append_version_batch (picker);
 
-  GtkWidget *footer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
-  gtk_widget_set_margin_top (footer, 12);
-  gtk_widget_set_margin_bottom (footer, 12);
-  gtk_widget_set_margin_start (footer, 12);
-  gtk_widget_set_margin_end (footer, 12);
-  picker->message = GTK_LABEL (gtk_label_new (NULL));
-  gtk_label_set_wrap (picker->message, TRUE);
-  gtk_label_set_xalign (picker->message, 0);
-  gtk_widget_set_hexpand (GTK_WIDGET (picker->message), TRUE);
-  gtk_box_append (GTK_BOX (footer), GTK_WIDGET (picker->message));
-
-  GtkWidget *button_content = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  picker->spinner = adw_spinner_new ();
-  picker->button_label = GTK_LABEL (gtk_label_new (NULL));
-  gtk_box_append (GTK_BOX (button_content), picker->spinner);
-  gtk_box_append (GTK_BOX (button_content), GTK_WIDGET (picker->button_label));
-  picker->update_button = gtk_button_new ();
-  gtk_button_set_child (GTK_BUTTON (picker->update_button), button_content);
-  gtk_widget_set_halign (picker->update_button, GTK_ALIGN_END);
-  gtk_widget_set_hexpand (picker->update_button, TRUE);
-  gtk_widget_add_css_class (picker->update_button, "suggested-action");
-  gtk_box_append (GTK_BOX (footer), picker->update_button);
+  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
+    NUVASHALAUNCHER_RESOURCE_PATH "/ui/modpack-picker-footer.ui");
+  GtkWidget *footer = GTK_WIDGET (gtk_builder_get_object (builder, "footer"));
+  picker->message = GTK_LABEL (gtk_builder_get_object (builder, "message"));
+  picker->spinner = GTK_WIDGET (gtk_builder_get_object (builder, "spinner"));
+  picker->button_label = GTK_LABEL (gtk_builder_get_object (builder, "button_label"));
+  picker->update_button = GTK_WIDGET (gtk_builder_get_object (builder, "update_button"));
   adw_toolbar_view_add_bottom_bar (toolbar, footer);
 
   g_object_set_data_full (G_OBJECT (dialog), "modpack-picker", picker, modpack_picker_free);

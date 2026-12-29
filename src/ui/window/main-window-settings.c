@@ -335,16 +335,6 @@ on_curseforge_api_key_apply (AdwEntryRow *row, gpointer user_data)
     }
 }
 
-static void
-on_prefs_ram_changed (GtkAdjustment *ram_adj, gpointer user_data)
-{
-  GtkAdjustment *min_adj = GTK_ADJUSTMENT (user_data);
-  double max_val = gtk_adjustment_get_value (ram_adj);
-  gtk_adjustment_set_upper (min_adj, max_val);
-  if (gtk_adjustment_get_value (min_adj) > max_val)
-    gtk_adjustment_set_value (min_adj, max_val);
-}
-
 AdwDialog *
 main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
 {
@@ -364,10 +354,6 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     gtk_adjustment_set_upper (prefs->ram_adjustment, nuvashalauncher_settings_get_max_memory_mib ());
     gtk_adjustment_set_lower (prefs->ram_adjustment, NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB);
     gtk_adjustment_set_upper (prefs->permgen_adjustment, NUVASHALAUNCHER_SETTINGS_MAX_PERMGEN_MIB);
-    gtk_adjustment_set_upper (prefs->min_ram_adjustment,
-                              nuvashalauncher_settings_get_default_memory_mib (settings));
-    g_signal_connect_object (prefs->ram_adjustment, "value-changed",
-                             G_CALLBACK (on_prefs_ram_changed), prefs->min_ram_adjustment, 0);
     nuvashalauncher_settings_window_limits (GTK_WIDGET (self), &max_width, &max_height);
     gtk_adjustment_set_upper (prefs->width_adjustment, max_width);
     gtk_adjustment_set_lower (prefs->width_adjustment, NUVASHALAUNCHER_SETTINGS_MIN_GAME_WIDTH);
@@ -400,6 +386,9 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   for (gsize i = 0; i < G_N_ELEMENTS (bindings); i++)
     g_object_bind_property (settings, bindings[i].prop, bindings[i].row, bindings[i].target_prop,
                             G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
+  g_object_bind_property (prefs->ram_adjustment, "value",
+                          prefs->min_ram_adjustment, "upper",
+                          G_BINDING_SYNC_CREATE);
 
   if (self->window_settings != NULL)
     g_settings_bind (self->window_settings, NUVASHALAUNCHER_SETTINGS_ALLOW_UNSTABLE_CONTENT_UPDATES_KEY,

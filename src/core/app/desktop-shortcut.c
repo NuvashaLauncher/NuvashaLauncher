@@ -142,6 +142,17 @@ nuvashalauncher_desktop_shortcut_format (NuvashaLauncherInstance *instance,
     instance, shortcut_name, target_world, target_server, offline_username, FALSE);
 }
 
+char *
+nuvashalauncher_desktop_shortcut_format_for_portal (NuvashaLauncherInstance *instance,
+                                                    const char              *shortcut_name,
+                                                    const char              *target_world,
+                                                    const char              *target_server,
+                                                    const char              *offline_username)
+{
+  return desktop_shortcut_format_internal (
+    instance, shortcut_name, target_world, target_server, offline_username, TRUE);
+}
+
 static char *
 make_shortcut_filename (const char *shortcut_name,
                         const char *instance_id,

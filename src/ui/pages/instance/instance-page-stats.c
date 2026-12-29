@@ -4,6 +4,7 @@
 
 #define _GNU_SOURCE
 
+#include "config.h"
 #include "instance-page-private.h"
 #include "util/task.h"
 #include "util/i18n.h"
@@ -316,56 +317,45 @@ stats_state_free (StatsState *state)
   stats_state_unref (state);
 }
 
-/* A row with its value on the right. The label is returned so the value
- * can change. */
-static GtkLabel *
-add_stat_row (AdwPreferencesGroup *group, gpointer search_group,
-              const char *title, const char *value)
-{
-  AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
-  GtkLabel *label = GTK_LABEL (gtk_label_new (value));
-
-  adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
-  gtk_label_set_selectable (label, TRUE);
-  gtk_widget_add_css_class (GTK_WIDGET (label), "dim-label");
-  gtk_widget_set_valign (GTK_WIDGET (label), GTK_ALIGN_CENTER);
-  adw_action_row_add_suffix (row, GTK_WIDGET (label));
-  adw_preferences_group_add (group, GTK_WIDGET (row));
-  nuvashalauncher_preferences_search_add_row (search_group, GTK_WIDGET (row));
-  return label;
-}
-
 GtkWidget *
 create_stats_page (NuvashaLauncherInstancePage *self)
 {
-  AdwPreferencesPage *page = ADW_PREFERENCES_PAGE (adw_preferences_page_new ());
-  AdwPreferencesGroup *activity = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  AdwPreferencesGroup *instance_group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
+  g_autoptr (GtkBuilder) builder =
+    gtk_builder_new_from_resource (NUVASHALAUNCHER_RESOURCE_PATH "/ui/instance-stats-page.ui");
+  AdwPreferencesPage *page = ADW_PREFERENCES_PAGE (gtk_builder_get_object (builder, "page"));
+  AdwPreferencesGroup *activity =
+    ADW_PREFERENCES_GROUP (gtk_builder_get_object (builder, "activity_group"));
+  AdwPreferencesGroup *instance_group =
+    ADW_PREFERENCES_GROUP (gtk_builder_get_object (builder, "instance_group"));
   gpointer search = nuvashalauncher_preferences_search_attach (page);
   gpointer activity_search = nuvashalauncher_preferences_search_add_group (search, activity);
   gpointer instance_search = nuvashalauncher_preferences_search_add_group (search, instance_group);
   StatsState *state = g_new0 (StatsState, 1);
   g_atomic_ref_count_init (&state->refs);
 
-  gtk_widget_add_css_class (GTK_WIDGET (page), "nuvashalauncher-settings-page");
-  gtk_widget_set_vexpand (GTK_WIDGET (page), TRUE);
-  gtk_widget_add_css_class (GTK_WIDGET (activity), "nuvashalauncher-preferences-surface");
-  gtk_widget_add_css_class (GTK_WIDGET (instance_group), "nuvashalauncher-preferences-surface");
-
   state->instance = g_object_ref (self->instance);
   state->alive = TRUE;
   g_signal_connect (page, "destroy", G_CALLBACK (on_stats_destroy), state);
 
-  adw_preferences_group_set_title (activity, _("Activity"));
-  state->time_played = add_stat_row (activity, activity_search, _("Time played"), "");
-  state->last_played = add_stat_row (activity, activity_search, _("Last played"), "");
-  state->total_launches = add_stat_row (activity, activity_search, _("Total launches"), "0");
-  state->total_crashes = add_stat_row (activity, activity_search, _("Total crashes"), "0");
+  state->time_played = GTK_LABEL (gtk_builder_get_object (builder, "time_played"));
+  state->last_played = GTK_LABEL (gtk_builder_get_object (builder, "last_played"));
+  state->total_launches = GTK_LABEL (gtk_builder_get_object (builder, "total_launches"));
+  state->total_crashes = GTK_LABEL (gtk_builder_get_object (builder, "total_crashes"));
+  state->total_size = GTK_LABEL (gtk_builder_get_object (builder, "total_size"));
+  state->created_on = GTK_LABEL (gtk_builder_get_object (builder, "created_on"));
 
-  adw_preferences_group_set_title (instance_group, _("Instance"));
-  state->total_size = add_stat_row (instance_group, instance_search, _("Total size"), "—");
-  state->created_on = add_stat_row (instance_group, instance_search, _("Created on"), "—");
+  nuvashalauncher_preferences_search_add_row (
+    activity_search, GTK_WIDGET (gtk_builder_get_object (builder, "time_played_row")));
+  nuvashalauncher_preferences_search_add_row (
+    activity_search, GTK_WIDGET (gtk_builder_get_object (builder, "last_played_row")));
+  nuvashalauncher_preferences_search_add_row (
+    activity_search, GTK_WIDGET (gtk_builder_get_object (builder, "total_launches_row")));
+  nuvashalauncher_preferences_search_add_row (
+    activity_search, GTK_WIDGET (gtk_builder_get_object (builder, "total_crashes_row")));
+  nuvashalauncher_preferences_search_add_row (
+    instance_search, GTK_WIDGET (gtk_builder_get_object (builder, "total_size_row")));
+  nuvashalauncher_preferences_search_add_row (
+    instance_search, GTK_WIDGET (gtk_builder_get_object (builder, "created_on_row")));
 
   refresh_stats (state);
 
@@ -387,8 +377,5 @@ create_stats_page (NuvashaLauncherInstancePage *self)
   g_signal_connect (page, "map", G_CALLBACK (on_stats_map), state);
   g_signal_connect (page, "unmap", G_CALLBACK (on_stats_unmap), state);
 
-  adw_preferences_page_add (page, activity);
-  adw_preferences_page_add (page, instance_group);
-
-  return GTK_WIDGET (page);
+  return GTK_WIDGET (g_object_ref (page));
 }

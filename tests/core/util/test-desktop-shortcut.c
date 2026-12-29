@@ -161,6 +161,29 @@ test_create_and_deduplication (void)
   g_assert_true (g_file_test (other_path, G_FILE_TEST_IS_REGULAR));
 }
 
+static void
+test_format_for_portal (void)
+{
+  g_autoptr (NuvashaLauncherInstance) inst =
+    make_test_instance ("22222222-3333-4444-5555-666666666666", "Portal Pack", NULL);
+
+  g_autofree char *data = nuvashalauncher_desktop_shortcut_format_for_portal (
+    inst, "Portal Pack", "MyWorld", NULL, NULL);
+  g_assert_nonnull (data);
+
+  g_autoptr (GKeyFile) kf = g_key_file_new ();
+  g_autoptr (GError) error = NULL;
+  g_assert_true (g_key_file_load_from_data (kf, data, -1, G_KEY_FILE_NONE, &error));
+  g_assert_no_error (error);
+
+  g_autofree char *exec = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
+                                                 G_KEY_FILE_DESKTOP_KEY_EXEC, &error);
+  g_assert_no_error (error);
+  /* DynamicLauncher portal requires the sandboxed command name, not a host path. */
+  g_assert_true (g_str_has_prefix (exec, "nuvashalauncher --launch "));
+  g_assert_nonnull (strstr (exec, "--world \"MyWorld\""));
+}
+
 int
 main (int argc, char **argv)
 {
@@ -178,6 +201,8 @@ main (int argc, char **argv)
                    test_format_targets_precedence_and_escaping);
   g_test_add_func ("/desktop-shortcut/create-and-deduplicate",
                    test_create_and_deduplication);
+  g_test_add_func ("/desktop-shortcut/format-for-portal",
+                   test_format_for_portal);
 
   int ret = g_test_run ();
   nuvashalauncher_fs_remove_tree (tmp_root);

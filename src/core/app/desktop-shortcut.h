@@ -23,6 +23,13 @@ char *nuvashalauncher_desktop_shortcut_format (NuvashaLauncherInstance *instance
                                                const char              *target_server,
                                                const char              *offline_username);
 
+/* Build the .desktop entry payload for the XDG DynamicLauncher portal (Flatpak). */
+char *nuvashalauncher_desktop_shortcut_format_for_portal (NuvashaLauncherInstance *instance,
+                                                          const char              *shortcut_name,
+                                                          const char              *target_world,
+                                                          const char              *target_server,
+                                                          const char              *offline_username);
+
 /* Write a .desktop shortcut file for @instance in the user's application menu.
  * Returns TRUE on success; when @out_path is non-NULL it receives the written path. */
 gboolean nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *instance,

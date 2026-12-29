@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <object class="AdwPreferencesDialog" id="dialog">
+    <child>
+      <object class="AdwPreferencesPage" id="pref_page">
+        <child>
+          <object class="AdwPreferencesGroup" id="actions_group">
+            <property name="title" translatable="yes">Actions</property>
+            <child>
+              <object class="AdwSwitchRow" id="enabled_row">
+                <property name="title" translatable="yes">Enable mod</property>
+                <property name="subtitle" translatable="yes">Load this mod when launching the game</property>
+                <property name="visible">false</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="lock_row">
+                <property name="title" translatable="yes">Lock updates</property>
+                <property name="subtitle" translatable="yes">Skip this item when checking for updates</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="project_link_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Project page</property>
+                <property name="activatable">true</property>
+                <property name="visible">false</property>
+                <child type="suffix">
+                  <object class="GtkImage">
+                    <property name="icon-name">external-link-symbolic</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="open_folder_row">
+                <property name="use-markup">false</property>
+                <property name="title" translatable="yes">Open folder</property>
+                <property name="activatable">true</property>
+                <child type="suffix">
+                  <object class="GtkImage">
+                    <property name="icon-name">folder-symbolic</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="info_group">
+            <property name="title" translatable="yes">Details</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup" id="danger_group">
+            <child>
+              <object class="AdwButtonRow" id="delete_row">
+                <property name="title" translatable="yes">Delete</property>
+                <style>
+                  <class name="destructive-action"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

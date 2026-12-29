@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <object class="AdwPreferencesPage" id="page">
+    <property name="vexpand">true</property>
+    <style>
+      <class name="nuvashalauncher-settings-page"/>
+    </style>
+    <child>
+      <object class="AdwPreferencesGroup" id="activity_group">
+        <property name="title" translatable="yes">Activity</property>
+        <style>
+          <class name="nuvashalauncher-preferences-surface"/>
+        </style>
+        <child>
+          <object class="AdwActionRow" id="time_played_row">
+            <property name="use-markup">false</property>
+            <property name="title" translatable="yes">Time played</property>
+            <child type="suffix">
+              <object class="GtkLabel" id="time_played">
+                <property name="selectable">true</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="dim-label"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="last_played_row">
+            <property name="use-markup">false</property>
+            <property name="title" translatable="yes">Last played</property>
+            <child type="suffix">
+              <object class="GtkLabel" id="last_played">
+                <property name="selectable">true</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="dim-label"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="total_launches_row">
+            <property name="use-markup">false</property>
+            <property name="title" translatable="yes">Total launches</property>
+            <child type="suffix">
+              <object class="GtkLabel" id="total_launches">
+                <property name="label">0</property>
+                <property name="selectable">true</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="dim-label"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="total_crashes_row">
+            <property name="use-markup">false</property>
+            <property name="title" translatable="yes">Total crashes</property>
+            <child type="suffix">
+              <object class="GtkLabel" id="total_crashes">
+                <property name="label">0</property>
+                <property name="selectable">true</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="dim-label"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwPreferencesGroup" id="instance_group">
+        <property name="title" translatable="yes">Instance</property>
+        <style>
+          <class name="nuvashalauncher-preferences-surface"/>
+        </style>
+        <child>
+          <object class="AdwActionRow" id="total_size_row">
+            <property name="use-markup">false</property>
+            <property name="title" translatable="yes">Total size</property>
+            <child type="suffix">
+              <object class="GtkLabel" id="total_size">
+                <property name="label">—</property>
+                <property name="selectable">true</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="dim-label"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwActionRow" id="created_on_row">
+            <property name="use-markup">false</property>
+            <property name="title" translatable="yes">Created on</property>
+            <child type="suffix">
+              <object class="GtkLabel" id="created_on">
+                <property name="label">—</property>
+                <property name="selectable">true</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="dim-label"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>
