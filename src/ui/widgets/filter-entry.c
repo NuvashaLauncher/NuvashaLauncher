@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 aKpobzwviq
  * SPDX-License-Identifier: GPL-3.0-only
  */
+#include "config.h"
 #include "filter-entry.h"
 #include <glib/gi18n.h>
 
@@ -60,8 +61,23 @@ on_key_pressed (GtkEventControllerKey *controller G_GNUC_UNUSED,
 }
 
 static void
-nuvashalauncher_filter_entry_class_init (NuvashaLauncherFilterEntryClass *klass G_GNUC_UNUSED)
+nuvashalauncher_filter_entry_dispose (GObject *object)
 {
+  gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_FILTER_ENTRY);
+  G_OBJECT_CLASS (nuvashalauncher_filter_entry_parent_class)->dispose (object);
+}
+
+static void
+nuvashalauncher_filter_entry_class_init (NuvashaLauncherFilterEntryClass *klass)
+{
+  GObjectClass *object_class = G_OBJECT_CLASS (klass);
+  GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
+
+  object_class->dispose = nuvashalauncher_filter_entry_dispose;
+  gtk_widget_class_set_template_from_resource (
+    widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/filter-entry.ui");
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherFilterEntry, entry);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherFilterEntry, menu);
 }
 
 static void
@@ -69,25 +85,11 @@ nuvashalauncher_filter_entry_init (NuvashaLauncherFilterEntry *self)
 {
   GtkEventController *keys = gtk_event_controller_key_new ();
 
-  gtk_widget_add_css_class (GTK_WIDGET (self), "linked");
-  gtk_widget_add_css_class (GTK_WIDGET (self), "nuvashalauncher-filter-entry");
-  gtk_widget_set_hexpand (GTK_WIDGET (self), TRUE);
-
-  self->entry = GTK_ENTRY (gtk_entry_new ());
-  gtk_widget_set_hexpand (GTK_WIDGET (self->entry), TRUE);
-  gtk_entry_set_icon_from_icon_name (self->entry, GTK_ENTRY_ICON_PRIMARY,
-                                     "system-search-symbolic");
-  gtk_entry_set_icon_activatable (self->entry, GTK_ENTRY_ICON_PRIMARY, FALSE);
-  g_signal_connect (self->entry, "changed", G_CALLBACK (update_clear_icon), NULL);
-  g_signal_connect (self->entry, "icon-press", G_CALLBACK (on_icon_pressed), NULL);
+  gtk_widget_init_template (GTK_WIDGET (self));
+  g_signal_connect_object (self->entry, "changed", G_CALLBACK (update_clear_icon), self, 0);
+  g_signal_connect_object (self->entry, "icon-press", G_CALLBACK (on_icon_pressed), self, 0);
   g_signal_connect_object (keys, "key-pressed", G_CALLBACK (on_key_pressed), self, 0);
   gtk_widget_add_controller (GTK_WIDGET (self->entry), keys);
-  gtk_box_append (GTK_BOX (self), GTK_WIDGET (self->entry));
-
-  self->menu = GTK_MENU_BUTTON (gtk_menu_button_new ());
-  gtk_widget_add_css_class (GTK_WIDGET (self->menu), "flat");
-  gtk_menu_button_set_child (self->menu, gtk_image_new_from_icon_name ("view-more-symbolic"));
-  gtk_box_append (GTK_BOX (self), GTK_WIDGET (self->menu));
 }
 
 GtkEntry *

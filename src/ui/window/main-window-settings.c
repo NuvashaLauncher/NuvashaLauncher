@@ -29,6 +29,7 @@ struct _NuvashaLauncherPreferencesDialog
   GtkAdjustment *width_adjustment;
   GtkAdjustment *height_adjustment;
   AdwPreferencesGroup *mods_group;
+  AdwPasswordEntryRow *curseforge_key_row;
   AdwComboRow *cache_expiration_row;
   AdwComboRow *paste_service_row;
   AdwEntryRow *jvm_row;
@@ -81,6 +82,7 @@ nuvashalauncher_preferences_dialog_class_init (NuvashaLauncherPreferencesDialogC
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, width_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, height_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, mods_group);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, curseforge_key_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, cache_expiration_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, paste_service_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, jvm_row);
@@ -405,16 +407,10 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   else
     gtk_widget_set_sensitive (GTK_WIDGET (prefs->unstable_updates_row), FALSE);
 
-  {
-    AdwPasswordEntryRow *cf_key_row = ADW_PASSWORD_ENTRY_ROW (adw_password_entry_row_new ());
-    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (cf_key_row), _("CurseForge API key (optional)"));
-    adw_entry_row_set_show_apply_button (ADW_ENTRY_ROW (cf_key_row), TRUE);
-    gtk_editable_set_text (GTK_EDITABLE (cf_key_row),
-                           nuvashalauncher_settings_get_curseforge_api_key (settings));
-    g_signal_connect_object (cf_key_row, "apply",
-                             G_CALLBACK (on_curseforge_api_key_apply), self, 0);
-    adw_preferences_group_add (prefs->mods_group, GTK_WIDGET (cf_key_row));
-  }
+  gtk_editable_set_text (GTK_EDITABLE (prefs->curseforge_key_row),
+                         nuvashalauncher_settings_get_curseforge_api_key (settings));
+  g_signal_connect_object (prefs->curseforge_key_row, "apply",
+                           G_CALLBACK (on_curseforge_api_key_apply), self, 0);
 
   configure_optional_tool_row (
     prefs->gamemode_row, "gamemoderun",

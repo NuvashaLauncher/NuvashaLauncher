@@ -216,6 +216,12 @@
                 <property name="subtitle" translatable="yes">Show name, summary and version fields before exporting.</property>
               </object>
             </child>
+            <child>
+              <object class="AdwPasswordEntryRow" id="curseforge_key_row">
+                <property name="title" translatable="yes">CurseForge API key (optional)</property>
+                <property name="show-apply-button">true</property>
+              </object>
+            </child>
           </object>
         </child>
 
