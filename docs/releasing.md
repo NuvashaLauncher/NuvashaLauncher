@@ -4,7 +4,7 @@
 
 1. Set the two-part version in the root `meson.build`. Package scripts and the website read it from there.
 2. Move the current draft in [NEWS](../NEWS) under a heading such as `Version 3.7 - 2026-12-31`. Use the actual release date and underline the heading with hyphens. Keep any remaining unreleased changes above it.
-3. In the AppStream template under `data/desktop/`, replace the previous release’s `@VERSION@` with its actual version. Add the new release first with `@VERSION@`, the same date as NEWS and a short summary for players.
+3. Put the most useful changes for players first in NEWS. Meson includes every single-line bullet from New features, Improvements and Bug fixes in AppStream. It skips the “Other changes” section. A release with no eligible bullets shows only its version and date. Use plain text or inline code with backticks. GitHub and the website keep the full notes.
 4. Run the checks below from a [configured build](../CONTRIBUTING.md#build-and-run). Check the website’s latest release link and the version selector.
 
 ```sh

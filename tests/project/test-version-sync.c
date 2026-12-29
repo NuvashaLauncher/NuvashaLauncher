@@ -61,8 +61,10 @@ test_metainfo_xml (void)
 {
   g_autofree char *version = read_version ();
   g_autofree char *news = read_repo_file ("NEWS");
-  g_autofree char *metainfo = read_repo_file (
-    "data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in");
+  g_autofree char *metainfo = NULL;
+  g_assert_true (g_file_get_contents (NUVASHALAUNCHER_BUILD_DIR "/"
+                                      NUVASHALAUNCHER_APP_ID ".metainfo.xml",
+                                      &metainfo, NULL, NULL));
   g_autofree char *heading = g_strdup_printf ("Version %s - ", version);
   const char *pos = strstr (news, heading);
 
@@ -72,12 +74,12 @@ test_metainfo_xml (void)
   g_autofree char *date = g_strndup (pos, 10);
 
   g_autofree char *expected_release =
-    g_strdup_printf ("<release version=\"@VERSION@\" date=\"%s\">", date);
+    g_strdup_printf ("<release version=\"%s\" date=\"%s\">", version, date);
   if (strstr (metainfo, expected_release) == NULL)
-    g_test_fail_printf ("metainfo.xml.in is missing %s", expected_release);
+    g_test_fail_printf ("generated metainfo is missing %s", expected_release);
 
   if (strstr (metainfo, "<developer id=\"io.github.nuvashalauncher\">") == NULL)
-    g_test_fail_printf ("metainfo.xml.in developer id does not match io.github.nuvashalauncher");
+    g_test_fail_printf ("generated metainfo developer id does not match io.github.nuvashalauncher");
 }
 
 int

@@ -110,7 +110,7 @@ foreach src_file : core_test_sources
   test(src_name, bash,
     args: [test_wrapper, exe],
     env: test_env,
-    depends: [compiled_schemas],
+    depends: [compiled_schemas] + (src_name == 'test-version-sync' ? [metainfo_file] : []),
     suite: 'core',
   )
 endforeach

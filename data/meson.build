@@ -10,8 +10,50 @@ desktop_file = i18n.merge_file(
   install_dir: datadir / 'applications',
 )
 
+# NEWS starts with an unreleased draft. Only dated releases go to software centers.
+releases = []
+news = fs.read('../NEWS').split('\nVersion ')
+foreach i : range(1, news.length())
+  lines = news[i].split('\n')
+  heading = lines[0].strip().split(' - ')
+  if heading.length() != 2 or heading[0].split('.').length() != 2
+    error('Invalid NEWS release heading: ' + lines[0])
+  endif
+  if releases.length() == 0 and heading[0] != meson.project_version()
+    error('The latest NEWS release must match ' + meson.project_version())
+  endif
+
+  items = []
+  include_section = true
+  foreach line : lines
+    if line.startswith('### ')
+      include_section = line.strip() != '### Other changes'
+    elif include_section and line.startswith('- ')
+      text = line.substring(2).strip().replace('`', '')
+      text = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+      items += '          <li>' + text + '</li>'
+    endif
+  endforeach
+
+  release = '    <release version="@0@" date="@1@"'.format(heading[0], heading[1])
+  if items.length() == 0
+    releases += release + '/>'
+  else
+    releases += release + '''>
+      <description translate="no">
+        <ul>
+@0@
+        </ul>
+      </description>
+    </release>'''.format('\n'.join(items))
+  endif
+endforeach
+if releases.length() == 0
+  error('NEWS must contain a dated release')
+endif
+
 metainfo_conf = configuration_data()
-metainfo_conf.set('VERSION', meson.project_version())
+metainfo_conf.set('RELEASES', '\n'.join(releases))
 
 metainfo_in = configure_file(
   input: 'desktop' / (app_id + '.metainfo.xml.in'),
