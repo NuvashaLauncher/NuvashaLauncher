@@ -184,6 +184,14 @@ on_about (GSimpleAction *action G_GNUC_UNUSED,
 }
 
 static void
+open_web_help (GtkWindow *window)
+{
+  g_autoptr (GtkUriLauncher) web = gtk_uri_launcher_new (
+    "https://nuvashalauncher.github.io/NuvashaLauncher/help/index.html");
+  gtk_uri_launcher_launch (web, window, NULL, NULL, NULL);
+}
+
+static void
 on_help_opened (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   g_autoptr (GError) error = NULL;
@@ -193,9 +201,7 @@ on_help_opened (GObject *source, GAsyncResult *result, gpointer user_data)
       g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     return;
 
-  g_autoptr (GtkUriLauncher) web = gtk_uri_launcher_new (
-    "https://nuvashalauncher.github.io/NuvashaLauncher/help/index.html");
-  gtk_uri_launcher_launch (web, window, NULL, NULL, NULL);
+  open_web_help (window);
 }
 
 static char *
@@ -242,8 +248,24 @@ on_help (GSimpleAction *action G_GNUC_UNUSED,
   g_autofree char *local = dir != NULL
     ? g_uri_join (G_URI_FLAGS_NONE, "ghelp", NULL, NULL, -1, dir, NULL, NULL)
     : NULL;
-  g_autoptr (GtkUriLauncher) help =
-    gtk_uri_launcher_new (local ? local : "help:" NUVASHALAUNCHER_APP_ID);
+  const char *uri = local ? local : "help:" NUVASHALAUNCHER_APP_ID;
+
+  /* The host URI handler cannot see /app or the mounted Locale extension. */
+  if (g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS))
+    {
+      g_autoptr (GError) error = NULL;
+      g_autoptr (GSubprocess) viewer =
+        g_subprocess_new (G_SUBPROCESS_FLAGS_NONE, &error, "/usr/bin/yelp", uri, NULL);
+
+      if (viewer == NULL)
+        {
+          g_warning ("Could not start Yelp: %s", error->message);
+          open_web_help (GTK_WINDOW (user_data));
+        }
+      return;
+    }
+
+  g_autoptr (GtkUriLauncher) help = gtk_uri_launcher_new (uri);
   gtk_uri_launcher_launch (help, GTK_WINDOW (user_data), NULL, on_help_opened,
                            g_object_ref (user_data));
 }

@@ -27,6 +27,8 @@ fi
 
 flatpak run --command=sh io.github.nuvashalauncher.nuvashalauncher -c '
   set -eu
+  /usr/bin/yelp --version
+  test -s /app/share/help/C/io.github.nuvashalauncher.nuvashalauncher/index.page
   if [ "$1" = es ]; then
     test -s /app/share/locale/es/LC_MESSAGES/nuvashalauncher.mo
     grep -q "xml:lang=\"es\"" /app/share/help/es/io.github.nuvashalauncher.nuvashalauncher/index.page
