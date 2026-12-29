@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+Version 3.7 - 2026-12-29
+------------------------
 
 ### New features
 
@@ -17,15 +17,17 @@ Unreleased
 
 ### Improvements
 
+- Use the launcher and player guide in Spanish.
+- Flatpak repository installs download translations for your selected languages. Standalone Flatpak bundles include all available translations.
 - View a mod’s dependencies and lock its version from the installed mods list.
 - Choose an account and memory settings for each instance.
 - Install required dependencies automatically. The separate Check Dependencies dialog has been removed.
 - Import skins without freezing the launcher.
 - Duplicate instances, import modpacks and create shortcuts from the command line.
-- Adapt simultaneous downloads automatically and isolate rate limits per provider.
-- Ask for confirmation before a modpack update overwrites colliding user files, while protecting personal files like worlds and screenshots.
+- Adjust the number of simultaneous downloads to your connection and handle each provider’s rate limits separately.
+- Ask before a modpack update overwrites your files and protect worlds and screenshots.
 - Keep a backup of instance settings for automatic recovery if a file becomes corrupted.
-- Notify in the background when a game crashes or a modpack update finishes while the launcher is inactive.
+- Show a notification when the game crashes or a modpack update finishes while the launcher is in the background.
 
 ### Bug fixes
 
@@ -33,13 +35,13 @@ Unreleased
 - Allow instance names of up to 64 characters, including accented letters.
 - Recognize loader patches with uppercase or mixed-case file extensions.
 - Respect the per-file download limit when installing or updating CurseForge modpacks.
-- Keep untouched window and performance settings following global preferences when changing a single setting on an instance.
+- Keep using global preferences for unchanged window and performance settings when you edit an instance.
 - Show the GNOME accent focus ring on focused instance cards during keyboard navigation.
 
 ### Other changes
 
 - Switch from Make to Meson for builds from source.
-- Follow the system language automatically and align translation catalogs with 45 GNOME Core locales.
+- Follow the system language automatically. Untranslated text appears in English.
 
 Version 3.6 - 2026-12-22
 ------------------------
