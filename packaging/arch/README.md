@@ -7,7 +7,7 @@ The build reads `packaging/arch/PKGBUILD` and the version from your checkout, bu
 Install the build and runtime dependencies:
 
 ```sh
-sudo pacman -S --needed base-devel meson ninja gettext pkgconf desktop-file-utils appstream \
+sudo pacman -S --needed base-devel meson ninja gettext itstool pkgconf desktop-file-utils appstream \
   gtk4 libadwaita libepoxy md4c libxml2 json-glib libsoup3 libarchive libsecret \
   hicolor-icon-theme shared-mime-info
 ```

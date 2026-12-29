@@ -8,7 +8,7 @@ Install the build dependencies:
 
 ```sh
 sudo apt install build-essential debhelper devscripts meson ninja-build \
-  desktop-file-utils appstream pkgconf gettext libglib2.0-dev libgtk-4-dev \
+  desktop-file-utils appstream pkgconf gettext itstool libglib2.0-dev libgtk-4-dev \
   libadwaita-1-dev libepoxy-dev libmd4c-dev libmd4c-html0-dev libxml2-dev \
   libjson-glib-dev libsoup-3.0-dev libarchive-dev libsecret-1-dev
 ```
