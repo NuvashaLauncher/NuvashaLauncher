@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   coverage:
-    name: Line and branch coverage
+    name: Tests and translations
     runs-on: ubuntu-26.04
     container:
       image: fedora:45
@@ -38,11 +38,11 @@ jobs:
             echo '```'
             gcovr --root . build-cov --filter 'src/' --txt-summary
             echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Measure translation coverage
         run: |
-          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
           import os, re, subprocess
 
           langs = [l.strip() for l in open("po/LINGUAS") if l.strip() and not l.startswith("#")]
