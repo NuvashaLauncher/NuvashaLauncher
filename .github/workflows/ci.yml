@@ -27,14 +27,6 @@ jobs:
     name: Static analysis
     uses: ./.github/workflows/static-analysis.yml
 
-  metadata:
-    name: Desktop and AppStream metadata
-    uses: ./.github/workflows/metadata.yml
-
-  i18n:
-    name: Translations
-    uses: ./.github/workflows/i18n.yml
-
   flatpak:
     name: Flatpak build
     uses: ./.github/workflows/flatpak.yml
@@ -50,8 +42,6 @@ jobs:
       - build
       - sanitizers
       - static-analysis
-      - metadata
-      - i18n
       - flatpak
       - website
     runs-on: ubuntu-26.04

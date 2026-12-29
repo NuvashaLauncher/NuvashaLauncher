@@ -39,3 +39,32 @@ jobs:
             gcovr --root . build-cov --filter 'src/' --txt-summary
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure translation coverage
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import os, re, subprocess
+
+          langs = [l.strip() for l in open("po/LINGUAS") if l.strip() and not l.startswith("#")]
+          rows = []
+          for lang in langs:
+              proc = subprocess.run(
+                  ["msgfmt", "--statistics", "-o", "/dev/null", f"po/{lang}.po"],
+                  capture_output=True, text=True
+              )
+              out = proc.stderr.strip()
+              tr = int(m.group(1)) if (m := re.search(r"(\d+) translated", out)) else 0
+              fz = int(m.group(1)) if (m := re.search(r"(\d+) fuzzy", out)) else 0
+              un = int(m.group(1)) if (m := re.search(r"(\d+) untranslated", out)) else 0
+              total = tr + fz + un
+              pct = (100.0 * tr / total) if total > 0 else 0.0
+              rows.append((pct, lang, tr, fz, un, total))
+
+          rows.sort(key=lambda r: (-r[0], r[1]))
+          translated_langs = sum(1 for r in rows if r[2] > 0)
+          print(f"\n## Translation Coverage ({translated_langs}/{len(rows)} locales translated)\n")
+          print("| Locale | Coverage | Translated | Fuzzy | Untranslated |")
+          print("|---|---:|---:|---:|---:|")
+          for pct, lang, tr, fz, un, total in rows:
+              print(f"| `{lang}` | {pct:.1f}% | {tr} | {fz} | {un} |")
+          EOF

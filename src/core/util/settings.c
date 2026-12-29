@@ -32,6 +32,8 @@ use_secret_service_for_api_key (void)
 #ifdef NUVASHALAUNCHER_TEST_BUILD
   return FALSE;
 #else
+  if (g_getenv ("NUVASHALAUNCHER_TEST_SECRET_STORE") != NULL)
+    return FALSE;
   return g_getenv ("DBUS_SESSION_BUS_ADDRESS") != NULL;
 #endif
 }
