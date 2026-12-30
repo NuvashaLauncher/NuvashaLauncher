@@ -3,6 +3,7 @@
   <requires lib="gtk" version="4.0"/>
   <requires lib="Adw" version="1.0"/>
   <object class="AdwPreferencesPage" id="page">
+    <property name="title" translatable="yes">Stats</property>
     <property name="vexpand">true</property>
     <style>
       <class name="nuvashalauncher-settings-page"/>

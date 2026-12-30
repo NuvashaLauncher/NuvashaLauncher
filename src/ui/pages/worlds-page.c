@@ -321,7 +321,8 @@ nuvashalauncher_worlds_page_is_search_visible (NuvashaLauncherWorldsPage *self)
 static void
 worlds_attach_own_header (NuvashaLauncherWorldsPage *self, AdwHeaderBar *header)
 {
-  nuvashalauncher_ui_attach_header_search (header, self->search_bar, &self->header_search_clamp);
+  nuvashalauncher_ui_attach_header_search (header, self->search_bar, _("Worlds"),
+                                           &self->header_search_clamp);
 
   if (gtk_widget_get_parent (self->add_button) == GTK_WIDGET (self->bar))
     gtk_box_remove (self->bar, self->add_button);

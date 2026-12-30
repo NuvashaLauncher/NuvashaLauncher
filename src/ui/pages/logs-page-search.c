@@ -302,6 +302,10 @@ nuvashalauncher_logs_page_set_search_visible (NuvashaLauncherLogsPage *self,
 
   gtk_widget_set_visible (GTK_WIDGET (self->search_bar), visible);
   gtk_widget_set_hexpand (self->search_spacer, !visible);
+  if (self->header_bar != NULL && self->header_title != NULL)
+    adw_header_bar_set_title_widget (
+      self->header_bar,
+      visible ? GTK_WIDGET (self->search_bar) : GTK_WIDGET (self->header_title));
   if (visible)
     gtk_widget_grab_focus (GTK_WIDGET (self->search_entry));
   else

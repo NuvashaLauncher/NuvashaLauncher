@@ -78,7 +78,18 @@
                                     <child>
                                       <object class="GtkBox">
                                         <property name="orientation">horizontal</property>
-                                        <property name="spacing">2</property>
+                                        <property name="spacing">6</property>
+                                        <property name="valign">center</property>
+                                        <child>
+                                          <object class="GtkLabel" id="match_count">
+                                            <property name="valign">center</property>
+                                            <property name="visible">false</property>
+                                            <style>
+                                              <class name="dim-label"/>
+                                              <class name="numeric"/>
+                                            </style>
+                                          </object>
+                                        </child>
                                         <child>
                                           <object class="GtkButton" id="search_clear">
                                             <property name="icon-name">edit-clear-symbolic</property>
@@ -91,14 +102,6 @@
                                             <style>
                                               <class name="flat"/>
                                               <class name="nuvashalauncher-log-query-clear"/>
-                                            </style>
-                                          </object>
-                                        </child>
-                                        <child>
-                                          <object class="GtkLabel" id="match_count">
-                                            <property name="visible">false</property>
-                                            <style>
-                                              <class name="dim-label"/>
                                             </style>
                                           </object>
                                         </child>

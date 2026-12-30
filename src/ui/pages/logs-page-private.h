@@ -47,6 +47,7 @@ struct _NuvashaLauncherLogsPage
   GtkMenuButton *menu_button;
   GtkBox *bar;
   AdwHeaderBar *header_bar;
+  AdwWindowTitle *header_title;
 
   char *search_query;
   GArray *matches;

@@ -434,8 +434,12 @@ update_directory_row (NuvashaLauncherInstancePage *self)
     {
       g_autofree char *directory =
         instance_string (self->instance, "directory");
+      g_autofree char *name =
+        (directory != NULL && *directory != '\0') ? g_path_get_basename (directory) : NULL;
 
-      gtk_label_set_text (GTK_LABEL (self->directory_path_label), directory);
+      gtk_label_set_text (GTK_LABEL (self->directory_path_label),
+                          name != NULL ? name : "");
+      gtk_widget_set_tooltip_text (GTK_WIDGET (self->directory_path_label), directory);
     }
 
   gtk_widget_set_sensitive (GTK_WIDGET (self->directory_change), !running);

@@ -64,6 +64,7 @@
   </object>
 
   <object class="AdwPreferencesPage" id="page">
+    <property name="title" translatable="yes">Settings</property>
     <property name="vexpand">true</property>
     <style>
       <class name="nuvashalauncher-settings-page"/>

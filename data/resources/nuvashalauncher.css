@@ -236,10 +236,27 @@ listview.nuvashalauncher-virtual-list > row:focus:focus-visible .nuvashalauncher
   background: transparent;
 }
 
+button.nuvashalauncher-log-query-clear,
+button.nuvashalauncher-log-query-clear:hover,
+button.nuvashalauncher-log-query-clear:active {
+  background: none;
+  box-shadow: none;
+  min-width: 16px;
+  min-height: 16px;
+  padding: 0;
+  margin: 0;
+}
+
 button.nuvashalauncher-log-query-clear {
-  min-width: 20px;
-  padding-left: 0;
-  padding-right: 0;
+  opacity: 0.7;
+}
+
+button.nuvashalauncher-log-query-clear:hover {
+  opacity: 1;
+}
+
+button.nuvashalauncher-log-query-clear:active {
+  opacity: 0.55;
 }
 
 .nuvashalauncher-version-badge {

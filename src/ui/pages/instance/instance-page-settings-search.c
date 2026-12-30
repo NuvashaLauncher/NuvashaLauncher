@@ -5,6 +5,7 @@
 /* Preferences-page search bar and row filtering. */
 #include "instance-page-private.h"
 #include "util/i18n.h"
+#include "widgets/ui-feedback.h"
 
 /* ---------------------------------------------------------- *
  * Settings search
@@ -177,13 +178,8 @@ nuvashalauncher_settings_page_set_search_visible (GtkWidget *widget, gboolean vi
   if (state == NULL || state->search_entry == NULL)
     return;
 
-  gtk_widget_set_visible (GTK_WIDGET (state->search_entry), visible);
-  if (state->header_search_clamp != NULL)
-    gtk_widget_set_visible (GTK_WIDGET (state->header_search_clamp), visible);
-  if (visible)
-    gtk_widget_grab_focus (GTK_WIDGET (state->search_entry));
-  else
-    gtk_editable_set_text (GTK_EDITABLE (state->search_entry), "");
+  nuvashalauncher_ui_set_search_visible (widget, state->search_entry,
+                                         state->header_search_clamp, visible);
 }
 
 void
@@ -194,17 +190,11 @@ nuvashalauncher_settings_page_attach_header (GtkWidget *widget, AdwHeaderBar *he
   if (state == NULL || header == NULL)
     return;
 
-  if (state->header_search_clamp == NULL)
-    {
-      state->header_search_clamp = g_object_ref_sink (ADW_CLAMP (adw_clamp_new ()));
-      adw_clamp_set_maximum_size (state->header_search_clamp, 460);
-      gtk_widget_set_hexpand (GTK_WIDGET (state->header_search_clamp), TRUE);
-      adw_clamp_set_child (state->header_search_clamp, GTK_WIDGET (state->search_entry));
-    }
-
-  gtk_widget_set_visible (GTK_WIDGET (state->header_search_clamp),
-                          gtk_widget_get_visible (GTK_WIDGET (state->search_entry)));
-  adw_header_bar_set_title_widget (header, GTK_WIDGET (state->header_search_clamp));
+  const char *title = ADW_IS_PREFERENCES_PAGE (widget)
+    ? adw_preferences_page_get_title (ADW_PREFERENCES_PAGE (widget))
+    : NULL;
+  nuvashalauncher_ui_attach_header_search (header, state->search_entry, title,
+                                           &state->header_search_clamp);
 }
 
 void
@@ -217,6 +207,8 @@ nuvashalauncher_settings_page_detach_header (GtkWidget *widget, AdwHeaderBar *he
 
   if (adw_header_bar_get_title_widget (header) == GTK_WIDGET (state->header_search_clamp))
     adw_header_bar_set_title_widget (header, NULL);
+  if (state->header_search_clamp != NULL)
+    adw_clamp_set_child (state->header_search_clamp, NULL);
 }
 
 gpointer

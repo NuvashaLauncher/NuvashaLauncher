@@ -599,13 +599,14 @@ instance_settings_path_button (const char *path, GtkLabel **label)
   GtkButton *button = GTK_BUTTON (gtk_button_new ());
   GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
   GtkImage *image = GTK_IMAGE (gtk_image_new_from_icon_name ("folder-symbolic"));
-  GtkLabel *text = GTK_LABEL (gtk_label_new (path));
+  g_autofree char *name =
+    (path != NULL && *path != '\0') ? g_path_get_basename (path) : NULL;
+  GtkLabel *text = GTK_LABEL (gtk_label_new (name));
   GtkImage *arrow = GTK_IMAGE (gtk_image_new_from_icon_name ("pan-end-symbolic"));
 
-  /* A path is long, and the middle of it is what tells two paths apart.
-     The cap keeps a deep path from making the row as wide as itself. */
-  gtk_label_set_ellipsize (GTK_LABEL (text), PANGO_ELLIPSIZE_MIDDLE);
+  gtk_label_set_ellipsize (GTK_LABEL (text), PANGO_ELLIPSIZE_END);
   gtk_label_set_max_width_chars (GTK_LABEL (text), 30);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (text), path);
 
   gtk_widget_set_valign (GTK_WIDGET (image), GTK_ALIGN_CENTER);
   gtk_widget_set_valign (GTK_WIDGET (text), GTK_ALIGN_CENTER);
@@ -630,8 +631,17 @@ instance_settings_update_icon_row (NuvashaLauncherInstancePage *self)
   if (self->icon_path_label == NULL)
     return;
 
-  gtk_label_set_text (GTK_LABEL (self->icon_path_label),
-                      icon != NULL ? icon : _("Default"));
+  if (icon != NULL && *icon != '\0')
+    {
+      g_autofree char *name = g_path_get_basename (icon);
+      gtk_label_set_text (GTK_LABEL (self->icon_path_label), name);
+      gtk_widget_set_tooltip_text (GTK_WIDGET (self->icon_path_label), icon);
+    }
+  else
+    {
+      gtk_label_set_text (GTK_LABEL (self->icon_path_label), _("Default"));
+      gtk_widget_set_tooltip_text (GTK_WIDGET (self->icon_path_label), NULL);
+    }
 }
 
 static void

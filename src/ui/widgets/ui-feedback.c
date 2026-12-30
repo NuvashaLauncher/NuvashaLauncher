@@ -426,7 +426,19 @@ nuvashalauncher_ui_set_search_visible (GtkWidget *page, GtkSearchEntry *entry,
 
   gtk_widget_set_visible (GTK_WIDGET (entry), visible);
   if (clamp != NULL)
-    gtk_widget_set_visible (GTK_WIDGET (clamp), visible);
+    {
+      GtkWidget *title_widget =
+        g_object_get_data (G_OBJECT (clamp), "nuvashalauncher-header-title");
+      if (title_widget != NULL)
+        {
+          adw_clamp_set_child (clamp, visible ? GTK_WIDGET (entry) : title_widget);
+          gtk_widget_set_visible (GTK_WIDGET (clamp), TRUE);
+        }
+      else
+        {
+          gtk_widget_set_visible (GTK_WIDGET (clamp), visible);
+        }
+    }
   if (visible)
     gtk_widget_grab_focus (GTK_WIDGET (entry));
   else
@@ -438,7 +450,7 @@ nuvashalauncher_ui_set_search_visible (GtkWidget *page, GtkSearchEntry *entry,
 
 void
 nuvashalauncher_ui_attach_header_search (AdwHeaderBar *header, GtkSearchEntry *entry,
-                                         AdwClamp **clamp)
+                                         const char *title, AdwClamp **clamp)
 {
   if (*clamp == NULL)
     {
@@ -447,9 +459,38 @@ nuvashalauncher_ui_attach_header_search (AdwHeaderBar *header, GtkSearchEntry *e
       gtk_widget_set_hexpand (GTK_WIDGET (*clamp), TRUE);
     }
 
-  adw_clamp_set_child (*clamp, GTK_WIDGET (entry));
-  gtk_widget_set_visible (GTK_WIDGET (*clamp),
-                          gtk_widget_get_visible (GTK_WIDGET (entry)));
+  GtkWidget *title_widget =
+    g_object_get_data (G_OBJECT (*clamp), "nuvashalauncher-header-title");
+  if (title != NULL && *title != '\0')
+    {
+      if (title_widget == NULL)
+        {
+          title_widget = g_object_ref_sink (adw_window_title_new (title, ""));
+          g_object_set_data_full (G_OBJECT (*clamp), "nuvashalauncher-header-title",
+                                  title_widget, g_object_unref);
+        }
+      else
+        {
+          adw_window_title_set_title (ADW_WINDOW_TITLE (title_widget), title);
+        }
+    }
+  else
+    {
+      title_widget = NULL;
+      g_object_set_data (G_OBJECT (*clamp), "nuvashalauncher-header-title", NULL);
+    }
+
+  gboolean search_visible = entry != NULL && gtk_widget_get_visible (GTK_WIDGET (entry));
+  if (title_widget != NULL)
+    {
+      adw_clamp_set_child (*clamp, search_visible ? GTK_WIDGET (entry) : title_widget);
+      gtk_widget_set_visible (GTK_WIDGET (*clamp), TRUE);
+    }
+  else
+    {
+      adw_clamp_set_child (*clamp, GTK_WIDGET (entry));
+      gtk_widget_set_visible (GTK_WIDGET (*clamp), search_visible);
+    }
   adw_header_bar_set_title_widget (header, GTK_WIDGET (*clamp));
 }
 

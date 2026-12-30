@@ -743,6 +743,7 @@ nuvashalauncher_logs_page_dispose (GObject *object)
 
   if (self->header_bar != NULL)
     nuvashalauncher_logs_page_detach_header (self, self->header_bar);
+  g_clear_object (&self->header_title);
   g_clear_object (&self->search_bar);
   g_clear_object (&self->search_button);
 
@@ -829,8 +830,15 @@ nuvashalauncher_logs_page_attach_header (NuvashaLauncherLogsPage *self,
     nuvashalauncher_logs_page_detach_header (self, self->header_bar);
 
   self->header_bar = header;
+  if (self->header_title == NULL)
+    self->header_title =
+      ADW_WINDOW_TITLE (g_object_ref_sink (adw_window_title_new (_("Logs"), "")));
   gtk_box_remove (self->bar, GTK_WIDGET (self->search_bar));
-  adw_header_bar_set_title_widget (header, GTK_WIDGET (self->search_bar));
+  adw_header_bar_set_title_widget (
+    header,
+    gtk_widget_get_visible (GTK_WIDGET (self->search_bar))
+      ? GTK_WIDGET (self->search_bar)
+      : GTK_WIDGET (self->header_title));
   gtk_widget_set_visible (GTK_WIDGET (self->search_button), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->bar), FALSE);
 }
@@ -844,7 +852,8 @@ nuvashalauncher_logs_page_detach_header (NuvashaLauncherLogsPage *self,
     return;
 
   self->header_bar = NULL;
-  if (adw_header_bar_get_title_widget (header) == GTK_WIDGET (self->search_bar))
+  GtkWidget *title = adw_header_bar_get_title_widget (header);
+  if (title == GTK_WIDGET (self->search_bar) || title == GTK_WIDGET (self->header_title))
     adw_header_bar_set_title_widget (header, NULL);
   gtk_box_insert_child_after (self->bar, GTK_WIDGET (self->search_bar),
                               GTK_WIDGET (self->search_button));
