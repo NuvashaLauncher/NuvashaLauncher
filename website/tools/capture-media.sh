@@ -101,40 +101,59 @@ fetch_catalog_icons() {
     "aged|https://cdn.modrinth.com/data/i4XHCd7Q/08f0c63df56b34270bc77d39fa8e448de20b7c05.png"
   )
   command -v curl >/dev/null 2>&1 || return 0
+  local -a jobs=()
   for entry in "${entries[@]}"; do
-    local slug="${entry%%|*}"
-    local url="${entry#*|}"
-    local ext="${url##*.}"
-    local raw="$dir/$slug.$ext"
-    local dst="$dir/$slug.png"
-    if curl -fsSL --max-time 15 -A "$agent" "$url" -o "$raw" 2>/dev/null; then
-      if [[ "$ext" == "png" ]]; then
-        :
-      elif command -v magick >/dev/null 2>&1; then
-        magick "$raw" "$dst" 2>/dev/null || rm -f "$dst"
-        rm -f "$raw"
-      elif command -v ffmpeg >/dev/null 2>&1; then
-        ffmpeg -y -loglevel error -i "$raw" "$dst" 2>/dev/null || rm -f "$dst"
-        rm -f "$raw"
-      else
-        rm -f "$raw"
-      fi
-    else
-      rm -f "$raw"
+    fetch_catalog_icon "$dir" "$agent" "$entry" &
+    jobs+=("$!")
+    if (( ${#jobs[@]} == 4 )); then
+      wait "${jobs[@]}"
+      jobs=()
     fi
   done
+  if (( ${#jobs[@]} )); then
+    wait "${jobs[@]}"
+  fi
+}
+
+fetch_catalog_icon() {
+  local dir="$1" agent="$2" entry="$3"
+  local slug="${entry%%|*}" url="${entry#*|}"
+  local raw="$dir/$slug.${url##*.}" dst="$dir/$slug.png"
+  if ! curl -fsSL --connect-timeout 4 --max-time 15 -A "$agent" "$url" -o "$raw" 2>/dev/null; then
+    rm -f "$raw"
+    return
+  fi
+  if [[ "$raw" != "$dst" ]]; then
+    if command -v magick >/dev/null; then
+      magick "$raw" "$dst" 2>/dev/null || rm -f "$dst"
+    elif command -v ffmpeg >/dev/null; then
+      ffmpeg -nostdin -y -loglevel error -i "$raw" "$dst" 2>/dev/null || rm -f "$dst"
+    fi
+    rm -f "$raw"
+  fi
 }
 
 [[ "$FPS" =~ ^[1-9][0-9]?$|^1[01][0-9]$|^120$ ]] || { echo "CAPTURE_FPS must be 1 to 120" >&2; exit 1; }
 [[ "$MODE" =~ ^(all|screenshots|showcase)$ ]] || { echo "Unknown capture mode $MODE" >&2; exit 1; }
 export GSETTINGS_SCHEMA_DIR="$(dirname "$BIN")/../data/schemas"
 export NUVASHALAUNCHER_ART_DIR="$ROOT/data"
-export CAPTURE_ICON_SEED="${CAPTURE_ICON_SEED:-$RANDOM-$RANDOM}"
+mkdir -p "$WORK/images" "$WORK/resources"
+seed_file="$ROOT/website/resources/capture-icon-seed"
+if [[ "$MODE" == all ]]; then
+  export CAPTURE_ICON_SEED="${CAPTURE_ICON_SEED:-$RANDOM-$RANDOM}"
+  printf '%s\n' "$CAPTURE_ICON_SEED" > "$WORK/resources/capture-icon-seed"
+else
+  saved_seed=$(<"$seed_file")
+  if [[ -z "$saved_seed" || "${CAPTURE_ICON_SEED:-$saved_seed}" != "$saved_seed" ]]; then
+    echo "Use the website-media target to change the icon arrangement." >&2
+    exit 1
+  fi
+  export CAPTURE_ICON_SEED="$saved_seed"
+fi
 export GTK_A11Y=none LC_ALL=C.UTF-8 TZ=UTC
 fetch_catalog_icons "$WORK/catalog-icons"
 export CAPTURE_CATALOG_ICONS_DIR="$WORK/catalog-icons"
 start_display
-mkdir -p "$WORK/images" "$WORK/resources"
 for theme in light dark; do
   if [[ "$MODE" != showcase ]]; then
     echo "Capturing $theme screenshots..."

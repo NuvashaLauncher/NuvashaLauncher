@@ -42,8 +42,9 @@ jobs:
 
       - name: Build site
         run: |
-          meson setup build-website -Dlauncher=false -Dtests=false -Dwebsite=true
+          meson setup build-website -Dlauncher=false -Dtests=true -Dwebsite=true
           meson compile -C build-website website
+          meson test -C build-website --suite website --print-errorlogs
 
       - name: Upload site for deployment
         if: inputs.upload-artifact

@@ -104,6 +104,10 @@ A signal or a nonzero exit code counts as a crash unless Stop was requested befo
 
 ## Interface and state
 
+The main window displays a filtered `GtkGridView` backed by `GtkNoSelection`. Activating a card opens its management dialog. Play and the card menu act on the instance bound to that card. Keyboard focus can move without changing the target of an open dialog.
+
+The card menu and instance settings share folder, duplicate and delete actions in `src/ui/widgets/instance-actions.c`. Deletion checks the launcher state before showing the confirmation and again when the user confirms.
+
 Store settings for one game in the instance model and save them through its manager. Use GSettings for global preferences. Keep temporary choices and search text on the page. Bind controls to existing properties so that changing a value elsewhere updates the display.
 
 Define reusable layouts in `data/resources/ui/`. Connect templates to their owner, give icon-only controls accessible names and tie signal handlers to the receiving object’s lifetime. Verify keyboard focus and narrow layouts when moving controls.

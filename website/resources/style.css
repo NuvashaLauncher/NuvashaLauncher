@@ -103,26 +103,6 @@ nav a:hover, nav a.active { color: var(--text); text-decoration: none; }
   height: 1.5em;
   filter: drop-shadow(0 8px 20px rgba(160, 68, 105, 0.3));
 }
-.doc-brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35em;
-  font-size: 2rem;
-  margin: 24px 0 12px;
-}
-.doc-brand-icon {
-  width: 1.5em;
-  height: 1.5em;
-  filter: drop-shadow(0 6px 16px rgba(160, 68, 105, 0.28));
-}
-.doc-brand-title {
-  font-size: 1em;
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  color: var(--text);
-}
 .hero-center h1 {
   font-size: 1em;
   font-weight: 600;

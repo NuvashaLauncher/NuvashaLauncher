@@ -445,7 +445,7 @@ write_redirects (const char *root, const char *out, GError **error)
 gboolean
 website_build_help (const char *root, const char *out,
                     WebsiteHelpPageWrapper wrap_page, gpointer user_data,
-                    gsize *help_count, GError **error)
+                    GError **error)
 {
   g_autofree char *help_dir = g_build_filename (root, "help", "C", NULL);
   g_autofree char *list_path = g_build_filename (root, "help", "pages", NULL);
@@ -478,6 +478,8 @@ website_build_help (const char *root, const char *out,
   const char *schema_path = g_getenv ("MALLARD_SCHEMA");
   if (schema_path == NULL || *schema_path == '\0')
     schema_path = "/usr/share/xml/mallard/1.0/mallard-1.0.rng";
+  else if (!g_file_test (schema_path, G_FILE_TEST_IS_REGULAR))
+    return fail (error, "MALLARD_SCHEMA does not point to a file: %s", schema_path);
   g_autoptr (xmlRelaxNG) schema = NULL;
   if (g_file_test (schema_path, G_FILE_TEST_IS_REGULAR))
     {
@@ -589,14 +591,12 @@ website_build_help (const char *root, const char *out,
       g_autofree char *dest = g_strdup_printf ("%s/%s.html", help_out, p->id);
       if (html == NULL || !g_file_set_contents (dest, html, -1, error))
         return FALSE;
-      if (help_count != NULL)
-        (*help_count)++;
     }
   return write_redirects (root, out, error);
 }
 
-static void
-collect_ids (const xmlNode *node, GHashTable *ids)
+static gboolean
+collect_ids (const xmlNode *node, GHashTable *ids, const char *file, GError **error)
 {
   for (const xmlNode *c = node; c != NULL; c = c->next)
     {
@@ -604,11 +604,16 @@ collect_ids (const xmlNode *node, GHashTable *ids)
         {
           g_autofree char *id = get_prop (c, "id");
           if (id != NULL && *id != '\0')
-            g_hash_table_add (ids, g_steal_pointer (&id));
+            {
+              if (g_hash_table_contains (ids, id))
+                return fail (error, "%s has duplicate HTML id '%s'", file, id);
+              g_hash_table_add (ids, g_steal_pointer (&id));
+            }
         }
-      if (c->children != NULL)
-        collect_ids (c->children, ids);
+      if (!collect_ids (c->children, ids, file, error))
+        return FALSE;
     }
+  return TRUE;
 }
 
 static gboolean
@@ -635,10 +640,11 @@ load_site_html (const char *dir_path, GPtrArray *files, GPtrArray *docs,
           if (doc == NULL)
             return fail (error, "Cannot parse generated HTML %s", canon);
           GHashTable *ids = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-          collect_ids (xmlDocGetRootElement (doc), ids);
           g_ptr_array_add (files, g_strdup (canon));
           g_ptr_array_add (docs, doc);
           g_hash_table_insert (ids_by_file, g_steal_pointer (&canon), ids);
+          if (!collect_ids (xmlDocGetRootElement (doc), ids, e, error))
+            return FALSE;
         }
     }
   return TRUE;
@@ -657,6 +663,8 @@ check_url (const char *site_prefix, const char *doc_path, const char *url,
   const char *hash = strchr (url, '#');
   g_autofree char *path_part = hash ? g_strndup (url, (gsize) (hash - url)) : g_strdup (url);
   g_autofree char *frag = hash ? g_uri_unescape_string (hash + 1, NULL) : NULL;
+  if (hash != NULL && (frag == NULL || !g_utf8_validate (frag, -1, NULL)))
+    return fail (error, "%s has an invalid URL fragment: %s", doc_path, url);
   char *q = strchr (path_part, '?');
   if (q != NULL)
     *q = '\0';
@@ -691,6 +699,32 @@ check_url (const char *site_prefix, const char *doc_path, const char *url,
   return TRUE;
 }
 
+/* A srcset candidate starts with a URL, optionally followed by a width
+ * or density descriptor. Commas inside the URL are part of it. */
+static gboolean
+check_srcset (const char *site_prefix, const char *doc_path, const char *srcset,
+              GHashTable *ids_by_file, GError **error)
+{
+  const char *p = srcset;
+  while (*p)
+    {
+      while (g_ascii_isspace (*p) || *p == ',')
+        p++;
+      const char *start = p;
+      while (*p && !g_ascii_isspace (*p))
+        p++;
+      const char *end = p;
+      while (end > start && end[-1] == ',')
+        end--;
+      g_autofree char *url = g_strndup (start, end - start);
+      if (!check_url (site_prefix, doc_path, url, ids_by_file, error))
+        return FALSE;
+      if (p == end)
+        p += strcspn (p, ",");
+    }
+  return TRUE;
+}
+
 static gboolean
 check_dom (const xmlNode *node, const char *site_prefix, const char *doc_path,
            GHashTable *ids_by_file, GError **error)
@@ -699,10 +733,18 @@ check_dom (const xmlNode *node, const char *site_prefix, const char *doc_path,
     {
       if (c->type == XML_ELEMENT_NODE)
         {
-          g_autofree char *href = get_prop (c, "href");
-          g_autofree char *src = get_prop (c, "src");
-          if (!check_url (site_prefix, doc_path, href, ids_by_file, error) ||
-              !check_url (site_prefix, doc_path, src, ids_by_file, error))
+          static const char *const attributes[] = {
+            "href", "src", "poster", "data-light-src", "data-dark-src",
+            "data-light-poster", "data-dark-poster", "data-target"
+          };
+          for (gsize i = 0; i < G_N_ELEMENTS (attributes); i++)
+            {
+              g_autofree char *url = get_prop (c, attributes[i]);
+              if (!check_url (site_prefix, doc_path, url, ids_by_file, error))
+                return FALSE;
+            }
+          g_autofree char *srcset = get_prop (c, "srcset");
+          if (srcset != NULL && !check_srcset (site_prefix, doc_path, srcset, ids_by_file, error))
             return FALSE;
         }
       if (c->children != NULL && !check_dom (c->children, site_prefix, doc_path, ids_by_file, error))

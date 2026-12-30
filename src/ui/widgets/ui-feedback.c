@@ -238,8 +238,9 @@ play_button_update (GtkWidget *play, NuvashaLauncher *launcher)
     GTK_WIDGET (g_object_get_data (G_OBJECT (play), "nuvashalauncher-icon"));
   GtkWidget *label =
     GTK_WIDGET (g_object_get_data (G_OBJECT (play), "nuvashalauncher-label"));
-  gboolean compact =
-    GPOINTER_TO_INT (g_object_get_data (G_OBJECT (play), "nuvashalauncher-compact")) != 0;
+  gboolean compact = label == NULL;
+  if (compact)
+    icon = gtk_button_get_child (GTK_BUTTON (play));
 
   if (label != NULL)
     gtk_label_set_label (GTK_LABEL (label), is_active_target ? _("Stop") : _("Play"));
@@ -349,28 +350,6 @@ nuvashalauncher_ui_play_button_new_for_target (NuvashaLauncher *launcher,
   if (server != NULL && *server != '\0')
     g_object_set_data_full (G_OBJECT (play), "nuvashalauncher-target-server",
                             g_strdup (server), g_free);
-
-  if (launcher != NULL)
-    nuvashalauncher_ui_play_button_set_launcher (GTK_WIDGET (play), launcher);
-
-  return GTK_WIDGET (play);
-}
-
-GtkWidget *
-nuvashalauncher_ui_play_button_new_compact (NuvashaLauncher *launcher)
-{
-  GtkButton *play = GTK_BUTTON (gtk_button_new ());
-  GtkImage *play_icon =
-    GTK_IMAGE (gtk_image_new_from_icon_name ("media-playback-start-symbolic"));
-
-  gtk_image_set_pixel_size (play_icon, 16);
-  gtk_button_set_child (play, GTK_WIDGET (play_icon));
-  gtk_widget_set_valign (GTK_WIDGET (play), GTK_ALIGN_CENTER);
-  gtk_widget_add_css_class (GTK_WIDGET (play), "circular");
-  set_action_label (GTK_WIDGET (play), _("Play"));
-
-  g_object_set_data (G_OBJECT (play), "nuvashalauncher-icon", play_icon);
-  g_object_set_data (G_OBJECT (play), "nuvashalauncher-compact", GINT_TO_POINTER (1));
 
   if (launcher != NULL)
     nuvashalauncher_ui_play_button_set_launcher (GTK_WIDGET (play), launcher);

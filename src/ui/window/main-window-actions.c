@@ -18,7 +18,7 @@ on_create_closed (NuvashaLauncherCreateInstanceDialog *dialog,
   NuvashaLauncherInstance *created = nuvashalauncher_create_instance_dialog_get_created (dialog);
   guint position;
 
-  if (created == NULL || self->model == NULL || self->ui.selection == NULL)
+  if (created == NULL || self->model == NULL || self->ui.grid_model == NULL)
     return;
 
   GListStore *instances = nuvashalauncher_instance_manager_get_instances (self->model->manager);
@@ -32,7 +32,7 @@ on_create_closed (NuvashaLauncherCreateInstanceDialog *dialog,
     {
       nuvashalauncher_ui_update_search_filter (self->ui.search_entry,
                                               &self->ui.search_needle, self->ui.filter);
-      sync_grid_columns (self);
+      sync_grid_results (self);
     }
 
   gtk_grid_view_scroll_to (self->ui.instances, position, GTK_LIST_SCROLL_FOCUS, NULL);
@@ -323,6 +323,8 @@ on_shortcuts (GSimpleAction *action G_GNUC_UNUSED,
 
   adw_shortcuts_section_add (
     navigation, adw_shortcuts_item_new (_("Search"), "<primary>f"));
+  adw_shortcuts_section_add (
+    navigation, adw_shortcuts_item_new (_("Instance Menu"), "<Shift>F10"));
 
   adw_shortcuts_dialog_add (ADW_SHORTCUTS_DIALOG (dialog), general);
   adw_shortcuts_dialog_add (ADW_SHORTCUTS_DIALOG (dialog), navigation);

@@ -29,7 +29,7 @@
 #include "pages/content/content-page-private.h"
 #include "pages/instance/instance-page-private.h"
 #include "users/skin-view.h"
-#include "users/skin-view-private.h"
+#include "dialogs/create-instance-dialog.h"
 #include "users/users-popover-private.h"
 #include "users/users-popover-skin-private.h"
 #include "window/main-window-private.h"
@@ -62,7 +62,6 @@ typedef struct {
   AdwApplication *app;
   NuvashaLauncherMainWindow *win;
   NuvashaLauncherInstance *survival;
-  NuvashaLauncherUsersPopover *users_popover;
   GtkImage *skin_avatar;
   cairo_surface_t *wallpaper;
   int wallpaper_w;
@@ -73,7 +72,6 @@ typedef struct {
   char *preview_cape_path;
   GPtrArray *demo_icons;
   GtkPopover *active_popover;
-  GtkWidget *active_popover_anchor;
   GskRenderer *renderer;
 
   cairo_surface_t *frame;
@@ -121,10 +119,17 @@ find_widget_by_type (GtkWidget *root, GType type)
 }
 
 static void
+ensure_directory (const char *path)
+{
+  g_autoptr (GError) error = NULL;
+  if (!nuvashalauncher_fs_make_directory (path, 0755, &error))
+    g_error ("Cannot prepare capture directory: %s", error->message);
+}
+
+static void
 seed_survival_worlds_and_servers (const char *instance_dir, GPtrArray *icons)
 {
   g_autofree char *saves_dir = g_build_filename (instance_dir, "saves", NULL);
-  g_mkdir_with_parents (saves_dir, 0755);
 
   struct {
     const char *folder;
@@ -147,7 +152,7 @@ seed_survival_worlds_and_servers (const char *instance_dir, GPtrArray *icons)
       g_autofree char *wdir = g_build_filename (saves_dir, worlds[i].folder, NULL);
       g_autofree char *level_dat = g_build_filename (wdir, NUVASHALAUNCHER_WORLD_LEVEL_FILE, NULL);
       g_autofree char *icon_png = g_build_filename (wdir, NUVASHALAUNCHER_WORLD_ICON_FILE, NULL);
-      g_mkdir_with_parents (wdir, 0755);
+      ensure_directory (wdir);
 
       capture_write_world (icon_png, worlds[i].icon_style);
 
@@ -160,7 +165,9 @@ seed_survival_worlds_and_servers (const char *instance_dir, GPtrArray *icons)
       nuvashalauncher_nbt_compound_set (data, nuvashalauncher_nbt_new_long ("LastPlayed", worlds[i].last_played_ms));
       nuvashalauncher_nbt_compound_set (data, nuvashalauncher_nbt_new_long ("RandomSeed", worlds[i].seed));
       nuvashalauncher_nbt_compound_set (root, data);
-      nuvashalauncher_nbt_write_file (root, level_dat, TRUE, NULL);
+      g_autoptr (GError) error = NULL;
+      if (!nuvashalauncher_nbt_write_file (root, level_dat, TRUE, &error))
+        g_error ("Cannot save world %s: %s", worlds[i].name, error->message);
     }
 
   const struct {
@@ -195,26 +202,24 @@ seed_survival_worlds_and_servers (const char *instance_dir, GPtrArray *icons)
       nuvashalauncher_nbt_compound_set (entry, nuvashalauncher_nbt_new_string ("name", servers[i].name));
       nuvashalauncher_nbt_compound_set (entry, nuvashalauncher_nbt_new_string ("ip", servers[i].ip));
       nuvashalauncher_nbt_compound_set (entry, nuvashalauncher_nbt_new_byte ("acceptTextures", 1));
-      if (b64 != NULL)
-        nuvashalauncher_nbt_compound_set (entry, nuvashalauncher_nbt_new_string ("icon", b64));
+      nuvashalauncher_nbt_compound_set (entry, nuvashalauncher_nbt_new_string ("icon", b64));
       g_ptr_array_add (slist->v_list.items, entry);
     }
 
   nuvashalauncher_nbt_compound_set (sroot, slist);
   g_autofree char *servers_dat = g_build_filename (instance_dir, NUVASHALAUNCHER_SERVERS_FILE, NULL);
-  nuvashalauncher_nbt_write_file (sroot, servers_dat, FALSE, NULL);
+  g_autoptr (GError) error = NULL;
+  if (!nuvashalauncher_nbt_write_file (sroot, servers_dat, FALSE, &error))
+    g_error ("Cannot save demo servers: %s", error->message);
 }
 
 static void
 seed_survival_logs (CaptureApp *cap)
 {
-  if (cap->survival == NULL)
-    return;
-
   const char *id = nuvashalauncher_instance_get_id (cap->survival);
   NuvashaLauncher *launcher = window_launcher (cap->win, id);
   if (launcher == NULL)
-    return;
+    g_error ("Missing demo launcher for Survival");
 
   g_autofree char *version = nuvashalauncher_instance_component_get_version (
     cap->survival, NUVASHALAUNCHER_COMPONENT_MINECRAFT);
@@ -280,7 +285,7 @@ populate_catalog (GListStore *store, gboolean packs)
   };
   const char *fetched_dir = g_getenv ("CAPTURE_CATALOG_ICONS_DIR");
   g_autofree char *cache = nuvashalauncher_icon_cache_directory ();
-  g_mkdir_with_parents (cache, 0755);
+  ensure_directory (cache);
   g_list_store_remove_all (store);
   for (guint i = 0; i < G_N_ELEMENTS (projects[0]); i++)
     {
@@ -322,10 +327,9 @@ seed_demo_data (CaptureApp *cap)
   g_autofree char *cache = g_build_filename (cap->tmp_root, "cache", NULL);
   g_autofree char *skins_dir = g_build_filename (data, "nuvashalauncher", "skins", NULL);
 
-  g_mkdir_with_parents (data, 0755);
-  g_mkdir_with_parents (config, 0755);
-  g_mkdir_with_parents (cache, 0755);
-  g_mkdir_with_parents (skins_dir, 0755);
+  ensure_directory (config);
+  ensure_directory (cache);
+  ensure_directory (skins_dir);
 
   g_autofree char *secrets = g_build_filename (cap->tmp_root, "secrets.json", NULL);
   g_setenv ("NUVASHALAUNCHER_TEST_SECRET_STORE_FILE", secrets, TRUE);
@@ -361,7 +365,6 @@ seed_demo_instances (CaptureApp *cap)
   NuvashaLauncherInstanceManager *manager = cap->win->model->manager;
   g_autofree char *instances_root =
     g_build_filename (cap->tmp_root, "data", "nuvashalauncher", "instances", NULL);
-  g_mkdir_with_parents (instances_root, 0755);
 
   static const struct {
     const char *name;
@@ -386,7 +389,7 @@ seed_demo_instances (CaptureApp *cap)
       g_autofree char *dir = g_build_filename (instances_root, demos[i].dir, NULL);
       g_autofree char *icon_path =
         g_build_filename (dir, NUVASHALAUNCHER_INSTANCE_ICON_FILE, NULL);
-      g_mkdir_with_parents (dir, 0755);
+      ensure_directory (dir);
       if (link (g_ptr_array_index (cap->demo_icons, i), icon_path) != 0)
         g_error ("Cannot seed instance icon");
 
@@ -401,17 +404,19 @@ seed_demo_instances (CaptureApp *cap)
                     "created-at", (gint64) 1794000000 - (gint64) i * 86400,
                     "last-played-at", (gint64) 1796850000 - (gint64) i * 86400,
                     NULL);
-      nuvashalauncher_instance_manager_save (manager, NULL);
 
       if (i == 0)
         {
           /* Seed realistic worlds, servers, mods dir, and logs inside Survival. */
           g_autofree char *mods_dir = g_build_filename (dir, "mods", NULL);
-          g_mkdir_with_parents (mods_dir, 0755);
+          ensure_directory (mods_dir);
           seed_survival_worlds_and_servers (dir, cap->demo_icons);
           cap->survival = g_object_ref (inst);
         }
     }
+  g_autoptr (GError) error = NULL;
+  if (!nuvashalauncher_instance_manager_save (manager, &error))
+    g_error ("Cannot save demo instances: %s", error->message);
 }
 
 static void
@@ -436,19 +441,16 @@ seed_instances_and_account (CaptureApp *cap)
 
   seed_demo_instances (cap);
 
-  /* Add a demo offline account with the Main skin head for the header + popover. */
+  /* Add a demo offline account for the Accounts menu. */
   g_autoptr (GError) acc_err = NULL;
   NuvashaLauncherAccount *acc = nuvashalauncher_account_new_offline ("Player", &acc_err);
-  if (acc != NULL)
-    {
-      if (cap->preview_skin_path != NULL)
-        acc->avatar_url = g_filename_to_uri (cap->preview_skin_path, NULL, NULL);
-      nuvashalauncher_accounts_add (cap->win->model->accounts, acc, NULL);
-      cap->account = acc;
-    }
+  if (acc == NULL)
+    g_error ("Cannot create demo account: %s", acc_err->message);
+  acc->avatar_url = g_filename_to_uri (cap->preview_skin_path, NULL, NULL);
+  if (!nuvashalauncher_accounts_add (cap->win->model->accounts, acc, &acc_err))
+    g_error ("Cannot add demo account: %s", acc_err->message);
+  cap->account = acc;
 
-  cap->users_popover = g_object_ref_sink (
-    nuvashalauncher_users_popover_new (cap->win->model->accounts));
   cap->skin_avatar = GTK_IMAGE (g_object_ref_sink (gtk_image_new ()));
 
   nuvashalauncher_main_window_set_loading (cap->win, FALSE);
@@ -575,6 +577,48 @@ create_wallpaper_surface (int w, int h, gboolean dark)
   return g_steal_pointer (&surface);
 }
 
+/* Native menus are separate surfaces. Position the menu body relative to
+ * the header, excluding the transparent margins around the popup shadow. */
+static void
+paint_menu (CaptureApp *cap, cairo_t *cr, int pad_x, int pad_y)
+{
+  GtkWidget *pop = GTK_WIDGET (cap->active_popover);
+  GtkWidget *window = GTK_WIDGET (cap->win);
+  if (gtk_widget_get_width (pop) <= 0 || gtk_widget_get_height (pop) <= 0)
+    {
+      int width, height;
+      gtk_widget_measure (pop, GTK_ORIENTATION_HORIZONTAL, -1, NULL, &width, NULL, NULL);
+      gtk_widget_measure (pop, GTK_ORIENTATION_VERTICAL, width, NULL, &height, NULL, NULL);
+      gtk_widget_allocate (pop, width, height, -1, NULL);
+    }
+
+  graphene_rect_t header, body;
+  GtkWidget *content = gtk_widget_get_first_child (pop);
+  GdkSurface *surface = gtk_native_get_surface (GTK_NATIVE (pop));
+  if (!GDK_IS_POPUP (surface) || content == NULL ||
+      !gtk_widget_compute_bounds (content, pop, &body) ||
+      !gtk_widget_compute_bounds (GTK_WIDGET (cap->win->ui.header), window, &header))
+    g_error ("Cannot position the header menu");
+
+  double sx, sy;
+  gtk_native_get_surface_transform (GTK_NATIVE (window), &sx, &sy);
+  double x = pad_x + gdk_popup_get_position_x (GDK_POPUP (surface)) - sx;
+  double y = pad_y + header.origin.y + header.size.height + 8 - body.origin.y;
+  GdkRectangle target;
+  if (gtk_popover_get_pointing_to (cap->active_popover, &target))
+    x -= target.x;
+
+  GtkSnapshot *snapshot = gtk_snapshot_new ();
+  GTK_WIDGET_GET_CLASS (pop)->snapshot (pop, snapshot);
+  g_autoptr (GskRenderNode) node = gtk_snapshot_free_to_node (snapshot);
+  if (node == NULL)
+    g_error ("Cannot capture the header menu");
+  cairo_save (cr);
+  cairo_translate (cr, x, y);
+  gsk_render_node_draw (node, cr);
+  cairo_restore (cr);
+}
+
 static gboolean
 capture_window (CaptureApp *cap, const char *path, gboolean with_wallpaper)
 {
@@ -686,69 +730,8 @@ capture_window (CaptureApp *cap, const char *path, gboolean with_wallpaper)
   cairo_paint (cr);
   cairo_restore (cr);
 
-  /* Composite any active native popover onto the padded canvas so its arrow
-   * stays centered on the header button and it can overhang the window edge. */
-  if (cap->active_popover != NULL && cap->active_popover_anchor != NULL &&
-      gtk_widget_get_visible (GTK_WIDGET (cap->active_popover)))
-    {
-      GtkWidget *pop = GTK_WIDGET (cap->active_popover);
-      int pop_w = gtk_widget_get_width (pop);
-      int pop_h = gtk_widget_get_height (pop);
-      if (pop_w <= 0 || pop_h <= 0)
-        {
-          int min_w = 0, nat_w = 0, min_h = 0, nat_h = 0;
-          gtk_widget_measure (pop, GTK_ORIENTATION_HORIZONTAL, -1, &min_w, &nat_w, NULL, NULL);
-          pop_w = MAX (min_w, nat_w);
-          gtk_widget_measure (pop, GTK_ORIENTATION_VERTICAL, pop_w, &min_h, &nat_h, NULL, NULL);
-          pop_h = MAX (min_h, nat_h);
-          if (pop_w > 0 && pop_h > 0)
-            gtk_widget_allocate (pop, pop_w, pop_h, -1, NULL);
-        }
-      graphene_rect_t anchor;
-      if (pop_w > 0 && pop_h > 0 &&
-          gtk_widget_compute_bounds (cap->active_popover_anchor, widget, &anchor))
-        {
-          g_autoptr (GtkSnapshot) pop_snap = gtk_snapshot_new ();
-          GTK_WIDGET_GET_CLASS (pop)->snapshot (pop, pop_snap);
-          g_autoptr (GskRenderNode) pop_node =
-            gtk_snapshot_free_to_node (g_steal_pointer (&pop_snap));
-          if (pop_node != NULL)
-            {
-              graphene_rect_t pb;
-              gsk_render_node_get_bounds (pop_node, &pb);
-              int tex_w = (int) ceilf (pb.size.width);
-              int tex_h = (int) ceilf (pb.size.height);
-              if (tex_w > 0 && tex_h > 0)
-                {
-                  g_autoptr (GdkTexture) pop_tex =
-                    gsk_renderer_render_texture (cap->renderer, pop_node, &pb);
-                  if (pop_tex != NULL)
-                    {
-                      g_autoptr (cairo_surface_t) pop_surf =
-                        cairo_image_surface_create (CAIRO_FORMAT_ARGB32, tex_w, tex_h);
-                      gdk_texture_download (pop_tex,
-                                            cairo_image_surface_get_data (pop_surf),
-                                            (gsize) cairo_image_surface_get_stride (pop_surf));
-                      cairo_surface_mark_dirty (pop_surf);
-                      double px = pad_x + anchor.origin.x + (anchor.size.width - pop_w) * 0.5;
-                      double py = pad_y + anchor.origin.y + anchor.size.height - 6.0;
-                      GdkSurface *pop_surface = gtk_native_get_surface (GTK_NATIVE (pop));
-                      if (GDK_IS_POPUP (pop_surface))
-                        {
-                          double win_sx = 0, win_sy = 0;
-                          gtk_native_get_surface_transform (GTK_NATIVE (cap->win), &win_sx, &win_sy);
-                          px = pad_x + gdk_popup_get_position_x (GDK_POPUP (pop_surface)) - win_sx;
-                          py = pad_y + gdk_popup_get_position_y (GDK_POPUP (pop_surface)) - win_sy - 18.0;
-                        }
-                      cairo_set_source_surface (cr, pop_surf,
-                                                px + pb.origin.x, py + pb.origin.y);
-                      cairo_paint (cr);
-                    }
-                }
-            }
-        }
-    }
-
+  if (cap->active_popover != NULL)
+    paint_menu (cap, cr, pad_x, pad_y);
 
   if (path == NULL)
     {
@@ -804,31 +787,10 @@ static void
 select_instance_section (CaptureApp *cap, NuvashaLauncherInstancePage *page,
                          const char *section_name)
 {
-  if (page == NULL)
-    return;
-
-  if (g_strcmp0 (section_name, "stats") == 0)
-    {
-      GtkListBoxRow *row = gtk_list_box_get_row_at_index (page->stats_list, 0);
-      if (row != NULL)
-        gtk_list_box_select_row (page->stats_list, row);
-      wait_for_frame (GTK_WIDGET (cap->win));
-      return;
-    }
-
-  for (int i = 0; ; i++)
-    {
-      GtkListBoxRow *row = gtk_list_box_get_row_at_index (page->sidebar_list, i);
-      if (row == NULL)
-        break;
-      const char *name = g_object_get_data (G_OBJECT (row), "nuvashalauncher-page-name");
-      if (g_strcmp0 (name, section_name) == 0)
-        {
-          gtk_list_box_select_row (page->sidebar_list, row);
-          break;
-        }
-    }
+  nuvashalauncher_instance_page_show_page (page, section_name);
   wait_for_frame (GTK_WIDGET (cap->win));
+  if (g_strcmp0 (adw_view_stack_get_visible_child_name (page->stack), section_name) != 0)
+    g_error ("Cannot show Survival section %s", section_name);
 }
 
 /* Feed the encoder directly. Holding a scene reuses one snapshot, and
@@ -893,18 +855,21 @@ static void
 wait_for_dialog_ready (CaptureApp *cap, AdwDialog *dlg)
 {
   if (dlg == NULL)
-    return;
+    g_error ("Expected a visible dialog");
 
   /* Force floating sheet inside the main window so it never pops out as a
    * separate OS window on headless backends. */
   adw_dialog_set_presentation_mode (dlg, ADW_DIALOG_FLOATING);
 
-  for (int i = 0; i < 30; i++)
+  GtkWidget *window = GTK_WIDGET (cap->win);
+  gtk_widget_queue_resize (window);
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (g_get_monotonic_time () < deadline)
     {
       GtkWidget *child = adw_dialog_get_child (dlg);
-      gtk_widget_queue_resize (GTK_WIDGET (cap->win));
-      gtk_widget_queue_draw (GTK_WIDGET (cap->win));
       drain_events ();
+      gtk_widget_allocate (window, gtk_widget_get_width (window),
+                           gtk_widget_get_height (window), -1, NULL);
       if (child != NULL && gtk_widget_get_mapped (child) &&
           gtk_widget_get_width (child) > 0)
         {
@@ -914,95 +879,50 @@ wait_for_dialog_ready (CaptureApp *cap, AdwDialog *dlg)
         }
       wait_ms (50);
     }
+  g_error ("Dialog did not become ready: %s", adw_dialog_get_title (dlg));
 }
 
-static void
-configure_skin_dialog (CaptureApp *cap, AdwDialog *skin_dlg)
+static GdkTexture *
+load_preview (const char *path)
 {
-  if (skin_dlg == NULL)
-    return;
-
-  GtkWidget *child = adw_dialog_get_child (skin_dlg);
-
-  /* Match the selected library entry to the preview texture. */
-  GtkWidget *lv_w = find_widget_by_type (child, GTK_TYPE_LIST_VIEW);
-  if (lv_w != NULL && cap->preview_skin_path != NULL)
-    {
-      g_autofree char *preview_base = g_path_get_basename (cap->preview_skin_path);
-      GtkSelectionModel *sel = gtk_list_view_get_model (GTK_LIST_VIEW (lv_w));
-      if (GTK_IS_SINGLE_SELECTION (sel))
-        {
-          GListModel *store = gtk_single_selection_get_model (GTK_SINGLE_SELECTION (sel));
-          guint n = store != NULL ? g_list_model_get_n_items (store) : 0;
-          for (guint i = 0; i < n; i++)
-            {
-              g_autoptr (GObject) item = g_list_model_get_item (store, i);
-              if (NUVASHALAUNCHER_IS_SKIN_ITEM (item))
-                {
-                  NuvashaLauncherSkinItem *si = NUVASHALAUNCHER_SKIN_ITEM (item);
-                  const char *si_url = nuvashalauncher_skin_item_get_url (si);
-                  if (si_url != NULL && g_str_has_suffix (si_url, preview_base))
-                    {
-                      gtk_single_selection_set_selected (GTK_SINGLE_SELECTION (sel), i);
-                      break;
-                    }
-                }
-            }
-        }
-    }
-
-  GtkWidget *dd_w = find_widget_by_type (child, GTK_TYPE_DROP_DOWN);
-  if (dd_w != NULL)
-    {
-      GListModel *model = gtk_drop_down_get_model (GTK_DROP_DOWN (dd_w));
-      if (GTK_IS_STRING_LIST (model))
-        {
-          if (g_list_model_get_n_items (model) < 2)
-            gtk_string_list_append (GTK_STRING_LIST (model), "Star");
-          gtk_drop_down_set_selected (GTK_DROP_DOWN (dd_w), 1);
-        }
-    }
-
-  GtkWidget *view_w = find_widget_by_type (child, NUVASHALAUNCHER_TYPE_SKIN_VIEW);
-  if (view_w != NULL)
-    {
-      NuvashaLauncherSkinView *view = NUVASHALAUNCHER_SKIN_VIEW (view_w);
-      nuvashalauncher_skin_view_set_slim (view, FALSE);
-      if (cap->preview_cape_path != NULL)
-        {
-          g_autoptr (GdkTexture) cape_tex =
-            gdk_texture_new_from_filename (cap->preview_cape_path, NULL);
-          nuvashalauncher_skin_view_set_cape (view, cape_tex);
-        }
-      else
-        {
-          nuvashalauncher_skin_view_set_cape (view, NULL);
-        }
-      if (cap->preview_skin_path != NULL)
-        {
-          g_autoptr (GdkTexture) skin_tex =
-            gdk_texture_new_from_filename (cap->preview_skin_path, NULL);
-          if (skin_tex != NULL)
-            nuvashalauncher_skin_view_set_skin (view, skin_tex);
-        }
-      view->yaw = G_PI;
-      view->pitch = 0.0;
-      view->sw_texture_dirty = TRUE;
-      gtk_widget_queue_draw (GTK_WIDGET (view));
-    }
-
-  wait_ms (200);
+  g_autoptr (GError) error = NULL;
+  GdkTexture *texture = gdk_texture_new_from_filename (path, &error);
+  if (texture == NULL)
+    g_error ("Cannot load %s: %s", path, error->message);
+  return texture;
 }
 
-static void
+static NuvashaLauncherSkinView *
 open_skin_dialog (CaptureApp *cap)
 {
   AdwDialog *skin_dlg =
-    nuvashalauncher_users_skin_menu_new (cap->users_popover, cap->skin_avatar, cap->account);
+    nuvashalauncher_users_skin_menu_new (
+      NUVASHALAUNCHER_USERS_POPOVER (gtk_menu_button_get_popover (cap->win->ui.users_button)),
+      cap->skin_avatar, cap->account);
   adw_dialog_set_presentation_mode (skin_dlg, ADW_DIALOG_FLOATING);
   adw_dialog_present (skin_dlg, GTK_WIDGET (cap->win));
   wait_for_dialog_ready (cap, skin_dlg);
-  configure_skin_dialog (cap, skin_dlg);
+  GtkWidget *child = adw_dialog_get_child (skin_dlg);
+  GtkDropDown *capes = GTK_DROP_DOWN (find_widget_by_type (child, GTK_TYPE_DROP_DOWN));
+  NuvashaLauncherSkinView *view = NUVASHALAUNCHER_SKIN_VIEW (
+    find_widget_by_type (child, NUVASHALAUNCHER_TYPE_SKIN_VIEW));
+  if (capes == NULL || view == NULL)
+    g_error ("Incomplete skin dialog");
+
+  /* The dialog selects the skin saved on the demo account. */
+  GtkStringList *choices = GTK_STRING_LIST (gtk_drop_down_get_model (capes));
+  if (g_list_model_get_n_items (G_LIST_MODEL (choices)) < 2)
+    gtk_string_list_append (choices, "Star");
+  gtk_drop_down_set_selected (capes, 1);
+
+  g_autoptr (GdkTexture) skin = load_preview (cap->preview_skin_path);
+  g_autoptr (GdkTexture) cape = load_preview (cap->preview_cape_path);
+  nuvashalauncher_skin_view_set_slim (view, FALSE);
+  nuvashalauncher_skin_view_set_skin (view, skin);
+  nuvashalauncher_skin_view_set_cape (view, cape);
+  nuvashalauncher_skin_view_set_rotation (view, G_PI, 0);
+  wait_for_frame (GTK_WIDGET (cap->win));
+  return view;
 }
 
 static AdwDialog *
@@ -1025,11 +945,32 @@ open_modpacks (CaptureApp *cap)
 static NuvashaLauncherInstancePage *
 open_survival (CaptureApp *cap)
 {
-  open_instance_dialog (cap->win, cap->survival);
+  GListModel *grid = G_LIST_MODEL (cap->win->ui.grid_model);
+  g_autoptr (NuvashaLauncherInstance) first = g_list_model_get_item (grid, 0);
+  if (first == NULL || first != cap->survival)
+    g_error ("Expected Survival as the first instance card");
+  if (!gtk_grid_view_get_single_click_activate (cap->win->ui.instances))
+    g_error ("Expected single-click activation for instance cards");
+
+  if (cap->mode == CAPTURE_MODE_SHOWCASE)
+    {
+      GtkWidget *item = gtk_widget_get_first_child (GTK_WIDGET (cap->win->ui.instances));
+      GtkWidget *card = find_widget_by_type (item, GTK_TYPE_GRID);
+      if (card == NULL || !gtk_widget_get_mapped (card))
+        g_error ("Survival card is not visible");
+      gtk_widget_set_state_flags (card, GTK_STATE_FLAG_ACTIVE, FALSE);
+      wait_for_frame (GTK_WIDGET (cap->win));
+      record_frame (cap, .13, FALSE);
+      gtk_widget_unset_state_flags (card, GTK_STATE_FLAG_ACTIVE);
+    }
+
+  g_signal_emit_by_name (cap->win->ui.instances, "activate", (guint) 0);
   AdwDialog *dlg = adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (cap->win));
   wait_for_dialog_ready (cap, dlg);
   NuvashaLauncherInstancePage *page = NUVASHALAUNCHER_INSTANCE_PAGE (
     find_widget_by_type (adw_dialog_get_child (dlg), NUVASHALAUNCHER_TYPE_INSTANCE_PAGE));
+  if (page == NULL)
+    g_error ("Survival did not open its management page");
   gtk_label_set_text (page->directory_path_label, "~/.local/share/nuvashalauncher/instances/survival");
   gtk_label_set_text (page->icon_path_label, "~/.local/share/nuvashalauncher/instances/survival/icon.png");
   wait_ms (180);
@@ -1037,54 +978,32 @@ open_survival (CaptureApp *cap)
 }
 
 static void
+save_screenshot (CaptureApp *cap, const char *name, gboolean wallpaper)
+{
+  g_autofree char *path = g_strdup_printf ("%s/%s-%s.png", cap->out_dir, name,
+                                            cap->dark ? "dark" : "light");
+  wait_for_frame (GTK_WIDGET (cap->win));
+  if (!capture_window (cap, path, wallpaper))
+    g_error ("Cannot capture %s", path);
+}
+
+static void
 run_screenshots (CaptureApp *cap)
 {
-  const char *suffix = cap->dark ? "dark" : "light";
-
-  /* 1. Hero (1040x720) */
   resize_window (cap, 880, 560);
-  {
-    g_autofree char *path = g_strdup_printf ("%s/hero-%s.png", cap->out_dir, suffix);
-    if (!capture_window (cap, path, TRUE))
-      cap->exit_code = 1;
-  }
-
-  /* 2. Explorer: Main menu (1010x674) */
+  gtk_window_set_focus (GTK_WINDOW (cap->win), NULL);
+  save_screenshot (cap, "hero", TRUE);
   resize_window (cap, 1010, 674);
-  {
-    g_autofree char *path = g_strdup_printf ("%s/main-menu-%s.png", cap->out_dir, suffix);
-    if (!capture_window (cap, path, FALSE))
-      cap->exit_code = 1;
-  }
-
-  /* 3. Explorer: Instance settings (1010x674) */
-  if (cap->survival != NULL)
-    {
-      open_survival (cap);
-      g_autofree char *path = g_strdup_printf ("%s/instance-settings-%s.png", cap->out_dir, suffix);
-      if (!capture_window (cap, path, FALSE))
-        cap->exit_code = 1;
-      close_visible_dialog (cap);
-    }
-
-  /* 4. Explorer: Modpack downloader (1010x674) */
-  open_modpacks (cap);
-  {
-    g_autofree char *path = g_strdup_printf ("%s/modpack-downloader-%s.png", cap->out_dir, suffix);
-    if (!capture_window (cap, path, FALSE))
-      cap->exit_code = 1;
-  }
+  save_screenshot (cap, "main-menu", FALSE);
+  open_survival (cap);
+  save_screenshot (cap, "instance-settings", FALSE);
   close_visible_dialog (cap);
-
-  /* 5. Explorer: Skin menu (1010x674) */
-  if (cap->account != NULL)
-    {
-      open_skin_dialog (cap);
-      g_autofree char *path = g_strdup_printf ("%s/skin-menu-%s.png", cap->out_dir, suffix);
-      if (!capture_window (cap, path, FALSE))
-        cap->exit_code = 1;
-      close_visible_dialog (cap);
-    }
+  open_modpacks (cap);
+  save_screenshot (cap, "modpack-downloader", FALSE);
+  close_visible_dialog (cap);
+  open_skin_dialog (cap);
+  save_screenshot (cap, "skin-menu", FALSE);
+  close_visible_dialog (cap);
 }
 
 static GtkScrolledWindow *
@@ -1134,7 +1053,6 @@ record_scroll (CaptureApp *cap, GtkWidget *container, double seconds, double lim
   for (int i = 1; i <= steps; i++)
     {
       gtk_adjustment_set_value (adj, ease ((double) i / steps) * target);
-      wait_ms (17);
       record_frame (cap, 0, FALSE);
     }
   record_frame (cap, .7, FALSE);
@@ -1143,19 +1061,13 @@ record_scroll (CaptureApp *cap, GtkWidget *container, double seconds, double lim
 static void
 record_skin (CaptureApp *cap)
 {
-  open_skin_dialog (cap);
-  AdwDialog *dialog = adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (cap->win));
-  NuvashaLauncherSkinView *view = NUVASHALAUNCHER_SKIN_VIEW (
-    find_widget_by_type (adw_dialog_get_child (dialog), NUVASHALAUNCHER_TYPE_SKIN_VIEW));
+  NuvashaLauncherSkinView *view = open_skin_dialog (cap);
   record_frame (cap, .65, TRUE);
-  double start = view->yaw;
   int steps = 3 * cap->fps;
   for (int i = 1; i <= steps; i++)
     {
-      view->yaw = start + G_PI * 2 * ease ((double) i / steps);
-      view->sw_texture_dirty = TRUE;
-      gtk_widget_queue_draw (GTK_WIDGET (view));
-      wait_ms (17);
+      double yaw = G_PI + G_PI * 2 * ease ((double) i / steps);
+      nuvashalauncher_skin_view_set_rotation (view, yaw, 0);
       record_frame (cap, 0, FALSE);
     }
   record_frame (cap, .65, FALSE);
@@ -1178,22 +1090,6 @@ show_example_directory (GtkWidget *widget, const char *root)
 }
 
 static GtkWidget *
-find_create_button (GtkWidget *widget)
-{
-  if (GTK_IS_BUTTON (widget) &&
-      g_strcmp0 (gtk_button_get_label (GTK_BUTTON (widget)), "Create") == 0)
-    return widget;
-  for (GtkWidget *child = gtk_widget_get_first_child (widget); child;
-       child = gtk_widget_get_next_sibling (child))
-    {
-      GtkWidget *found = find_create_button (child);
-      if (found != NULL)
-        return found;
-    }
-  return NULL;
-}
-
-static GtkWidget *
 find_combo_by_title (GtkWidget *widget, const char *title)
 {
   if (ADW_IS_COMBO_ROW (widget) &&
@@ -1209,43 +1105,17 @@ find_combo_by_title (GtkWidget *widget, const char *title)
   return NULL;
 }
 
-static GtkWidget *
-find_menu_button_by_tooltip (GtkWidget *widget, const char *tooltip)
-{
-  if (GTK_IS_MENU_BUTTON (widget) &&
-      g_strcmp0 (gtk_widget_get_tooltip_text (widget), tooltip) == 0)
-    return widget;
-  for (GtkWidget *child = gtk_widget_get_first_child (widget); child;
-       child = gtk_widget_get_next_sibling (child))
-    {
-      GtkWidget *found = find_menu_button_by_tooltip (child, tooltip);
-      if (found != NULL)
-        return found;
-    }
-  return NULL;
-}
-
+/* Broadway shares a frame clock with native popovers. Capture the menu
+ * immediately and release its surface before the next display tick. */
 static void
-show_header_popover (CaptureApp *cap, const char *tooltip, double hold_seconds)
+record_popover (CaptureApp *cap, GtkPopover *popover, double hold_seconds)
 {
-  GtkWidget *btn = find_menu_button_by_tooltip (GTK_WIDGET (cap->win), tooltip);
-  if (btn == NULL || !GTK_IS_MENU_BUTTON (btn))
-    return;
-  GtkPopover *popover = gtk_menu_button_get_popover (GTK_MENU_BUTTON (btn));
-  if (popover == NULL)
-    g_error ("Missing %s popover", tooltip);
-  gtk_popover_set_autohide (popover, FALSE);
-  wait_for_frame (GTK_WIDGET (cap->win));
-  /* Broadway shares the window frame clock with native popovers. Snapshot
-   * the menu directly and release its surface before the next display tick
-   * so the same frame is never submitted twice. */
-  gtk_menu_button_popup (GTK_MENU_BUTTON (btn));
+  if (!gtk_widget_get_visible (GTK_WIDGET (popover)))
+    g_error ("Showcase menu did not open");
   cap->active_popover = popover;
-  cap->active_popover_anchor = btn;
   record_frame (cap, hold_seconds, TRUE);
   cap->active_popover = NULL;
-  cap->active_popover_anchor = NULL;
-  gtk_menu_button_popdown (GTK_MENU_BUTTON (btn));
+  gtk_popover_popdown (popover);
   gtk_widget_unrealize (GTK_WIDGET (popover));
   wait_ms (120);
   gtk_window_present (GTK_WINDOW (cap->win));
@@ -1253,38 +1123,62 @@ show_header_popover (CaptureApp *cap, const char *tooltip, double hold_seconds)
 }
 
 static void
+show_header_popover (CaptureApp *cap, GtkMenuButton *button, double seconds)
+{
+  GtkPopover *popover = gtk_menu_button_get_popover (button);
+  if (popover == NULL)
+    g_error ("Missing header menu for %s", gtk_widget_get_tooltip_text (GTK_WIDGET (button)));
+  gtk_popover_set_autohide (popover, FALSE);
+
+  /* Paint the checked background before opening the native popup. Broadway
+   * must snapshot the popup before another frame can update the header. */
+  GtkWidget *toggle = find_widget_by_type (GTK_WIDGET (button), GTK_TYPE_TOGGLE_BUTTON);
+  if (toggle == NULL)
+    g_error ("Missing header menu toggle");
+  gtk_widget_set_state_flags (toggle, GTK_STATE_FLAG_CHECKED, FALSE);
+  wait_for_frame (toggle);
+  wait_for_frame (GTK_WIDGET (cap->win));
+  if (button == cap->win->ui.app_menu_button)
+    {
+      /* Broadway constrains the menu to the virtual display, leaving the
+       * arrow over the rounded corner. Inset its target by one button and
+       * undo that offset when compositing onto the wider video canvas. */
+      int width = gtk_widget_get_width (GTK_WIDGET (button));
+      GdkRectangle rect = { -width, 0, width, gtk_widget_get_height (GTK_WIDGET (button)) };
+      gtk_popover_set_pointing_to (popover, &rect);
+    }
+  gtk_menu_button_popup (button);
+  record_popover (cap, popover, seconds);
+  gtk_widget_unset_state_flags (toggle, GTK_STATE_FLAG_CHECKED);
+}
+
+static void
 select_loader_in_dialog (AdwDialog *dlg, const char *loader_name)
 {
   GtkWidget *combo = find_combo_by_title (adw_dialog_get_child (dlg), "Loader");
   if (combo == NULL)
-    return;
+    g_error ("Loader row missing from Create Instance");
   GListModel *model = adw_combo_row_get_model (ADW_COMBO_ROW (combo));
   if (!GTK_IS_STRING_LIST (model))
-    return;
+    g_error ("Unexpected loader model");
   guint n = g_list_model_get_n_items (model);
   for (guint i = 0; i < n; i++)
     {
       if (g_strcmp0 (gtk_string_list_get_string (GTK_STRING_LIST (model), i), loader_name) == 0)
         {
           adw_combo_row_set_selected (ADW_COMBO_ROW (combo), i);
-          break;
+          return;
         }
     }
+  g_error ("Missing demo loader %s", loader_name);
 }
 
 static void
-record_selection (CaptureApp *cap, guint position G_GNUC_UNUSED, double seconds)
+record_grid (CaptureApp *cap, double seconds)
 {
   wait_ms (200);
   wait_for_frame (GTK_WIDGET (cap->win));
   record_frame (cap, seconds, FALSE);
-}
-
-static void
-select_and_record (CaptureApp *cap, guint position, double seconds)
-{
-  gtk_grid_view_scroll_to (cap->win->ui.instances, position, GTK_LIST_SCROLL_FOCUS, NULL);
-  record_selection (cap, position, seconds);
 }
 
 static void
@@ -1293,7 +1187,11 @@ record_create (CaptureApp *cap)
   g_action_group_activate_action (G_ACTION_GROUP (cap->win), "create-instance", NULL);
   AdwDialog *dlg = adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (cap->win));
   wait_for_dialog_ready (cap, dlg);
-  GtkWidget *entry = find_widget_by_type (adw_dialog_get_child (dlg), ADW_TYPE_ENTRY_ROW);
+  GtkWidget *entry = GTK_WIDGET (gtk_widget_get_template_child (
+    GTK_WIDGET (dlg), NUVASHALAUNCHER_TYPE_CREATE_INSTANCE_DIALOG, "name_row"));
+  GtkWidget *create_btn = adw_dialog_get_default_widget (dlg);
+  if (!GTK_IS_EDITABLE (entry) || !GTK_IS_BUTTON (create_btn))
+    g_error ("Missing Create Instance controls");
   show_example_directory (adw_dialog_get_child (dlg), cap->tmp_root);
   wait_for_frame (GTK_WIDGET (cap->win));
   const char *name = "Sky Islands";
@@ -1307,19 +1205,12 @@ record_create (CaptureApp *cap)
       record_frame (cap, name[i - 1] == ' ' ? .16 : .08, FALSE);
     }
   select_loader_in_dialog (dlg, "Fabric");
-  for (int i = 0; i < 30; i++)
-    {
-      GtkWidget *btn = find_create_button (adw_dialog_get_child (dlg));
-      drain_events ();
-      if (btn != NULL && gtk_widget_get_sensitive (btn))
-        break;
-      wait_ms (30);
-    }
+  gint64 deadline = g_get_monotonic_time () + 3 * G_TIME_SPAN_SECOND;
+  while (!gtk_widget_is_sensitive (create_btn) && g_get_monotonic_time () < deadline)
+    wait_ms (30);
   wait_for_frame (GTK_WIDGET (cap->win));
   record_frame (cap, .6, TRUE);
-
-  GtkWidget *create_btn = find_create_button (adw_dialog_get_child (dlg));
-  if (create_btn == NULL || !gtk_widget_get_sensitive (create_btn))
+  if (!gtk_widget_is_sensitive (create_btn))
     g_error ("Create button not ready in showcase");
   GListModel *instances =
     G_LIST_MODEL (nuvashalauncher_instance_manager_get_instances (cap->win->model->manager));
@@ -1329,9 +1220,15 @@ record_create (CaptureApp *cap)
   if (g_list_model_get_n_items (instances) != before + 1)
     g_error ("Create Instance did not add a new instance (count stayed %u)", before);
   g_autoptr (NuvashaLauncherInstance) created = g_list_model_get_item (instances, before);
+  NuvashaLauncherLoader loader;
+  g_object_get (created, "loader", &loader, NULL);
+  if (loader != NUVASHALAUNCHER_LOADER_FABRIC)
+    g_error ("Sky Islands was created with the wrong loader");
   g_object_set (created, "icon", g_ptr_array_index (cap->demo_icons, before), NULL);
   close_visible_dialog (cap);
-  record_selection (cap, before, 2.1);
+  if (g_list_model_get_n_items (G_LIST_MODEL (cap->win->ui.grid_model)) != before + 1)
+    g_error ("New instance missing from the grid");
+  record_grid (cap, 2.1);
 }
 
 static void
@@ -1367,7 +1264,7 @@ record_logs (CaptureApp *cap)
 
   record_frame (cap, .65, TRUE);
   if (launcher == NULL)
-    return;
+    g_error ("Missing demo launcher for Survival");
 
   for (guint i = 0; i < G_N_ELEMENTS (lines); i++)
     {
@@ -1380,42 +1277,14 @@ record_logs (CaptureApp *cap)
 }
 
 static void
-record_library (CaptureApp *cap)
-{
-  GtkEditable *search = GTK_EDITABLE (cap->win->ui.search_entry);
-  const char *query = "Fabric";
-
-  gtk_window_set_focus (GTK_WINDOW (cap->win), NULL);
-  wait_ms (400);
-  record_frame (cap, 3.2, FALSE);
-  select_and_record (cap, 2, 1.8);
-  gtk_widget_grab_focus (GTK_WIDGET (search));
-  for (gsize i = 1; i <= strlen (query); i++)
-    {
-      g_autofree char *prefix = g_strndup (query, i);
-      gtk_editable_set_text (search, prefix);
-      gtk_editable_set_position (search, -1);
-      wait_ms (30);
-      record_frame (cap, .1, FALSE);
-    }
-  wait_ms (550);
-  if (g_list_model_get_n_items (G_LIST_MODEL (cap->win->ui.selection)) != 2)
-    g_error ("Expected two Fabric instances in the showcase");
-  record_frame (cap, 1.6, TRUE);
-  g_signal_emit_by_name (search, "stop-search");
-  wait_ms (300);
-  select_and_record (cap, 0, 1.5);
-}
-
-static void
 run_showcase (CaptureApp *cap)
 {
   /* Fit seven cards without pushing the menu past Broadway's 1024px display. */
   resize_window (cap, 1024, 704);
-  record_library (cap);
-  show_header_popover (cap, "Add", .9);
+  gtk_window_set_focus (GTK_WINDOW (cap->win), NULL);
+  record_grid (cap, 3.2);
+  show_header_popover (cap, cap->win->ui.add_button, .9);
   record_create (cap);
-  select_and_record (cap, 0, 1.6);
 
   NuvashaLauncherInstancePage *page = open_survival (cap);
   wait_for_frame (GTK_WIDGET (cap->win));
@@ -1446,19 +1315,19 @@ run_showcase (CaptureApp *cap)
   wait_for_frame (GTK_WIDGET (cap->win));
   record_frame (cap, 1.3, TRUE);
 
-  show_header_popover (cap, "Add", .65);
+  show_header_popover (cap, cap->win->ui.add_button, .65);
   AdwDialog *packs = open_modpacks (cap);
   record_scroll (cap, GTK_WIDGET (packs), 1.5, 215);
   close_visible_dialog (cap);
   wait_for_frame (GTK_WIDGET (cap->win));
   record_frame (cap, 1.3, TRUE);
 
-  show_header_popover (cap, "Accounts", .85);
+  show_header_popover (cap, cap->win->ui.users_button, .85);
   record_skin (cap);
   wait_for_frame (GTK_WIDGET (cap->win));
   record_frame (cap, 1.3, TRUE);
 
-  show_header_popover (cap, "Main menu", .65);
+  show_header_popover (cap, cap->win->ui.app_menu_button, .65);
   AdwDialog *prefs = main_window_create_settings_dialog (cap->win);
   adw_dialog_set_presentation_mode (prefs, ADW_DIALOG_FLOATING);
   adw_dialog_present (prefs, GTK_WIDGET (cap->win));
@@ -1578,7 +1447,7 @@ main (int argc, char **argv)
       return 2;
     }
 
-  g_mkdir_with_parents (cap.out_dir, 0755);
+  ensure_directory (cap.out_dir);
 
   cap.tmp_root = g_dir_make_tmp ("nuvasha-capture-XXXXXX", NULL);
   if (cap.tmp_root == NULL)
@@ -1604,7 +1473,6 @@ main (int argc, char **argv)
   g_clear_pointer (&cap.frame, cairo_surface_destroy);
   g_clear_pointer (&cap.wallpaper, cairo_surface_destroy);
   g_clear_object (&cap.survival);
-  g_clear_object (&cap.users_popover);
   g_clear_object (&cap.skin_avatar);
   g_clear_pointer (&cap.account, nuvashalauncher_account_free);
   g_clear_object (&cap.app);

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="GtkBox" id="options">
+    <property name="orientation">vertical</property>
+    <property name="spacing">8</property>
+    <child>
+      <object class="GtkEntry" id="name">
+        <property name="placeholder-text" translatable="yes">New instance name</property>
+        <property name="activates-default">true</property>
+        <accessibility>
+          <property name="label" translatable="yes">New instance name</property>
+        </accessibility>
+      </object>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="saves">
+        <property name="label" translatable="yes">Worlds (saves)</property>
+        <property name="active">true</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="screenshots">
+        <property name="label" translatable="yes">Screenshots</property>
+        <property name="active">true</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="mods">
+        <property name="label" translatable="yes">Mods</property>
+        <property name="active">true</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="resourcepacks">
+        <property name="label" translatable="yes">Resource packs</property>
+        <property name="active">true</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="shaderpacks">
+        <property name="label" translatable="yes">Shader packs</property>
+        <property name="active">true</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="configs">
+        <property name="label" translatable="yes">Configs and game settings</property>
+        <property name="active">true</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="logs">
+        <property name="label" translatable="yes">Logs and crash reports</property>
+        <property name="active">false</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkCheckButton" id="stats">
+        <property name="label" translatable="yes">Playtime and statistics</property>
+        <property name="active">false</property>
+      </object>
+    </child>
+  </object>
+</interface>

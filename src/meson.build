@@ -187,6 +187,7 @@ ui_sources = files(
   'ui/widgets/reorder-list.c',
   'ui/widgets/settings-controls.c',
   'ui/widgets/texture-lru.c',
+  'ui/widgets/instance-actions.c',
   'ui/widgets/ui-feedback.c',
   'ui/widgets/version-row.c',
   'ui/window/main-window-actions.c',

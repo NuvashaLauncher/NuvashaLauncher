@@ -427,10 +427,10 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
   filtered = gtk_filter_list_model_new (
     G_LIST_MODEL (g_object_ref (instances)),
     GTK_FILTER (g_object_ref (self->ui.filter)));
-  self->ui.selection = gtk_no_selection_new (G_LIST_MODEL (g_steal_pointer (&filtered)));
+  self->ui.grid_model = gtk_no_selection_new (G_LIST_MODEL (g_steal_pointer (&filtered)));
 
   factory = create_instance_row_factory (self);
-  gtk_grid_view_set_model (self->ui.instances, GTK_SELECTION_MODEL (self->ui.selection));
+  gtk_grid_view_set_model (self->ui.instances, GTK_SELECTION_MODEL (self->ui.grid_model));
   gtk_grid_view_set_factory (self->ui.instances, factory);
   g_signal_connect_object (self->ui.instances, "activate",
                            G_CALLBACK (on_instance_list_activate), self, 0);
@@ -489,8 +489,7 @@ nuvashalauncher_main_window_dispose (GObject *object)
     }
 
   self->downloads.popover = NULL;
-  self->ui.users_popover = NULL;
-  g_clear_object (&self->ui.selection);
+  g_clear_object (&self->ui.grid_model);
   g_clear_pointer (&self->ui.filter_signals, g_ptr_array_unref);
   g_clear_object (&self->ui.filter);
   g_clear_pointer (&self->ui.search_needle, g_free);
@@ -528,6 +527,12 @@ nuvashalauncher_main_window_class_init (NuvashaLauncherMainWindowClass *klass)
     widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/main-shell.ui");
   gtk_widget_class_bind_template_child_full (
     widget_class, "header", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.header));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "add_button", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.add_button));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "app_menu_button", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.app_menu_button));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "users_button", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.users_button));
   gtk_widget_class_bind_template_child_full (
     widget_class, "toast_overlay", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.toast_overlay));
   gtk_widget_class_bind_template_child_full (

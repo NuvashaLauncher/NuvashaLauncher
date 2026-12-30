@@ -21,10 +21,6 @@ struct _NuvashaLauncherUsersPopover
   GtkButton *microsoft_button;
   GtkButton *offline_button;
   GtkLabel *error_label;
-  GtkImage *avatar_image;
-  GtkLabel *name_label;
-  GtkBox *button_content;
-  gboolean compact;
   GCancellable *avatars;
   GHashTable *avatar_cache;
   GHashTable *profile_cache; /* account UUID -> last fetched profile JSON */

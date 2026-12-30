@@ -7,20 +7,35 @@ website_deps = [
   dependency('md4c-html', include_type: 'system'),
 ]
 
-website_exe = executable('nuvasha-website',
-  [
-    'src/build.c',
-    'src/help.c',
-    'src/render.c',
-    'src/man.c',
-    '../src/core/util/fs.c',
-    '../src/core/util/fs-tree.c',
-    '../src/core/util/task.c',
-  ],
-  include_directories: [config_inc, include_directories('../src/core')],
-  c_args: ['-DWEBSITE_SOURCE_ROOT="@0@"'.format(meson.project_source_root())],
+website_inc = [config_inc, include_directories('src', '../src/core')]
+website_support = static_library('website-support',
+  'src/help.c',
+  '../src/core/util/fs.c',
+  '../src/core/util/fs-tree.c',
+  '../src/core/util/task.c',
+  include_directories: website_inc,
   dependencies: website_deps,
 )
+website_dep = declare_dependency(
+  link_with: website_support,
+  include_directories: website_inc,
+  dependencies: website_deps,
+)
+website_exe = executable('nuvasha-website',
+  'src/build.c',
+  'src/render.c',
+  'src/man.c',
+  c_args: ['-DWEBSITE_SOURCE_ROOT="@0@"'.format(meson.project_source_root())],
+  dependencies: website_dep,
+)
+
+if get_option('tests')
+  website_test = executable('test-website', '../tests/website/test-website.c',
+    dependencies: website_dep,
+    build_by_default: false,
+  )
+  test('test-website', website_test, suite: 'website')
+endif
 
 run_target('website',
   command: [website_exe],

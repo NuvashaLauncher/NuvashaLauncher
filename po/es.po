@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 15:02-0300\n"
+"POT-Creation-Date: 2026-12-30 11:54-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -14,7 +14,7 @@ msgstr ""
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:6
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:4
-#: src/ui/window/main-window-actions.c:144
+#: src/ui/window/main-window-actions.c:172
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
@@ -119,7 +119,7 @@ msgstr "Todavía no hay nada para mostrar"
 #: src/ui/dialogs/modpack/download-modpack-browser.c:438
 #: src/ui/pages/content/content-page-browser.c:790
 #: src/ui/widgets/java-row.c:515 src/ui/widgets/loader-row.c:510
-#: src/ui/widgets/loader-row.c:511 src/ui/widgets/modrinth-project.c:870
+#: src/ui/widgets/loader-row.c:511 src/ui/widgets/modrinth-project.c:979
 #: src/ui/widgets/version-row.c:374
 msgid "Retry"
 msgstr "Reintentar"
@@ -129,7 +129,7 @@ msgstr "Reintentar"
 #: data/resources/ui/modpack-optional.ui:17
 #: src/ui/dialogs/java-downloader-dialog.c:65
 #: src/ui/dialogs/modpack/download-modpack-browser.c:944
-#: src/ui/widgets/modrinth-browser-ui.c:722 src/ui/widgets/ui-feedback.c:440
+#: src/ui/widgets/modrinth-browser-ui.c:722 src/ui/widgets/ui-feedback.c:436
 msgid "Install"
 msgstr "Instalar"
 
@@ -153,8 +153,8 @@ msgid "Installed"
 msgstr "Instalado"
 
 #: data/resources/ui/create-instance.ui:4
-#: src/ui/window/main-window-actions.c:230
-#: src/ui/window/main-window-actions.c:263 src/ui/window/main-window-ui.c:130
+#: src/ui/window/main-window-actions.c:314
+#: src/ui/window/main-window-actions.c:364 src/ui/window/main-window-ui.c:93
 msgid "Create Instance"
 msgstr "Crear instancia"
 
@@ -162,19 +162,58 @@ msgstr "Crear instancia"
 #: data/resources/ui/export-modpack-dialog.ui:16
 #: data/resources/ui/modpack-optional.ui:12
 #: data/resources/ui/server-dialog.ui:15
-#: src/ui/dialogs/create-instance-dialog.c:268
+#: src/ui/dialogs/create-instance-dialog.c:261
 #: src/ui/dialogs/offline-account-dialog.c:143
 #: src/ui/pages/content/content-page-actions.c:141
 #: src/ui/pages/instance/instance-page-modpack.c:202
-#: src/ui/pages/instance/instance-page-operations.c:420
-#: src/ui/pages/instance/instance-page-operations.c:440
-#: src/ui/pages/instance/instance-page-operations.c:715
-#: src/ui/pages/instance/instance-page-operations.c:887
-#: src/ui/pages/instance/instance-page-operations.c:972
+#: src/ui/pages/instance/instance-page-operations.c:386
+#: src/ui/pages/instance/instance-page-operations.c:406
+#: src/ui/pages/instance/instance-page-operations.c:670
+#: src/ui/pages/instance/instance-page-operations.c:755
 #: src/ui/pages/worlds-page-actions.c:185 src/ui/widgets/download-row.c:51
-#: src/ui/widgets/ui-feedback.c:454
+#: src/ui/widgets/instance-actions.c:162 src/ui/widgets/ui-feedback.c:450
 msgid "Cancel"
 msgstr "Cancelar"
+
+#: data/resources/ui/duplicate-instance.ui:8
+#: data/resources/ui/duplicate-instance.ui:11
+msgid "New instance name"
+msgstr "Nombre de la nueva instancia"
+
+#: data/resources/ui/duplicate-instance.ui:17
+msgid "Worlds (saves)"
+msgstr "Mundos (partidas)"
+
+#: data/resources/ui/duplicate-instance.ui:23
+msgid "Screenshots"
+msgstr "Capturas de pantalla"
+
+#: data/resources/ui/duplicate-instance.ui:29
+#: src/ui/pages/instance/instance-page.c:502
+#: src/ui/pages/instance/instance-page.c:604
+msgid "Mods"
+msgstr "Mods"
+
+#: data/resources/ui/duplicate-instance.ui:35
+#: data/resources/ui/server-dialog.ui:44
+msgid "Resource packs"
+msgstr "Paquetes de recursos"
+
+#: data/resources/ui/duplicate-instance.ui:41
+msgid "Shader packs"
+msgstr "Paquetes de shaders"
+
+#: data/resources/ui/duplicate-instance.ui:47
+msgid "Configs and game settings"
+msgstr "Configuración y ajustes del juego"
+
+#: data/resources/ui/duplicate-instance.ui:53
+msgid "Logs and crash reports"
+msgstr "Registros e informes de fallos"
+
+#: data/resources/ui/duplicate-instance.ui:59
+msgid "Playtime and statistics"
+msgstr "Tiempo de juego y estadísticas"
 
 #: data/resources/ui/export-modpack-dialog.ui:4
 msgid "Export Modpack Metadata"
@@ -193,12 +232,12 @@ msgid "Format"
 msgstr "Formato"
 
 #: data/resources/ui/export-modpack-dialog.ui:50
-#: src/ui/pages/instance/instance-page-operations.c:422
+#: src/ui/pages/instance/instance-page-operations.c:388
 msgid "Modrinth (.mrpack)"
 msgstr "Modrinth (.mrpack)"
 
 #: data/resources/ui/export-modpack-dialog.ui:56
-#: src/ui/pages/instance/instance-page-operations.c:421
+#: src/ui/pages/instance/instance-page-operations.c:387
 msgid "CurseForge (.zip)"
 msgstr "CurseForge (.zip)"
 
@@ -252,7 +291,7 @@ msgstr "Abrir carpeta"
 
 #: data/resources/ui/installed-file-details-dialog.ui:53
 #: src/ui/pages/content/content-page-installed.c:675
-#: src/ui/widgets/modrinth-project.c:566 src/ui/widgets/modrinth-project.c:591
+#: src/ui/widgets/modrinth-project.c:676 src/ui/widgets/modrinth-project.c:701
 msgid "Details"
 msgstr "Detalles"
 
@@ -262,7 +301,7 @@ msgstr "Detalles"
 #: src/ui/pages/content/content-page-installed-delete.c:242
 #: src/ui/users/users-popover-skin-actions.c:300
 #: src/ui/users/users-popover-skin.c:478 src/ui/users/users-popover-skin.c:491
-#: src/ui/users/users-popover.c:313 src/ui/widgets/ui-feedback.c:14
+#: src/ui/users/users-popover.c:302 src/ui/widgets/ui-feedback.c:14
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -279,8 +318,8 @@ msgstr "Cerrar"
 #: src/ui/pages/content/content-page-ui.c:106
 #: src/ui/pages/content/content-page-ui.c:204
 #: src/ui/pages/instance/instance-page-settings-search.c:229
-#: src/ui/pages/instance/instance-page.c:821 src/ui/pages/logs-page.c:647
-#: src/ui/widgets/reorder-list.c:61 src/ui/window/main-window-actions.c:241
+#: src/ui/pages/instance/instance-page.c:842 src/ui/pages/logs-page.c:647
+#: src/ui/widgets/reorder-list.c:61 src/ui/window/main-window-actions.c:325
 msgid "Search"
 msgstr "Buscar"
 
@@ -308,8 +347,12 @@ msgid "PermGen (MiB)"
 msgstr "PermGen (MiB)"
 
 #: data/resources/ui/instance-settings-page.ui:53
-msgid "Maximum PermGen size for Java 7 (-XX:MaxPermSize). Set to 0 to use the global setting."
-msgstr "Tamaño máximo de PermGen en Java 7 (-XX:MaxPermSize). Usa 0 para aplicar el ajuste global."
+msgid ""
+"Maximum PermGen size for Java 7 (-XX:MaxPermSize). Set to 0 to use the "
+"global setting."
+msgstr ""
+"Tamaño máximo de PermGen en Java 7 (-XX:MaxPermSize). Usa 0 para aplicar el "
+"ajuste global."
 
 #: data/resources/ui/instance-settings-page.ui:62
 #: data/resources/ui/preferences-dialog.ui:125
@@ -318,13 +361,13 @@ msgstr "Argumentos de la JVM"
 
 #: data/resources/ui/instance-settings-page.ui:74
 #: data/resources/ui/preferences-dialog.ui:51
-#: src/ui/window/main-window-actions.c:226
+#: src/ui/window/main-window-actions.c:310
 msgid "General"
 msgstr "General"
 
 #: data/resources/ui/instance-settings-page.ui:81
 #: data/resources/ui/server-dialog.ui:34
-#: src/ui/dialogs/create-instance-dialog.c:267
+#: src/ui/dialogs/create-instance-dialog.c:260
 #: src/ui/dialogs/offline-account-dialog.c:135
 msgid "Name"
 msgstr "Nombre"
@@ -334,7 +377,7 @@ msgid "Icon"
 msgstr "Icono"
 
 #: data/resources/ui/instance-settings-page.ui:94
-#: src/ui/dialogs/create-instance-dialog.c:252
+#: src/ui/dialogs/create-instance-dialog.c:245
 msgid "Directory"
 msgstr "Carpeta"
 
@@ -446,15 +489,17 @@ msgstr "No se pudieron cargar las versiones de Java"
 msgid "Java runtime"
 msgstr "Entorno de ejecución de Java"
 
+#. Start of main header: "+" menu and active downloads.
 #: data/resources/ui/java-row.ui:18 src/ui/dialogs/offline-account-dialog.c:144
-#: src/ui/window/main-window-ui.c:42
+#: src/ui/window/main-window-ui.c:125
 msgid "Add"
 msgstr "Añadir"
 
 #: data/resources/ui/logs-page.ui:15
 #: data/resources/ui/preferences-dialog.ui:230
-#: src/ui/pages/instance/instance-page.c:499
-#: src/ui/pages/instance/instance-page.c:586
+#: src/ui/pages/instance/instance-page.c:520
+#: src/ui/pages/instance/instance-page.c:607
+#: src/ui/window/main-window-instance-row.c:594
 msgid "Logs"
 msgstr "Registros"
 
@@ -480,9 +525,26 @@ msgstr "Coincidencia anterior"
 msgid "Next match"
 msgstr "Coincidencia siguiente"
 
+#: data/resources/ui/main-shell.ui:87
+msgid "Filter instances…"
+msgstr "Filtrar instancias…"
+
+#: data/resources/ui/main-shell.ui:89
+msgid "Filter instances"
+msgstr "Filtrar instancias"
+
+#: data/resources/ui/main-shell.ui:136
+msgid "No matching instances"
+msgstr "No hay instancias que coincidan"
+
+#: data/resources/ui/main-shell.ui:137
+msgid "Try a different search term."
+msgstr "Prueba con otro término de búsqueda."
+
 #: data/resources/ui/modpack-browser-states.ui:19
 msgid "No modpacks match your search. Try another search term."
-msgstr "No hay modpacks que coincidan con tu búsqueda. Prueba con otro término."
+msgstr ""
+"No hay modpacks que coincidan con tu búsqueda. Prueba con otro término."
 
 #: data/resources/ui/modpack-browser-states.ui:31
 msgid "Loading more…"
@@ -490,7 +552,7 @@ msgstr "Cargando más…"
 
 #: data/resources/ui/modpack-browser-toolbar.ui:11
 #: data/resources/ui/modpack-dialog.ui:4
-#: src/ui/window/main-window-actions.c:264
+#: src/ui/window/main-window-actions.c:365
 msgid "Download Modpack"
 msgstr "Descargar modpack"
 
@@ -502,7 +564,8 @@ msgstr "No se pudo instalar"
 msgid "Back"
 msgstr "Atrás"
 
-#: data/resources/ui/modpack-import.ui:4 src/ui/window/main-window-actions.c:99
+#: data/resources/ui/modpack-import.ui:4
+#: src/ui/window/main-window-actions.c:127
 msgid "Import Modpack"
 msgstr "Importar modpack"
 
@@ -514,13 +577,13 @@ msgstr "Importando modpack…"
 msgid "Choose Files"
 msgstr "Seleccionar archivos"
 
-#: data/resources/ui/offline-account.ui:4 data/resources/ui/users-popover.ui:43
+#: data/resources/ui/offline-account.ui:4 data/resources/ui/users-popover.ui:50
 msgid "Add offline account"
 msgstr "Añadir cuenta sin conexión"
 
 #: data/resources/ui/preferences-dialog.ui:41
-#: src/ui/window/main-window-actions.c:232
-#: src/ui/window/main-window-actions.c:277
+#: src/ui/window/main-window-actions.c:316
+#: src/ui/window/main-window-actions.c:378
 msgid "Preferences"
 msgstr "Preferencias"
 
@@ -537,8 +600,12 @@ msgid "Initial memory for Java (-Xms). Set to 0 to let Java choose."
 msgstr "Memoria inicial de Java (-Xms). Usa 0 para que Java elija la cantidad."
 
 #: data/resources/ui/preferences-dialog.ui:115
-msgid "Maximum PermGen size for Java 7 (-XX:MaxPermSize). Set to 0 to omit this option."
-msgstr "Tamaño máximo de PermGen en Java 7 (-XX:MaxPermSize). Usa 0 para omitir esta opción."
+msgid ""
+"Maximum PermGen size for Java 7 (-XX:MaxPermSize). Set to 0 to omit this "
+"option."
+msgstr ""
+"Tamaño máximo de PermGen en Java 7 (-XX:MaxPermSize). Usa 0 para omitir esta "
+"opción."
 
 #: data/resources/ui/preferences-dialog.ui:192
 msgid "Show unstable Minecraft versions"
@@ -603,17 +670,12 @@ msgstr "Guardar"
 msgid "Address"
 msgstr "Dirección"
 
-#: data/resources/ui/server-dialog.ui:44
-#: src/ui/pages/instance/instance-page-operations.c:693
-msgid "Resource packs"
-msgstr "Paquetes de recursos"
-
 #: data/resources/ui/server-row.ui:66
 msgid "Edit"
 msgstr "Editar"
 
 #: data/resources/ui/server-row.ui:75 data/resources/ui/world-row.ui:103
-#: src/ui/pages/instance/instance-page-operations.c:964
+#: src/ui/pages/instance/instance-page-operations.c:747
 #: src/ui/pages/instance/instance-page-settings.c:398
 msgid "Create Shortcut"
 msgstr "Crear acceso directo"
@@ -664,15 +726,16 @@ msgstr "Importar skin…"
 #: src/ui/pages/instance/instance-page-settings.c:405
 #: src/ui/pages/logs-page.c:630 src/ui/users/users-popover-skin.c:477
 #: src/ui/users/users-popover-skin.c:488
+#: src/ui/window/main-window-instance-row.c:595
 msgid "Open Folder"
 msgstr "Abrir carpeta"
 
-#: data/resources/ui/users-popover.ui:30
+#: data/resources/ui/users-popover.ui:40
 msgid "Add Microsoft account"
 msgstr "Añadir cuenta de Microsoft"
 
-#: data/resources/ui/users-popover.ui:45
-#: src/ui/dialogs/offline-account-dialog.c:74 src/ui/users/users-popover.c:421
+#: data/resources/ui/users-popover.ui:52
+#: src/ui/dialogs/offline-account-dialog.c:74 src/ui/users/users-popover.c:410
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "Añade primero una cuenta de Microsoft para crear cuentas sin conexión."
 
@@ -685,8 +748,9 @@ msgid "Rename"
 msgstr "Renombrar"
 
 #: data/resources/ui/world-row.ui:76
-#: src/ui/pages/instance/instance-page-operations.c:716
 #: src/ui/pages/instance/instance-page-settings.c:402
+#: src/ui/widgets/instance-actions.c:163
+#: src/ui/window/main-window-instance-row.c:598
 msgid "Duplicate"
 msgstr "Duplicar"
 
@@ -699,8 +763,8 @@ msgid "Copy seed"
 msgstr "Copiar semilla"
 
 #: data/resources/ui/worlds-page.ui:13
-#: src/ui/pages/instance/instance-page.c:487
-#: src/ui/pages/instance/instance-page.c:584
+#: src/ui/pages/instance/instance-page.c:508
+#: src/ui/pages/instance/instance-page.c:605
 msgid "Worlds"
 msgstr "Mundos"
 
@@ -740,13 +804,21 @@ msgstr "Usa solo letras, números y guiones bajos."
 
 #. The Microsoft account has never been an Xbox one.
 #: src/core/accounts/auth-microsoft-json.c:269
-msgid "This Microsoft account has no Xbox profile. Sign in at xbox.com, then sign in here again."
-msgstr "Esta cuenta de Microsoft aún no tiene un perfil de Xbox. Inicia sesión en xbox.com con esa cuenta y vuelve a iniciar sesión aquí."
+msgid ""
+"This Microsoft account has no Xbox profile. Sign in at xbox.com, then sign "
+"in here again."
+msgstr ""
+"Esta cuenta de Microsoft aún no tiene un perfil de Xbox. Inicia sesión en "
+"xbox.com con esa cuenta y vuelve a iniciar sesión aquí."
 
 #. A child account, which the services do not serve.
 #: src/core/accounts/auth-microsoft-json.c:275
-msgid "An adult must add this child account to a Microsoft family before you can play."
-msgstr "Para poder jugar con esta cuenta infantil, un adulto debe añadirla a una familia de Microsoft."
+msgid ""
+"An adult must add this child account to a Microsoft family before you can "
+"play."
+msgstr ""
+"Para poder jugar con esta cuenta infantil, un adulto debe añadirla a una "
+"familia de Microsoft."
 
 #: src/core/accounts/auth-microsoft-json.c:281
 msgid ""
@@ -791,18 +863,24 @@ msgstr "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo."
 msgid ""
 "Could not read or write files. Check the location, permissions, and free "
 "disk space."
-msgstr "No se pudieron leer ni escribir archivos. Revisa la ubicación, los permisos y el espacio libre en disco."
+msgstr ""
+"No se pudieron leer ni escribir archivos. Revisa la ubicación, los permisos "
+"y el espacio libre en disco."
 
 #: src/core/app/errors.c:40
 msgid ""
 "The downloaded file failed verification. It was not installed. Try "
 "downloading it again."
-msgstr "El archivo descargado no superó la verificación y no se instaló. Intenta descargarlo de nuevo."
+msgstr ""
+"El archivo descargado no superó la verificación y no se instaló. Intenta "
+"descargarlo de nuevo."
 
 #: src/core/app/errors.c:41
 msgid ""
 "The archive is invalid or unsafe. Download it again from a trusted source."
-msgstr "El archivo comprimido no es válido o no es seguro. Descárgalo de nuevo desde una fuente confiable."
+msgstr ""
+"El archivo comprimido no es válido o no es seguro. Descárgalo de nuevo desde "
+"una fuente confiable."
 
 #: src/core/app/errors.c:42
 msgid "The operation failed. Check the logs for more information."
@@ -827,14 +905,15 @@ msgstr "El destino ya existe. Elige otra ubicación."
 
 #: src/core/app/errors.c:47 src/ui/widgets/java-row-discovery.c:131
 msgid "The Java executable could not be used. Select a working Java runtime."
-msgstr "No se pudo usar el ejecutable de Java. Elige un entorno de Java que funcione."
+msgstr ""
+"No se pudo usar el ejecutable de Java. Elige un entorno de Java que funcione."
 
 #: src/core/app/errors.c:48
 #: src/ui/dialogs/modpack/download-modpack-details.c:305
 msgid "The requested file, project, or compatible version was not found."
 msgstr "No se encontró el archivo, el proyecto o una versión compatible."
 
-#: src/core/app/errors.c:49 src/core/launcher/launcher-loader.c:544
+#: src/core/app/errors.c:49 src/core/launcher/launcher-loader.c:542
 msgid ""
 "Could not install this mod loader. Choose another version or check the logs."
 msgstr ""
@@ -845,7 +924,9 @@ msgstr ""
 msgid ""
 "The game metadata is invalid or unavailable. Refresh the version list and "
 "try again."
-msgstr "Los metadatos del juego no son válidos o no están disponibles. Actualiza la lista de versiones e inténtalo de nuevo."
+msgstr ""
+"Los metadatos del juego no son válidos o no están disponibles. Actualiza la "
+"lista de versiones e inténtalo de nuevo."
 
 #: src/core/app/errors.c:51
 msgid "Choose another instance name or directory."
@@ -853,16 +934,19 @@ msgstr "Elige otro nombre o carpeta para la instancia."
 
 #: src/core/app/errors.c:80
 msgid "The sign-in request expired. Start again to get a new code."
-msgstr "La solicitud de inicio de sesión caducó. Empieza de nuevo para obtener otro código."
+msgstr ""
+"La solicitud de inicio de sesión caducó. Empieza de nuevo para obtener otro "
+"código."
 
-#: src/core/app/errors.c:81 src/core/launcher/launcher-control.c:88
-#: src/core/launcher/launcher-control.c:91
+#: src/core/app/errors.c:81 src/core/launcher/launcher-control.c:93
+#: src/core/launcher/launcher-control.c:96
 msgid "Your saved sign-in is no longer valid. Sign in again."
 msgstr "Tu sesión guardada ya no es válida. Inicia sesión de nuevo."
 
 #: src/core/app/errors.c:82
 msgid "Sign-in was declined. Start again if you want to sign in."
-msgstr "Se rechazó el inicio de sesión. Empieza de nuevo si quieres iniciar sesión."
+msgstr ""
+"Se rechazó el inicio de sesión. Empieza de nuevo si quieres iniciar sesión."
 
 #: src/core/app/errors.c:83
 msgid "This account does not own Minecraft: Java Edition."
@@ -871,11 +955,15 @@ msgstr "Esta cuenta no posee Minecraft: Java Edition."
 #: src/core/app/errors.c:84
 msgid ""
 "Set up a Minecraft: Java Edition profile on minecraft.net, then try again."
-msgstr "Crea un perfil de Minecraft: Java Edition en minecraft.net e inténtalo de nuevo."
+msgstr ""
+"Crea un perfil de Minecraft: Java Edition en minecraft.net e inténtalo de "
+"nuevo."
 
 #: src/core/app/errors.c:85
 msgid "Microsoft sign-in is not configured in this build. Update the launcher."
-msgstr "El inicio de sesión con Microsoft no está configurado en esta compilación. Actualiza el lanzador."
+msgstr ""
+"El inicio de sesión con Microsoft no está configurado en esta compilación. "
+"Actualiza el lanzador."
 
 #: src/core/app/errors.c:86
 msgid ""
@@ -889,7 +977,9 @@ msgstr ""
 msgid ""
 "This is a child account. It must be added to a Microsoft family by an adult "
 "before it can play."
-msgstr "Para poder jugar con esta cuenta infantil, un adulto debe añadirla a una familia de Microsoft."
+msgstr ""
+"Para poder jugar con esta cuenta infantil, un adulto debe añadirla a una "
+"familia de Microsoft."
 
 #: src/core/app/errors.c:88
 msgid ""
@@ -924,7 +1014,9 @@ msgstr "No se pudo descargar el modpack"
 
 #: src/core/app/errors.c:126
 msgid "Modpack download limit reached. You can raise it in Preferences."
-msgstr "Se alcanzó el límite de descarga del modpack. Puedes aumentarlo en Preferencias."
+msgstr ""
+"Se alcanzó el límite de descarga del modpack. Puedes aumentarlo en "
+"Preferencias."
 
 #: src/core/app/errors.c:131
 msgid ""
@@ -934,7 +1026,8 @@ msgstr ""
 
 #: src/core/app/errors.c:145
 msgid "This instance is no longer available. Refresh the instance list."
-msgstr "Esta instancia ya no está disponible. Actualiza la lista de instancias."
+msgstr ""
+"Esta instancia ya no está disponible. Actualiza la lista de instancias."
 
 #: src/core/app/errors.c:149
 msgid "One or more settings are invalid. Check your preferences and try again."
@@ -950,10 +1043,12 @@ msgstr "Cierra el juego antes de renovar la sesión de esta cuenta."
 msgid ""
 "Could not access the account store. Check your system keyring and file "
 "permissions."
-msgstr "No se pudo acceder al almacén de cuentas. Revisa el llavero del sistema y los permisos de archivo."
+msgstr ""
+"No se pudo acceder al almacén de cuentas. Revisa el llavero del sistema y "
+"los permisos de archivo."
 
-#: src/core/app/errors.c:155 src/core/launcher/launcher-control.c:148
-#: src/core/launcher/launcher-control.c:195
+#: src/core/app/errors.c:155 src/core/launcher/launcher-control.c:153
+#: src/core/launcher/launcher-control.c:200
 #: src/core/launcher/launcher-prepare.c:243
 msgid "The selected account was not found."
 msgstr "No se encontró la cuenta seleccionada."
@@ -972,11 +1067,13 @@ msgstr ""
 msgid "Microsoft sign-in failed. Try again."
 msgstr "Falló el inicio de sesión con Microsoft. Inténtalo de nuevo."
 
-#: src/core/app/errors.c:183 src/core/launcher/launcher-loader.c:546
+#: src/core/app/errors.c:183 src/core/launcher/launcher-loader.c:544
 msgid ""
 "Your instance settings are invalid. Check the selected version and JVM "
 "arguments."
-msgstr "Los ajustes de la instancia no son válidos. Revisa la versión elegida y los argumentos de la JVM."
+msgstr ""
+"Los ajustes de la instancia no son válidos. Revisa la versión elegida y los "
+"argumentos de la JVM."
 
 #: src/core/app/errors.c:197
 msgid "The operation was cancelled."
@@ -987,38 +1084,39 @@ msgid "Download"
 msgstr "Descargar"
 
 #: src/core/instance/instance-manager-operations.c:251
-#: src/ui/pages/instance/instance-page-operations.c:670
+#: src/ui/widgets/instance-actions.c:150
 #, c-format
 msgid "Copy of %s"
 msgstr "Copia de %s"
 
 #: src/core/instance/instance-manager-settings.c:31
-#: src/core/instance/instance-manager.c:647
+#: src/core/instance/instance-manager.c:641
 #, c-format
 msgid "the instance name is empty"
 msgstr "El nombre de la instancia está vacío"
 
 #: src/core/instance/instance-manager-settings.c:33
-#: src/core/instance/instance-manager.c:649
+#: src/core/instance/instance-manager.c:643
 #, c-format
 msgid "Instances cannot contain %s in their name"
 msgstr "Las instancias no pueden contener %s en su nombre"
 
 #: src/core/instance/instance-manager-settings.c:34
-#: src/core/instance/instance-manager.c:650
+#: src/core/instance/instance-manager.c:644
 #, c-format
 msgid "the instance name cannot be used as a directory name"
 msgstr "El nombre de la instancia no se puede usar como nombre de carpeta"
 
-#: src/core/launcher/launcher-control.c:170
-#: src/ui/pages/instance/instance-page-operations.c:868
-#: src/ui/window/main-window.c:268
+#: src/core/launcher/launcher-control.c:175
+#: src/ui/pages/instance/instance-page-operations.c:651
+#: src/ui/window/main-window.c:264
 msgid "Sign in with a Microsoft account to play."
 msgstr "Inicia sesión con una cuenta de Microsoft para jugar."
 
 #: src/core/launcher/launcher-finish.c:91
 msgid "A new crash report was created. Open the logs for details."
-msgstr "Se ha creado un informe de fallo. Abre los registros para ver los detalles."
+msgstr ""
+"Se ha creado un informe de fallo. Abre los registros para ver los detalles."
 
 #: src/core/launcher/launcher-finish.c:131
 #, c-format
@@ -1052,17 +1150,19 @@ msgstr "No se encontró un entorno de ejecución de Java compatible."
 #: src/ui/pages/instance/instance-page-settings-handlers.c:467
 msgid ""
 "Select a Java runtime with desktop support, not a headless installation."
-msgstr "Elige una instalación de Java con interfaz gráfica. Las versiones sin interfaz gráfica (headless) no son compatibles."
+msgstr ""
+"Elige una instalación de Java con interfaz gráfica. Las versiones sin "
+"interfaz gráfica (headless) no son compatibles."
 
-#: src/core/launcher/launcher-prepare.c:353
+#: src/core/launcher/launcher-prepare.c:342
 msgid "The server address is invalid."
 msgstr "La dirección del servidor no es válida."
 
-#: src/core/launcher/launcher-prepare.c:755
+#: src/core/launcher/launcher-prepare.c:730
 msgid "Downloading assets…"
 msgstr "Descargando recursos…"
 
-#: src/core/launcher/launcher-prepare.c:756
+#: src/core/launcher/launcher-prepare.c:731
 msgid "Downloading dependencies…"
 msgstr "Descargando dependencias…"
 
@@ -1101,12 +1201,12 @@ msgstr "Personalizado"
 #: src/core/modpack/modpack-curseforge.c:590
 #: src/core/modpack/modpack-curseforge.c:853
 #: src/core/modpack/modpack-curseforge.c:861
-#: src/core/modpack/modpack-export.c:187 src/core/modpack/modpack-export.c:636
-#: src/core/modpack/modpack-export.c:683
+#: src/core/modpack/modpack-export.c:188 src/core/modpack/modpack-export.c:641
+#: src/core/modpack/modpack-export.c:688
 msgid "Writing archive"
 msgstr "Creando el archivo comprimido"
 
-#: src/core/modpack/modpack-export.c:716
+#: src/core/modpack/modpack-export.c:719
 msgid "Export complete"
 msgstr "Exportación completada"
 
@@ -1345,7 +1445,9 @@ msgstr "Generación del mundo"
 
 #: src/core/modrinth/modrinth-requests.c:345
 msgid "Too many requests to Modrinth. Wait a moment and try again."
-msgstr "Se han enviado demasiadas solicitudes a Modrinth. Espera un momento e inténtalo de nuevo."
+msgstr ""
+"Se han enviado demasiadas solicitudes a Modrinth. Espera un momento e "
+"inténtalo de nuevo."
 
 #: src/core/modrinth/modrinth-requests.c:420
 #: src/core/modrinth/modrinth-requests.c:481
@@ -1363,21 +1465,21 @@ msgstr "No se encontró una versión compatible para Minecraft %s y %s."
 msgid "No compatible version found for Minecraft %s."
 msgstr "No se encontró una versión compatible para Minecraft %s."
 
-#: src/ui/dialogs/create-instance-dialog.c:142
+#: src/ui/dialogs/create-instance-dialog.c:141
 msgid "Pick a Minecraft version from the list."
 msgstr "Elige una versión de Minecraft de la lista."
 
-#: src/ui/dialogs/create-instance-dialog.c:150
+#: src/ui/dialogs/create-instance-dialog.c:149
 msgid "Pick a version of the loader, or pick another loader."
 msgstr "Elige una versión del cargador o selecciona otro cargador."
 
-#: src/ui/dialogs/create-instance-dialog.c:257
-#: src/ui/pages/instance/instance-page-operations.c:567
+#: src/ui/dialogs/create-instance-dialog.c:250
+#: src/ui/pages/instance/instance-page-operations.c:533
 msgid "Choose a Folder"
 msgstr "Elegir una carpeta"
 
-#: src/ui/dialogs/create-instance-dialog.c:269
-#: src/ui/pages/instance/instance-page-operations.c:973
+#: src/ui/dialogs/create-instance-dialog.c:262
+#: src/ui/pages/instance/instance-page-operations.c:756
 msgid "Create"
 msgstr "Crear"
 
@@ -1391,7 +1493,7 @@ msgid "Removing…"
 msgstr "Eliminando…"
 
 #: src/ui/dialogs/java-downloader-dialog.c:64
-#: src/ui/dialogs/java-downloader-dialog.c:339 src/ui/users/users-popover.c:243
+#: src/ui/dialogs/java-downloader-dialog.c:339 src/ui/users/users-popover.c:232
 msgid "Remove"
 msgstr "Eliminar"
 
@@ -1402,6 +1504,7 @@ msgstr "Instalando…"
 
 #: src/ui/dialogs/java-downloader-dialog.c:152
 #: src/ui/dialogs/java-downloader-dialog.c:357
+#: src/ui/window/main-window-instance-row.c:484
 msgid "Downloading…"
 msgstr "Descargando…"
 
@@ -1418,7 +1521,7 @@ msgstr "Se instaló %s %d."
 msgid "Stop Minecraft before removing Java."
 msgstr "Cierra Minecraft antes de eliminar Java."
 
-#: src/ui/dialogs/java-downloader-dialog.c:336 src/ui/users/users-popover.c:235
+#: src/ui/dialogs/java-downloader-dialog.c:336 src/ui/users/users-popover.c:224
 #, c-format
 msgid "Remove %s?"
 msgstr "¿Eliminar %s?"
@@ -1477,7 +1580,7 @@ msgstr "Todas las versiones"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c:792
 #: src/ui/pages/content/content-page-browser.c:693
-#: src/ui/window/main-window-ui.c:73
+#: src/ui/window/main-window-ui.c:68
 msgid "Downloads"
 msgstr "Descargas"
 
@@ -1557,7 +1660,7 @@ msgstr "Leyendo el modpack"
 #: src/ui/dialogs/modpack/download-modpack-install.c:122
 #: src/ui/dialogs/modpack/download-modpack-install.c:267
 #: src/ui/pages/instance/instance-page-modpack-curseforge.c:487
-#: src/ui/window/main-window.c:133
+#: src/ui/window/main-window.c:129
 msgid "Extracting files"
 msgstr "Extrayendo archivos"
 
@@ -1568,10 +1671,18 @@ msgstr "Descargando archivos"
 
 #: src/ui/dialogs/modpack/download-modpack-direct.c:341
 #, c-format
-msgid "%u mod in “%s” requires a manual download from CurseForge because third-party downloads are disabled."
-msgid_plural "%u mods in “%s” require manual downloads from CurseForge because third-party downloads are disabled."
-msgstr[0] "Debes descargar manualmente %u mod de «%s» desde CurseForge porque las descargas de terceros están desactivadas."
-msgstr[1] "Debes descargar manualmente %u mods de «%s» desde CurseForge porque las descargas de terceros están desactivadas."
+msgid ""
+"%u mod in “%s” requires a manual download from CurseForge because third-"
+"party downloads are disabled."
+msgid_plural ""
+"%u mods in “%s” require manual downloads from CurseForge because third-party "
+"downloads are disabled."
+msgstr[0] ""
+"Debes descargar manualmente %u mod de «%s» desde CurseForge porque las "
+"descargas de terceros están desactivadas."
+msgstr[1] ""
+"Debes descargar manualmente %u mods de «%s» desde CurseForge porque las "
+"descargas de terceros están desactivadas."
 
 #: src/ui/dialogs/modpack/download-modpack-direct.c:408
 #: src/ui/pages/instance/instance-page-modpack-curseforge.c:236
@@ -1609,8 +1720,11 @@ msgid "Optional files"
 msgstr "Archivos opcionales"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c:306
-msgid "Select any optional files you want to install. None are selected by default."
-msgstr "Elige los archivos opcionales que quieras instalar. De forma predeterminada, no hay ninguno seleccionado."
+msgid ""
+"Select any optional files you want to install. None are selected by default."
+msgstr ""
+"Elige los archivos opcionales que quieras instalar. De forma predeterminada, "
+"no hay ninguno seleccionado."
 
 #: src/ui/dialogs/modpack/download-modpack-install.c:463
 msgid "Invalid pack"
@@ -1622,7 +1736,9 @@ msgstr "Esta versión no incluye ningún archivo de modpack"
 
 #: src/ui/dialogs/modpack/download-modpack-install.c:554
 msgid "This project has no modpack files that Nuvasha Launcher can install."
-msgstr "Este proyecto no ofrece ningún archivo de modpack que Nuvasha Launcher pueda instalar."
+msgstr ""
+"Este proyecto no ofrece ningún archivo de modpack que Nuvasha Launcher pueda "
+"instalar."
 
 #: src/ui/dialogs/offline-account-dialog.c:93
 msgid "An offline account with this name already exists."
@@ -1641,7 +1757,9 @@ msgstr "No se pudo abrir el navegador. Abre la dirección mostrada manualmente."
 msgid ""
 "Microsoft returned an unsafe sign-in address. Update the launcher before "
 "trying again."
-msgstr "Microsoft devolvió una dirección de inicio de sesión insegura. Actualiza el lanzador antes de volver a intentarlo."
+msgstr ""
+"Microsoft devolvió una dirección de inicio de sesión insegura. Actualiza el "
+"lanzador antes de volver a intentarlo."
 
 #: src/ui/dialogs/sign-in-dialog.c:339
 msgid "Open the page in your browser, then enter this code:"
@@ -1901,7 +2019,7 @@ msgid "The file cannot be deleted"
 msgstr "No se puede eliminar el archivo"
 
 #: src/ui/pages/content/content-page-installed-delete.c:233
-#: src/ui/pages/instance/instance-page-operations.c:778
+#: src/ui/widgets/instance-actions.c:217
 #, c-format
 msgid "Delete “%s”?"
 msgstr "¿Eliminar «%s»?"
@@ -2059,7 +2177,7 @@ msgstr "Comprobando archivos"
 
 #: src/ui/pages/instance/instance-page-modpack.c:68
 #: src/ui/pages/logs-page.c:370 src/ui/pages/logs-page.c:388
-#: src/ui/users/users-popover.c:40 src/ui/widgets/ui-feedback.c:150
+#: src/ui/users/users-popover.c:29 src/ui/widgets/ui-feedback.c:150
 #: src/ui/window/main-window-settings.c:148
 #: src/ui/window/main-window-settings.c:231
 msgid "Error"
@@ -2112,156 +2230,113 @@ msgstr "No hay versiones disponibles"
 msgid "Modpack Versions"
 msgstr "Versiones del modpack"
 
-#: src/ui/pages/instance/instance-page-operations.c:110
+#: src/ui/pages/instance/instance-page-operations.c:76
 msgid "Modpack exported"
 msgstr "Modpack exportado"
 
-#: src/ui/pages/instance/instance-page-operations.c:129
+#: src/ui/pages/instance/instance-page-operations.c:95
 msgid "CurseForge modpack exported"
 msgstr "Modpack de CurseForge exportado"
 
-#: src/ui/pages/instance/instance-page-operations.c:163
+#: src/ui/pages/instance/instance-page-operations.c:129
 msgid "The export location is not a local file"
 msgstr "La ubicación de exportación no es un archivo local"
 
-#: src/ui/pages/instance/instance-page-operations.c:170
+#: src/ui/pages/instance/instance-page-operations.c:136
 msgid "Modpack export"
 msgstr "Exportar modpack"
 
-#: src/ui/pages/instance/instance-page-operations.c:171
-#: src/ui/pages/instance/instance-page-operations.c:405
+#: src/ui/pages/instance/instance-page-operations.c:137
+#: src/ui/pages/instance/instance-page-operations.c:371
 msgid "Exporting modpack"
 msgstr "Exportando modpack"
 
-#: src/ui/pages/instance/instance-page-operations.c:203
-#: src/ui/pages/instance/instance-page-operations.c:441
+#: src/ui/pages/instance/instance-page-operations.c:169
+#: src/ui/pages/instance/instance-page-operations.c:407
 #: src/ui/pages/instance/instance-page-settings.c:409
 msgid "Export Modpack"
 msgstr "Exportar modpack"
 
-#: src/ui/pages/instance/instance-page-operations.c:207
+#: src/ui/pages/instance/instance-page-operations.c:173
 msgid "CurseForge modpacks (*.zip)"
 msgstr "Modpacks de CurseForge (*.zip)"
 
-#: src/ui/pages/instance/instance-page-operations.c:212
+#: src/ui/pages/instance/instance-page-operations.c:178
 msgid "Modrinth modpacks (*.mrpack)"
 msgstr "Modpacks de Modrinth (*.mrpack)"
 
-#: src/ui/pages/instance/instance-page-operations.c:418
+#: src/ui/pages/instance/instance-page-operations.c:384
 msgid "Export Format"
 msgstr "Formato de exportación"
 
-#: src/ui/pages/instance/instance-page-operations.c:419
+#: src/ui/pages/instance/instance-page-operations.c:385
 msgid "Choose the modpack format to export."
 msgstr "Elige el formato en el que quieres exportar el modpack."
 
-#: src/ui/pages/instance/instance-page-operations.c:435
+#: src/ui/pages/instance/instance-page-operations.c:401
 msgid "Include extra files?"
 msgstr "¿Incluir archivos adicionales?"
 
-#: src/ui/pages/instance/instance-page-operations.c:436
+#: src/ui/pages/instance/instance-page-operations.c:402
 msgid ""
 "Includes worlds, server lists, logs, screenshots, and other local files."
 msgstr ""
 "Incluye mundos, listas de servidores, registros, capturas de pantalla y "
 "otros archivos locales."
 
-#: src/ui/pages/instance/instance-page-operations.c:442
+#: src/ui/pages/instance/instance-page-operations.c:408
 msgid "Include extra files"
 msgstr "Incluir archivos adicionales"
 
-#: src/ui/pages/instance/instance-page-operations.c:545
+#: src/ui/pages/instance/instance-page-operations.c:511
 msgid "The game is running; stop it before moving its directory"
 msgstr "Cierra el juego antes de mover su carpeta."
 
-#: src/ui/pages/instance/instance-page-operations.c:568
+#: src/ui/pages/instance/instance-page-operations.c:534
 msgid "Move Here"
 msgstr "Mover aquí"
 
-#: src/ui/pages/instance/instance-page-operations.c:594
-#, c-format
-msgid "Duplicated to “%s”"
-msgstr "Duplicada como «%s»"
-
-#: src/ui/pages/instance/instance-page-operations.c:669
-#, c-format
-msgid "Duplicate “%s”"
-msgstr "Duplicar «%s»"
-
-#: src/ui/pages/instance/instance-page-operations.c:676
-msgid "New instance name"
-msgstr "Nombre de la nueva instancia"
-
-#: src/ui/pages/instance/instance-page-operations.c:681
-msgid "Worlds (saves)"
-msgstr "Mundos (partidas)"
-
-#: src/ui/pages/instance/instance-page-operations.c:685
-msgid "Screenshots"
-msgstr "Capturas de pantalla"
-
-#: src/ui/pages/instance/instance-page-operations.c:689
-#: src/ui/pages/instance/instance-page.c:481
-#: src/ui/pages/instance/instance-page.c:583
-msgid "Mods"
-msgstr "Mods"
-
-#: src/ui/pages/instance/instance-page-operations.c:697
-msgid "Shader packs"
-msgstr "Paquetes de shaders"
-
-#: src/ui/pages/instance/instance-page-operations.c:701
-msgid "Configs and game settings"
-msgstr "Configuración y ajustes del juego"
-
-#: src/ui/pages/instance/instance-page-operations.c:705
-msgid "Logs and crash reports"
-msgstr "Registros e informes de fallos"
-
-#: src/ui/pages/instance/instance-page-operations.c:709
-msgid "Playtime and statistics"
-msgstr "Tiempo de juego y estadísticas"
-
-#: src/ui/pages/instance/instance-page-operations.c:813
-#: src/ui/pages/instance/instance-page-operations.c:861
+#: src/ui/pages/instance/instance-page-operations.c:596
+#: src/ui/pages/instance/instance-page-operations.c:644
 msgid "This instance is already running"
 msgstr "Esta instancia ya está en ejecución"
 
-#: src/ui/pages/instance/instance-page-operations.c:825
+#: src/ui/pages/instance/instance-page-operations.c:608
 msgid ""
 "Username must be 1–16 characters (letters, numbers, and underscores only)."
 msgstr ""
 "El nombre de usuario debe tener entre 1 y 16 caracteres (solo letras, "
 "números y guiones bajos)."
 
-#: src/ui/pages/instance/instance-page-operations.c:873
+#: src/ui/pages/instance/instance-page-operations.c:656
 msgid "Launch Offline"
 msgstr "Iniciar sin conexión"
 
-#: src/ui/pages/instance/instance-page-operations.c:874
+#: src/ui/pages/instance/instance-page-operations.c:657
 msgid "Choose a username for this offline session only."
 msgstr "Elige un nombre de usuario solo para esta sesión sin conexión."
 
-#: src/ui/pages/instance/instance-page-operations.c:877
+#: src/ui/pages/instance/instance-page-operations.c:660
 msgid "Username"
 msgstr "Nombre de usuario"
 
-#: src/ui/pages/instance/instance-page-operations.c:888
+#: src/ui/pages/instance/instance-page-operations.c:671
 msgid "Launch"
 msgstr "Iniciar"
 
-#: src/ui/pages/instance/instance-page-operations.c:931
+#: src/ui/pages/instance/instance-page-operations.c:714
 #: src/ui/pages/servers-page-rows.c:359 src/ui/pages/worlds-page-rows.c:338
 msgid "Shortcut created"
 msgstr "Acceso directo creado"
 
-#: src/ui/pages/instance/instance-page-operations.c:967
+#: src/ui/pages/instance/instance-page-operations.c:750
 msgid "Shortcut name"
 msgstr "Nombre del acceso directo"
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c:445
 msgid "Check that the selected Java executable still exists and can run."
-msgstr "Comprueba que el ejecutable de Java seleccionado exista y se pueda ejecutar."
+msgstr ""
+"Comprueba que el ejecutable de Java seleccionado exista y se pueda ejecutar."
 
 #: src/ui/pages/instance/instance-page-settings-handlers.c:451
 #, c-format
@@ -2356,60 +2431,42 @@ msgstr "Parches personalizados"
 msgid "Open Patches Folder"
 msgstr "Abrir carpeta de parches"
 
-#: src/ui/pages/instance/instance-page-stats.c:55
-msgid "Less than a minute"
-msgstr "Menos de un minuto"
-
-#: src/ui/pages/instance/instance-page-stats.c:57
-#, c-format
-msgid "%llu min"
-msgstr "%llu min"
-
-#: src/ui/pages/instance/instance-page-stats.c:59
-#, c-format
-msgid "%llu h %llu min"
-msgstr "%llu h %llu min"
-
-#: src/ui/pages/instance/instance-page-stats.c:82
-#, c-format
-msgid "Today, %s"
-msgstr "Hoy, %s"
-
-#: src/ui/pages/instance/instance-page-stats.c:140
+#: src/ui/pages/instance/instance-page-stats.c:77
+#: src/ui/window/main-window-instance-row.c:490
 msgid "Not played yet"
 msgstr "Aún no se ha jugado"
 
-#: src/ui/pages/instance/instance-page-stats.c:143
+#: src/ui/pages/instance/instance-page-stats.c:80
 msgid "Never"
 msgstr "Nunca"
 
-#: src/ui/pages/instance/instance-page-stats.c:253
+#: src/ui/pages/instance/instance-page-stats.c:156
 msgid "Calculating…"
 msgstr "Calculando…"
 
-#: src/ui/pages/instance/instance-page.c:467
-#: src/ui/pages/instance/instance-page.c:581
+#: src/ui/pages/instance/instance-page.c:488
+#: src/ui/pages/instance/instance-page.c:602
 msgid "Resource Packs"
 msgstr "Paquetes de recursos"
 
-#: src/ui/pages/instance/instance-page.c:474
-#: src/ui/pages/instance/instance-page.c:582
+#: src/ui/pages/instance/instance-page.c:495
+#: src/ui/pages/instance/instance-page.c:603
 msgid "Shader Packs"
 msgstr "Paquetes de shaders"
 
-#: src/ui/pages/instance/instance-page.c:493
-#: src/ui/pages/instance/instance-page.c:585
+#: src/ui/pages/instance/instance-page.c:514
+#: src/ui/pages/instance/instance-page.c:606
 msgid "Servers"
 msgstr "Servidores"
 
-#: src/ui/pages/instance/instance-page.c:505
-#: src/ui/pages/instance/instance-page.c:590
+#: src/ui/pages/instance/instance-page.c:526
+#: src/ui/pages/instance/instance-page.c:611
 msgid "Stats"
 msgstr "Estadísticas"
 
-#: src/ui/pages/instance/instance-page.c:580
-#: src/ui/pages/instance/instance-page.c:789
-#: src/ui/pages/instance/instance-page.c:800
+#: src/ui/pages/instance/instance-page.c:601
+#: src/ui/pages/instance/instance-page.c:810
+#: src/ui/pages/instance/instance-page.c:821
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -2586,21 +2643,46 @@ msgstr "Error de Minecraft Services"
 msgid "No cape"
 msgstr "Sin capa"
 
-#: src/ui/users/users-popover.c:238
+#: src/ui/users/users-popover.c:227
 msgid "this account"
 msgstr "esta cuenta"
 
-#: src/ui/users/users-popover.c:241
-msgid "Nuvasha Launcher will remove this account and its saved sign-in details. Your game files will stay on this device."
-msgstr "Nuvasha Launcher eliminará esta cuenta y sus datos de inicio de sesión guardados. Los archivos del juego se conservarán en este equipo."
+#: src/ui/users/users-popover.c:230
+msgid ""
+"Nuvasha Launcher will remove this account and its saved sign-in details. "
+"Your game files will stay on this device."
+msgstr ""
+"Nuvasha Launcher eliminará esta cuenta y sus datos de inicio de sesión "
+"guardados. Los archivos del juego se conservarán en este equipo."
 
-#: src/ui/users/users-popover.c:280
+#: src/ui/users/users-popover.c:269
 msgid "Microsoft · Needs sign-in"
 msgstr "Microsoft · Es necesario iniciar sesión"
 
-#: src/ui/users/users-popover.c:304
+#: src/ui/users/users-popover.c:293
 msgid "Customize"
 msgstr "Personalizar"
+
+#: src/ui/widgets/instance-actions.c:97
+#, c-format
+msgid "Duplicated to “%s”"
+msgstr "Duplicada como «%s»"
+
+#: src/ui/widgets/instance-actions.c:149
+#, c-format
+msgid "Duplicate “%s”"
+msgstr "Duplicar «%s»"
+
+#: src/ui/widgets/instance-actions.c:177
+msgid "Stop the game before deleting this instance."
+msgstr "Cierra el juego antes de eliminar esta instancia."
+
+#: src/ui/widgets/instance-actions.c:219
+msgid ""
+"This permanently removes the instance and its worlds, mods, and settings."
+msgstr ""
+"Esto elimina permanentemente la instancia junto con sus mundos, mods y "
+"configuración."
 
 #: src/ui/widgets/java-row-discovery.c:207
 msgid "Could not detect the Java version of the selected file."
@@ -2672,106 +2754,127 @@ msgstr "Alfa"
 msgid "Manual download"
 msgstr "Descarga manual"
 
-#: src/ui/widgets/modrinth-project.c:290 src/ui/widgets/modrinth-project.c:672
+#: src/ui/widgets/modrinth-project.c:400
 msgid "Watch on YouTube"
 msgstr "Ver en YouTube"
 
-#: src/ui/widgets/modrinth-project.c:290
+#: src/ui/widgets/modrinth-project.c:400
 msgid "View image"
 msgstr "Ver imagen"
 
-#: src/ui/widgets/modrinth-project.c:852
+#: src/ui/widgets/modrinth-project.c:960
 msgid "Source"
 msgstr "Código fuente"
 
-#: src/ui/widgets/modrinth-project.c:853
+#: src/ui/widgets/modrinth-project.c:961
 msgid "Issues"
 msgstr "Problemas"
 
-#: src/ui/widgets/modrinth-project.c:854
-msgid "Wiki"
-msgstr "Wiki"
-
-#: src/ui/widgets/modrinth-project.c:856
+#: src/ui/widgets/modrinth-project.c:962
 msgid "Donate on Patreon"
 msgstr "Donar en Patreon"
 
-#: src/ui/widgets/modrinth-project.c:869
+#: src/ui/widgets/modrinth-project.c:963
+msgid "Wiki"
+msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c:978
 msgid "Could not load project details."
 msgstr "No se pudieron cargar los detalles del proyecto."
 
-#: src/ui/widgets/modrinth-project.c:987
+#: src/ui/widgets/modrinth-project.c:1097
 msgid "Project details"
 msgstr "Detalles del proyecto"
 
-#: src/ui/widgets/modrinth-project.c:1005
+#: src/ui/widgets/modrinth-project.c:1115
 msgid "Open on CurseForge"
 msgstr "Abrir en CurseForge"
 
-#: src/ui/widgets/modrinth-project.c:1005
+#: src/ui/widgets/modrinth-project.c:1115
 msgid "Open on Modrinth"
 msgstr "Abrir en Modrinth"
 
-#: src/ui/widgets/ui-feedback.c:254 src/ui/widgets/ui-feedback.c:258
-#: src/ui/widgets/ui-feedback.c:400
+#: src/ui/widgets/ui-feedback.c:246 src/ui/widgets/ui-feedback.c:250
+#: src/ui/widgets/ui-feedback.c:396
+#: src/ui/window/main-window-instance-row.c:590
 msgid "Stop"
 msgstr "Detener"
 
-#: src/ui/widgets/ui-feedback.c:254 src/ui/widgets/ui-feedback.c:258
-#: src/ui/widgets/ui-feedback.c:332 src/ui/widgets/ui-feedback.c:341
+#: src/ui/widgets/ui-feedback.c:246 src/ui/widgets/ui-feedback.c:250
+#: src/ui/widgets/ui-feedback.c:334 src/ui/widgets/ui-feedback.c:343
+#: src/ui/window/main-window-instance-row.c:590
 msgid "Play"
 msgstr "Jugar"
 
-#: src/ui/widgets/ui-feedback.c:392
+#: src/ui/widgets/ui-feedback.c:388
 #, c-format
 msgid "Stop %s?"
 msgstr "¿Detener %s?"
 
-#: src/ui/widgets/ui-feedback.c:392
+#: src/ui/widgets/ui-feedback.c:388
 msgid "the game"
 msgstr "el juego"
 
-#: src/ui/widgets/ui-feedback.c:395
+#: src/ui/widgets/ui-feedback.c:391
 msgid "Minecraft will close. You’ll lose any unsaved progress."
 msgstr "Minecraft se cerrará. Perderás todo el progreso que no hayas guardado."
 
-#: src/ui/widgets/ui-feedback.c:399
+#: src/ui/widgets/ui-feedback.c:395
 msgid "Keep playing"
 msgstr "Seguir jugando"
 
-#: src/ui/widgets/ui-feedback.c:425
+#: src/ui/widgets/ui-feedback.c:421
 msgid "Cancel download?"
 msgstr "¿Cancelar la descarga?"
 
-#: src/ui/widgets/ui-feedback.c:426
+#: src/ui/widgets/ui-feedback.c:422
 msgid "Keep downloading"
 msgstr "Seguir descargando"
 
-#: src/ui/widgets/ui-feedback.c:427
+#: src/ui/widgets/ui-feedback.c:423
 msgid "Cancel download"
 msgstr "Cancelar descarga"
 
-#: src/ui/window/main-window-actions.c:73
+#: src/ui/widgets/ui-feedback.c:517
+msgid "Less than a minute"
+msgstr "Menos de un minuto"
+
+#: src/ui/widgets/ui-feedback.c:519
+#, c-format
+msgid "%llu min"
+msgstr "%llu min"
+
+#: src/ui/widgets/ui-feedback.c:521
+#, c-format
+msgid "%llu h %llu min"
+msgstr "%llu h %llu min"
+
+#: src/ui/widgets/ui-feedback.c:544
+#, c-format
+msgid "Today, %s"
+msgstr "Hoy, %s"
+
+#: src/ui/window/main-window-actions.c:101
 msgid "The selected modpack file is not local."
 msgstr "El archivo del modpack seleccionado no es local."
 
-#: src/ui/window/main-window-actions.c:102
+#: src/ui/window/main-window-actions.c:130
 msgid "Modpacks (*.mrpack, *.zip)"
 msgstr "Modpacks (*.mrpack, *.zip)"
 
-#: src/ui/window/main-window-actions.c:150
+#: src/ui/window/main-window-actions.c:178
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/ui/window/main-window-actions.c:163
+#: src/ui/window/main-window-actions.c:191
 msgid "Services & ecosystem"
 msgstr "Servicios y ecosistema"
 
-#: src/ui/window/main-window-actions.c:167
+#: src/ui/window/main-window-actions.c:195
 msgid "Minecraft disclaimer"
 msgstr "Descargo de responsabilidad de Minecraft"
 
-#: src/ui/window/main-window-actions.c:170
+#: src/ui/window/main-window-actions.c:198
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -2783,11 +2886,11 @@ msgstr ""
 "\n"
 "Minecraft es una marca comercial de Mojang AB."
 
-#: src/ui/window/main-window-actions.c:175
+#: src/ui/window/main-window-actions.c:203
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth y cargadores de mods"
 
-#: src/ui/window/main-window-actions.c:178
+#: src/ui/window/main-window-actions.c:206
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "CurseForge and created by their respective authors.\n"
@@ -2801,32 +2904,92 @@ msgstr ""
 "Los cargadores de mods son desarrollados independientemente por los "
 "proyectos Fabric, Quilt, Forge y NeoForge."
 
-#: src/ui/window/main-window-actions.c:181
-#: src/ui/window/main-window-actions.c:282
+#: src/ui/window/main-window-actions.c:209
+#: src/ui/window/main-window-actions.c:383
 msgid "About Nuvasha Launcher"
 msgstr "Acerca de Nuvasha Launcher"
 
-#: src/ui/window/main-window-actions.c:227
+#: src/ui/window/main-window-actions.c:311
 msgid "Lists & Search"
 msgstr "Listas y búsqueda"
 
-#: src/ui/window/main-window-actions.c:234
-#: src/ui/window/main-window-actions.c:280
+#: src/ui/window/main-window-actions.c:318
+#: src/ui/window/main-window-actions.c:381
 msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"
 
-#: src/ui/window/main-window-actions.c:236
-#: src/ui/window/main-window-actions.c:281
+#: src/ui/window/main-window-actions.c:320
+#: src/ui/window/main-window-actions.c:382
 msgid "Help"
 msgstr "Ayuda"
 
-#: src/ui/window/main-window-actions.c:238
+#: src/ui/window/main-window-actions.c:322
 msgid "Quit"
 msgstr "Salir"
 
-#: src/ui/window/main-window-actions.c:265
+#: src/ui/window/main-window-actions.c:327
+msgid "Instance Menu"
+msgstr "Menú de la instancia"
+
+#: src/ui/window/main-window-actions.c:366
 msgid "Import Modpack…"
 msgstr "Importar modpack…"
+
+#: src/ui/window/main-window-instance-row.c:311
+msgid "Yesterday"
+msgstr "Ayer"
+
+#: src/ui/window/main-window-instance-row.c:313
+#, c-format
+msgid "%lldm ago"
+msgstr "Hace %lld min"
+
+#: src/ui/window/main-window-instance-row.c:315
+#, c-format
+msgid "%lldh ago"
+msgstr "Hace %lld h"
+
+#: src/ui/window/main-window-instance-row.c:317
+#, c-format
+msgid "%lldd ago"
+msgstr "Hace %lld d"
+
+#: src/ui/window/main-window-instance-row.c:321
+#, c-format
+msgid "%lld month ago"
+msgid_plural "%lld months ago"
+msgstr[0] "Hace %lld mes"
+msgstr[1] "Hace %lld meses"
+
+#: src/ui/window/main-window-instance-row.c:327
+#, c-format
+msgid "%lluh"
+msgstr "%llu h"
+
+#: src/ui/window/main-window-instance-row.c:329
+#, c-format
+msgid "%llum"
+msgstr "%llu min"
+
+#: src/ui/window/main-window-instance-row.c:480
+msgid "Running"
+msgstr "En ejecución"
+
+#: src/ui/window/main-window-instance-row.c:482
+msgid "Stopping…"
+msgstr "Deteniendo…"
+
+#: src/ui/window/main-window-instance-row.c:486
+msgid "Launching…"
+msgstr "Iniciando…"
+
+#: src/ui/window/main-window-instance-row.c:591
+msgid "Manage…"
+msgstr "Administrar…"
+
+#: src/ui/window/main-window-instance-row.c:601
+msgid "Delete…"
+msgstr "Eliminar…"
 
 #: src/ui/window/main-window-settings.c:172
 msgid "Cache cleared"
@@ -2854,7 +3017,9 @@ msgstr "Límite de descompresión (GiB)"
 
 #: src/ui/window/main-window-settings.c:251
 msgid "Maximum combined size of files unpacked from the .mrpack archive."
-msgstr "Tamaño máximo que pueden ocupar en total los archivos extraídos del paquete .mrpack."
+msgstr ""
+"Tamaño máximo que pueden ocupar en total los archivos extraídos del "
+"paquete .mrpack."
 
 #: src/ui/window/main-window-settings.c:312
 msgid "Could not save setting"
@@ -2884,117 +3049,30 @@ msgstr "1 día"
 msgid "7 days"
 msgstr "7 días"
 
-#. The child is a box around the avatar, so the menu button does not
-#. recognize it as an icon button and would draw a frame behind it.
-#: src/ui/window/main-window-ui.c:113
-msgid "Accounts"
-msgstr "Cuentas"
-
-#: src/ui/window/main-window-ui.c:118
-msgid "Main menu"
-msgstr "Menú principal"
-
-#. Empty state conforming to GNOME HIG
-#: src/ui/window/main-window-ui.c:126
+#: src/ui/window/main-window-ui.c:95
 msgid "No instances yet"
 msgstr "Todavía no hay instancias"
 
-#: src/ui/window/main-window-ui.c:128
+#: src/ui/window/main-window-ui.c:97
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Crea una nueva instancia o importa un modpack para empezar."
 
-#: src/ui/window/main-window.c:103
+#: src/ui/window/main-window-ui.c:133
+msgid "Accounts"
+msgstr "Cuentas"
+
+#: src/ui/window/main-window-ui.c:137
+msgid "Main menu"
+msgstr "Menú principal"
+
+#: src/ui/window/main-window.c:99
 msgid "Prism/MultiMC instance imported."
 msgstr "Instancia de Prism/MultiMC importada."
 
-#: src/ui/window/main-window.c:254
+#: src/ui/window/main-window.c:250
 msgid "Minecraft crashed"
 msgstr "Minecraft se cerró inesperadamente"
 
-#: src/ui/window/main-window.c:261
+#: src/ui/window/main-window.c:257
 msgid "Minecraft could not start"
 msgstr "No se pudo iniciar Minecraft"
-
-#: data/resources/ui/instance-row.ui:57
-msgid "Instance Settings"
-msgstr "Configuración de la instancia"
-
-#: data/resources/ui/instance-inspector.ui:150
-msgid "Quick Access"
-msgstr "Acceso rápido"
-
-#: data/resources/ui/main-shell.ui:53
-msgid "Filter instances…"
-msgstr "Filtrar instancias…"
-
-#: data/resources/ui/main-shell.ui:55
-msgid "Filter instances"
-msgstr "Filtrar instancias"
-
-#: data/resources/ui/main-shell.ui:97
-msgid "No matching instances"
-msgstr "No hay instancias que coincidan"
-
-#: data/resources/ui/main-shell.ui:98
-msgid "Try a different search term."
-msgstr "Prueba con otro término de búsqueda."
-
-#: src/ui/window/main-window-instance-row.c:295
-#, c-format
-msgid "%lldm ago"
-msgstr "Hace %lld min"
-
-#: src/ui/window/main-window-instance-row.c:297
-#, c-format
-msgid "%lldh ago"
-msgstr "Hace %lld h"
-
-#: src/ui/window/main-window-instance-row.c:299
-msgid "Yesterday"
-msgstr "Ayer"
-
-#: src/ui/window/main-window-instance-row.c:301
-#, c-format
-msgid "%lldd ago"
-msgstr "Hace %lld d"
-
-#: src/ui/window/main-window-instance-row.c:303
-#, c-format
-msgid "%lld month ago"
-msgid_plural "%lld months ago"
-msgstr[0] "Hace %lld mes"
-msgstr[1] "Hace %lld meses"
-
-#: src/ui/window/main-window-instance-row.c:307
-#, c-format
-msgid "%lluh"
-msgstr "%llu h"
-
-#: src/ui/window/main-window-instance-row.c:309
-#, c-format
-msgid "%llum"
-msgstr "%llu min"
-
-#: src/ui/window/main-window-instance-row.c:470
-msgid "Manage…"
-msgstr "Administrar…"
-
-#: src/ui/window/main-window-instance-row.c:481
-msgid "Delete…"
-msgstr "Eliminar…"
-
-#: src/ui/window/main-window-instance-row.c:423
-msgid "Running"
-msgstr "En ejecución"
-
-#: src/ui/window/main-window-instance-row.c:425
-msgid "Launching…"
-msgstr "Iniciando…"
-
-#: src/ui/window/main-window-instances.c:250
-msgid "Instance duplicated"
-msgstr "Instancia duplicada"
-
-#: src/ui/window/main-window-instances.c:352
-msgid "This permanently removes the instance and its worlds, mods, and settings."
-msgstr "Esto elimina permanentemente la instancia junto con sus mundos, mods y configuración."

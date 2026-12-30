@@ -437,8 +437,7 @@ build_site (const char *root, const char *out, gsize *count, GError **error)
     .style_id = style_id,
     .help_nav = help_nav,
   };
-  gsize help_count = 0;
-  if (!website_build_help (root, out, wrap_help_page, &help_ctx, &help_count, error))
+  if (!website_build_help (root, out, wrap_help_page, &help_ctx, error))
     return FALSE;
   if (!website_validate_site (out, error))
     return FALSE;

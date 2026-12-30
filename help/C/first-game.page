@@ -8,11 +8,11 @@
   <steps>
     <item><p>In the accounts menu, choose <gui>Add Microsoft account</gui>. Follow the link and enter the code. Check that your browser is signed in to the account that owns Minecraft: Java Edition.</p></item>
     <item><p>Choose <gui>Add</gui> then <gui>Create Instance</gui>. Pick a Minecraft version and choose <gui>Vanilla</gui> for an unmodified game. For mods, pick the loader they require.</p></item>
-    <item><p>Select <gui>Play</gui> while online so Nuvasha can download the game files.</p></item>
+    <item><p>While online, click <gui>Play</gui> on the instance card so Nuvasha can download the game files.</p></item>
   </steps>
   <note style="warning"><p>If you change the <gui>Directory</gui>, choose an empty folder just for this instance. Nuvasha stores files directly in it. Deleting the instance removes the entire folder.</p></note>
   <p>Looking for a snapshot? Turn on <gui>Show unstable Minecraft versions</gui> in <gui>Preferences</gui>. For a preview version of a loader, use <gui>Show unstable mod loader versions</gui> instead.</p>
-  <p>Press <keyseq><key>Ctrl</key><key>F</key></keyseq> to search by instance name, Minecraft version or mod loader. Press <key>Esc</key> to clear the search and show all instances.</p>
-  <p>In a wide window, select an instance to see its stats and shortcuts in the side panel. Double-click the instance or press <key>Enter</key> to open its settings. You can also click the gear button on the instance.</p>
+  <p>Press <keyseq><key>Ctrl</key><key>F</key></keyseq> to search by instance name, Minecraft version or mod loader. Press <key>Esc</key> to clear the search and show all instances. With the search field empty, drag cards to reorder them.</p>
+  <p>Click an instance card once or focus it and press <key>Enter</key> to manage the instance. To open the menu for that card, right-click it or press <keyseq><key>Shift</key><key>F10</key></keyseq>. From there you can view <gui>Logs</gui>, open the instance folder, duplicate the instance or delete it.</p>
   <p>If Minecraft fails to open, see <link xref="launch-crashes"/>.</p>
 </page>

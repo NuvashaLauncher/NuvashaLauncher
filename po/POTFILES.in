@@ -6,6 +6,7 @@ data/resources/ui/content-page-views.ui
 data/resources/ui/content-page.ui
 data/resources/ui/create-instance.ui
 data/resources/ui/download-row.ui
+data/resources/ui/duplicate-instance.ui
 data/resources/ui/export-modpack-dialog.ui
 data/resources/ui/installed-content-row.ui
 data/resources/ui/installed-file-details-dialog.ui
@@ -200,6 +201,7 @@ src/ui/users/users-popover.c
 src/ui/widgets/download-row.c
 src/ui/widgets/filter-entry.c
 src/ui/widgets/icons.c
+src/ui/widgets/instance-actions.c
 src/ui/widgets/java-row-discovery.c
 src/ui/widgets/java-row.c
 src/ui/widgets/loader-row.c

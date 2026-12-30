@@ -266,9 +266,9 @@ insert_toc (Document *document, xmlNode *body)
               xmlSetProp (control, BAD_CAST "class", BAD_CAST "changelog-picker");
               versions = xmlNewChild (control, NULL, BAD_CAST "select", NULL);
               xmlSetProp (versions, BAD_CAST "id", BAD_CAST "changelog-version");
-              xmlSetProp (versions, BAD_CAST "aria-label", BAD_CAST "Otras Versiones");
+              xmlSetProp (versions, BAD_CAST "aria-label", BAD_CAST "Older versions");
               xmlNode *placeholder = xmlNewTextChild (versions, NULL, BAD_CAST "option",
-                                                       BAD_CAST "Otras Versiones");
+                                                       BAD_CAST "Older versions");
               xmlSetProp (placeholder, BAD_CAST "value", BAD_CAST "");
             }
           xmlNode *option = xmlNewTextChild (versions, NULL, BAD_CAST "option", text);

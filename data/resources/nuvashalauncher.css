@@ -91,10 +91,6 @@
   border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent);
 }
 
-.nuvashalauncher-account-avatar {
-  border-radius: 4px;
-}
-
 .nuvashalauncher-instance-icon {
   border-radius: 8px;
 }
@@ -121,10 +117,7 @@ gridview.nuvashalauncher-instance-grid > child {
   padding: 6px;
 }
 
-gridview.nuvashalauncher-instance-grid > child:hover,
-gridview.nuvashalauncher-instance-grid > child:selected,
-gridview.nuvashalauncher-instance-grid > child:selected:hover,
-gridview.nuvashalauncher-instance-grid > child:selected:active {
+gridview.nuvashalauncher-instance-grid > child:hover {
   background: transparent;
 }
 
@@ -142,11 +135,6 @@ gridview.nuvashalauncher-instance-grid > child:focus:focus-visible .nuvashalaunc
 
 .nuvashalauncher-compact-toolbar {
   padding: 4px 8px;
-}
-
-.nuvashalauncher-list-section {
-  margin: 0 12px 12px;
-  border-radius: 12px;
 }
 
 .nuvashalauncher-content-file-row {

@@ -32,16 +32,9 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherUsersPopover, nuvashalauncher_users_popover
 /* The popover of @accounts, and it takes its own reference on them. */
 NuvashaLauncherUsersPopover *nuvashalauncher_users_popover_new (NuvashaLauncherAccounts *accounts);
 
-/* Return header-button content for the active account. The caller owns it. */
-GtkWidget *nuvashalauncher_users_popover_get_button_content (NuvashaLauncherUsersPopover *self);
-
 /* Associates the window toast overlay used for background skin/cape errors. */
 void nuvashalauncher_users_popover_set_toast_overlay (NuvashaLauncherUsersPopover *self,
                                                       GtkWidget                   *overlay);
-
-/* Hides the username text beside the header avatar on compact windows. */
-void nuvashalauncher_users_popover_set_compact (NuvashaLauncherUsersPopover *self,
-                                                gboolean                     compact);
 
 /* Drops in-memory decoded avatar textures (leaving cached skins on disk). */
 void nuvashalauncher_users_avatar_cache_clear (void);

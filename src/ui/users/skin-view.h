@@ -14,6 +14,7 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherSkinView, nuvashalauncher_skin_view, NUVASH
 
 void nuvashalauncher_skin_view_set_skin (NuvashaLauncherSkinView *self, GdkTexture *texture);
 void nuvashalauncher_skin_view_set_cape (NuvashaLauncherSkinView *self, GdkTexture *texture);
+void nuvashalauncher_skin_view_set_rotation (NuvashaLauncherSkinView *self, double yaw, double pitch);
 void nuvashalauncher_skin_view_set_slim (NuvashaLauncherSkinView *self, gboolean slim);
 
 /* Return a PNG suitable for uploading as a classic skin.  Slim skin atlases

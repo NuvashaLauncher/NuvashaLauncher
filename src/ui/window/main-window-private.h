@@ -11,7 +11,6 @@
 #include "accounts/accounts.h"
 #include "download/downloads.h"
 #include "util/settings.h"
-#include "users/users-popover.h"
 
 struct _NuvashaLauncherMainWindow
 {
@@ -27,18 +26,20 @@ struct _NuvashaLauncherMainWindow
   struct {
     AdwViewStack *stack; /* loading, empty state, or instance grid */
     AdwHeaderBar *header;
+    GtkMenuButton *add_button;
+    GtkMenuButton *app_menu_button;
+    GtkMenuButton *users_button;
     AdwToastOverlay *toast_overlay;
     AdwBreakpoint *compact_breakpoint;
     GtkStack *grid_stack;
     GtkSearchEntry *search_entry;
     GtkGridView *instances;
-    GtkNoSelection *selection;
+    GtkNoSelection *grid_model;
     GtkCustomFilter *filter;
     GPtrArray *filter_signals;
     GPtrArray *card_rows;
     char *search_needle;
     gboolean compact_grid;
-    NuvashaLauncherUsersPopover *users_popover;
   } ui;
 
   /* Active downloads shown next to the "+" menu. */
@@ -60,18 +61,12 @@ void on_downloads_popover_closed (GtkWidget *popover, gpointer user_data);
 void nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self);
 NuvashaLauncher *window_launcher (NuvashaLauncherMainWindow *self, const char *instance_id);
 void update_visible_page (NuvashaLauncherMainWindow *self);
-void sync_grid_columns (NuvashaLauncherMainWindow *self);
+void sync_grid_results (NuvashaLauncherMainWindow *self);
 void sync_compact_cards (NuvashaLauncherMainWindow *self);
 void window_toggle_instance_launch (NuvashaLauncherMainWindow *self,
                                     NuvashaLauncherInstance   *instance);
 void window_open_instance_logs (NuvashaLauncherMainWindow *self,
                                 NuvashaLauncherInstance   *instance);
-void window_open_instance_folder (NuvashaLauncherMainWindow *self,
-                                  NuvashaLauncherInstance   *instance);
-void window_duplicate_instance (NuvashaLauncherMainWindow *self,
-                                NuvashaLauncherInstance   *instance);
-void window_delete_instance (NuvashaLauncherMainWindow *self,
-                             NuvashaLauncherInstance   *instance);
 void nuvashalauncher_main_window_show_crash_logs (NuvashaLauncherMainWindow *self,
                                                   NuvashaLauncher *launcher);
 GtkListItemFactory *create_instance_row_factory (NuvashaLauncherMainWindow *self);

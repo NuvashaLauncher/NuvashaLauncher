@@ -14,11 +14,11 @@ For rendering changes, start with `src/build.c` for page registration, `src/help
 
 ## Player help
 
-[Edit the Mallard source](../CONTRIBUTING.md#update-documentation) once for Yelp and the website. The C generator validates the Mallard pages, converts them directly to the site's native HTML, and checks all local links and fragments in `src/help.c`. Compare a topic at `http://localhost:8000/help/index.html` with the same topic in Yelp.
+[Edit the Mallard source](../CONTRIBUTING.md#update-documentation) once for Yelp and the website. The C generator validates the Mallard pages, converts them directly to the site's native HTML, and checks local links, fragments, duplicate IDs and media references in `src/help.c`. Compare a topic at `http://localhost:8000/help/index.html` with the same topic in Yelp.
 
 ## Build
 
-If the Mallard 1.0 RelaxNG schema is installed (or pointed to by `MALLARD_SCHEMA`), the generator also validates every `.page` file against it via libxml2.
+The builder validates Help against the Mallard 1.0 RelaxNG schema when installed. Set `MALLARD_SCHEMA` to use a specific schema. An invalid explicit path fails the build.
 
 The homepage and asset URLs use the version from the root `meson.build`. Rebuild the site after changing it.
 
@@ -31,8 +31,9 @@ The generator requires GCC (C17), Meson, Ninja, pkg-config and development files
 | Arch | `gcc meson ninja pkgconf glib2 libxml2 md4c` | `libsoup3` |
 
 ```sh
-meson setup build-web -Dlauncher=false -Dtests=false -Dwebsite=true
+meson setup build-web -Dlauncher=false -Dtests=true -Dwebsite=true
 meson compile -C build-web website        # build into website/build/
+meson test -C build-web --suite website --print-errorlogs
 meson compile -C build-web website-serve  # serve the existing build at http://localhost:8000
 ```
 
@@ -52,7 +53,7 @@ Use a build with both the launcher and website enabled. Run `meson compile -C bu
 
 The recorder uses GTK Broadway with Cairo by default. Set `CAPTURE_USE_HOST_DISPLAY=1` to use the desktop display. Install cwebp or ImageMagick for WebP and FFmpeg with libx264 or libopenh264 for video. GStreamer with rawvideoparse, openh264enc, h264parse and mp4mux also works as a fallback.
 
-The showcase opens on the same six instances as the screenshots. It switches the selected instance, filters by loader and creates Sky Islands before opening Survival. The showcase streams 1152 × 768 frames at 60 fps. For a quicker draft, run `CAPTURE_FPS=12 meson compile -C build showcase`. This replaces both tracked videos, so regenerate at the default rate before committing.
+The showcase opens on the same six instances as the screenshots. It creates Sky Islands and opens instance settings with a single click on the Survival card. The separate Play button launches the game. The showcase streams 1152 × 768 frames at 60 fps. For a quicker draft, run `CAPTURE_FPS=12 meson compile -C build showcase`. This replaces both tracked videos, so regenerate at the default rate before committing.
 
 Edit the sample data and scene sequence in `tools/capture-media.c` and the skins, cape and world artwork in `tools/capture-art.c`. The recorder uses a temporary profile and fetches icons at generation time for a curated list of open-source Modrinth projects (falling back to local icons when offline):
 
@@ -61,4 +62,4 @@ Edit the sample data and scene sequence in `tools/capture-media.c` and the skins
 
 The showcase uses the launcher’s own log formatting for the sample launch. The following Minecraft output is sample text.
 
-Each run shuffles the PNGs from `data/instance-icons/` once for all screenshots and videos. Set `CAPTURE_ICON_SEED` to the same string across runs to repeat an arrangement.
+The `website-media` target shuffles the icons in `data/instance-icons/` and saves the seed in `website/resources/capture-icon-seed`. Commit that file with the media. The `screenshots` and `showcase` targets reuse it so each instance keeps its icon. To reproduce a full capture, run `CAPTURE_ICON_SEED="$(cat website/resources/capture-icon-seed)" meson compile -C build website-media`.

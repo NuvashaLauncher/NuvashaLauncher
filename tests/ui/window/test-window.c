@@ -354,6 +354,28 @@ advance_compact_dialog (Run *run)
   return G_SOURCE_CONTINUE;
 }
 
+static void
+test_card_menu (GtkWidget *grid)
+{
+  g_autoptr (GListModel) controllers = gtk_widget_observe_controllers (grid);
+  gboolean handled = FALSE;
+
+  g_assert_true (gtk_widget_grab_focus (gtk_widget_get_first_child (grid)));
+  for (guint i = 0; !handled && i < g_list_model_get_n_items (controllers); i++)
+    {
+      g_autoptr (GtkEventController) controller = g_list_model_get_item (controllers, i);
+      if (GTK_IS_EVENT_CONTROLLER_KEY (controller) &&
+          gtk_event_controller_get_propagation_phase (controller) == GTK_PHASE_CAPTURE)
+        g_signal_emit_by_name (controller, "key-pressed", GDK_KEY_F10, 0,
+                               GDK_SHIFT_MASK, &handled);
+    }
+  g_assert_true (handled);
+  GtkWidget *menu = find_widget_type (gtk_widget_get_focus_child (grid), GTK_TYPE_POPOVER_MENU);
+  g_assert_nonnull (menu);
+  g_assert_true (gtk_widget_get_visible (menu));
+  gtk_popover_popdown (GTK_POPOVER (menu));
+}
+
 static gboolean
 activate_instance (Run *run)
 {
@@ -374,6 +396,7 @@ activate_instance (Run *run)
       return G_SOURCE_CONTINUE;
     }
 
+  test_card_menu (widget);
   g_signal_emit_by_name (widget, "activate", (guint) 0);
   return G_SOURCE_CONTINUE;
 }
@@ -520,7 +543,7 @@ advance (gpointer user_data)
       g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (mw->ui.search_entry)));
       g_assert_cmpstr (gtk_stack_get_visible_child_name (mw->ui.grid_stack), ==, "grid");
       g_assert_true (gtk_grid_view_get_single_click_activate (mw->ui.instances));
-      g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (mw->ui.selection)), >=, 1);
+      g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (mw->ui.grid_model)), >=, 1);
       g_assert_nonnull (find_widget_type (GTK_WIDGET (run->window),
                                           ADW_TYPE_TOOLBAR_VIEW));
       g_assert_nonnull (find_widget_type (GTK_WIDGET (run->window),

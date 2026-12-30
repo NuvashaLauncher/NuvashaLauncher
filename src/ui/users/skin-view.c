@@ -361,18 +361,24 @@ on_drag_cancel (GtkGesture *gesture G_GNUC_UNUSED, GdkEventSequence *sequence G_
     }
 }
 
+void
+nuvashalauncher_skin_view_set_rotation (NuvashaLauncherSkinView *self, double yaw, double pitch)
+{
+  self->yaw = yaw;
+  self->pitch = CLAMP (pitch, -1.2, 1.2);
+  self->sw_texture_dirty = TRUE;
+  gtk_widget_queue_draw (GTK_WIDGET (self));
+}
+
 static void
 on_drag_update (GtkGestureDrag *gesture, double offset_x, double offset_y, gpointer user_data)
 {
   NuvashaLauncherSkinView *self = user_data;
-  self->yaw += (offset_x - self->drag_x) * .01;
-  self->pitch += (offset_y - self->drag_y) * .01;
+  nuvashalauncher_skin_view_set_rotation (self,
+    self->yaw + (offset_x - self->drag_x) * .01,
+    self->pitch + (offset_y - self->drag_y) * .01);
   self->drag_x = offset_x;
   self->drag_y = offset_y;
-  if (self->pitch > 1.2) self->pitch = 1.2;
-  if (self->pitch < -1.2) self->pitch = -1.2;
-  self->sw_texture_dirty = TRUE;
-  gtk_widget_queue_draw (GTK_WIDGET (self));
   gtk_gesture_set_state (GTK_GESTURE (gesture), GTK_EVENT_SEQUENCE_CLAIMED);
 }
 

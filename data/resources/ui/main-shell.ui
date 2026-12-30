@@ -45,6 +45,22 @@
             <child type="top">
               <object class="AdwHeaderBar" id="header">
                 <property name="centering-policy">loose</property>
+                <child type="start">
+                  <object class="GtkMenuButton" id="add_button">
+                    <property name="icon-name">list-add-symbolic</property>
+                    <property name="always-show-arrow">true</property>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkMenuButton" id="app_menu_button">
+                    <property name="icon-name">open-menu-symbolic</property>
+                  </object>
+                </child>
+                <child type="end">
+                  <object class="GtkMenuButton" id="users_button">
+                    <property name="icon-name">avatar-default-symbolic</property>
+                  </object>
+                </child>
               </object>
             </child>
             <property name="content">

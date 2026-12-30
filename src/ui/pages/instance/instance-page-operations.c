@@ -16,44 +16,10 @@
 #include "modpack/modpack.h"
 #include "util/task.h"
 #include "widgets/ui-feedback.h"
+#include "widgets/instance-actions.h"
 
 #include <gio/gio.h>
 #include <glib/gstdio.h>
-
-/* ---------------------------------------------------------- *
- * Open folder, duplicate, delete
- * ---------------------------------------------------------- */
-
-static void
-on_open_folder_ready (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  g_autoptr (NuvashaLauncherInstancePage) self =
-    NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
-  g_autoptr (GError) error = NULL;
-
-  if (!gtk_file_launcher_launch_finish (GTK_FILE_LAUNCHER (source), result, &error) &&
-      !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
-    instance_page_show_error (self, error);
-}
-
-void
-on_open_folder_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
-  g_autofree char *directory = NULL;
-
-  if (self->instance == NULL)
-    return;
-
-  g_object_get (self->instance, "directory", &directory, NULL);
-  if (directory == NULL || *directory == '\0')
-    return;
-
-  g_autoptr (GFile) file = g_file_new_for_path (directory);
-  g_autoptr (GtkFileLauncher) launcher = gtk_file_launcher_new (file);
-  gtk_file_launcher_launch (launcher, NULL,
-                            NULL, on_open_folder_ready, g_object_ref (self));
-}
 
 static void
 on_export_progress (guint64 done, guint64 total, const char *detail,
@@ -575,211 +541,28 @@ on_change_directory_clicked (GtkButton *button G_GNUC_UNUSED,
                                  g_object_ref (self));
 }
 
-static void
-on_duplicate_ready (GObject *source, GAsyncResult *result, gpointer user_data)
+void
+on_open_folder_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
-  ChangeDirectoryWait *wait = user_data;
-  NuvashaLauncherInstancePage *self = wait->page;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherInstance) copy =
-    nuvashalauncher_instance_manager_duplicate_finish (NUVASHALAUNCHER_INSTANCE_MANAGER (source),
-                                           result, &error);
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
 
-  if (copy == NULL)
-    instance_page_show_error (self, error);
-  else
-    {
-      g_autofree char *name = instance_string (copy, "name");
-      g_autofree char *message =
-        g_strdup_printf (_("Duplicated to “%s”"), name);
-
-      instance_page_show_toast (self, message);
-    }
-
-  g_object_unref (self);
-  nuvashalauncher_task_scope_unref (wait->operation);
-  g_free (wait);
-}
-
-typedef struct {
-  NuvashaLauncherInstancePage *page;
-  GtkWidget *name_entry;
-  GtkWidget *saves_check;
-  GtkWidget *screenshots_check;
-  GtkWidget *mods_check;
-  GtkWidget *resourcepacks_check;
-  GtkWidget *shaderpacks_check;
-  GtkWidget *configs_check;
-  GtkWidget *logs_check;
-  GtkWidget *stats_check;
-} DuplicateDialogData;
-
-static void
-duplicate_dialog_data_free (DuplicateDialogData *data)
-{
-  g_clear_object (&data->page);
-  g_free (data);
-}
-
-static void
-on_duplicate_response (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  DuplicateDialogData *data = user_data;
-  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
-
-  if (g_strcmp0 (response, "duplicate") == 0 &&
-      data->page != NULL && data->page->manager != NULL && data->page->instance != NULL)
-    {
-      const char *raw_name = gtk_editable_get_text (GTK_EDITABLE (data->name_entry));
-      g_autofree char *name = g_strstrip (g_strdup (raw_name != NULL ? raw_name : ""));
-      NuvashaLauncherDuplicateFlags flags = 0;
-
-      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->saves_check)))
-        flags |= NUVASHALAUNCHER_DUPLICATE_SAVES;
-      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->screenshots_check)))
-        flags |= NUVASHALAUNCHER_DUPLICATE_SCREENSHOTS;
-      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->mods_check)))
-        flags |= NUVASHALAUNCHER_DUPLICATE_MODS;
-      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->resourcepacks_check)))
-        flags |= NUVASHALAUNCHER_DUPLICATE_RESOURCEPACKS;
-      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->shaderpacks_check)))
-        flags |= NUVASHALAUNCHER_DUPLICATE_SHADERPACKS;
-      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->configs_check)))
-        flags |= NUVASHALAUNCHER_DUPLICATE_CONFIGS;
-      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->logs_check)))
-        flags |= NUVASHALAUNCHER_DUPLICATE_LOGS;
-      if (gtk_check_button_get_active (GTK_CHECK_BUTTON (data->stats_check)))
-        flags |= NUVASHALAUNCHER_DUPLICATE_STATS;
-
-      ChangeDirectoryWait *wait = g_new0 (ChangeDirectoryWait, 1);
-      wait->page = g_object_ref (data->page);
-      wait->operation = nuvashalauncher_instance_manager_duplicate_with_options_async (
-        data->page->manager, data->page->instance,
-        name[0] != '\0' ? name : NULL, flags, on_duplicate_ready, wait);
-    }
-
-  duplicate_dialog_data_free (data);
+  nuvashalauncher_ui_open_instance_folder (self->toast_overlay, self->instance);
 }
 
 void
 on_duplicate_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
-  g_autofree char *name = instance_string (self->instance, "name");
-  g_autofree char *heading = g_strdup_printf (_("Duplicate “%s”"), name);
-  g_autofree char *default_copy_name = g_strdup_printf (_("Copy of %s"), name);
-  AdwAlertDialog *alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, NULL));
 
-  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
-  GtkWidget *name_entry = gtk_entry_new ();
-  gtk_entry_set_max_length (GTK_ENTRY (name_entry), NUVASHALAUNCHER_INSTANCE_MAX_NAME_CHARS);
-  gtk_entry_set_placeholder_text (GTK_ENTRY (name_entry), _("New instance name"));
-  gtk_entry_set_activates_default (GTK_ENTRY (name_entry), TRUE);
-  gtk_editable_set_text (GTK_EDITABLE (name_entry), default_copy_name);
-  gtk_box_append (GTK_BOX (box), name_entry);
-
-  GtkWidget *saves_check = gtk_check_button_new_with_label (_("Worlds (saves)"));
-  gtk_check_button_set_active (GTK_CHECK_BUTTON (saves_check), TRUE);
-  gtk_box_append (GTK_BOX (box), saves_check);
-
-  GtkWidget *screenshots_check = gtk_check_button_new_with_label (_("Screenshots"));
-  gtk_check_button_set_active (GTK_CHECK_BUTTON (screenshots_check), TRUE);
-  gtk_box_append (GTK_BOX (box), screenshots_check);
-
-  GtkWidget *mods_check = gtk_check_button_new_with_label (_("Mods"));
-  gtk_check_button_set_active (GTK_CHECK_BUTTON (mods_check), TRUE);
-  gtk_box_append (GTK_BOX (box), mods_check);
-
-  GtkWidget *resourcepacks_check = gtk_check_button_new_with_label (_("Resource packs"));
-  gtk_check_button_set_active (GTK_CHECK_BUTTON (resourcepacks_check), TRUE);
-  gtk_box_append (GTK_BOX (box), resourcepacks_check);
-
-  GtkWidget *shaderpacks_check = gtk_check_button_new_with_label (_("Shader packs"));
-  gtk_check_button_set_active (GTK_CHECK_BUTTON (shaderpacks_check), TRUE);
-  gtk_box_append (GTK_BOX (box), shaderpacks_check);
-
-  GtkWidget *configs_check = gtk_check_button_new_with_label (_("Configs and game settings"));
-  gtk_check_button_set_active (GTK_CHECK_BUTTON (configs_check), TRUE);
-  gtk_box_append (GTK_BOX (box), configs_check);
-
-  GtkWidget *logs_check = gtk_check_button_new_with_label (_("Logs and crash reports"));
-  gtk_check_button_set_active (GTK_CHECK_BUTTON (logs_check), FALSE);
-  gtk_box_append (GTK_BOX (box), logs_check);
-
-  GtkWidget *stats_check = gtk_check_button_new_with_label (_("Playtime and statistics"));
-  gtk_check_button_set_active (GTK_CHECK_BUTTON (stats_check), FALSE);
-  gtk_box_append (GTK_BOX (box), stats_check);
-
-  adw_alert_dialog_set_extra_child (alert, box);
-  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
-  adw_alert_dialog_add_responses (alert, "cancel", _("Cancel"),
-                                  "duplicate", _("Duplicate"), NULL);
-  adw_alert_dialog_set_response_appearance (alert, "duplicate", ADW_RESPONSE_SUGGESTED);
-  adw_alert_dialog_set_default_response (alert, "duplicate");
-  adw_alert_dialog_set_close_response (alert, "cancel");
-
-  DuplicateDialogData *data = g_new0 (DuplicateDialogData, 1);
-  data->page = g_object_ref (self);
-  data->name_entry = name_entry;
-  data->saves_check = saves_check;
-  data->screenshots_check = screenshots_check;
-  data->mods_check = mods_check;
-  data->resourcepacks_check = resourcepacks_check;
-  data->shaderpacks_check = shaderpacks_check;
-  data->configs_check = configs_check;
-  data->logs_check = logs_check;
-  data->stats_check = stats_check;
-
-  adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
-                           on_duplicate_response, data);
-}
-
-static void
-on_delete_ready (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  ChangeDirectoryWait *wait = user_data;
-  NuvashaLauncherInstancePage *self = wait->page;
-  g_autoptr (GError) error = NULL;
-
-  if (!nuvashalauncher_instance_manager_delete_finish (NUVASHALAUNCHER_INSTANCE_MANAGER (source),
-                                           result, &error))
-    instance_page_show_error (self, error);
-
-  /* On success the window closes the tab when the instance leaves the list. */
-
-  g_object_unref (self);
-  nuvashalauncher_task_scope_unref (wait->operation);
-  g_free (wait);
-}
-
-static void
-on_delete_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
-  const char *response =
-    adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
-
-  if (g_strcmp0 (response, "delete") == 0 && self->manager != NULL)
-     {
-       ChangeDirectoryWait *wait = g_new0 (ChangeDirectoryWait, 1);
-       wait->page = g_object_ref (self);
-       wait->operation = nuvashalauncher_instance_manager_delete_async (
-         self->manager, self->instance, TRUE, on_delete_ready, wait);
-     }
-
-  g_object_unref (self);
+  nuvashalauncher_ui_duplicate_instance (self->toast_overlay, self->manager, self->instance);
 }
 
 void
 on_delete_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
-  g_autofree char *name = instance_string (self->instance, "name");
-  g_autofree char *heading = g_strdup_printf (_("Delete “%s”?"), name);
-  AdwAlertDialog *alert = nuvashalauncher_ui_delete_dialog_new (heading, NULL);
 
-  adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
-                           on_delete_chosen, g_object_ref (self));
+  nuvashalauncher_ui_delete_instance (self->toast_overlay, self->manager, self->launcher);
 }
 
 /* ---------------------------------------------------------- *

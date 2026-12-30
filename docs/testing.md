@@ -10,6 +10,12 @@ From a [local build](../CONTRIBUTING.md#build-and-run), run the test closest to 
 
 Use `meson test -C build --list` to find a test by name. For folder changes, also try the file picker with a disposable instance. A core test can supply paths that the picker cannot select.
 
+## Check instance cards
+
+Run `meson test -C build test-window test-instance-operations --print-errorlogs`. In both narrow and wide windows, check that one click or Enter opens the focused instance and that Play starts that instance directly. Open the card menu with a right-click and with Shift+F10. Compare the options in Duplicate with those in the instance’s Settings.
+
+Filter the grid, clear the search with Esc and drag a card to reorder it. Reopen the launcher to check that the order was saved.
+
 ## Reproduce a failure
 
 Read `build/meson-logs/testlog.txt`. Run the failing test again with `-v` to see its output. Use Meson so that `tests/support/test-wrapper.sh` sets up a temporary home and XDG directories and starts a headless display where needed.

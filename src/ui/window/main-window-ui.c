@@ -14,7 +14,7 @@ on_search_changed (GtkSearchEntry *entry, gpointer user_data)
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
 
   nuvashalauncher_ui_update_search_filter (entry, &self->ui.search_needle, self->ui.filter);
-  sync_grid_columns (self);
+  sync_grid_results (self);
 }
 
 static void
@@ -23,8 +23,6 @@ on_compact_breakpoint_apply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
 
   self->ui.compact_grid = TRUE;
-  if (self->ui.users_popover != NULL)
-    nuvashalauncher_users_popover_set_compact (self->ui.users_popover, TRUE);
   sync_compact_cards (self);
 }
 
@@ -34,8 +32,6 @@ on_compact_breakpoint_unapply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_da
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
 
   self->ui.compact_grid = FALSE;
-  if (self->ui.users_popover != NULL)
-    nuvashalauncher_users_popover_set_compact (self->ui.users_popover, FALSE);
   sync_compact_cards (self);
 }
 
@@ -116,40 +112,30 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
   g_autoptr (GMenu) add_menu = create_add_menu ();
   g_autoptr (GMenu) app_menu = create_app_menu ();
   AdwHeaderBar *header = self->ui.header;
-  GtkMenuButton *add_button = GTK_MENU_BUTTON (gtk_menu_button_new ());
-  GtkMenuButton *users_button = GTK_MENU_BUTTON (gtk_menu_button_new ());
-  GtkMenuButton *app_menu_button = GTK_MENU_BUTTON (gtk_menu_button_new ());
+  GtkMenuButton *add_button = self->ui.add_button;
+  GtkMenuButton *users_button = self->ui.users_button;
+  GtkMenuButton *app_menu_button = self->ui.app_menu_button;
   NuvashaLauncherUsersPopover *users_popover =
     nuvashalauncher_users_popover_new (self->model->accounts);
-  GtkWidget *users_child = nuvashalauncher_users_popover_get_button_content (users_popover);
 
   g_action_map_add_action_entries (G_ACTION_MAP (self), window_entries,
                                    window_entries_count, self);
 
   /* Start of main header: "+" menu and active downloads. */
-  gtk_menu_button_set_icon_name (add_button, "list-add-symbolic");
-  gtk_menu_button_set_always_show_arrow (add_button, TRUE);
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (add_button), _("Add"));
   gtk_menu_button_set_menu_model (add_button, G_MENU_MODEL (add_menu));
-  adw_header_bar_pack_start (header, GTK_WIDGET (add_button));
   adw_header_bar_pack_start (header, build_downloads_button (self));
 
   g_signal_connect_object (nuvashalauncher_context_get_downloads (self->model->context),
                            "changed", G_CALLBACK (on_downloads_changed), self, 0);
 
-  self->ui.users_popover = users_popover;
-  gtk_menu_button_set_child (users_button, users_child);
-  g_object_unref (users_child);
   gtk_menu_button_set_popover (users_button, GTK_WIDGET (users_popover));
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (users_button), _("Accounts"));
   nuvashalauncher_users_popover_set_toast_overlay (users_popover,
                                                    GTK_WIDGET (self->ui.toast_overlay));
 
-  gtk_menu_button_set_icon_name (app_menu_button, "open-menu-symbolic");
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (app_menu_button), _("Main menu"));
   gtk_menu_button_set_menu_model (app_menu_button, G_MENU_MODEL (app_menu));
-  adw_header_bar_pack_end (header, GTK_WIDGET (app_menu_button));
-  adw_header_bar_pack_end (header, GTK_WIDGET (users_button));
 
   g_signal_connect_object (self->ui.compact_breakpoint, "apply",
                            G_CALLBACK (on_compact_breakpoint_apply), self, 0);

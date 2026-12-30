@@ -120,5 +120,23 @@
         </child>
       </object>
     </child>
+    <child>
+      <object class="GtkButton" id="play">
+        <property name="action-name">card.play</property>
+        <property name="halign">end</property>
+        <property name="valign">center</property>
+        <style><class name="circular"/></style>
+        <property name="child">
+          <object class="GtkImage">
+            <property name="icon-name">media-playback-start-symbolic</property>
+            <property name="pixel-size">16</property>
+          </object>
+        </property>
+        <layout>
+          <property name="column">1</property>
+          <property name="row">0</property>
+        </layout>
+      </object>
+    </child>
   </object>
 </interface>

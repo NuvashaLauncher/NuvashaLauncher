@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
+#include "launcher/launcher-private.h"
 #include "pages/instance/instance-page-private.h"
 #include "modpack/modpack-curseforge.h"
 #include "test-modpack-common.h"
@@ -279,6 +280,20 @@ test_duplicate_delete (void)
   if (!g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS))
     shortcut = create_shortcut (window, page, original);
 
+  set_state (launcher, NUVASHALAUNCHER_LAUNCH_RUNNING, NULL);
+  on_delete_clicked (NULL, page);
+  g_assert_null (adw_window_get_visible_dialog (window));
+
+  set_state (launcher, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
+  on_delete_clicked (NULL, page);
+  set_state (launcher, NUVASHALAUNCHER_LAUNCH_STOPPING, NULL);
+  click_response (visible_alert (window), "delete");
+  while (g_main_context_iteration (NULL, FALSE))
+    ;
+  g_assert_cmpuint (manager_count (manager), ==, 2);
+  g_assert_true (g_file_test (dir, G_FILE_TEST_IS_DIR));
+
+  set_state (launcher, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
   on_delete_clicked (NULL, page);
   g_assert_cmpstr (adw_alert_dialog_get_default_response (visible_alert (window)), ==, "cancel");
   adw_dialog_force_close (ADW_DIALOG (visible_alert (window)));

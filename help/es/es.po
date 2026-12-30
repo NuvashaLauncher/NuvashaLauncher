@@ -253,8 +253,8 @@ msgstr "Pulsa <gui>Añadir</gui> y luego <gui>Crear instancia</gui>. Elige una v
 
 #. (itstool) path: item/p
 #: ../help/C/first-game.page:11
-msgid "Select <gui>Play</gui> while online so Nuvasha can download the game files."
-msgstr "Pulsa <gui>Jugar</gui> con conexión a internet para que Nuvasha descargue los archivos del juego."
+msgid "While online, click <gui>Play</gui> on the instance card so Nuvasha can download the game files."
+msgstr "Conéctate a Internet y pulsa <gui>Jugar</gui> en la tarjeta de la instancia para que Nuvasha descargue los archivos del juego."
 
 #. (itstool) path: note/p
 #: ../help/C/first-game.page:13
@@ -268,13 +268,13 @@ msgstr "¿Quieres probar una snapshot? Activa <gui>Mostrar versiones inestables 
 
 #. (itstool) path: page/p
 #: ../help/C/first-game.page:15
-msgid "Press <keyseq><key>Ctrl</key><key>F</key></keyseq> to search by instance name, Minecraft version or mod loader. Press <key>Esc</key> to clear the search and show all instances."
-msgstr "Pulsa <keyseq><key>Ctrl</key><key>F</key></keyseq> para buscar por nombre de instancia, versión de Minecraft o cargador de mods. Pulsa <key>Esc</key> para borrar la búsqueda y volver a ver todas las instancias."
+msgid "Press <keyseq><key>Ctrl</key><key>F</key></keyseq> to search by instance name, Minecraft version or mod loader. Press <key>Esc</key> to clear the search and show all instances. With the search field empty, drag cards to reorder them."
+msgstr "Pulsa <keyseq><key>Ctrl</key><key>F</key></keyseq> para buscar por nombre de instancia, versión de Minecraft o cargador de mods. Pulsa <key>Esc</key> para borrar la búsqueda y volver a ver todas las instancias. Con el campo de búsqueda vacío, arrastra las tarjetas para cambiar su orden."
 
 #. (itstool) path: page/p
 #: ../help/C/first-game.page:16
-msgid "In a wide window, select an instance to see its stats and shortcuts in the side panel. Double-click the instance or press <key>Enter</key> to open its settings. You can also click the gear button on the instance."
-msgstr "Si la ventana es ancha, selecciona una instancia para ver sus estadísticas y accesos rápidos en el panel lateral. Haz doble clic en la instancia o pulsa <key>Intro</key> para abrir sus ajustes. También puedes pulsar el botón con el engranaje de la instancia."
+msgid "Click an instance card once or focus it and press <key>Enter</key> to manage the instance. To open the menu for that card, right-click it or press <keyseq><key>Shift</key><key>F10</key></keyseq>. From there you can view <gui>Logs</gui>, open the instance folder, duplicate the instance or delete it."
+msgstr "Haz clic en la tarjeta de una instancia para administrarla. También puedes ir a la tarjeta con el teclado y pulsar <key>Intro</key>. Para abrir su menú, haz clic derecho en la tarjeta o pulsa <keyseq><key>Mayús</key><key>F10</key></keyseq>. Desde ahí puedes consultar los <gui>Registros</gui>, abrir la carpeta de la instancia, duplicarla o eliminarla."
 
 #. (itstool) path: page/p
 #: ../help/C/first-game.page:17
@@ -368,8 +368,8 @@ msgstr "Antes de cambiar la versión de Minecraft o el cargador, duplica la inst
 
 #. (itstool) path: item/p
 #: ../help/C/instances.page:9
-msgid "Close Minecraft. In the instance’s <gui>Settings</gui>, choose <gui>Duplicate</gui>."
-msgstr "Cierra Minecraft, abre los <gui>Ajustes</gui> de la instancia y pulsa <gui>Duplicar</gui>."
+msgid "Close Minecraft. Right-click the instance card and choose <gui>Duplicate</gui>. You can also choose <gui>Duplicate</gui> in the instance’s <gui>Settings</gui>."
+msgstr "Cierra Minecraft. Haz clic derecho en la tarjeta de la instancia y elige <gui>Duplicar</gui>. También puedes elegir <gui>Duplicar</gui> en los <gui>Ajustes</gui> de la instancia."
 
 #. (itstool) path: item/p
 #: ../help/C/instances.page:10
@@ -388,8 +388,8 @@ msgstr "Si solo quieres duplicar un mundo manteniendo los mismos mods y ajustes,
 
 #. (itstool) path: note/p
 #: ../help/C/instances.page:14
-msgid "<gui>Delete Instance</gui> permanently removes the instance folder. <link xref=\"backups\">Back up any worlds you want to keep</link> first."
-msgstr "La opción <gui>Eliminar instancia</gui> borra toda la carpeta de forma permanente. Antes de continuar, <link xref=\"backups\">haz una copia de seguridad de los mundos que quieras conservar</link>."
+msgid "Wait for the game to stop before deleting an instance. <gui>Delete Instance</gui> permanently removes its folder. <link xref=\"backups\">Back up any worlds you want to keep</link> first."
+msgstr "Espera a que se cierre el juego antes de eliminar una instancia. La opción <gui>Eliminar instancia</gui> borra toda la carpeta de forma permanente. Antes de continuar, <link xref=\"backups\">haz una copia de seguridad de los mundos que quieras conservar</link>."
 
 #. (itstool) path: info/desc
 #: ../help/C/java.page:4
