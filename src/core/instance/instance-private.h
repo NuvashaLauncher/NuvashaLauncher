@@ -6,6 +6,8 @@
 #define NUVASHALAUNCHER_INSTANCE_PRIVATE_H
 #include "instance.h"
 
+gboolean instance_icon_has_extension (const char *name);
+
 #define INSTANCE_SCHEMA_VERSION 1
 
 /* Longest sanitized instance name in bytes, so that the directory leaf

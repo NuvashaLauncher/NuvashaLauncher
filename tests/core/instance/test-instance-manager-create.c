@@ -746,10 +746,64 @@ test_relative_instance_directory (void)
   g_print ("ok - external instance directory in external-instances.json loads properly\n");
 }
 
+static void
+assert_icon_matches (NuvashaLauncherInstance *instance, const char *source)
+{
+  g_autofree char *path = prop_string (instance, "icon");
+  g_autofree char *actual = NULL;
+  g_autofree char *expected = NULL;
+  gsize actual_size, expected_size;
+  g_assert_true (g_file_get_contents (path, &actual, &actual_size, NULL));
+  g_assert_true (g_file_get_contents (source, &expected, &expected_size, NULL));
+  g_assert_cmpmem (actual, actual_size, expected, expected_size);
+}
+
+static void
+test_icon_collection (void)
+{
+  g_autofree char *data = make_tmp_dir ();
+  g_autofree char *icons = g_build_filename (data, "icons", NULL);
+  g_autoptr (NuvashaLauncherInstanceManager) manager = nuvashalauncher_instance_manager_new (data);
+  g_autoptr (GPtrArray) paths = instance_manager_icon_paths (manager);
+  g_assert_cmpuint (paths->len, ==, 25);
+  for (guint i = 0; i < paths->len; i++)
+    g_assert_cmpint (g_unlink (g_ptr_array_index (paths, i)), ==, 0);
+
+  g_clear_object (&manager);
+  manager = nuvashalauncher_instance_manager_new (data);
+  g_assert_cmpuint (count_entries (icons), ==, 0);
+  g_autofree char *extra = g_build_filename (icons, "notes.txt", NULL);
+  write_file (extra, "ignore me");
+  g_autoptr (NuvashaLauncherInstance) empty = nuvashalauncher_instance_manager_create (
+    manager, "Empty", NULL, "1.21.4", NUVASHALAUNCHER_LOADER_VANILLA, NULL, NULL);
+  assert_icon_matches (empty, NUVASHALAUNCHER_SOURCE_DATA_DIR "/resources/fallback.png");
+
+  const char *fox = NUVASHALAUNCHER_SOURCE_DATA_DIR "/instance-icons/fox.png";
+  g_autofree char *custom = g_build_filename (icons, "My icon.PNG", NULL);
+  g_autofree char *bytes = NULL;
+  gsize size;
+  g_assert_true (g_file_get_contents (fox, &bytes, &size, NULL));
+  g_assert_true (g_file_set_contents (custom, bytes, size, NULL));
+  g_autoptr (NuvashaLauncherInstance) added = nuvashalauncher_instance_manager_create (
+    manager, "Added", NULL, "1.21.4", NUVASHALAUNCHER_LOADER_VANILLA, NULL, NULL);
+  g_assert_cmpint (g_unlink (custom), ==, 0);
+  assert_icon_matches (added, fox);
+
+  g_autofree char *pack = g_build_filename (data, "Pack", NULL);
+  g_autofree char *pack_icon = g_build_filename (pack, "icon.png", NULL);
+  g_assert_cmpint (g_mkdir (pack, 0755), ==, 0);
+  g_assert_true (g_file_set_contents (pack_icon, bytes, size, NULL));
+  g_autoptr (NuvashaLauncherInstance) imported = nuvashalauncher_instance_manager_create (
+    manager, "Pack", pack, "1.21.4", NUVASHALAUNCHER_LOADER_VANILLA, NULL, NULL);
+  assert_icon_matches (imported, fox);
+  remove_recursive (data);
+}
+
 int
 main (int argc, char **argv)
 {
   (void) argc; (void) argv;
+  test_icon_collection ();
   test_create_and_persist ();
   test_create_explicit_directory ();
   test_create_sanitized_name ();

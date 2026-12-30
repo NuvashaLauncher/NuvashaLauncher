@@ -57,6 +57,7 @@ core_sources = files(
   'core/instance/instance-manager-persistence.c',
   'core/instance/instance-manager-settings.c',
   'core/instance/instance-manager.c',
+  'core/instance/instance-icons.c',
   'core/instance/instance-validation.c',
   'core/instance/instance.c',
   'core/java/java-cache.c',

@@ -130,16 +130,7 @@ icon_is_relative_file_path (const char *raw_icon)
   if (strchr (raw_icon, '/') != NULL)
     return TRUE;
 
-  static const char *const exts[] = {
-    ".png", ".svg", ".jpg", ".jpeg", ".webp", ".ico", ".bmp", ".gif"
-  };
-  g_autofree char *lower = g_ascii_strdown (raw_icon, -1);
-  for (guint i = 0; i < G_N_ELEMENTS (exts); i++)
-    {
-      if (g_str_has_suffix (lower, exts[i]))
-        return TRUE;
-    }
-  return FALSE;
+  return instance_icon_has_extension (raw_icon);
 }
 
 static gint64

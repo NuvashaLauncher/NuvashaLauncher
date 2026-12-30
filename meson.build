@@ -134,6 +134,7 @@ if get_option('launcher')
   subdir('src')
 
   devenv = environment()
+  devenv.set('NUVASHALAUNCHER_ART_DIR', meson.project_source_root() / 'data')
   devenv.set('GSETTINGS_SCHEMA_DIR', meson.project_build_root() / 'data/schemas')
   devenv.set('NUVASHALAUNCHER_LOCALE_DIR', meson.project_build_root() / 'po')
   devenv.set('NUVASHALAUNCHER_HELP_DIR',

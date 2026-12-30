@@ -7,6 +7,11 @@
 
 #include "instance-manager.h"
 
+void instance_manager_seed_icons (NuvashaLauncherInstanceManager *self);
+GPtrArray *instance_manager_icon_paths (NuvashaLauncherInstanceManager *self);
+char *instance_manager_assign_icon (NuvashaLauncherInstanceManager *self,
+                                    NuvashaLauncherInstance *instance);
+
 struct _NuvashaLauncherInstanceManager
 {
   GObject parent_instance;

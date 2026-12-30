@@ -13,17 +13,6 @@
 /* Used when a name sanitizes down to nothing. */
 #define FALLBACK_NAME "instance"
 
-char *
-nuvashalauncher_instance_default_icon_path (void)
-{
-  g_autofree char *installed =
-    g_build_filename (NUVASHALAUNCHER_DATA_DIR, "fallback.png", NULL);
-  if (g_file_test (installed, G_FILE_TEST_IS_REGULAR))
-    return g_steal_pointer (&installed);
-
-  return NULL;
-}
-
 /* One table feeds both the enum type of the "loader" property and the
  * string conversion used when serializing to JSON. */
 static const GEnumValue nuvashalauncher_loader_values[] = {

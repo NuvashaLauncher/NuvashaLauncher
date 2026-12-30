@@ -21,9 +21,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-static gboolean assign_default_instance_icon (NuvashaLauncherInstance *instance,
-                                              const char *directory);
-
 #define METADATA_FILE "external-instances.json"
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherInstanceManager, nuvashalauncher_instance_manager, G_TYPE_OBJECT)
@@ -482,6 +479,7 @@ nuvashalauncher_instance_manager_new (const char *data_dir)
   else
     self->data_dir = canonicalize_with_existing_ancestor (data_dir);
 
+  instance_manager_seed_icons (self);
   self->metadata_path =
     g_build_filename (self->data_dir, METADATA_FILE, NULL);
   self->instances_dir =
@@ -522,29 +520,6 @@ nuvashalauncher_instance_manager_default_directory (NuvashaLauncherInstanceManag
 
   unique = unique_instance_name (self, normalized);
   return unused_instance_directory (self, unique);
-}
-
-static gboolean
-assign_default_instance_icon (NuvashaLauncherInstance *instance, const char *directory)
-{
-  g_autofree char *source_path = nuvashalauncher_instance_default_icon_path ();
-  g_autofree char *target_path = g_build_filename (directory, NUVASHALAUNCHER_INSTANCE_ICON_FILE, NULL);
-  /* An imported instance (for example a modpack) may already contain its
-   * own icon. Never overwrite that user/pack-provided file with the default
-   * icon while registering the directory. */
-  if (source_path != NULL &&
-      !g_file_test (target_path, G_FILE_TEST_IS_REGULAR))
-    {
-      g_autoptr (GFile) source = g_file_new_for_path (source_path);
-      g_autoptr (GFile) target = g_file_new_for_path (target_path);
-      if (nuvashalauncher_fs_copy_file (source, target, G_FILE_COPY_OVERWRITE, NULL, NULL))
-        {
-          nuvashalauncher_instance_set_string (instance, "icon", target_path, NULL);
-          return TRUE;
-        }
-    }
-
-  return FALSE;
 }
 
 NuvashaLauncherInstance *
@@ -699,7 +674,7 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
       created_dir = TRUE;
     }
 
-  gboolean created_icon = assign_default_instance_icon (instance, path);
+  g_autofree char *created_icon = instance_manager_assign_icon (self, instance);
   g_list_store_append (self->instances, instance);
 
   if (!nuvashalauncher_instance_manager_save (self, error))
@@ -709,11 +684,8 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
                            g_list_model_get_n_items (G_LIST_MODEL (self->instances)) - 1);
       if (created_dir)
         nuvashalauncher_fs_remove_tree (path);
-      else if (created_icon)
-        {
-          g_autofree char *default_icon = g_build_filename (path, NUVASHALAUNCHER_INSTANCE_ICON_FILE, NULL);
-          nuvashalauncher_fs_unlink (default_icon, NULL);
-        }
+      else if (created_icon != NULL)
+        nuvashalauncher_fs_unlink (created_icon, NULL);
       return NULL;
     }
 

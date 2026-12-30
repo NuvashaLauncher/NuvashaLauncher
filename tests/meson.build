@@ -17,6 +17,7 @@ test_wrapper = meson.project_source_root() / 'tests/support/test-wrapper.sh'
 schema_dir = meson.project_build_root() / 'data/schemas'
 
 test_env = environment()
+test_env.set('NUVASHALAUNCHER_ART_DIR', meson.project_source_root() / 'data')
 test_env.set('GSETTINGS_SCHEMA_DIR', schema_dir)
 test_env.set('GSETTINGS_BACKEND', 'memory')
 test_env.set('GTK_A11Y', 'none')

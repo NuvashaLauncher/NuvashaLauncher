@@ -93,6 +93,11 @@ msgstr "Si también quieres conservar tus skins importadas, copia la carpeta <fi
 
 #. (itstool) path: page/p
 #: ../help/C/backups.page:14
+msgid "To back up your icon collection, copy the <file>icons</file> folder from the data folder. Nuvasha picks an image at random from this folder for each new instance. Add your own images here or leave the folder empty to use the question mark. Existing instances keep their icons."
+msgstr "Para guardar una copia de tu colección de iconos, copia la carpeta <file>icons</file> que está en la carpeta de datos. Al crear una instancia, Nuvasha elige al azar una imagen de esa colección. Puedes añadir tus propias imágenes o dejar la carpeta vacía para usar el signo de interrogación. Las instancias que ya tienes conservan sus iconos."
+
+#. (itstool) path: page/p
+#: ../help/C/backups.page:15
 msgid "To restore a missing instance, close Nuvasha and copy its folder back into <file>instances</file>. Avoid overwriting an existing folder. Reopen Nuvasha and check your worlds before deleting the backup."
 msgstr "Para recuperar una instancia que ya no aparece, cierra Nuvasha y vuelve a copiar su carpeta dentro de <file>instances</file> sin sobrescribir ninguna existente. Abre Nuvasha y comprueba que tus mundos carguen bien antes de borrar la copia de seguridad."
 

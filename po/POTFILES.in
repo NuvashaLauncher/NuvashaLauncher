@@ -71,6 +71,7 @@ src/core/download/download.c
 src/core/download/downloads.c
 src/core/download/http-client.c
 src/core/instance/instance-components.c
+src/core/instance/instance-icons.c
 src/core/instance/instance-json.c
 src/core/instance/instance-manager-operations.c
 src/core/instance/instance-manager-persistence.c

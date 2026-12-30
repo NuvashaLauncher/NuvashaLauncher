@@ -89,6 +89,7 @@ if get_option('launcher')
     source_dir: ['resources', '.'],
   )
 
+  install_subdir('instance-icons', install_dir: app_datadir / 'icons', strip_directory: true)
   install_data('resources/fallback.png',
     install_dir: app_datadir,
   )
