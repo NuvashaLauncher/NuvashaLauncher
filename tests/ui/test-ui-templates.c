@@ -7,7 +7,6 @@
 #include "dialogs/offline-account-dialog.h"
 #include "util/settings.h"
 #include "dialogs/sign-in-dialog.h"
-#include "window/instance-inspector.h"
 #include "widgets/filter-entry.h"
 #include "widgets/modrinth-browser-ui.h"
 
@@ -115,14 +114,11 @@ test_custom_templates_instantiate (void)
     g_object_ref_sink (nuvashalauncher_sign_in_dialog_new ());
   g_autoptr (NuvashaLauncherJavaDownloaderDialog) java_dl =
     g_object_ref_sink (nuvashalauncher_java_downloader_dialog_new (NULL, 0));
-  g_autoptr (NuvashaLauncherInstanceInspector) inspector =
-    g_object_ref_sink (nuvashalauncher_instance_inspector_new ());
 
   g_assert_true (NUVASHALAUNCHER_IS_OFFLINE_ACCOUNT_DIALOG (offline));
   g_assert_true (NUVASHALAUNCHER_IS_CREATE_INSTANCE_DIALOG (create));
   g_assert_true (NUVASHALAUNCHER_IS_SIGN_IN_DIALOG (sign_in));
   g_assert_true (NUVASHALAUNCHER_IS_JAVA_DOWNLOADER_DIALOG (java_dl));
-  g_assert_true (NUVASHALAUNCHER_IS_INSTANCE_INSPECTOR (inspector));
   g_assert_cmpint (adw_dialog_get_content_width (ADW_DIALOG (java_dl)), ==, 420);
   g_assert_cmpint (adw_dialog_get_content_height (ADW_DIALOG (java_dl)), ==, 440);
   g_assert_true (GTK_IS_WIDGET (offline));

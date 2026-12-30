@@ -2,9 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* The nuvashalauncher main window: header bar menus, the filterable vertical
- * list of instances, and a collapsible right-hand inspector panel for the
- * selected instance. */
+/* The nuvashalauncher main window: header bar menus and a filterable
+ * responsive grid of instance cards. */
 
 #include "config.h"
 #include "loaders/loaders.h"
@@ -347,6 +346,7 @@ nuvashalauncher_main_window_init (NuvashaLauncherMainWindow *self)
   gtk_widget_init_template (GTK_WIDGET (self));
   self->instance_dialogs = g_hash_table_new_full (
     g_str_hash, g_str_equal, g_free, NULL);
+  self->ui.card_rows = g_ptr_array_new ();
   self->window_settings = nuvashalauncher_settings_open_gsettings ();
   g_signal_connect_object (self, "close-request",
                            G_CALLBACK (on_window_close_request), self, 0);
@@ -427,11 +427,7 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
   filtered = gtk_filter_list_model_new (
     G_LIST_MODEL (g_object_ref (instances)),
     GTK_FILTER (g_object_ref (self->ui.filter)));
-  self->ui.selection = gtk_single_selection_new (G_LIST_MODEL (g_steal_pointer (&filtered)));
-  gtk_single_selection_set_autoselect (self->ui.selection, TRUE);
-  gtk_single_selection_set_can_unselect (self->ui.selection, FALSE);
-  g_signal_connect_object (self->ui.selection, "notify::selected-item",
-                           G_CALLBACK (on_instance_selection_changed), self, 0);
+  self->ui.selection = gtk_no_selection_new (G_LIST_MODEL (g_steal_pointer (&filtered)));
 
   factory = create_instance_row_factory (self);
   gtk_grid_view_set_model (self->ui.instances, GTK_SELECTION_MODEL (self->ui.selection));
@@ -493,7 +489,7 @@ nuvashalauncher_main_window_dispose (GObject *object)
     }
 
   self->downloads.popover = NULL;
-  self->ui.inspector = NULL;
+  self->ui.users_popover = NULL;
   g_clear_object (&self->ui.selection);
   g_clear_pointer (&self->ui.filter_signals, g_ptr_array_unref);
   g_clear_object (&self->ui.filter);
@@ -503,6 +499,7 @@ nuvashalauncher_main_window_dispose (GObject *object)
   if (self->instance_dialogs != NULL)
     g_hash_table_remove_all (self->instance_dialogs);
   gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_MAIN_WINDOW);
+  g_clear_pointer (&self->ui.card_rows, g_ptr_array_unref);
   g_clear_pointer (&self->instance_dialogs, g_hash_table_unref);
   nuvashalauncher_instance_icon_cache_clear ();
 
@@ -532,19 +529,13 @@ nuvashalauncher_main_window_class_init (NuvashaLauncherMainWindowClass *klass)
   gtk_widget_class_bind_template_child_full (
     widget_class, "header", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.header));
   gtk_widget_class_bind_template_child_full (
-    widget_class, "sidebar_toolbar", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.sidebar_toolbar));
-  gtk_widget_class_bind_template_child_full (
-    widget_class, "sidebar_separator", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.sidebar_separator));
-  gtk_widget_class_bind_template_child_full (
     widget_class, "toast_overlay", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.toast_overlay));
   gtk_widget_class_bind_template_child_full (
     widget_class, "stack", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.stack));
   gtk_widget_class_bind_template_child_full (
-    widget_class, "narrow_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.narrow_breakpoint));
+    widget_class, "compact_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.compact_breakpoint));
   gtk_widget_class_bind_template_child_full (
     widget_class, "wide_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.wide_breakpoint));
-  gtk_widget_class_bind_template_child_full (
-    widget_class, "ultrawide_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.ultrawide_breakpoint));
   gtk_widget_class_bind_template_child_full (
     widget_class, "grid_stack", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.grid_stack));
   gtk_widget_class_bind_template_child_full (

@@ -7,9 +7,7 @@
 #include "config.h"
 #include "loaders/loaders.h"
 #include "util/task.h"
-#include "java/java.h"
 #include "main-window-private.h"
-#include "pages/instance/instance-page.h"
 #include "util/i18n.h"
 #include "widgets/texture-lru.h"
 #include "widgets/ui-feedback.h"
@@ -19,6 +17,7 @@
 #include <sys/stat.h>
 
 #define INSTANCE_ROW_ICON_PIXEL_SIZE 48
+#define INSTANCE_ROW_COMPACT_ICON_PIXEL_SIZE 40
 #define INSTANCE_ICON_LRU_MAX 256
 
 /* Virtualized instance-list row rendering and actions. */
@@ -63,10 +62,15 @@ typedef struct {
   GtkLabel *title;
   GtkLabel *subtitle;
   GtkLabel *meta;
+  GtkLabel *compact_meta;
+  GtkWidget *text_box;
+  GtkWidget *footer_row;
   GtkWidget *card;
   GtkWidget *play;
+  GtkWidget *context_menu;
 
   NuvashaLauncherInstance *instance; /* borrowed while bound */
+  NuvashaLauncher *launcher;         /* borrowed while bound */
   GCancellable *icon_cancellable;
   gulong name_handler;
   gulong version_handler;
@@ -74,6 +78,7 @@ typedef struct {
   gulong icon_handler;
   gulong play_seconds_handler;
   gulong last_played_handler;
+  gulong launcher_state_handler;
   guint refresh_timeout;
 } InstanceRowWidgets;
 
@@ -81,6 +86,11 @@ static void
 disconnect_instance_row (InstanceRowWidgets *rw)
 {
   g_clear_handle_id (&rw->refresh_timeout, g_source_remove);
+  if (rw->launcher != NULL)
+    {
+      g_clear_signal_handler (&rw->launcher_state_handler, rw->launcher);
+      rw->launcher = NULL;
+    }
   if (rw->instance != NULL)
     {
       g_clear_signal_handler (&rw->name_handler, rw->instance);
@@ -96,6 +106,8 @@ disconnect_instance_row (InstanceRowWidgets *rw)
       g_cancellable_cancel (rw->icon_cancellable);
       g_clear_object (&rw->icon_cancellable);
     }
+  if (rw->context_menu != NULL)
+    gtk_popover_popdown (GTK_POPOVER (rw->context_menu));
 }
 
 static void
@@ -105,7 +117,16 @@ instance_row_widgets_free (gpointer ptr)
 
   if (rw == NULL)
     return;
+  if (rw->main_window != NULL && rw->main_window->ui.card_rows != NULL)
+    g_ptr_array_remove_fast (rw->main_window->ui.card_rows, rw);
   disconnect_instance_row (rw);
+  if (rw->context_menu != NULL)
+    {
+      GtkWidget *menu = rw->context_menu;
+      g_object_remove_weak_pointer (G_OBJECT (menu), (gpointer *) &rw->context_menu);
+      rw->context_menu = NULL;
+      gtk_widget_unparent (menu);
+    }
   g_free (rw);
 }
 
@@ -198,12 +219,12 @@ on_instance_icon_loaded (GObject      *source,
   gtk_image_set_from_paintable (image, GDK_PAINTABLE (texture));
 }
 
-void
-nuvashalauncher_load_instance_icon (GtkImage                 *image,
-                                    NuvashaLauncherInstance *instance,
-                                    int                       size,
-                                    gboolean                  force_reload,
-                                    GCancellable            **pending)
+static void
+load_instance_icon (GtkImage                 *image,
+                    NuvashaLauncherInstance  *instance,
+                    int                       size,
+                    gboolean                  force_reload,
+                    GCancellable            **pending)
 {
   g_cancellable_cancel (*pending);
   g_clear_object (pending);
@@ -251,8 +272,13 @@ static void
 row_start_icon_load (InstanceRowWidgets *rw, gboolean force_reload)
 {
   if (rw->instance != NULL)
-    nuvashalauncher_load_instance_icon (rw->image, rw->instance, INSTANCE_ROW_ICON_PIXEL_SIZE,
-                                       force_reload, &rw->icon_cancellable);
+    {
+      int size = (rw->main_window != NULL && rw->main_window->ui.compact_grid)
+        ? INSTANCE_ROW_COMPACT_ICON_PIXEL_SIZE
+        : INSTANCE_ROW_ICON_PIXEL_SIZE;
+      load_instance_icon (rw->image, rw->instance, size,
+                          force_reload, &rw->icon_cancellable);
+    }
 }
 
 static void
@@ -309,6 +335,94 @@ format_compact_meta (gint64 last_played, guint64 play_seconds)
 }
 
 static void
+apply_loader_pill_class (GtkWidget *widget, NuvashaLauncherLoader loader)
+{
+  static const char *classes[] = {
+    "loader-vanilla", "loader-fabric", "loader-forge",
+    "loader-neoforge", "loader-quilt", "loader-custom"
+  };
+
+  for (guint i = 0; i < G_N_ELEMENTS (classes); i++)
+    gtk_widget_remove_css_class (widget, classes[i]);
+
+  switch (loader)
+    {
+    case NUVASHALAUNCHER_LOADER_FABRIC:
+      gtk_widget_add_css_class (widget, "loader-fabric");
+      break;
+    case NUVASHALAUNCHER_LOADER_FORGE:
+      gtk_widget_add_css_class (widget, "loader-forge");
+      break;
+    case NUVASHALAUNCHER_LOADER_NEOFORGE:
+      gtk_widget_add_css_class (widget, "loader-neoforge");
+      break;
+    case NUVASHALAUNCHER_LOADER_QUILT:
+      gtk_widget_add_css_class (widget, "loader-quilt");
+      break;
+    case NUVASHALAUNCHER_LOADER_CUSTOM:
+      gtk_widget_add_css_class (widget, "loader-custom");
+      break;
+    case NUVASHALAUNCHER_LOADER_VANILLA:
+    default:
+      gtk_widget_add_css_class (widget, "loader-vanilla");
+      break;
+    }
+}
+
+static void
+apply_card_layout (InstanceRowWidgets *rw, gboolean compact)
+{
+  GtkLayoutManager *lm = gtk_widget_get_layout_manager (rw->card);
+  GtkGridLayoutChild *text_child =
+    GTK_GRID_LAYOUT_CHILD (gtk_layout_manager_get_layout_child (lm, rw->text_box));
+  GtkGridLayoutChild *play_child =
+    GTK_GRID_LAYOUT_CHILD (gtk_layout_manager_get_layout_child (lm, rw->play));
+  int icon_size = compact ? INSTANCE_ROW_COMPACT_ICON_PIXEL_SIZE : INSTANCE_ROW_ICON_PIXEL_SIZE;
+
+  gtk_image_set_pixel_size (rw->image, icon_size);
+  gtk_widget_set_size_request (GTK_WIDGET (rw->image), icon_size, icon_size);
+
+  if (compact)
+    {
+      gtk_widget_add_css_class (rw->card, "compact");
+      gtk_grid_set_row_spacing (GTK_GRID (rw->card), 0);
+      gtk_grid_layout_child_set_column (text_child, 1);
+      gtk_grid_layout_child_set_row (text_child, 0);
+      gtk_grid_layout_child_set_column_span (text_child, 1);
+      gtk_grid_layout_child_set_column (play_child, 2);
+      gtk_grid_layout_child_set_row (play_child, 0);
+      gtk_widget_set_visible (rw->footer_row, FALSE);
+      gtk_widget_set_visible (GTK_WIDGET (rw->compact_meta), TRUE);
+    }
+  else
+    {
+      gtk_widget_remove_css_class (rw->card, "compact");
+      gtk_grid_set_row_spacing (GTK_GRID (rw->card), 10);
+      gtk_grid_layout_child_set_column (text_child, 0);
+      gtk_grid_layout_child_set_row (text_child, 1);
+      gtk_grid_layout_child_set_column_span (text_child, 2);
+      gtk_grid_layout_child_set_column (play_child, 1);
+      gtk_grid_layout_child_set_row (play_child, 0);
+      gtk_widget_set_visible (rw->footer_row, TRUE);
+      gtk_widget_set_visible (GTK_WIDGET (rw->compact_meta), FALSE);
+    }
+}
+
+void
+sync_compact_cards (NuvashaLauncherMainWindow *self)
+{
+  if (self == NULL || self->ui.card_rows == NULL)
+    return;
+
+  for (guint i = 0; i < self->ui.card_rows->len; i++)
+    {
+      InstanceRowWidgets *rw = g_ptr_array_index (self->ui.card_rows, i);
+      apply_card_layout (rw, self->ui.compact_grid);
+      row_start_icon_load (rw, FALSE);
+    }
+}
+
+static void
 row_update_labels (InstanceRowWidgets *rw)
 {
   g_autofree char *name = NULL;
@@ -319,9 +433,22 @@ row_update_labels (InstanceRowWidgets *rw)
   guint64 play_seconds = 0;
   gint64 last_played = 0;
   const char *loader_name = NULL;
+  NuvashaLauncherLaunchState launch_state = NUVASHALAUNCHER_LAUNCH_STOPPED;
+  gboolean busy = FALSE;
 
   if (rw->instance == NULL)
     return;
+
+  if (rw->launcher != NULL)
+    {
+      launch_state = nuvashalauncher_launcher_get_state (rw->launcher);
+      busy = nuvashalauncher_launch_state_is_busy (launch_state);
+    }
+
+  if (busy)
+    gtk_widget_add_css_class (rw->card, "running");
+  else
+    gtk_widget_remove_css_class (rw->card, "running");
 
   g_object_get (rw->instance,
                 "name", &name,
@@ -334,7 +461,7 @@ row_update_labels (InstanceRowWidgets *rw)
   loader_name = nuvashalauncher_loader_display_name (loader);
   if (loader_name != NULL && loader_name[0] != '\0')
     {
-      subtitle = g_strdup_printf ("%s %s",
+      subtitle = g_strdup_printf ("%s · %s",
                                   minecraft_version != NULL ? minecraft_version : "",
                                   loader_name);
     }
@@ -343,10 +470,30 @@ row_update_labels (InstanceRowWidgets *rw)
 
   gtk_label_set_text (rw->title, name != NULL ? name : "");
   gtk_label_set_text (rw->subtitle, subtitle);
+  apply_loader_pill_class (GTK_WIDGET (rw->subtitle), loader);
 
-  meta = format_compact_meta (last_played, play_seconds);
-  gtk_label_set_text (rw->meta, meta != NULL ? meta : "");
-  gtk_widget_set_visible (GTK_WIDGET (rw->meta), meta != NULL && *meta != '\0');
+  const char *display_meta = NULL;
+  if (launch_state == NUVASHALAUNCHER_LAUNCH_RUNNING)
+    display_meta = _("Running");
+  else if (busy)
+    display_meta = _("Launching…");
+  else
+    {
+      meta = format_compact_meta (last_played, play_seconds);
+      display_meta = (meta != NULL && *meta != '\0') ? meta : _("Not played yet");
+    }
+
+  gtk_label_set_text (rw->meta, display_meta);
+  gtk_label_set_text (rw->compact_meta, display_meta);
+}
+
+static void
+on_row_launcher_state (NuvashaLauncher            *launcher G_GNUC_UNUSED,
+                       NuvashaLauncherLaunchState  state G_GNUC_UNUSED,
+                       const char                 *detail G_GNUC_UNUSED,
+                       gpointer                    user_data)
+{
+  row_update_labels (user_data);
 }
 
 static gboolean
@@ -365,48 +512,115 @@ on_row_labels_changed (GObject *object G_GNUC_UNUSED,
 }
 
 static void
-on_settings_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_play_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   InstanceRowWidgets *rw = user_data;
 
+  window_toggle_instance_launch (rw->main_window, rw->instance);
+}
+
+static void
+on_card_action_play (GSimpleAction *action G_GNUC_UNUSED,
+                     GVariant      *parameter G_GNUC_UNUSED,
+                     gpointer       user_data)
+{
+  InstanceRowWidgets *rw = user_data;
+  window_toggle_instance_launch (rw->main_window, rw->instance);
+}
+
+static void
+on_card_action_manage (GSimpleAction *action G_GNUC_UNUSED,
+                       GVariant      *parameter G_GNUC_UNUSED,
+                       gpointer       user_data)
+{
+  InstanceRowWidgets *rw = user_data;
   if (rw->main_window != NULL && rw->instance != NULL)
     open_instance_dialog (rw->main_window, rw->instance);
 }
 
 static void
-on_play_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_card_action_logs (GSimpleAction *action G_GNUC_UNUSED,
+                     GVariant      *parameter G_GNUC_UNUSED,
+                     gpointer       user_data)
 {
   InstanceRowWidgets *rw = user_data;
-  NuvashaLauncherMainWindow *self = rw->main_window;
+  window_open_instance_logs (rw->main_window, rw->instance);
+}
 
-  if (self == NULL || self->model == NULL || self->model->manager == NULL ||
-      rw->instance == NULL)
+static void
+on_card_action_folder (GSimpleAction *action G_GNUC_UNUSED,
+                       GVariant      *parameter G_GNUC_UNUSED,
+                       gpointer       user_data)
+{
+  InstanceRowWidgets *rw = user_data;
+  window_open_instance_folder (rw->main_window, rw->instance);
+}
+
+static void
+on_card_action_duplicate (GSimpleAction *action G_GNUC_UNUSED,
+                          GVariant      *parameter G_GNUC_UNUSED,
+                          gpointer       user_data)
+{
+  InstanceRowWidgets *rw = user_data;
+  window_duplicate_instance (rw->main_window, rw->instance);
+}
+
+static void
+on_card_action_delete (GSimpleAction *action G_GNUC_UNUSED,
+                       GVariant      *parameter G_GNUC_UNUSED,
+                       gpointer       user_data)
+{
+  InstanceRowWidgets *rw = user_data;
+  window_delete_instance (rw->main_window, rw->instance);
+}
+
+static GMenu *
+build_card_context_menu (gboolean busy)
+{
+  GMenu *menu = g_menu_new ();
+  g_autoptr (GMenu) primary = g_menu_new ();
+  g_autoptr (GMenu) quick = g_menu_new ();
+  g_autoptr (GMenu) lifecycle = g_menu_new ();
+  g_autoptr (GMenu) danger = g_menu_new ();
+
+  g_menu_append (primary, busy ? _("Stop") : _("Play"), "card.play");
+  g_menu_append (primary, _("Manage…"), "card.manage");
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (primary));
+
+  g_menu_append (quick, _("Logs"), "card.logs");
+  g_menu_append (quick, _("Open Folder"), "card.folder");
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (quick));
+
+  g_menu_append (lifecycle, _("Duplicate"), "card.duplicate");
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (lifecycle));
+
+  g_menu_append (danger, _("Delete…"), "card.delete");
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (danger));
+
+  return menu;
+}
+
+static void
+on_card_context_click (GtkGestureClick *gesture,
+                       int              n_press G_GNUC_UNUSED,
+                       double           x,
+                       double           y,
+                       gpointer         user_data)
+{
+  InstanceRowWidgets *rw = user_data;
+
+  if (rw->instance == NULL || rw->context_menu == NULL)
     return;
 
-  const char *id = nuvashalauncher_instance_get_id (rw->instance);
-  NuvashaLauncher *launcher = window_launcher (self, id);
+  gboolean busy = rw->launcher != NULL &&
+    nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (rw->launcher));
+  g_autoptr (GMenu) model = build_card_context_menu (busy);
+  GdkRectangle rect = { (int) x, (int) y, 1, 1 };
 
-  if (launcher == NULL)
-    return;
-
-  /* Stop busy instances; start idle ones. */
-  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (launcher)))
-    nuvashalauncher_ui_confirm_stop (GTK_WIDGET (self), launcher);
-  else
-    {
-      NuvashaLauncherInstance *instance = nuvashalauncher_launcher_get_instance (launcher);
-      g_autofree char *java_path = NULL;
-
-      if (instance != NULL)
-        g_object_get (instance, "java-path", &java_path, NULL);
-      if (java_path != NULL &&
-          !nuvashalauncher_java_is_executable (java_path))
-        nuvashalauncher_instance_manager_set_string (self->model->manager, instance,
-                                                     "java-path", NULL, NULL);
-
-      nuvashalauncher_launcher_set_quick_play (launcher, NULL, NULL);
-      nuvashalauncher_launcher_start (launcher);
-    }
+  gtk_popover_menu_set_menu_model (GTK_POPOVER_MENU (rw->context_menu), G_MENU_MODEL (model));
+  gtk_popover_set_pointing_to (GTK_POPOVER (rw->context_menu), &rect);
+  gtk_popover_popup (GTK_POPOVER (rw->context_menu));
+  gtk_gesture_set_state (GTK_GESTURE (gesture), GTK_EVENT_SEQUENCE_CLAIMED);
 }
 
 static GdkContentProvider *
@@ -488,20 +702,50 @@ instance_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
 
   g_autoptr (GtkBuilder) builder =
     gtk_builder_new_from_resource (NUVASHALAUNCHER_RESOURCE_PATH "/ui/instance-row.ui");
-  GtkBox *card = GTK_BOX (gtk_builder_get_object (builder, "card"));
+  GtkGrid *card = GTK_GRID (gtk_builder_get_object (builder, "card"));
 
   rw->card = GTK_WIDGET (card);
   rw->image = GTK_IMAGE (gtk_builder_get_object (builder, "image"));
   rw->title = GTK_LABEL (gtk_builder_get_object (builder, "title"));
   rw->subtitle = GTK_LABEL (gtk_builder_get_object (builder, "subtitle"));
   rw->meta = GTK_LABEL (gtk_builder_get_object (builder, "meta"));
+  rw->compact_meta = GTK_LABEL (gtk_builder_get_object (builder, "compact_meta"));
+  rw->text_box = GTK_WIDGET (gtk_builder_get_object (builder, "text_box"));
+  rw->footer_row = GTK_WIDGET (gtk_builder_get_object (builder, "footer_row"));
 
-  GtkWidget *settings_button = GTK_WIDGET (gtk_builder_get_object (builder, "settings_button"));
-  g_signal_connect (settings_button, "clicked", G_CALLBACK (on_settings_clicked), rw);
-
-  rw->play = nuvashalauncher_ui_play_button_new (NULL);
+  rw->play = nuvashalauncher_ui_play_button_new_compact (NULL);
+  gtk_widget_set_halign (rw->play, GTK_ALIGN_END);
+  gtk_widget_set_valign (rw->play, GTK_ALIGN_CENTER);
   g_signal_connect (rw->play, "clicked", G_CALLBACK (on_play_clicked), rw);
-  gtk_box_append (card, rw->play);
+  gtk_grid_attach (card, rw->play, 1, 0, 1, 1);
+
+  static const GActionEntry card_entries[] = {
+    { .name = "play", .activate = on_card_action_play },
+    { .name = "manage", .activate = on_card_action_manage },
+    { .name = "logs", .activate = on_card_action_logs },
+    { .name = "folder", .activate = on_card_action_folder },
+    { .name = "duplicate", .activate = on_card_action_duplicate },
+    { .name = "delete", .activate = on_card_action_delete },
+  };
+  g_autoptr (GSimpleActionGroup) actions = g_simple_action_group_new ();
+  g_action_map_add_action_entries (G_ACTION_MAP (actions), card_entries,
+                                   G_N_ELEMENTS (card_entries), rw);
+  gtk_widget_insert_action_group (rw->card, "card", G_ACTION_GROUP (actions));
+
+  rw->context_menu = gtk_popover_menu_new_from_model (NULL);
+  gtk_popover_set_has_arrow (GTK_POPOVER (rw->context_menu), FALSE);
+  gtk_widget_set_halign (rw->context_menu, GTK_ALIGN_START);
+  gtk_widget_set_parent (rw->context_menu, rw->card);
+  g_object_add_weak_pointer (G_OBJECT (rw->context_menu), (gpointer *) &rw->context_menu);
+
+  GtkGesture *right_click = gtk_gesture_click_new ();
+  gtk_gesture_single_set_button (GTK_GESTURE_SINGLE (right_click), GDK_BUTTON_SECONDARY);
+  g_signal_connect (right_click, "pressed", G_CALLBACK (on_card_context_click), rw);
+  gtk_widget_add_controller (rw->card, GTK_EVENT_CONTROLLER (right_click));
+
+  if (self->ui.card_rows != NULL)
+    g_ptr_array_add (self->ui.card_rows, rw);
+  apply_card_layout (rw, self->ui.compact_grid);
 
   GtkDragSource *drag = gtk_drag_source_new ();
   gtk_drag_source_set_actions (drag, GDK_ACTION_MOVE);
@@ -550,7 +794,13 @@ instance_row_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   const char *id = nuvashalauncher_instance_get_id (instance);
   NuvashaLauncher *launcher = window_launcher (rw->main_window, id);
 
+  rw->launcher = launcher;
+  if (launcher != NULL)
+    rw->launcher_state_handler = g_signal_connect (
+      launcher, "state", G_CALLBACK (on_row_launcher_state), rw);
   nuvashalauncher_ui_play_button_set_launcher (rw->play, launcher);
+  apply_card_layout (rw, rw->main_window->ui.compact_grid);
+  row_update_labels (rw);
   row_start_icon_load (rw, FALSE);
 }
 

@@ -9,7 +9,6 @@ data/resources/ui/download-row.ui
 data/resources/ui/export-modpack-dialog.ui
 data/resources/ui/installed-content-row.ui
 data/resources/ui/installed-file-details-dialog.ui
-data/resources/ui/instance-inspector.ui
 data/resources/ui/instance-page.ui
 data/resources/ui/instance-row.ui
 data/resources/ui/instance-settings-page.ui
@@ -211,7 +210,6 @@ src/ui/widgets/settings-controls.c
 src/ui/widgets/texture-lru.c
 src/ui/widgets/ui-feedback.c
 src/ui/widgets/version-row.c
-src/ui/window/instance-inspector.c
 src/ui/window/main-window-actions.c
 src/ui/window/main-window-downloads.c
 src/ui/window/main-window-instance-row.c

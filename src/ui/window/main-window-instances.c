@@ -3,8 +3,10 @@
  */
 
 #include "main-window-private.h"
+#include "java/java.h"
 #include "pages/instance/instance-page.h"
 #include "util/i18n.h"
+#include "util/task.h"
 #include "widgets/ui-feedback.h"
 
 /* ---------------------------------------------------------- *
@@ -38,9 +40,6 @@ on_instance_dialog_closed (AdwDialog *dialog, gpointer user_data)
         g_signal_handler_disconnect (instance, handler);
       if (self->instance_dialogs != NULL)
         g_hash_table_remove (self->instance_dialogs, id);
-
-      if (self->ui.inspector != NULL && instance != NULL)
-        nuvashalauncher_instance_inspector_refresh (self->ui.inspector, instance);
     }
 }
 
@@ -65,7 +64,7 @@ on_instance_renamed (NuvashaLauncherInstance *instance,
   adw_dialog_set_title (dialog, name != NULL ? name : "");
 }
 
-void
+static void
 open_instance_dialog_page (NuvashaLauncherMainWindow *self,
                            NuvashaLauncherInstance   *instance,
                            const char                *page_name)
@@ -140,6 +139,242 @@ nuvashalauncher_main_window_show_crash_logs (NuvashaLauncherMainWindow *self,
   open_instance_dialog_page (self, instance, "logs");
 }
 
+void
+window_toggle_instance_launch (NuvashaLauncherMainWindow *self,
+                               NuvashaLauncherInstance   *instance)
+{
+  if (self == NULL || self->model == NULL || self->model->manager == NULL ||
+      instance == NULL)
+    return;
+
+  const char *id = nuvashalauncher_instance_get_id (instance);
+  NuvashaLauncher *launcher = window_launcher (self, id);
+
+  if (launcher == NULL)
+    return;
+
+  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (launcher)))
+    nuvashalauncher_ui_confirm_stop (GTK_WIDGET (self), launcher);
+  else
+    {
+      g_autofree char *java_path = NULL;
+
+      g_object_get (instance, "java-path", &java_path, NULL);
+      if (java_path != NULL && !nuvashalauncher_java_is_executable (java_path))
+        nuvashalauncher_instance_manager_set_string (self->model->manager, instance,
+                                                     "java-path", NULL, NULL);
+
+      nuvashalauncher_launcher_set_quick_play (launcher, NULL, NULL);
+      nuvashalauncher_launcher_start (launcher);
+    }
+}
+
+void
+window_open_instance_logs (NuvashaLauncherMainWindow *self,
+                           NuvashaLauncherInstance   *instance)
+{
+  if (self != NULL && instance != NULL)
+    open_instance_dialog_page (self, instance, "logs");
+}
+
+static void
+on_instance_folder_opened (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (NuvashaLauncherMainWindow) self = user_data;
+  g_autoptr (GError) error = NULL;
+
+  if (!gtk_file_launcher_launch_finish (GTK_FILE_LAUNCHER (source), result, &error) &&
+      !g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED) &&
+      !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) &&
+      self->ui.toast_overlay != NULL)
+    nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
+                                    GTK_WIDGET (self->ui.toast_overlay), error);
+}
+
+void
+window_open_instance_folder (NuvashaLauncherMainWindow *self,
+                             NuvashaLauncherInstance   *instance)
+{
+  g_autofree char *directory = NULL;
+
+  if (self == NULL || instance == NULL)
+    return;
+
+  g_object_get (instance, "directory", &directory, NULL);
+  if (directory == NULL || *directory == '\0')
+    return;
+
+  g_autoptr (GFile) file = g_file_new_for_path (directory);
+  g_autoptr (GtkFileLauncher) launcher = gtk_file_launcher_new (file);
+  gtk_file_launcher_launch (launcher, GTK_WINDOW (self), NULL,
+                            on_instance_folder_opened, g_object_ref (self));
+}
+
+typedef struct {
+  NuvashaLauncherMainWindow *window;
+  NuvashaLauncherInstance *instance;
+  GtkWidget *entry;
+  NuvashaLauncherTaskScope *operation;
+} InstanceActionJob;
+
+static void
+instance_action_job_free (InstanceActionJob *job)
+{
+  if (job == NULL)
+    return;
+  g_clear_object (&job->window);
+  g_clear_object (&job->instance);
+  g_clear_pointer (&job->operation, nuvashalauncher_task_scope_unref);
+  g_free (job);
+}
+
+static void
+on_window_duplicate_ready (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  InstanceActionJob *job = user_data;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherInstance) copy =
+    nuvashalauncher_instance_manager_duplicate_finish (
+      NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &error);
+
+  if (job->window != NULL && job->window->ui.toast_overlay != NULL)
+    {
+      if (copy == NULL)
+        nuvashalauncher_ui_error_toast (GTK_WIDGET (job->window),
+                                        GTK_WIDGET (job->window->ui.toast_overlay), error);
+      else
+        nuvashalauncher_ui_show_toast (GTK_WIDGET (job->window),
+                                       GTK_WIDGET (job->window->ui.toast_overlay),
+                                       _("Instance duplicated"));
+    }
+
+  instance_action_job_free (job);
+}
+
+static void
+on_window_duplicate_response (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  InstanceActionJob *job = user_data;
+  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+
+  if (g_strcmp0 (response, "duplicate") == 0 &&
+      job->window != NULL && job->window->model != NULL &&
+      job->window->model->manager != NULL && job->instance != NULL)
+    {
+      const char *name = gtk_editable_get_text (GTK_EDITABLE (job->entry));
+      NuvashaLauncherDuplicateFlags flags =
+        NUVASHALAUNCHER_DUPLICATE_SAVES |
+        NUVASHALAUNCHER_DUPLICATE_SCREENSHOTS |
+        NUVASHALAUNCHER_DUPLICATE_MODS |
+        NUVASHALAUNCHER_DUPLICATE_RESOURCEPACKS |
+        NUVASHALAUNCHER_DUPLICATE_SHADERPACKS |
+        NUVASHALAUNCHER_DUPLICATE_CONFIGS;
+
+      job->operation = nuvashalauncher_instance_manager_duplicate_with_options_async (
+        job->window->model->manager, job->instance,
+        (name != NULL && *name != '\0') ? name : NULL,
+        flags, on_window_duplicate_ready, job);
+      return;
+    }
+
+  instance_action_job_free (job);
+}
+
+void
+window_duplicate_instance (NuvashaLauncherMainWindow *self,
+                           NuvashaLauncherInstance   *instance)
+{
+  g_autofree char *name = NULL;
+
+  if (self == NULL || instance == NULL)
+    return;
+
+  g_object_get (instance, "name", &name, NULL);
+  const char *display = (name != NULL && *name != '\0') ? name : "";
+  g_autofree char *heading = g_strdup_printf (_("Duplicate “%s”"), display);
+  g_autofree char *default_copy = g_strdup_printf (_("Copy of %s"), display);
+  AdwAlertDialog *alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (heading, NULL));
+
+  GtkWidget *entry = gtk_entry_new ();
+  gtk_entry_set_max_length (GTK_ENTRY (entry), NUVASHALAUNCHER_INSTANCE_MAX_NAME_CHARS);
+  gtk_entry_set_placeholder_text (GTK_ENTRY (entry), _("New instance name"));
+  gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
+  gtk_editable_set_text (GTK_EDITABLE (entry), default_copy);
+
+  adw_alert_dialog_set_extra_child (alert, entry);
+  adw_alert_dialog_set_heading_use_markup (alert, FALSE);
+  adw_alert_dialog_add_responses (alert, "cancel", _("Cancel"),
+                                  "duplicate", _("Duplicate"), NULL);
+  adw_alert_dialog_set_response_appearance (alert, "duplicate", ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_set_default_response (alert, "duplicate");
+  adw_alert_dialog_set_close_response (alert, "cancel");
+
+  InstanceActionJob *job = g_new0 (InstanceActionJob, 1);
+  job->window = g_object_ref (self);
+  job->instance = g_object_ref (instance);
+  job->entry = entry;
+
+  adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL,
+                           on_window_duplicate_response, job);
+}
+
+static void
+on_window_delete_ready (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  InstanceActionJob *job = user_data;
+  g_autoptr (GError) error = NULL;
+
+  if (!nuvashalauncher_instance_manager_delete_finish (
+        NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &error) &&
+      job->window != NULL && job->window->ui.toast_overlay != NULL)
+    nuvashalauncher_ui_error_toast (GTK_WIDGET (job->window),
+                                    GTK_WIDGET (job->window->ui.toast_overlay), error);
+
+  instance_action_job_free (job);
+}
+
+static void
+on_window_delete_response (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  InstanceActionJob *job = user_data;
+  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+
+  if (g_strcmp0 (response, "delete") == 0 &&
+      job->window != NULL && job->window->model != NULL &&
+      job->window->model->manager != NULL && job->instance != NULL)
+    {
+      job->operation = nuvashalauncher_instance_manager_delete_async (
+        job->window->model->manager, job->instance, TRUE,
+        on_window_delete_ready, job);
+      return;
+    }
+
+  instance_action_job_free (job);
+}
+
+void
+window_delete_instance (NuvashaLauncherMainWindow *self,
+                        NuvashaLauncherInstance   *instance)
+{
+  g_autofree char *name = NULL;
+
+  if (self == NULL || instance == NULL)
+    return;
+
+  g_object_get (instance, "name", &name, NULL);
+  const char *display = (name != NULL && *name != '\0') ? name : "";
+  g_autofree char *heading = g_strdup_printf (_("Delete “%s”?"), display);
+  AdwAlertDialog *alert = nuvashalauncher_ui_delete_dialog_new (
+    heading, _("This permanently removes the instance and its worlds, mods, and settings."));
+
+  InstanceActionJob *job = g_new0 (InstanceActionJob, 1);
+  job->window = g_object_ref (self);
+  job->instance = g_object_ref (instance);
+
+  adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL,
+                           on_window_delete_response, job);
+}
+
 static void
 close_dialogs_of_removed_instances (NuvashaLauncherMainWindow *self)
 {
@@ -166,29 +401,6 @@ close_dialogs_of_removed_instances (NuvashaLauncherMainWindow *self)
 }
 
 void
-sync_selected_instance_inspector (NuvashaLauncherMainWindow *self)
-{
-  if (self->ui.inspector == NULL || self->ui.selection == NULL)
-    return;
-
-  NuvashaLauncherInstance *selected =
-    gtk_single_selection_get_selected_item (self->ui.selection);
-
-  if (self->ui.narrow_window || self->loading)
-    selected = NULL;
-  nuvashalauncher_instance_inspector_set_instance (self->ui.inspector, selected);
-  sync_inspector_visibility (self, selected != NULL);
-}
-
-void
-on_instance_selection_changed (GObject    *object G_GNUC_UNUSED,
-                               GParamSpec *pspec G_GNUC_UNUSED,
-                               gpointer    user_data)
-{
-  sync_selected_instance_inspector (NUVASHALAUNCHER_MAIN_WINDOW (user_data));
-}
-
-void
 sync_grid_columns (NuvashaLauncherMainWindow *self)
 {
   if (self->ui.instances == NULL || self->ui.selection == NULL)
@@ -198,9 +410,11 @@ sync_grid_columns (NuvashaLauncherMainWindow *self)
   gboolean filtering = self->ui.search_needle != NULL && self->ui.search_needle[0] != '\0';
   guint max_cols = 1;
 
-  if (self->ui.ultrawide_grid && n_items > 2)
+  if (self->ui.compact_grid)
+    max_cols = 1;
+  else if (self->ui.wide_grid && n_items > 2)
     max_cols = 3;
-  else if ((self->ui.wide_grid || self->ui.ultrawide_grid) && n_items > 1)
+  else if (n_items > 1)
     max_cols = 2;
 
   gtk_grid_view_set_max_columns (self->ui.instances, max_cols);
@@ -210,7 +424,7 @@ sync_grid_columns (NuvashaLauncherMainWindow *self)
                                       (filtering && n_items == 0) ? "no-results" : "grid");
 }
 
-/* Double-click and Enter open settings at every window width. */
+/* Single-click and Enter open the instance management dialog at every window width. */
 void
 on_instance_list_activate (GtkGridView *grid G_GNUC_UNUSED,
                            guint        position,
@@ -239,7 +453,6 @@ update_visible_page (NuvashaLauncherMainWindow *self)
   if (self->loading)
     {
       gtk_editable_set_text (GTK_EDITABLE (self->ui.search_entry), "");
-      sync_inspector_visibility (self, FALSE);
       adw_view_stack_set_visible_child_name (self->ui.stack, "loading");
       return;
     }
@@ -252,14 +465,10 @@ update_visible_page (NuvashaLauncherMainWindow *self)
     {
       adw_view_stack_set_visible_child_name (self->ui.stack, "instances");
       sync_grid_columns (self);
-      sync_selected_instance_inspector (self);
     }
   else
     {
       gtk_editable_set_text (GTK_EDITABLE (self->ui.search_entry), "");
-      if (self->ui.inspector != NULL)
-        nuvashalauncher_instance_inspector_set_instance (self->ui.inspector, NULL);
-      sync_inspector_visibility (self, FALSE);
       adw_view_stack_set_visible_child_name (self->ui.stack, "empty");
     }
 }

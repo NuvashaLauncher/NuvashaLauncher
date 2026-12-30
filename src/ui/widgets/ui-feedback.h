@@ -33,15 +33,12 @@ void nuvashalauncher_ui_error_toast (GtkWidget *page, GtkWidget *overlay,
                                     const GError *error);
 
 /* Shared presentation helpers for icon-only controls and dialog surfaces. */
-void nuvashalauncher_ui_set_action_label (GtkWidget *button, const char *label);
-GtkWidget *nuvashalauncher_ui_append_popover_button (GtkBox *box, const char *label,
-                                          GCallback cb, gpointer user_data);
 void nuvashalauncher_ui_prepare_icon_button (GtkWidget *button, const char *label);
 void nuvashalauncher_ui_prepare_dialog_content (GtkWidget *content);
 void nuvashalauncher_ui_set_drag_preview (GtkDragSource *source, GdkDrag *drag, gpointer user_data);
 
 /* Shared Play/Stop button that tracks a launcher's busy state and stop dialog. */
-GtkWidget *nuvashalauncher_ui_play_button_new (NuvashaLauncher *launcher);
+GtkWidget *nuvashalauncher_ui_play_button_new_compact (NuvashaLauncher *launcher);
 GtkWidget *nuvashalauncher_ui_play_button_new_for_target (NuvashaLauncher *launcher,
                                                           const char *world,
                                                           const char *server);
@@ -57,8 +54,6 @@ AdwAlertDialog *nuvashalauncher_ui_action_dialog (const char *heading, const cha
                                  const char *response, const char *label,
                                  AdwResponseAppearance appearance);
 AdwAlertDialog *nuvashalauncher_ui_install_dialog (const char *heading, GString *body);
-
-GtkBox * nuvashalauncher_ui_append_row_labels (GtkBox *card, GtkLabel **title, GtkLabel **subtitle);
 
 void nuvashalauncher_ui_update_search_filter (GtkSearchEntry *entry, char **needle, GtkCustomFilter *filter);
 

@@ -1273,23 +1273,16 @@ select_loader_in_dialog (AdwDialog *dlg, const char *loader_name)
 }
 
 static void
-record_selection (CaptureApp *cap, guint position, double seconds)
+record_selection (CaptureApp *cap, guint position G_GNUC_UNUSED, double seconds)
 {
-  /* Allow the inspector's delayed scan and icon load to finish before holding the frame. */
-  wait_ms (400);
+  wait_ms (200);
   wait_for_frame (GTK_WIDGET (cap->win));
-  if (gtk_single_selection_get_selected (cap->win->ui.selection) != position ||
-      nuvashalauncher_instance_inspector_get_instance (cap->win->ui.inspector) !=
-        gtk_single_selection_get_selected_item (cap->win->ui.selection))
-    g_error ("Inspector did not follow the selected instance");
-  /* A crossfade would leave both selection outlines visible during the cut. */
   record_frame (cap, seconds, FALSE);
 }
 
 static void
 select_and_record (CaptureApp *cap, guint position, double seconds)
 {
-  gtk_single_selection_set_selected (cap->win->ui.selection, position);
   gtk_grid_view_scroll_to (cap->win->ui.instances, position, GTK_LIST_SCROLL_FOCUS, NULL);
   record_selection (cap, position, seconds);
 }

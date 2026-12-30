@@ -506,7 +506,7 @@ ensure_tab_created (NuvashaLauncherInstancePage *self, const char *name)
     {
       widget = GTK_WIDGET (nuvashalauncher_worlds_page_new (self->instance, self->launcher));
       title = _("Worlds");
-      icon = "checkbox-symbolic";
+      icon = "web-browser-symbolic";
     }
   else if (g_str_equal (name, "servers"))
     {
@@ -602,7 +602,7 @@ static const InstanceSidebarSection instance_sections[] = {
   { "resource-packs", N_("Resource Packs"), "image-x-generic-symbolic", TRUE },
   { "shader-packs", N_("Shader Packs"), "applications-graphics-symbolic", FALSE },
   { "mods", N_("Mods"), "package-x-generic-symbolic", FALSE },
-  { "worlds", N_("Worlds"), "checkbox-symbolic", TRUE },
+  { "worlds", N_("Worlds"), "web-browser-symbolic", TRUE },
   { "servers", N_("Servers"), "network-server-symbolic", FALSE },
   { "logs", N_("Logs"), "utilities-terminal-symbolic", TRUE },
 };

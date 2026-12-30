@@ -48,11 +48,51 @@
   }
 }
 
-.nuvashalauncher-instance-row {
-  padding-top: 6px;
-  padding-bottom: 6px;
-  min-height: 64px;
+.nuvashalauncher-instance-card {
+  padding: 14px;
   border-radius: 12px;
+}
+
+.nuvashalauncher-instance-card.compact {
+  padding: 10px 12px;
+}
+
+.nuvashalauncher-instance-card.running {
+  outline: 2px solid color-mix(in srgb, var(--accent-bg-color) 65%, transparent);
+  outline-offset: -2px;
+}
+
+.nuvashalauncher-loader-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+  background-color: alpha(currentColor, 0.08);
+}
+
+.nuvashalauncher-loader-pill.loader-fabric {
+  background-color: color-mix(in srgb, var(--success-bg-color) 18%, transparent);
+  color: var(--success-color);
+}
+
+.nuvashalauncher-loader-pill.loader-forge,
+.nuvashalauncher-loader-pill.loader-neoforge {
+  background-color: color-mix(in srgb, var(--warning-bg-color) 20%, transparent);
+  color: var(--warning-color);
+}
+
+.nuvashalauncher-loader-pill.loader-quilt,
+.nuvashalauncher-loader-pill.loader-custom {
+  background-color: color-mix(in srgb, var(--accent-bg-color) 18%, transparent);
+  color: var(--accent-color);
+}
+
+.nuvashalauncher-card-footer {
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.nuvashalauncher-account-avatar {
+  border-radius: 4px;
 }
 
 .nuvashalauncher-instance-icon {
@@ -71,43 +111,33 @@
   padding: 10px 18px;
 }
 
-.nuvashalauncher-inspector-body {
-  padding: 16px 18px 24px;
-}
-
-gridview.nuvashalauncher-inspector-list {
+gridview.nuvashalauncher-instance-grid {
   background: transparent;
-  padding: 2px 18px 24px;
+  padding: 4px 18px 24px;
 }
 
-gridview.nuvashalauncher-inspector-list > child {
+gridview.nuvashalauncher-instance-grid > child {
   background: transparent;
-  padding: 5px 6px;
+  padding: 6px;
 }
 
-gridview.nuvashalauncher-inspector-list > child:hover,
-gridview.nuvashalauncher-inspector-list > child:selected,
-gridview.nuvashalauncher-inspector-list > child:selected:hover,
-gridview.nuvashalauncher-inspector-list > child:selected:active {
+gridview.nuvashalauncher-instance-grid > child:hover,
+gridview.nuvashalauncher-instance-grid > child:selected,
+gridview.nuvashalauncher-instance-grid > child:selected:hover,
+gridview.nuvashalauncher-instance-grid > child:selected:active {
   background: transparent;
 }
 
-gridview.nuvashalauncher-inspector-list > child:focus,
-gridview.nuvashalauncher-inspector-list > child:focus-visible,
-gridview.nuvashalauncher-inspector-list > child:focus:focus-visible {
+gridview.nuvashalauncher-instance-grid > child:focus,
+gridview.nuvashalauncher-instance-grid > child:focus-visible,
+gridview.nuvashalauncher-instance-grid > child:focus:focus-visible {
   outline: none;
   box-shadow: none;
 }
 
-gridview.nuvashalauncher-inspector-list > child:focus:focus-visible .nuvashalauncher-instance-row {
-  outline: 2px solid color-mix(in srgb, var(--accent-bg-color) 50%, transparent);
+gridview.nuvashalauncher-instance-grid > child:focus:focus-visible .nuvashalauncher-instance-card {
+  outline: 2px solid color-mix(in srgb, var(--accent-bg-color) 55%, transparent);
   outline-offset: 2px;
-}
-
-gridview.nuvashalauncher-inspector-list > child:selected .nuvashalauncher-instance-row,
-gridview.nuvashalauncher-inspector-list > child:selected:focus:focus-visible .nuvashalauncher-instance-row {
-  outline: 2px solid var(--accent-bg-color);
-  outline-offset: -2px;
 }
 
 .nuvashalauncher-compact-toolbar {

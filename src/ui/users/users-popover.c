@@ -16,8 +16,8 @@
 
 #include <libsoup/soup.h>
 
-/* The header button shows the generic account icon at header-icon size. */
-#define HEADER_AVATAR_SIZE 16
+/* The header button shows the active account's head (and name when wide). */
+#define HEADER_AVATAR_SIZE 18
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherUsersPopover, nuvashalauncher_users_popover, GTK_TYPE_POPOVER)
 
@@ -25,8 +25,23 @@ G_DEFINE_FINAL_TYPE (NuvashaLauncherUsersPopover, nuvashalauncher_users_popover,
 static void
 update_the_button (NuvashaLauncherUsersPopover *self)
 {
+  const NuvashaLauncherAccount *active =
+    self->accounts != NULL ? nuvashalauncher_accounts_get_active (self->accounts) : NULL;
+
   gtk_widget_set_tooltip_text (GTK_WIDGET (self), NULL);
-  nuvashalauncher_users_set_avatar_icon (GTK_IMAGE (self->avatar_image));
+  if (active != NULL && active->name != NULL && *active->name != '\0')
+    {
+      nuvashalauncher_users_show_account_head (self, self->avatar_image, active);
+      gtk_label_set_text (self->name_label, active->name);
+      gtk_widget_set_visible (GTK_WIDGET (self->name_label), !self->compact);
+    }
+  else
+    {
+      g_object_set_data (G_OBJECT (self->avatar_image), "nuvashalauncher-avatar-url", NULL);
+      nuvashalauncher_users_set_avatar_icon (GTK_IMAGE (self->avatar_image));
+      gtk_label_set_text (self->name_label, "");
+      gtk_widget_set_visible (GTK_WIDGET (self->name_label), FALSE);
+    }
 }
 
 /* ------------------------------------------------------ *
@@ -448,10 +463,19 @@ nuvashalauncher_users_popover_init (NuvashaLauncherUsersPopover *self)
   gtk_image_set_pixel_size (GTK_IMAGE (self->avatar_image),
                             HEADER_AVATAR_SIZE);
   gtk_widget_set_valign (GTK_WIDGET (self->avatar_image), GTK_ALIGN_CENTER);
+  gtk_widget_set_overflow (GTK_WIDGET (self->avatar_image), GTK_OVERFLOW_HIDDEN);
+  gtk_widget_add_css_class (GTK_WIDGET (self->avatar_image), "nuvashalauncher-account-avatar");
 
-  self->button_content = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0));
+  self->name_label = GTK_LABEL (gtk_label_new (""));
+  gtk_label_set_ellipsize (self->name_label, PANGO_ELLIPSIZE_END);
+  gtk_label_set_max_width_chars (self->name_label, 16);
+  gtk_widget_set_valign (GTK_WIDGET (self->name_label), GTK_ALIGN_CENTER);
+  gtk_widget_set_visible (GTK_WIDGET (self->name_label), FALSE);
+
+  self->button_content = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
   g_object_ref_sink (self->button_content);
   gtk_box_append (GTK_BOX (self->button_content), GTK_WIDGET (self->avatar_image));
+  gtk_box_append (GTK_BOX (self->button_content), GTK_WIDGET (self->name_label));
 }
 
 static void
@@ -613,4 +637,17 @@ nuvashalauncher_users_popover_set_toast_overlay (NuvashaLauncherUsersPopover *se
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_USERS_POPOVER (self));
   g_weak_ref_set (&self->toast_overlay, overlay);
+}
+
+void
+nuvashalauncher_users_popover_set_compact (NuvashaLauncherUsersPopover *self,
+                                           gboolean                     compact)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_USERS_POPOVER (self));
+
+  if (self->compact == compact)
+    return;
+
+  self->compact = compact;
+  update_the_button (self);
 }

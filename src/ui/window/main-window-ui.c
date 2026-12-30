@@ -9,19 +9,6 @@
 #include "widgets/ui-feedback.h"
 
 static void
-on_inspector_open_page (NuvashaLauncherInstanceInspector *inspector,
-                        const char                       *page_name,
-                        gpointer                          user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-  NuvashaLauncherInstance *instance =
-    nuvashalauncher_instance_inspector_get_instance (inspector);
-
-  if (instance != NULL)
-    open_instance_dialog_page (self, instance, page_name);
-}
-
-static void
 on_search_changed (GtkSearchEntry *entry, gpointer user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
@@ -31,25 +18,27 @@ on_search_changed (GtkSearchEntry *entry, gpointer user_data)
 }
 
 static void
-on_narrow_breakpoint_apply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
+on_compact_breakpoint_apply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
 
-  if (self->ui.narrow_window)
-    return;
-  self->ui.narrow_window = TRUE;
-  update_visible_page (self);
+  self->ui.compact_grid = TRUE;
+  if (self->ui.users_popover != NULL)
+    nuvashalauncher_users_popover_set_compact (self->ui.users_popover, TRUE);
+  sync_compact_cards (self);
+  sync_grid_columns (self);
 }
 
 static void
-on_narrow_breakpoint_unapply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
+on_compact_breakpoint_unapply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
 
-  if (!self->ui.narrow_window)
-    return;
-  self->ui.narrow_window = FALSE;
-  update_visible_page (self);
+  self->ui.compact_grid = FALSE;
+  if (self->ui.users_popover != NULL)
+    nuvashalauncher_users_popover_set_compact (self->ui.users_popover, FALSE);
+  sync_compact_cards (self);
+  sync_grid_columns (self);
 }
 
 static void
@@ -71,38 +60,12 @@ on_wide_breakpoint_unapply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
-on_ultrawide_breakpoint_apply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-
-  self->ui.ultrawide_grid = TRUE;
-  sync_grid_columns (self);
-}
-
-static void
-on_ultrawide_breakpoint_unapply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-
-  self->ui.ultrawide_grid = FALSE;
-  sync_grid_columns (self);
-}
-
-static void
 on_search_stopped (GtkSearchEntry *entry, gpointer user_data)
 {
   NuvashaLauncherMainWindow *self = user_data;
 
   gtk_editable_set_text (GTK_EDITABLE (entry), "");
   gtk_widget_grab_focus (GTK_WIDGET (self->ui.instances));
-}
-
-void
-sync_inspector_visibility (NuvashaLauncherMainWindow *self, gboolean show_inspector)
-{
-  gtk_widget_set_visible (GTK_WIDGET (self->ui.sidebar_toolbar), show_inspector);
-  if (self->ui.sidebar_separator != NULL)
-    gtk_widget_set_visible (GTK_WIDGET (self->ui.sidebar_separator), show_inspector);
 }
 
 static GtkWidget *
@@ -185,6 +148,7 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
 
   /* Start of main header: "+" menu and active downloads. */
   gtk_menu_button_set_icon_name (add_button, "list-add-symbolic");
+  gtk_menu_button_set_always_show_arrow (add_button, TRUE);
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (add_button), _("Add"));
   gtk_menu_button_set_menu_model (add_button, G_MENU_MODEL (add_menu));
   adw_header_bar_pack_start (header, GTK_WIDGET (add_button));
@@ -193,6 +157,7 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
   g_signal_connect_object (nuvashalauncher_context_get_downloads (self->model->context),
                            "changed", G_CALLBACK (on_downloads_changed), self, 0);
 
+  self->ui.users_popover = users_popover;
   gtk_menu_button_set_child (users_button, users_child);
   g_object_unref (users_child);
   gtk_menu_button_set_popover (users_button, GTK_WIDGET (users_popover));
@@ -206,29 +171,19 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
   adw_header_bar_pack_end (header, GTK_WIDGET (app_menu_button));
   adw_header_bar_pack_end (header, GTK_WIDGET (users_button));
 
-  g_signal_connect_object (self->ui.narrow_breakpoint, "apply",
-                           G_CALLBACK (on_narrow_breakpoint_apply), self, 0);
-  g_signal_connect_object (self->ui.narrow_breakpoint, "unapply",
-                           G_CALLBACK (on_narrow_breakpoint_unapply), self, 0);
+  g_signal_connect_object (self->ui.compact_breakpoint, "apply",
+                           G_CALLBACK (on_compact_breakpoint_apply), self, 0);
+  g_signal_connect_object (self->ui.compact_breakpoint, "unapply",
+                           G_CALLBACK (on_compact_breakpoint_unapply), self, 0);
   g_signal_connect_object (self->ui.wide_breakpoint, "apply",
                            G_CALLBACK (on_wide_breakpoint_apply), self, 0);
   g_signal_connect_object (self->ui.wide_breakpoint, "unapply",
                            G_CALLBACK (on_wide_breakpoint_unapply), self, 0);
-  g_signal_connect_object (self->ui.ultrawide_breakpoint, "apply",
-                           G_CALLBACK (on_ultrawide_breakpoint_apply), self, 0);
-  g_signal_connect_object (self->ui.ultrawide_breakpoint, "unapply",
-                           G_CALLBACK (on_ultrawide_breakpoint_unapply), self, 0);
 
   g_signal_connect_object (self->ui.search_entry, "search-changed",
                            G_CALLBACK (on_search_changed), self, 0);
   g_signal_connect_object (self->ui.search_entry, "stop-search",
                            G_CALLBACK (on_search_stopped), self, 0);
-
-  /* Right-hand inspector pane (shown automatically on wide screens). */
-  self->ui.inspector = nuvashalauncher_instance_inspector_new ();
-  g_signal_connect_object (self->ui.inspector, "open-page",
-                           G_CALLBACK (on_inspector_open_page), self, 0);
-  adw_toolbar_view_set_content (self->ui.sidebar_toolbar, GTK_WIDGET (self->ui.inspector));
 
   adw_view_stack_add_named (self->ui.stack, nuvashalauncher_ui_loading_child (), "loading");
   adw_view_stack_add_named (self->ui.stack, build_empty_state_page (), "empty");

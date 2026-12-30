@@ -39,6 +39,10 @@ GtkWidget *nuvashalauncher_users_popover_get_button_content (NuvashaLauncherUser
 void nuvashalauncher_users_popover_set_toast_overlay (NuvashaLauncherUsersPopover *self,
                                                       GtkWidget                   *overlay);
 
+/* Hides the username text beside the header avatar on compact windows. */
+void nuvashalauncher_users_popover_set_compact (NuvashaLauncherUsersPopover *self,
+                                                gboolean                     compact);
+
 /* Drops in-memory decoded avatar textures (leaving cached skins on disk). */
 void nuvashalauncher_users_avatar_cache_clear (void);
 

@@ -2974,3 +2974,27 @@ msgstr "%llu h"
 #, c-format
 msgid "%llum"
 msgstr "%llu min"
+
+#: src/ui/window/main-window-instance-row.c:470
+msgid "Manage…"
+msgstr "Administrar…"
+
+#: src/ui/window/main-window-instance-row.c:481
+msgid "Delete…"
+msgstr "Eliminar…"
+
+#: src/ui/window/main-window-instance-row.c:423
+msgid "Running"
+msgstr "En ejecución"
+
+#: src/ui/window/main-window-instance-row.c:425
+msgid "Launching…"
+msgstr "Iniciando…"
+
+#: src/ui/window/main-window-instances.c:250
+msgid "Instance duplicated"
+msgstr "Instancia duplicada"
+
+#: src/ui/window/main-window-instances.c:352
+msgid "This permanently removes the instance and its worlds, mods, and settings."
+msgstr "Esto elimina permanentemente la instancia junto con sus mundos, mods y configuración."

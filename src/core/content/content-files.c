@@ -596,33 +596,6 @@ is_content_entry (GFile                     *child,
   return kind == G_FILE_TYPE_REGULAR && name_is_content (name, extension);
 }
 
-guint
-nuvashalauncher_content_count (const char                *instance_directory,
-                               NuvashaLauncherContentType type,
-                               GCancellable              *cancellable)
-{
-  g_autofree char *path = nuvashalauncher_content_folder_path (instance_directory, type);
-  const char *extension = nuvashalauncher_content_type_extension (type);
-  GFileInfo *info;
-  GFile *child;
-  guint count = 0;
-
-  if (path == NULL || g_cancellable_is_cancelled (cancellable))
-    return 0;
-
-  g_autoptr (GFile) folder = g_file_new_for_path (path);
-  g_autoptr (GFileEnumerator) entries = g_file_enumerate_children (
-    folder, G_FILE_ATTRIBUTE_STANDARD_NAME "," G_FILE_ATTRIBUTE_STANDARD_TYPE,
-    G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancellable, NULL);
-
-  while (entries != NULL &&
-         g_file_enumerator_iterate (entries, &info, &child, cancellable, NULL) && info != NULL)
-    if (is_content_entry (child, info, type, extension))
-      count++;
-
-  return count;
-}
-
 /* One batch of the folder, then the next, so that a folder with a
  * thousand files in it is read without the main loop waiting. */
 static void

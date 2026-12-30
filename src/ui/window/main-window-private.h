@@ -7,7 +7,6 @@
 
 #include "main-window.h"
 #include "main-window-model.h"
-#include "instance-inspector.h"
 #include "launcher/launcher.h"
 #include "accounts/accounts.h"
 #include "download/downloads.h"
@@ -28,23 +27,20 @@ struct _NuvashaLauncherMainWindow
   struct {
     AdwViewStack *stack; /* loading, empty state, or instance grid */
     AdwHeaderBar *header;
-    AdwToolbarView *sidebar_toolbar;
-    GtkSeparator *sidebar_separator;
     AdwToastOverlay *toast_overlay;
-    AdwBreakpoint *narrow_breakpoint;
+    AdwBreakpoint *compact_breakpoint;
     AdwBreakpoint *wide_breakpoint;
-    AdwBreakpoint *ultrawide_breakpoint;
     GtkStack *grid_stack;
     GtkSearchEntry *search_entry;
     GtkGridView *instances;
-    GtkSingleSelection *selection;
+    GtkNoSelection *selection;
     GtkCustomFilter *filter;
     GPtrArray *filter_signals;
+    GPtrArray *card_rows;
     char *search_needle;
-    gboolean narrow_window;
+    gboolean compact_grid;
     gboolean wide_grid;
-    gboolean ultrawide_grid;
-    NuvashaLauncherInstanceInspector *inspector;
+    NuvashaLauncherUsersPopover *users_popover;
   } ui;
 
   /* Active downloads shown next to the "+" menu. */
@@ -64,30 +60,29 @@ void on_downloads_changed (NuvashaLauncherDownloads *downloads, gpointer user_da
 void on_downloads_popover_show (GtkWidget *popover, gpointer user_data);
 void on_downloads_popover_closed (GtkWidget *popover, gpointer user_data);
 void nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self);
-void sync_inspector_visibility (NuvashaLauncherMainWindow *self, gboolean show_inspector);
 NuvashaLauncher *window_launcher (NuvashaLauncherMainWindow *self, const char *instance_id);
 void update_visible_page (NuvashaLauncherMainWindow *self);
 void sync_grid_columns (NuvashaLauncherMainWindow *self);
-void sync_selected_instance_inspector (NuvashaLauncherMainWindow *self);
+void sync_compact_cards (NuvashaLauncherMainWindow *self);
+void window_toggle_instance_launch (NuvashaLauncherMainWindow *self,
+                                    NuvashaLauncherInstance   *instance);
+void window_open_instance_logs (NuvashaLauncherMainWindow *self,
+                                NuvashaLauncherInstance   *instance);
+void window_open_instance_folder (NuvashaLauncherMainWindow *self,
+                                  NuvashaLauncherInstance   *instance);
+void window_duplicate_instance (NuvashaLauncherMainWindow *self,
+                                NuvashaLauncherInstance   *instance);
+void window_delete_instance (NuvashaLauncherMainWindow *self,
+                             NuvashaLauncherInstance   *instance);
 void nuvashalauncher_main_window_show_crash_logs (NuvashaLauncherMainWindow *self,
                                                   NuvashaLauncher *launcher);
 GtkListItemFactory *create_instance_row_factory (NuvashaLauncherMainWindow *self);
 void nuvashalauncher_instance_icon_cache_clear (void);
-void nuvashalauncher_load_instance_icon (GtkImage                 *image,
-                                    NuvashaLauncherInstance *instance,
-                                    int                       size,
-                                    gboolean                  force_reload,
-                                    GCancellable            **pending);
 void on_instance_list_activate (GtkGridView *grid, guint position,
                                 gpointer user_data);
-void on_instance_selection_changed (GObject *object, GParamSpec *pspec,
-                                    gpointer user_data);
 void on_instances_changed (GListModel *model, guint position, guint removed, guint added,
                            NuvashaLauncherMainWindow *self);
 void open_instance_dialog (NuvashaLauncherMainWindow *self, NuvashaLauncherInstance *instance);
-void open_instance_dialog_page (NuvashaLauncherMainWindow *self,
-                                NuvashaLauncherInstance   *instance,
-                                const char                *page_name);
 GMenu *create_add_menu (void);
 GMenu *create_app_menu (void);
 AdwDialog *main_window_create_settings_dialog (NuvashaLauncherMainWindow *self);

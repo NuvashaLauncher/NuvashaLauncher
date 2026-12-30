@@ -35,7 +35,6 @@ on_create_closed (NuvashaLauncherCreateInstanceDialog *dialog,
       sync_grid_columns (self);
     }
 
-  gtk_single_selection_set_selected (self->ui.selection, position);
   gtk_grid_view_scroll_to (self->ui.instances, position, GTK_LIST_SCROLL_FOCUS, NULL);
 }
 
