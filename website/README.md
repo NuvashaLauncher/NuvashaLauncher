@@ -45,3 +45,18 @@ Both `Checks` and `Release` reuse `website-build.yml` to run the Meson `website`
 `Release` deploys the website together with the newly signed package
 repositories to GitHub Pages only when a `v*` release tag is pushed (or on
 manual dispatch) and every check, package build, and GitHub Release succeeds.
+
+## Regenerate screenshots and video
+
+Use a build with both the launcher and website enabled. Run `meson compile -C build website-media` to update both themes, or use the `screenshots` and `showcase` targets separately. Rebuild the website afterwards.
+
+The recorder uses GTK Broadway by default. Set `CAPTURE_USE_HOST_DISPLAY=1` to use the desktop display. Install cwebp or ImageMagick for WebP and FFmpeg with libx264 or libopenh264 for video. GStreamer with rawvideoparse, openh264enc, h264parse and mp4mux also works as a fallback.
+
+The showcase streams 1152 × 768 frames at 60 fps. For a quicker draft, run `CAPTURE_FPS=12 meson compile -C build showcase`. This replaces both tracked videos, so regenerate at the default rate before committing.
+
+Edit the sample data and scene sequence in `tools/capture-media.c` and the skins, cape and world artwork in `tools/capture-art.c`. The recorder uses a temporary profile and fetches icons at generation time for a curated list of open-source Modrinth projects (falling back to local icons when offline):
+
+- Mods: Fabric API (Apache-2.0), Lithium (LGPL-3.0-only), Iris Shaders (LGPL-3.0-only), Mod Menu (MIT), FerriteCore (MIT), AppleSkin (Unlicense), ImmediatelyFast (LGPL-3.0-or-later).
+- Modpacks: Fabulously Optimized (BSD-3-Clause), Vanilla Perfected (MIT), Additive (MIT), Adrenaline (MIT), Create+ (LGPL-3.0-only), Remarkably Optimized (MIT), Aged (MIT).
+
+Each run shuffles the PNGs from `data/instance-icons/` once for all screenshots and videos. Set `CAPTURE_ICON_SEED` to the same string across runs to repeat an arrangement.

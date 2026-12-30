@@ -41,6 +41,7 @@ endif
 if get_option('launcher')
   capture_media_exe = executable('nuvasha-capture-media',
     'tools/capture-media.c',
+    'tools/capture-art.c',
     dependencies: nuvasha_ui_test_dep,
     build_by_default: false,
   )

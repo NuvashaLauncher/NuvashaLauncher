@@ -15,6 +15,33 @@
  * Starting and stopping
  * ---------------------------------------------------------- */
 
+void
+log_launch_header (NuvashaLauncher *self, const char *version, gboolean online)
+{
+  GHashTable *components = nuvashalauncher_instance_get_components (self->instance);
+  g_autoptr (GList) ids = g_list_sort (g_hash_table_get_keys (components), (GCompareFunc) g_strcmp0);
+  NuvashaLauncherLoader loader;
+  g_object_get (self->instance, "loader", &loader, NULL);
+
+  log_line (self, TAG_STATE, "Nuvasha Launcher %s", NUVASHALAUNCHER_LAUNCHER_VERSION);
+  log_line (self, TAG_STATE, "Mode: %s",
+            online ? "online" : "offline");
+  log_section (self, "Minecraft folder");
+  log_line (self, TAG_STATE, "  %s", self->game_directory);
+
+  log_section (self, "Components");
+  log_line (self, TAG_STATE, "  Minecraft: %s", version ? version : "unknown");
+  const char *loader_id = nuvashalauncher_instance_component_id_for_loader (loader);
+  if (!loader_id || !g_hash_table_contains (components, loader_id))
+    log_line (self, TAG_STATE, "  Loader: %s", nuvashalauncher_loader_to_string (loader));
+  for (GList *it = ids; it; it = it->next)
+    {
+      const char *id = it->data;
+      if (!g_str_equal (id, NUVASHALAUNCHER_COMPONENT_MINECRAFT))
+        log_line (self, TAG_STATE, "  %s: %s", id, (char *) g_hash_table_lookup (components, id));
+    }
+}
+
 /* The first request of a launch: the version manifest, and from there
  * everything a launch needs before the game can start. It is a function
  * of its own because an account that had to be signed in again carries
@@ -33,34 +60,12 @@ start_preparing (NuvashaLauncher *self)
         }
     }
   NuvashaLauncherAccount *account = active_account (self);
-  GHashTable *components = nuvashalauncher_instance_get_components (self->instance);
-  g_autoptr (GList) ids = g_list_sort (g_hash_table_get_keys (components), (GCompareFunc) g_strcmp0);
-  NuvashaLauncherLoader loader;
-  g_object_get (self->instance, "loader", &loader, NULL);
-
   g_free (self->log_player);
   self->log_player = self->active_offline_username != NULL
     ? g_strdup (self->active_offline_username)
     : (account ? g_strdup (account->name) : NULL);
-  log_line (self, TAG_STATE, "Nuvasha Launcher %s", NUVASHALAUNCHER_LAUNCHER_VERSION);
-  log_line (self, TAG_STATE, "Mode: %s",
-            self->active_offline_username == NULL &&
-            account && account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT ? "online" : "offline");
-  log_section (self, "Minecraft folder");
-  log_line (self, TAG_STATE, "  %s", self->game_directory);
-
-  log_section (self, "Components");
-  log_line (self, TAG_STATE, "  Minecraft: %s", self->version ? self->version : "unknown");
-  const char *loader_id = nuvashalauncher_instance_component_id_for_loader (loader);
-  if (!loader_id || !g_hash_table_contains (components, loader_id))
-    log_line (self, TAG_STATE, "  Loader: %s", nuvashalauncher_loader_to_string (loader));
-  for (GList *it = ids; it; it = it->next)
-    {
-      const char *id = it->data;
-      if (!g_str_equal (id, NUVASHALAUNCHER_COMPONENT_MINECRAFT))
-        log_line (self, TAG_STATE, "  %s: %s", id, (char *) g_hash_table_lookup (components, id));
-    }
-
+  log_launch_header (self, self->version, self->active_offline_username == NULL &&
+                     account && account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT);
   log_section (self, "Preparation");
   {
     NuvashaLauncherTaskScope *fetching =

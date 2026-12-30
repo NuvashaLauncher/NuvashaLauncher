@@ -123,6 +123,7 @@ void log_line (NuvashaLauncher *self, const char *tag, const char *format, ...)
   G_GNUC_PRINTF (3, 4);
 void log_line_raw (NuvashaLauncher *self, const char *tag, const char *text);
 char *launch_redact_lines (GPtrArray *argv);
+void log_launch_header (NuvashaLauncher *self, const char *version, gboolean online);
 void log_section (NuvashaLauncher *self, const char *title);
 void flush_log_batch (NuvashaLauncher *self);
 void set_state (NuvashaLauncher *self, NuvashaLauncherLaunchState state,

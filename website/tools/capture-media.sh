@@ -3,14 +3,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # Generate identical light & dark screenshots and showcase videos from the
-# live Nuvasha Launcher GTK 4 UI using build/nuvasha-capture-media.
+# live Nuvasha Launcher GTK 4 UI using build/website/nuvasha-capture-media.
 
 set -euo pipefail
 
 MODE="${1:-all}"
-FPS="${CAPTURE_FPS:-30}"
+FPS="${CAPTURE_FPS:-60}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-BIN="${CAPTURE_MEDIA_BIN:-$ROOT/build/nuvasha-capture-media}"
+BIN="${CAPTURE_MEDIA_BIN:-$ROOT/build/website/nuvasha-capture-media}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/nuvasha-media-XXXXXX")"
 BROADWAY_PID=""
 
@@ -46,11 +46,11 @@ start_display() {
 png_to_webp() {
   local src="$1" dst="$2"
   if command -v cwebp >/dev/null 2>&1; then
-    cwebp -quiet -q 90 "$src" -o "$dst"
+    cwebp -quiet -lossless "$src" -o "$dst"
   elif command -v magick >/dev/null 2>&1; then
-    magick "$src" -quality 90 "$dst"
+    magick "$src" -define webp:lossless=true "$dst"
   elif command -v convert >/dev/null 2>&1; then
-    convert "$src" -quality 90 "$dst"
+    convert "$src" -define webp:lossless=true "$dst"
   else
     echo "error: need 'cwebp' or ImageMagick 'magick'/'convert' to produce $dst" >&2
     exit 1
@@ -58,92 +58,98 @@ png_to_webp() {
 }
 
 encode_mp4() {
-  local frames_dir="$1" dst="$2"
-  if command -v ffmpeg >/dev/null 2>&1; then
-    if ffmpeg -encoders 2>/dev/null | grep -q libx264; then
-      ffmpeg -y -loglevel error \
-        -framerate "$FPS" -i "$frames_dir/frame-%06d.ppm" \
-        -c:v libx264 -profile:v main -level:v 4.1 -pix_fmt yuv420p -crf 20 -tune stillimage -preset faster -movflags +faststart \
-        "$dst"
-    else
-      ffmpeg -y -loglevel error \
-        -framerate "$FPS" -i "$frames_dir/frame-%06d.ppm" \
-        -c:v libopenh264 -b:v 3500k -pix_fmt yuv420p -movflags +faststart \
-        "$dst"
+  local dst="$1"
+  local codec=(-c:v libopenh264 -b:v 5500k)
+  if command -v ffmpeg >/dev/null && ffmpeg -encoders 2>/dev/null | grep -E 'libx264 |libopenh264 ' >/dev/null; then
+    if ffmpeg -encoders 2>/dev/null | grep 'libx264 ' >/dev/null; then
+      codec=(-c:v libx264 -preset fast -crf 17 -tune animation)
     fi
-  elif command -v gst-launch-1.0 >/dev/null 2>&1; then
-    gst-launch-1.0 -q \
-      multifilesrc location="$frames_dir/frame-%06d.png" index=1 \
-        caps="image/png,framerate=${FPS}/1" \
-      ! pngdec ! videoconvert ! "video/x-raw,format=I420,colorimetry=bt709" \
-      ! openh264enc bitrate=3500000 complexity=low gop-size=30 \
-      ! h264parse ! mp4mux faststart=true \
-      ! filesink location="$dst"
+    ffmpeg -y -loglevel error -f rawvideo -pixel_format bgra -video_size 1152x768 \
+      -framerate "$FPS" -i pipe:0 "${codec[@]}" -g "$((FPS * 3))" \
+      -pix_fmt yuv420p -movflags +faststart "$dst"
+  elif command -v gst-launch-1.0 >/dev/null; then
+    gst-launch-1.0 -q fdsrc fd=0 ! rawvideoparse format=bgra width=1152 height=768 framerate="$FPS/1" \
+      ! videoconvert ! video/x-raw,format=I420 \
+      ! openh264enc bitrate=5500000 complexity=medium gop-size="$((FPS * 3))" \
+      ! h264parse ! mp4mux faststart=true ! filesink location="$dst"
   else
-    echo "error: need 'ffmpeg' or 'gst-launch-1.0' (with openh264enc + mp4mux) to encode $dst" >&2
+    echo "An H.264 encoder for FFmpeg or GStreamer is required." >&2
     exit 1
   fi
 }
 
-fetch_server_icons() {
-  local dir="$WORK/assets"
-  ASSET_ARGS=()
-  local server_icons="$dir/server-icons"
-  mkdir -p "$server_icons"
-  local fetched_icons=0
-  for ip in mc.hypixel.net play.mccisland.net play.wynncraft.com 2b2t.org play.cubecraft.net minehut.com; do
-    if curl -fsSL --max-time 15 "https://api.mcsrvstat.us/icon/${ip}" \
-         -o "$server_icons/${ip}.png" 2>/dev/null; then
-      fetched_icons=$((fetched_icons + 1))
+fetch_catalog_icons() {
+  local dir="$1"
+  mkdir -p "$dir"
+  local entries=(
+    "fabric-api|https://cdn.modrinth.com/data/P7dR8mSH/icon.png"
+    "lithium|https://cdn.modrinth.com/data/gvQqBUqZ/bcc8686c13af0143adf4285d741256af824f70b7_96.webp"
+    "iris|https://cdn.modrinth.com/data/YL57xq9U/18d0e7f076d3d6ed5bedd472b853909aac5da202_96.webp"
+    "modmenu|https://cdn.modrinth.com/data/mOgUt4GM/5a20ed1450a0e1e79a1fe04e61bb4e5878bf1d20.png"
+    "ferrite-core|https://cdn.modrinth.com/data/uXXizFIs/222a126f26f8f9ae1eb339f3b767677f18bff31f_96.webp"
+    "appleskin|https://cdn.modrinth.com/data/EsAfCjCV/icon.png"
+    "immediatelyfast|https://cdn.modrinth.com/data/5ZwdcRci/e57b6b451425692ac17ad322d5e14bea686a383a_96.webp"
+    "fabulously-optimized|https://cdn.modrinth.com/data/1KVo5zza/a39a1c98b424bcd29aaf3141c4f1589b2fdb51f8_96.webp"
+    "vanilla-perfected|https://cdn.modrinth.com/data/1ocGzRHv/ebec737126db7637001194ca5560ae58413d338f_96.webp"
+    "additive|https://cdn.modrinth.com/data/paoFU4Vl/fdd1d9a393ea0856f12ce2b315e50a389bcc374c_96.webp"
+    "adrenaline|https://cdn.modrinth.com/data/BYN9yKrV/98f14519960b17418d5ba5ebfdc46c85154ad87b_96.webp"
+    "create_plus|https://cdn.modrinth.com/data/t1tOiUHZ/02e664d639c9ad8fed670148dbcc22a26d59e992_96.webp"
+    "remarkably|https://cdn.modrinth.com/data/MNW3LUwK/261aff94d278ed76dca6abf3e50bd589d58a55d6_96.webp"
+    "aged|https://cdn.modrinth.com/data/i4XHCd7Q/08f0c63df56b34270bc77d39fa8e448de20b7c05.png"
+  )
+  command -v curl >/dev/null 2>&1 || return 0
+  for entry in "${entries[@]}"; do
+    local slug="${entry%%|*}"
+    local url="${entry#*|}"
+    local ext="${url##*.}"
+    local raw="$dir/$slug.$ext"
+    local dst="$dir/$slug.png"
+    if curl -fsSL --max-time 15 -A "NuvashaLauncher/3.7" "$url" -o "$raw" 2>/dev/null; then
+      if [[ "$ext" == "png" ]]; then
+        :
+      elif command -v magick >/dev/null 2>&1; then
+        magick "$raw" "$dst" 2>/dev/null || rm -f "$dst"
+        rm -f "$raw"
+      elif command -v ffmpeg >/dev/null 2>&1; then
+        ffmpeg -y -loglevel error -i "$raw" "$dst" 2>/dev/null || rm -f "$dst"
+        rm -f "$raw"
+      else
+        rm -f "$raw"
+      fi
     else
-      rm -f "$server_icons/${ip}.png"
+      rm -f "$raw"
     fi
   done
-  if [ "$fetched_icons" -gt 0 ]; then
-    ASSET_ARGS+=(--server-icons-dir="$server_icons")
-  fi
 }
 
+[[ "$FPS" =~ ^[1-9][0-9]?$|^1[01][0-9]$|^120$ ]] || { echo "CAPTURE_FPS must be 1 to 120" >&2; exit 1; }
+[[ "$MODE" =~ ^(all|screenshots|showcase)$ ]] || { echo "Unknown capture mode $MODE" >&2; exit 1; }
+export GSETTINGS_SCHEMA_DIR="$(dirname "$BIN")/../data/schemas"
+export NUVASHALAUNCHER_ART_DIR="$ROOT/data"
+export CAPTURE_ICON_SEED="${CAPTURE_ICON_SEED:-$RANDOM-$RANDOM}"
+export GTK_A11Y=none LC_ALL=C.UTF-8 TZ=UTC
+fetch_catalog_icons "$WORK/catalog-icons"
+export CAPTURE_CATALOG_ICONS_DIR="$WORK/catalog-icons"
 start_display
-fetch_server_icons
-
-if [ "$MODE" = "screenshots" ] || [ "$MODE" = "all" ]; then
-  mkdir -p "$ROOT/data/desktop/screenshots" "$ROOT/website/resources"
-  pids=()
-  for theme in light dark; do
-    (
-      echo "Capturing $theme screenshots..."
-      out="$WORK/screenshots-$theme"
-      "$BIN" --mode=screenshots --theme="$theme" --out="$out" "${ASSET_ARGS[@]}"
-      for name in main-menu instance-settings modpack-downloader skin-menu; do
-        cp "$out/${name}-${theme}.png" "$ROOT/data/desktop/screenshots/${name}-${theme}.png"
-      done
-      png_to_webp "$out/hero-${theme}.png" "$ROOT/website/resources/hero-${theme}.webp"
-    ) &
-    pids+=("$!")
-  done
-  for pid in "${pids[@]}"; do
-    wait "$pid"
-  done
-  echo "Screenshots updated in data/desktop/screenshots/ and website/resources/hero-{light,dark}.webp"
-fi
-
-if [ "$MODE" = "showcase" ] || [ "$MODE" = "all" ]; then
-  mkdir -p "$ROOT/website/resources"
-  pids=()
-  for theme in light dark; do
-    (
-      echo "Capturing $theme showcase frames (${FPS} fps)..."
-      out="$WORK/showcase-$theme"
-      "$BIN" --mode=showcase --theme="$theme" --out="$out" --fps="$FPS" "${ASSET_ARGS[@]}"
-      png_to_webp "$out/poster.png" "$ROOT/website/resources/showcase-${theme}.webp"
-      echo "Encoding website/resources/showcase-${theme}.mp4..."
-      encode_mp4 "$out" "$ROOT/website/resources/showcase-${theme}.mp4"
-    ) &
-    pids+=("$!")
-  done
-  for pid in "${pids[@]}"; do
-    wait "$pid"
-  done
-  echo "Showcase videos updated in website/resources/showcase-{light,dark}.{mp4,webp}"
-fi
+mkdir -p "$WORK/images" "$WORK/resources"
+for theme in light dark; do
+  if [[ "$MODE" != showcase ]]; then
+    echo "Capturing $theme screenshots..."
+    out="$WORK/screenshots-$theme"
+    "$BIN" --mode=screenshots --theme="$theme" --out="$out"
+    for name in main-menu instance-settings modpack-downloader skin-menu; do
+      cp "$out/$name-$theme.png" "$WORK/images/"
+    done
+    png_to_webp "$out/hero-$theme.png" "$WORK/resources/hero-$theme.webp"
+  fi
+  if [[ "$MODE" != screenshots ]]; then
+    echo "Recording $theme showcase at $FPS fps..."
+    out="$WORK/showcase-$theme"
+    "$BIN" --mode=showcase --theme="$theme" --out="$out" --fps="$FPS" |
+      encode_mp4 "$WORK/resources/showcase-$theme.mp4"
+    png_to_webp "$out/poster.png" "$WORK/resources/showcase-$theme.webp"
+  fi
+done
+mkdir -p "$ROOT/data/desktop/screenshots" "$ROOT/website/resources"
+cp "$WORK/images/." -r "$ROOT/data/desktop/screenshots/"
+cp "$WORK/resources/." -r "$ROOT/website/resources/"
