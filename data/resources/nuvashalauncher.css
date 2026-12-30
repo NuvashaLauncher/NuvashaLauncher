@@ -91,6 +91,16 @@
   border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent);
 }
 
+popover.nuvashalauncher-card-menu > contents {
+  min-width: 220px;
+}
+
+button.nuvashalauncher-popover-action {
+  font-weight: normal;
+  padding: 6px 12px;
+  min-height: 32px;
+}
+
 .nuvashalauncher-instance-icon {
   border-radius: 8px;
 }
@@ -109,7 +119,7 @@
 
 gridview.nuvashalauncher-instance-grid {
   background: transparent;
-  padding: 4px 18px 24px;
+  padding: 18px 18px 24px;
 }
 
 gridview.nuvashalauncher-instance-grid > child {

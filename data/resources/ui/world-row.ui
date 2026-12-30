@@ -2,6 +2,36 @@
 <interface>
   <requires lib="gtk" version="4.0"/>
   <requires lib="Adw" version="1.0"/>
+  <menu id="row_menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Rename…</attribute>
+        <attribute name="action">world.rename</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Duplicate…</attribute>
+        <attribute name="action">world.duplicate</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Datapacks</attribute>
+        <attribute name="action">world.datapacks</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Copy Seed</attribute>
+        <attribute name="action">world.copy-seed</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Create Shortcut</attribute>
+        <attribute name="action">world.shortcut</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">Delete…</attribute>
+        <attribute name="action">world.delete</attribute>
+      </item>
+    </section>
+  </menu>
   <object class="AdwClamp" id="root">
     <property name="maximum-size">800</property>
     <property name="hexpand">true</property>
@@ -46,9 +76,22 @@
           </object>
         </child>
         <child>
+          <object class="GtkButton" id="play_btn">
+            <property name="valign">center</property>
+            <style><class name="circular"/></style>
+            <property name="child">
+              <object class="GtkImage">
+                <property name="icon-name">media-playback-start-symbolic</property>
+                <property name="pixel-size">16</property>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
           <object class="GtkMenuButton" id="menu_button">
             <property name="icon-name">view-more-symbolic</property>
             <property name="valign">center</property>
+            <property name="menu-model">row_menu</property>
             <property name="tooltip-text" translatable="yes">Actions</property>
             <accessibility>
               <property name="label" translatable="yes">Actions</property>
@@ -56,71 +99,6 @@
             <style>
               <class name="flat"/>
             </style>
-            <property name="popover">
-              <object class="GtkPopover" id="popover">
-                <property name="child">
-                  <object class="GtkBox">
-                    <property name="orientation">vertical</property>
-                    <property name="spacing">2</property>
-                    <child>
-                      <object class="GtkButton" id="rename_btn">
-                        <property name="label" translatable="yes">Rename</property>
-                        <property name="halign">fill</property>
-                        <style>
-                          <class name="flat"/>
-                        </style>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="duplicate_btn">
-                        <property name="label" translatable="yes">Duplicate</property>
-                        <property name="halign">fill</property>
-                        <style>
-                          <class name="flat"/>
-                        </style>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="datapacks_btn">
-                        <property name="label" translatable="yes">Datapacks</property>
-                        <property name="halign">fill</property>
-                        <style>
-                          <class name="flat"/>
-                        </style>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="copy_seed_btn">
-                        <property name="label" translatable="yes">Copy seed</property>
-                        <property name="halign">fill</property>
-                        <style>
-                          <class name="flat"/>
-                        </style>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="shortcut_btn">
-                        <property name="label" translatable="yes">Create Shortcut</property>
-                        <property name="halign">fill</property>
-                        <style>
-                          <class name="flat"/>
-                        </style>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="delete_btn">
-                        <property name="label" translatable="yes">Delete</property>
-                        <property name="halign">fill</property>
-                        <style>
-                          <class name="flat"/>
-                          <class name="destructive-action"/>
-                        </style>
-                      </object>
-                    </child>
-                  </object>
-                </property>
-              </object>
-            </property>
           </object>
         </child>
       </object>

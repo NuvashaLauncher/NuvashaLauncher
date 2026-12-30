@@ -9,15 +9,6 @@
 #include "widgets/ui-feedback.h"
 
 static void
-on_search_changed (GtkSearchEntry *entry, gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-
-  nuvashalauncher_ui_update_search_filter (entry, &self->ui.search_needle, self->ui.filter);
-  sync_grid_results (self);
-}
-
-static void
 on_compact_breakpoint_apply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
@@ -33,15 +24,6 @@ on_compact_breakpoint_unapply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_da
 
   self->ui.compact_grid = FALSE;
   sync_compact_cards (self);
-}
-
-static void
-on_search_stopped (GtkSearchEntry *entry, gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = user_data;
-
-  gtk_editable_set_text (GTK_EDITABLE (entry), "");
-  gtk_widget_grab_focus (GTK_WIDGET (self->ui.instances));
 }
 
 static GtkWidget *
@@ -141,11 +123,6 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
                            G_CALLBACK (on_compact_breakpoint_apply), self, 0);
   g_signal_connect_object (self->ui.compact_breakpoint, "unapply",
                            G_CALLBACK (on_compact_breakpoint_unapply), self, 0);
-
-  g_signal_connect_object (self->ui.search_entry, "search-changed",
-                           G_CALLBACK (on_search_changed), self, 0);
-  g_signal_connect_object (self->ui.search_entry, "stop-search",
-                           G_CALLBACK (on_search_stopped), self, 0);
 
   adw_view_stack_add_named (self->ui.stack, nuvashalauncher_ui_loading_child (), "loading");
   adw_view_stack_add_named (self->ui.stack, build_empty_state_page (), "empty");

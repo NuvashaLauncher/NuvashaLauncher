@@ -14,7 +14,7 @@ Use `meson test -C build --list` to find a test by name. For folder changes, als
 
 Run `meson test -C build test-window test-instance-operations --print-errorlogs`. In both narrow and wide windows, check that one click or Enter opens the focused instance and that Play starts that instance directly. Open the card menu with a right-click and with Shift+F10. Compare the options in Duplicate with those in the instance’s Settings.
 
-Filter the grid, clear the search with Esc and drag a card to reorder it. Reopen the launcher to check that the order was saved.
+Drag a card to reorder it. Reopen the launcher to check that the order was saved.
 
 ## Reproduce a failure
 

@@ -234,35 +234,17 @@ play_button_update (GtkWidget *play, NuvashaLauncher *launcher)
           target_server) == 0;
     }
 
-  GtkWidget *icon =
-    GTK_WIDGET (g_object_get_data (G_OBJECT (play), "nuvashalauncher-icon"));
-  GtkWidget *label =
-    GTK_WIDGET (g_object_get_data (G_OBJECT (play), "nuvashalauncher-label"));
-  gboolean compact = label == NULL;
-  if (compact)
-    icon = gtk_button_get_child (GTK_BUTTON (play));
+  GtkWidget *icon = gtk_button_get_child (GTK_BUTTON (play));
 
-  if (label != NULL)
-    gtk_label_set_label (GTK_LABEL (label), is_active_target ? _("Stop") : _("Play"));
   gtk_image_set_from_icon_name (GTK_IMAGE (icon),
                                 is_active_target ? "media-playback-stop-symbolic"
                                                  : "media-playback-start-symbolic");
   set_action_label (play, is_active_target ? _("Stop") : _("Play"));
 
-  if (compact)
-    {
-      if (is_active_target)
-        gtk_widget_add_css_class (play, "destructive-action");
-      else
-        gtk_widget_remove_css_class (play, "destructive-action");
-    }
+  if (is_active_target)
+    gtk_widget_add_css_class (play, "destructive-action");
   else
-    {
-      if (is_active_target)
-        gtk_widget_remove_css_class (play, "suggested-action");
-      else
-        gtk_widget_add_css_class (play, "suggested-action");
-    }
+    gtk_widget_remove_css_class (play, "destructive-action");
 
   gtk_widget_set_sensitive (play, !busy || is_active_target);
 }
@@ -320,41 +302,6 @@ nuvashalauncher_ui_play_button_set_target (GtkWidget  *button,
   NuvashaLauncher *launcher =
     g_object_get_data (G_OBJECT (button), "nuvashalauncher-launcher");
   play_button_update (button, launcher);
-}
-
-GtkWidget *
-nuvashalauncher_ui_play_button_new_for_target (NuvashaLauncher *launcher,
-                                               const char *world,
-                                               const char *server)
-{
-  GtkButton *play = GTK_BUTTON (gtk_button_new ());
-  GtkBox *play_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  GtkImage *play_icon =
-    GTK_IMAGE (gtk_image_new_from_icon_name ("media-playback-start-symbolic"));
-  GtkLabel *play_label = GTK_LABEL (gtk_label_new (_("Play")));
-
-  gtk_image_set_pixel_size (play_icon, 16);
-  gtk_widget_set_size_request (GTK_WIDGET (play_icon), 16, 16);
-  gtk_box_append (play_box, GTK_WIDGET (play_icon));
-  gtk_box_append (play_box, GTK_WIDGET (play_label));
-  gtk_button_set_child (play, GTK_WIDGET (play_box));
-  gtk_widget_set_valign (GTK_WIDGET (play), GTK_ALIGN_CENTER);
-  gtk_widget_add_css_class (GTK_WIDGET (play), "suggested-action");
-  set_action_label (GTK_WIDGET (play), _("Play"));
-
-  g_object_set_data (G_OBJECT (play), "nuvashalauncher-icon", play_icon);
-  g_object_set_data (G_OBJECT (play), "nuvashalauncher-label", play_label);
-  if (world != NULL && *world != '\0')
-    g_object_set_data_full (G_OBJECT (play), "nuvashalauncher-target-world",
-                            g_strdup (world), g_free);
-  if (server != NULL && *server != '\0')
-    g_object_set_data_full (G_OBJECT (play), "nuvashalauncher-target-server",
-                            g_strdup (server), g_free);
-
-  if (launcher != NULL)
-    nuvashalauncher_ui_play_button_set_launcher (GTK_WIDGET (play), launcher);
-
-  return GTK_WIDGET (play);
 }
 
 static void

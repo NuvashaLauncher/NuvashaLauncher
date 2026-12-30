@@ -32,29 +32,48 @@
           </object>
         </child>
         <child>
+          <object class="GtkSeparator">
+            <property name="orientation">horizontal</property>
+            <property name="margin-top">2</property>
+            <property name="margin-bottom">2</property>
+          </object>
+        </child>
+        <child>
           <object class="GtkBox">
             <property name="orientation">vertical</property>
             <property name="spacing">2</property>
             <child>
               <object class="GtkButton" id="microsoft_button">
-                <property name="label" translatable="yes">Add Microsoft account</property>
                 <property name="halign">fill</property>
                 <property name="hexpand">true</property>
                 <style>
                   <class name="flat"/>
+                  <class name="nuvashalauncher-popover-action"/>
                 </style>
+                <property name="child">
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">Add Microsoft account</property>
+                    <property name="xalign">0.0</property>
+                  </object>
+                </property>
               </object>
             </child>
             <child>
               <object class="GtkButton" id="offline_button">
-                <property name="label" translatable="yes">Add offline account</property>
                 <property name="sensitive">false</property>
                 <property name="tooltip-text" translatable="yes">Add a Microsoft account first to create offline accounts.</property>
                 <property name="halign">fill</property>
                 <property name="hexpand">true</property>
                 <style>
                   <class name="flat"/>
+                  <class name="nuvashalauncher-popover-action"/>
                 </style>
+                <property name="child">
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">Add offline account</property>
+                    <property name="xalign">0.0</property>
+                  </object>
+                </property>
               </object>
             </child>
           </object>

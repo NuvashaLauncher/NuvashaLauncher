@@ -268,13 +268,8 @@ msgstr "¿Quieres probar una snapshot? Activa <gui>Mostrar versiones inestables 
 
 #. (itstool) path: page/p
 #: ../help/C/first-game.page:15
-msgid "Press <keyseq><key>Ctrl</key><key>F</key></keyseq> to search by instance name, Minecraft version or mod loader. Press <key>Esc</key> to clear the search and show all instances. With the search field empty, drag cards to reorder them."
-msgstr "Pulsa <keyseq><key>Ctrl</key><key>F</key></keyseq> para buscar por nombre de instancia, versión de Minecraft o cargador de mods. Pulsa <key>Esc</key> para borrar la búsqueda y volver a ver todas las instancias. Con el campo de búsqueda vacío, arrastra las tarjetas para cambiar su orden."
-
-#. (itstool) path: page/p
-#: ../help/C/first-game.page:16
-msgid "Click an instance card once or focus it and press <key>Enter</key> to manage the instance. To open the menu for that card, right-click it or press <keyseq><key>Shift</key><key>F10</key></keyseq>. From there you can view <gui>Logs</gui>, open the instance folder, duplicate the instance or delete it."
-msgstr "Haz clic en la tarjeta de una instancia para administrarla. También puedes ir a la tarjeta con el teclado y pulsar <key>Intro</key>. Para abrir su menú, haz clic derecho en la tarjeta o pulsa <keyseq><key>Mayús</key><key>F10</key></keyseq>. Desde ahí puedes consultar los <gui>Registros</gui>, abrir la carpeta de la instancia, duplicarla o eliminarla."
+msgid "Drag instance cards to reorder them. Click an instance card once or focus it and press <key>Enter</key> to manage the instance. To open the menu for that card, right-click it or press <keyseq><key>Shift</key><key>F10</key></keyseq>. From there you can view <gui>Logs</gui>, open the instance folder, duplicate the instance or delete it."
+msgstr "Arrastra las tarjetas de las instancias para cambiar su orden. Haz clic en la tarjeta de una instancia para administrarla. También puedes ir a la tarjeta con el teclado y pulsar <key>Intro</key>. Para abrir su menú, haz clic derecho en la tarjeta o pulsa <keyseq><key>Mayús</key><key>F10</key></keyseq>. Desde ahí puedes consultar los <gui>Registros</gui>, abrir la carpeta de la instancia, duplicarla o eliminarla."
 
 #. (itstool) path: page/p
 #: ../help/C/first-game.page:17

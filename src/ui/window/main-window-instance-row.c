@@ -579,27 +579,20 @@ on_card_action_delete (GSimpleAction *action G_GNUC_UNUSED,
 }
 
 static GMenu *
-build_card_context_menu (gboolean busy)
+build_card_context_menu (void)
 {
   GMenu *menu = g_menu_new ();
-  g_autoptr (GMenu) primary = g_menu_new ();
-  g_autoptr (GMenu) quick = g_menu_new ();
-  g_autoptr (GMenu) lifecycle = g_menu_new ();
-  g_autoptr (GMenu) danger = g_menu_new ();
+  g_autoptr (GMenu) open_section = g_menu_new ();
+  g_autoptr (GMenu) manage_section = g_menu_new ();
 
-  g_menu_append (primary, busy ? _("Stop") : _("Play"), "card.play");
-  g_menu_append (primary, _("Manage…"), "card.manage");
-  g_menu_append_section (menu, NULL, G_MENU_MODEL (primary));
+  g_menu_append (open_section, _("Manage"), "card.manage");
+  g_menu_append (open_section, _("Logs"), "card.logs");
+  g_menu_append (open_section, _("Open Folder"), "card.folder");
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (open_section));
 
-  g_menu_append (quick, _("Logs"), "card.logs");
-  g_menu_append (quick, _("Open Folder"), "card.folder");
-  g_menu_append_section (menu, NULL, G_MENU_MODEL (quick));
-
-  g_menu_append (lifecycle, _("Duplicate"), "card.duplicate");
-  g_menu_append_section (menu, NULL, G_MENU_MODEL (lifecycle));
-
-  g_menu_append (danger, _("Delete…"), "card.delete");
-  g_menu_append_section (menu, NULL, G_MENU_MODEL (danger));
+  g_menu_append (manage_section, _("Duplicate…"), "card.duplicate");
+  g_menu_append (manage_section, _("Delete…"), "card.delete");
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (manage_section));
 
   return menu;
 }
@@ -610,9 +603,7 @@ show_card_menu (InstanceRowWidgets *rw, double x, double y)
   if (rw->instance == NULL || rw->context_menu == NULL)
     return;
 
-  gboolean busy = rw->launcher != NULL &&
-    nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (rw->launcher));
-  g_autoptr (GMenu) model = build_card_context_menu (busy);
+  g_autoptr (GMenu) model = build_card_context_menu ();
   GdkRectangle rect = { (int) x, (int) y, 1, 1 };
 
   gtk_popover_menu_set_menu_model (GTK_POPOVER_MENU (rw->context_menu), G_MENU_MODEL (model));
@@ -669,9 +660,6 @@ on_instance_drag_prepare (GtkDragSource *source G_GNUC_UNUSED,
 {
   InstanceRowWidgets *rw = user_data;
   if (rw->instance == NULL)
-    return NULL;
-  if (rw->main_window->ui.search_needle != NULL &&
-      rw->main_window->ui.search_needle[0] != '\0')
     return NULL;
 
   return gdk_content_provider_new_typed (NUVASHALAUNCHER_TYPE_INSTANCE, rw->instance);
@@ -768,6 +756,7 @@ instance_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_widget_insert_action_group (rw->card, "card", G_ACTION_GROUP (actions));
 
   rw->context_menu = gtk_popover_menu_new_from_model (NULL);
+  gtk_widget_add_css_class (rw->context_menu, "nuvashalauncher-card-menu");
   gtk_popover_set_has_arrow (GTK_POPOVER (rw->context_menu), FALSE);
   gtk_widget_set_halign (rw->context_menu, GTK_ALIGN_START);
   gtk_widget_set_parent (rw->context_menu, rw->card);

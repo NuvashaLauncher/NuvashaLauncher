@@ -104,7 +104,7 @@ A signal or a nonzero exit code counts as a crash unless Stop was requested befo
 
 ## Interface and state
 
-The main window displays a filtered `GtkGridView` backed by `GtkNoSelection`. Activating a card opens its management dialog. Play and the card menu act on the instance bound to that card. Keyboard focus can move without changing the target of an open dialog.
+The main window displays a `GtkGridView` backed by `GtkNoSelection`. Activating a card opens its management dialog. Play and the card menu act on the instance bound to that card. Keyboard focus can move without changing the target of an open dialog.
 
 The card menu and instance settings share folder, duplicate and delete actions in `src/ui/widgets/instance-actions.c`. Deletion checks the launcher state before showing the confirmation and again when the user confirms.
 

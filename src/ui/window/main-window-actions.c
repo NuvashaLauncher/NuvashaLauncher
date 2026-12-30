@@ -25,16 +25,6 @@ on_create_closed (NuvashaLauncherCreateInstanceDialog *dialog,
   if (!g_list_store_find (instances, created, &position))
     return;
 
-  /* Clear the filter synchronously before using a position from the full list. */
-  GtkEditable *search = GTK_EDITABLE (self->ui.search_entry);
-  gtk_editable_set_text (search, "");
-  if (self->ui.search_needle != NULL)
-    {
-      nuvashalauncher_ui_update_search_filter (self->ui.search_entry,
-                                              &self->ui.search_needle, self->ui.filter);
-      sync_grid_results (self);
-    }
-
   gtk_grid_view_scroll_to (self->ui.instances, position, GTK_LIST_SCROLL_FOCUS, NULL);
 }
 
@@ -316,8 +306,6 @@ on_shortcuts (GSimpleAction *action G_GNUC_UNUSED,
     general, adw_shortcuts_item_new (_("Quit"), "<primary>q"));
 
   adw_shortcuts_section_add (
-    navigation, adw_shortcuts_item_new (_("Search"), "<primary>f"));
-  adw_shortcuts_section_add (
     navigation, adw_shortcuts_item_new (_("Instance Menu"), "<Shift>F10"));
 
   adw_shortcuts_dialog_add (ADW_SHORTCUTS_DIALOG (dialog), general);
@@ -325,25 +313,10 @@ on_shortcuts (GSimpleAction *action G_GNUC_UNUSED,
   adw_dialog_present (dialog, GTK_WIDGET (self));
 }
 
-static void
-on_search (GSimpleAction *action G_GNUC_UNUSED,
-           GVariant      *parameter G_GNUC_UNUSED,
-           gpointer       user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-
-  if (gtk_widget_get_mapped (GTK_WIDGET (self->ui.search_entry)))
-    {
-      gtk_widget_grab_focus (GTK_WIDGET (self->ui.search_entry));
-      gtk_editable_select_region (GTK_EDITABLE (self->ui.search_entry), 0, -1);
-    }
-}
-
 const GActionEntry window_entries[] = {
   { .name = "create-instance", .activate = on_create_instance },
   { .name = "download-modpack", .activate = on_download_modpack },
   { .name = "import-modpack", .activate = on_import_modpack },
-  { .name = "search", .activate = on_search },
   { .name = "settings", .activate = on_settings },
   { .name = "shortcuts", .activate = on_shortcuts },
   { .name = "help", .activate = on_help },

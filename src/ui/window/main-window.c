@@ -362,34 +362,6 @@ nuvashalauncher_main_window_init (NuvashaLauncherMainWindow *self)
     }
 }
 
-static gboolean
-match_instance_filter (gpointer item, gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-
-  if (self->ui.search_needle == NULL || self->ui.search_needle[0] == '\0')
-    return TRUE;
-
-  NuvashaLauncherInstance *instance = NUVASHALAUNCHER_INSTANCE (item);
-  g_autofree char *name = NULL;
-  g_autofree char *version = NULL;
-  NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
-  g_object_get (instance,
-                "name", &name,
-                "minecraft-version", &version,
-                "loader", &loader,
-                NULL);
-
-  const char *loader_str = nuvashalauncher_loader_display_name (loader);
-  g_autofree char *haystack = g_strdup_printf ("%s %s %s",
-                                               name != NULL ? name : "",
-                                               version != NULL ? version : "",
-                                               loader_str != NULL ? loader_str : "");
-  g_autofree char *folded = g_utf8_casefold (haystack, -1);
-
-  return strstr (folded, self->ui.search_needle) != NULL;
-}
-
 NuvashaLauncherMainWindow *
 nuvashalauncher_main_window_new_with_model (AdwApplication                 *application,
                                             NuvashaLauncherMainWindowModel *model)
@@ -402,7 +374,6 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
                                       "application", application,
                                       NULL);
   GListStore *instances = nuvashalauncher_instance_manager_get_instances (model->manager);
-  g_autoptr (GtkFilterListModel) filtered = NULL;
   g_autoptr (GtkListItemFactory) factory = NULL;
 
   self->model = nuvashalauncher_main_window_model_ref (model);
@@ -423,11 +394,7 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
     }
   nuvashalauncher_main_window_build_ui (self);
 
-  self->ui.filter = gtk_custom_filter_new (match_instance_filter, self, NULL);
-  filtered = gtk_filter_list_model_new (
-    G_LIST_MODEL (g_object_ref (instances)),
-    GTK_FILTER (g_object_ref (self->ui.filter)));
-  self->ui.grid_model = gtk_no_selection_new (G_LIST_MODEL (g_steal_pointer (&filtered)));
+  self->ui.grid_model = gtk_no_selection_new (G_LIST_MODEL (g_object_ref (instances)));
 
   factory = create_instance_row_factory (self);
   gtk_grid_view_set_model (self->ui.instances, GTK_SELECTION_MODEL (self->ui.grid_model));
@@ -435,7 +402,6 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
   g_signal_connect_object (self->ui.instances, "activate",
                            G_CALLBACK (on_instance_list_activate), self, 0);
 
-  self->ui.filter_signals = g_ptr_array_new_with_free_func (g_object_unref);
   g_signal_connect_object (instances, "items-changed",
                            G_CALLBACK (on_instances_changed), self, 0);
   on_instances_changed (G_LIST_MODEL (instances), 0, 0,
@@ -490,9 +456,6 @@ nuvashalauncher_main_window_dispose (GObject *object)
 
   self->downloads.popover = NULL;
   g_clear_object (&self->ui.grid_model);
-  g_clear_pointer (&self->ui.filter_signals, g_ptr_array_unref);
-  g_clear_object (&self->ui.filter);
-  g_clear_pointer (&self->ui.search_needle, g_free);
   g_clear_object (&self->window_settings);
   g_clear_pointer (&self->downloads.rows, g_hash_table_unref);
   if (self->instance_dialogs != NULL)
@@ -540,13 +503,7 @@ nuvashalauncher_main_window_class_init (NuvashaLauncherMainWindowClass *klass)
   gtk_widget_class_bind_template_child_full (
     widget_class, "compact_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.compact_breakpoint));
   gtk_widget_class_bind_template_child_full (
-    widget_class, "grid_stack", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.grid_stack));
-  gtk_widget_class_bind_template_child_full (
-    widget_class, "search_entry", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.search_entry));
-  gtk_widget_class_bind_template_child_full (
     widget_class, "instances", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.instances));
-
-  gtk_widget_class_add_binding_action (widget_class, GDK_KEY_f, GDK_CONTROL_MASK, "win.search", NULL);
 }
 
 gboolean

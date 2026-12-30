@@ -229,7 +229,7 @@ typedef struct {
   GtkLabel *name_label;
   GtkLabel *subtitle_label;
   GtkWidget *play_btn;
-  GtkWidget *popover;
+  GtkMenuButton *menu_button;
   ServerRowItem *item;
   gulong changed_handler;
   GCancellable *icon_cancellable;
@@ -334,11 +334,11 @@ on_server_row_join_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
-on_server_row_edit_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_server_row_edit (GSimpleAction *action G_GNUC_UNUSED,
+                    GVariant      *parameter G_GNUC_UNUSED,
+                    gpointer       user_data)
 {
   ServerRowWidgets *rw = user_data;
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   if (rw->page != NULL && rw->item != NULL)
     servers_page_present_dialog (rw->page, TRUE, rw->item->index);
 }
@@ -366,11 +366,11 @@ on_server_shortcut_done (GObject *source G_GNUC_UNUSED,
 }
 
 static void
-on_server_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_server_row_shortcut (GSimpleAction *action G_GNUC_UNUSED,
+                        GVariant      *parameter G_GNUC_UNUSED,
+                        gpointer       user_data)
 {
   ServerRowWidgets *rw = user_data;
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   if (rw->page == NULL || rw->item == NULL || rw->item->entry == NULL || rw->page->instance == NULL)
     return;
 
@@ -386,11 +386,11 @@ on_server_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_d
 }
 
 static void
-on_server_row_delete_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_server_row_delete (GSimpleAction *action G_GNUC_UNUSED,
+                      GVariant      *parameter G_GNUC_UNUSED,
+                      gpointer       user_data)
 {
   ServerRowWidgets *rw = user_data;
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   if (rw->page != NULL && rw->item != NULL)
     servers_page_delete_server (rw->page, rw->item->index);
 }
@@ -409,7 +409,6 @@ server_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
     gtk_builder_new_from_resource (NUVASHALAUNCHER_RESOURCE_PATH "/ui/server-row.ui");
   GtkWidget *root = GTK_WIDGET (gtk_builder_get_object (builder, "root"));
   GtkBox *card = GTK_BOX (gtk_builder_get_object (builder, "card"));
-  GtkWidget *labels = GTK_WIDGET (gtk_builder_get_object (builder, "labels"));
 
   nuvashalauncher_reorder_row_attach_dnd (
     GTK_WIDGET (card), G_CALLBACK (on_server_drag_prepare), G_CALLBACK (on_server_drop), rw);
@@ -420,18 +419,20 @@ server_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
 
   rw->name_label = GTK_LABEL (gtk_builder_get_object (builder, "title"));
   rw->subtitle_label = GTK_LABEL (gtk_builder_get_object (builder, "subtitle"));
-  rw->popover = GTK_WIDGET (gtk_builder_get_object (builder, "popover"));
+  rw->menu_button = GTK_MENU_BUTTON (gtk_builder_get_object (builder, "menu_button"));
 
-  rw->play_btn = nuvashalauncher_ui_play_button_new_for_target (NULL, NULL, NULL);
+  static const GActionEntry server_entries[] = {
+    { .name = "edit", .activate = on_server_row_edit },
+    { .name = "shortcut", .activate = on_server_row_shortcut },
+    { .name = "delete", .activate = on_server_row_delete },
+  };
+  g_autoptr (GSimpleActionGroup) actions = g_simple_action_group_new ();
+  g_action_map_add_action_entries (G_ACTION_MAP (actions), server_entries,
+                                   G_N_ELEMENTS (server_entries), rw);
+  gtk_widget_insert_action_group (GTK_WIDGET (card), "server", G_ACTION_GROUP (actions));
+
+  rw->play_btn = GTK_WIDGET (gtk_builder_get_object (builder, "play_btn"));
   g_signal_connect (rw->play_btn, "clicked", G_CALLBACK (on_server_row_join_clicked), rw);
-  gtk_box_insert_child_after (card, rw->play_btn, labels);
-
-  g_signal_connect (gtk_builder_get_object (builder, "edit_btn"), "clicked",
-                    G_CALLBACK (on_server_row_edit_clicked), rw);
-  g_signal_connect (gtk_builder_get_object (builder, "shortcut_btn"), "clicked",
-                    G_CALLBACK (on_server_row_shortcut_clicked), rw);
-  g_signal_connect (gtk_builder_get_object (builder, "delete_btn"), "clicked",
-                    G_CALLBACK (on_server_row_delete_clicked), rw);
 
   gtk_list_item_set_child (list_item, root);
   gtk_list_item_set_activatable (list_item, FALSE);
@@ -479,8 +480,8 @@ server_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   g_clear_pointer (&rw->bound_icon_b64, g_free);
   rw->icon_bound = FALSE;
   nuvashalauncher_icon_widget_clear (rw->icon);
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
+  if (rw->menu_button != NULL)
+    gtk_menu_button_popdown (rw->menu_button);
   nuvashalauncher_ui_play_button_set_launcher (rw->play_btn, NULL);
   nuvashalauncher_ui_play_button_set_target (rw->play_btn, NULL, NULL);
   g_clear_signal_handler (&rw->changed_handler, rw->item);

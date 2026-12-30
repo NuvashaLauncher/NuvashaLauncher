@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 11:54-0300\n"
+"POT-Creation-Date: 2026-12-30 13:47-0300\n"
 "PO-Revision-Date: 2026-12-12 21:21-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -14,7 +14,7 @@ msgstr ""
 
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in:6
 #: data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in:4
-#: src/ui/window/main-window-actions.c:172
+#: src/ui/window/main-window-actions.c:162
 msgid "Nuvasha Launcher"
 msgstr "Nuvasha Launcher"
 
@@ -129,7 +129,7 @@ msgstr "Reintentar"
 #: data/resources/ui/modpack-optional.ui:17
 #: src/ui/dialogs/java-downloader-dialog.c:65
 #: src/ui/dialogs/modpack/download-modpack-browser.c:944
-#: src/ui/widgets/modrinth-browser-ui.c:722 src/ui/widgets/ui-feedback.c:436
+#: src/ui/widgets/modrinth-browser-ui.c:722 src/ui/widgets/ui-feedback.c:383
 msgid "Install"
 msgstr "Instalar"
 
@@ -153,8 +153,8 @@ msgid "Installed"
 msgstr "Instalado"
 
 #: data/resources/ui/create-instance.ui:4
-#: src/ui/window/main-window-actions.c:314
-#: src/ui/window/main-window-actions.c:364 src/ui/window/main-window-ui.c:93
+#: src/ui/window/main-window-actions.c:298
+#: src/ui/window/main-window-actions.c:331 src/ui/window/main-window-ui.c:75
 msgid "Create Instance"
 msgstr "Crear instancia"
 
@@ -171,7 +171,7 @@ msgstr "Crear instancia"
 #: src/ui/pages/instance/instance-page-operations.c:670
 #: src/ui/pages/instance/instance-page-operations.c:755
 #: src/ui/pages/worlds-page-actions.c:185 src/ui/widgets/download-row.c:51
-#: src/ui/widgets/instance-actions.c:162 src/ui/widgets/ui-feedback.c:450
+#: src/ui/widgets/instance-actions.c:162 src/ui/widgets/ui-feedback.c:397
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -260,8 +260,8 @@ msgstr "Desactivado"
 
 #: data/resources/ui/installed-file-details-dialog.ui:10
 #: data/resources/ui/instance-settings-page.ui:197
-#: data/resources/ui/server-row.ui:51 data/resources/ui/server-row.ui:53
-#: data/resources/ui/world-row.ui:52 data/resources/ui/world-row.ui:54
+#: data/resources/ui/server-row.ui:82 data/resources/ui/server-row.ui:84
+#: data/resources/ui/world-row.ui:95 data/resources/ui/world-row.ui:97
 msgid "Actions"
 msgstr "Acciones"
 
@@ -296,8 +296,7 @@ msgid "Details"
 msgstr "Detalles"
 
 #: data/resources/ui/installed-file-details-dialog.ui:60
-#: data/resources/ui/server-row.ui:84 data/resources/ui/skin-content.ui:59
-#: data/resources/ui/world-row.ui:112
+#: data/resources/ui/skin-content.ui:59
 #: src/ui/pages/content/content-page-installed-delete.c:242
 #: src/ui/users/users-popover-skin-actions.c:300
 #: src/ui/users/users-popover-skin.c:478 src/ui/users/users-popover-skin.c:491
@@ -319,7 +318,7 @@ msgstr "Cerrar"
 #: src/ui/pages/content/content-page-ui.c:204
 #: src/ui/pages/instance/instance-page-settings-search.c:229
 #: src/ui/pages/instance/instance-page.c:842 src/ui/pages/logs-page.c:647
-#: src/ui/widgets/reorder-list.c:61 src/ui/window/main-window-actions.c:325
+#: src/ui/widgets/reorder-list.c:61
 msgid "Search"
 msgstr "Buscar"
 
@@ -361,7 +360,7 @@ msgstr "Argumentos de la JVM"
 
 #: data/resources/ui/instance-settings-page.ui:74
 #: data/resources/ui/preferences-dialog.ui:51
-#: src/ui/window/main-window-actions.c:310
+#: src/ui/window/main-window-actions.c:294
 msgid "General"
 msgstr "General"
 
@@ -491,7 +490,7 @@ msgstr "Entorno de ejecución de Java"
 
 #. Start of main header: "+" menu and active downloads.
 #: data/resources/ui/java-row.ui:18 src/ui/dialogs/offline-account-dialog.c:144
-#: src/ui/window/main-window-ui.c:125
+#: src/ui/window/main-window-ui.c:107
 msgid "Add"
 msgstr "Añadir"
 
@@ -499,7 +498,7 @@ msgstr "Añadir"
 #: data/resources/ui/preferences-dialog.ui:230
 #: src/ui/pages/instance/instance-page.c:520
 #: src/ui/pages/instance/instance-page.c:607
-#: src/ui/window/main-window-instance-row.c:594
+#: src/ui/window/main-window-instance-row.c:589
 msgid "Logs"
 msgstr "Registros"
 
@@ -525,22 +524,6 @@ msgstr "Coincidencia anterior"
 msgid "Next match"
 msgstr "Coincidencia siguiente"
 
-#: data/resources/ui/main-shell.ui:87
-msgid "Filter instances…"
-msgstr "Filtrar instancias…"
-
-#: data/resources/ui/main-shell.ui:89
-msgid "Filter instances"
-msgstr "Filtrar instancias"
-
-#: data/resources/ui/main-shell.ui:136
-msgid "No matching instances"
-msgstr "No hay instancias que coincidan"
-
-#: data/resources/ui/main-shell.ui:137
-msgid "Try a different search term."
-msgstr "Prueba con otro término de búsqueda."
-
 #: data/resources/ui/modpack-browser-states.ui:19
 msgid "No modpacks match your search. Try another search term."
 msgstr ""
@@ -552,7 +535,7 @@ msgstr "Cargando más…"
 
 #: data/resources/ui/modpack-browser-toolbar.ui:11
 #: data/resources/ui/modpack-dialog.ui:4
-#: src/ui/window/main-window-actions.c:365
+#: src/ui/window/main-window-actions.c:332
 msgid "Download Modpack"
 msgstr "Descargar modpack"
 
@@ -565,7 +548,7 @@ msgid "Back"
 msgstr "Atrás"
 
 #: data/resources/ui/modpack-import.ui:4
-#: src/ui/window/main-window-actions.c:127
+#: src/ui/window/main-window-actions.c:117
 msgid "Import Modpack"
 msgstr "Importar modpack"
 
@@ -577,13 +560,13 @@ msgstr "Importando modpack…"
 msgid "Choose Files"
 msgstr "Seleccionar archivos"
 
-#: data/resources/ui/offline-account.ui:4 data/resources/ui/users-popover.ui:50
+#: data/resources/ui/offline-account.ui:4 data/resources/ui/users-popover.ui:73
 msgid "Add offline account"
 msgstr "Añadir cuenta sin conexión"
 
 #: data/resources/ui/preferences-dialog.ui:41
-#: src/ui/window/main-window-actions.c:316
-#: src/ui/window/main-window-actions.c:378
+#: src/ui/window/main-window-actions.c:300
+#: src/ui/window/main-window-actions.c:345
 msgid "Preferences"
 msgstr "Preferencias"
 
@@ -670,15 +653,20 @@ msgstr "Guardar"
 msgid "Address"
 msgstr "Dirección"
 
-#: data/resources/ui/server-row.ui:66
-msgid "Edit"
-msgstr "Editar"
+#: data/resources/ui/server-row.ui:8
+msgid "Edit…"
+msgstr "Editar…"
 
-#: data/resources/ui/server-row.ui:75 data/resources/ui/world-row.ui:103
+#: data/resources/ui/server-row.ui:12 data/resources/ui/world-row.ui:24
 #: src/ui/pages/instance/instance-page-operations.c:747
 #: src/ui/pages/instance/instance-page-settings.c:398
 msgid "Create Shortcut"
 msgstr "Crear acceso directo"
+
+#: data/resources/ui/server-row.ui:18 data/resources/ui/world-row.ui:30
+#: src/ui/window/main-window-instance-row.c:594
+msgid "Delete…"
+msgstr "Eliminar…"
 
 #: data/resources/ui/servers-page.ui:23 data/resources/ui/servers-page.ui:25
 msgid "Add server"
@@ -726,15 +714,15 @@ msgstr "Importar skin…"
 #: src/ui/pages/instance/instance-page-settings.c:405
 #: src/ui/pages/logs-page.c:630 src/ui/users/users-popover-skin.c:477
 #: src/ui/users/users-popover-skin.c:488
-#: src/ui/window/main-window-instance-row.c:595
+#: src/ui/window/main-window-instance-row.c:590
 msgid "Open Folder"
 msgstr "Abrir carpeta"
 
-#: data/resources/ui/users-popover.ui:40
+#: data/resources/ui/users-popover.ui:55
 msgid "Add Microsoft account"
 msgstr "Añadir cuenta de Microsoft"
 
-#: data/resources/ui/users-popover.ui:52
+#: data/resources/ui/users-popover.ui:64
 #: src/ui/dialogs/offline-account-dialog.c:74 src/ui/users/users-popover.c:410
 msgid "Add a Microsoft account first to create offline accounts."
 msgstr "Añade primero una cuenta de Microsoft para crear cuentas sin conexión."
@@ -743,23 +731,21 @@ msgstr "Añade primero una cuenta de Microsoft para crear cuentas sin conexión.
 msgid "Minecraft version"
 msgstr "Versión de Minecraft"
 
-#: data/resources/ui/world-row.ui:67 src/ui/pages/worlds-page-actions.c:186
-msgid "Rename"
-msgstr "Renombrar"
+#: data/resources/ui/world-row.ui:8
+msgid "Rename…"
+msgstr "Renombrar…"
 
-#: data/resources/ui/world-row.ui:76
-#: src/ui/pages/instance/instance-page-settings.c:402
-#: src/ui/widgets/instance-actions.c:163
-#: src/ui/window/main-window-instance-row.c:598
-msgid "Duplicate"
-msgstr "Duplicar"
+#: data/resources/ui/world-row.ui:12
+#: src/ui/window/main-window-instance-row.c:593
+msgid "Duplicate…"
+msgstr "Duplicar…"
 
-#: data/resources/ui/world-row.ui:85 src/ui/pages/worlds-page.c:231
+#: data/resources/ui/world-row.ui:16 src/ui/pages/worlds-page.c:231
 msgid "Datapacks"
 msgstr "Paquetes de datos"
 
-#: data/resources/ui/world-row.ui:94
-msgid "Copy seed"
+#: data/resources/ui/world-row.ui:20
+msgid "Copy Seed"
 msgstr "Copiar semilla"
 
 #: data/resources/ui/worlds-page.ui:13
@@ -1580,7 +1566,7 @@ msgstr "Todas las versiones"
 
 #: src/ui/dialogs/modpack/download-modpack-browser.c:792
 #: src/ui/pages/content/content-page-browser.c:693
-#: src/ui/window/main-window-ui.c:68
+#: src/ui/window/main-window-ui.c:50
 msgid "Downloads"
 msgstr "Descargas"
 
@@ -2407,6 +2393,11 @@ msgstr "Iniciar una vez sin conexión con un nombre de usuario personalizado"
 msgid "Add a .desktop launcher to your application menu or desktop"
 msgstr "Añade un lanzador .desktop al menú de aplicaciones o al escritorio"
 
+#: src/ui/pages/instance/instance-page-settings.c:402
+#: src/ui/widgets/instance-actions.c:163
+msgid "Duplicate"
+msgstr "Duplicar"
+
 #: src/ui/pages/instance/instance-page-settings.c:413
 msgid "Delete Instance"
 msgstr "Eliminar instancia"
@@ -2544,6 +2535,10 @@ msgstr "Eliminar servidor"
 msgid "Rename world"
 msgstr "Renombrar mundo"
 
+#: src/ui/pages/worlds-page-actions.c:186
+msgid "Rename"
+msgstr "Renombrar"
+
 #: src/ui/pages/worlds-page-actions.c:330
 msgid "Seed copied to clipboard"
 msgstr "Semilla copiada al portapapeles"
@@ -2581,11 +2576,11 @@ msgstr "Archivos de mundos (*.zip)"
 msgid "Add World"
 msgstr "Añadir mundo"
 
-#: src/ui/pages/worlds-page-rows.c:445
+#: src/ui/pages/worlds-page-rows.c:444
 msgid "Hardcore"
 msgstr "Extremo"
 
-#: src/ui/pages/worlds-page-rows.c:447
+#: src/ui/pages/worlds-page-rows.c:446
 msgid "Cheats"
 msgstr "Trucos"
 
@@ -2794,87 +2789,83 @@ msgstr "Abrir en CurseForge"
 msgid "Open on Modrinth"
 msgstr "Abrir en Modrinth"
 
-#: src/ui/widgets/ui-feedback.c:246 src/ui/widgets/ui-feedback.c:250
-#: src/ui/widgets/ui-feedback.c:396
-#: src/ui/window/main-window-instance-row.c:590
+#: src/ui/widgets/ui-feedback.c:242 src/ui/widgets/ui-feedback.c:343
 msgid "Stop"
 msgstr "Detener"
 
-#: src/ui/widgets/ui-feedback.c:246 src/ui/widgets/ui-feedback.c:250
-#: src/ui/widgets/ui-feedback.c:334 src/ui/widgets/ui-feedback.c:343
-#: src/ui/window/main-window-instance-row.c:590
+#: src/ui/widgets/ui-feedback.c:242
 msgid "Play"
 msgstr "Jugar"
 
-#: src/ui/widgets/ui-feedback.c:388
+#: src/ui/widgets/ui-feedback.c:335
 #, c-format
 msgid "Stop %s?"
 msgstr "¿Detener %s?"
 
-#: src/ui/widgets/ui-feedback.c:388
+#: src/ui/widgets/ui-feedback.c:335
 msgid "the game"
 msgstr "el juego"
 
-#: src/ui/widgets/ui-feedback.c:391
+#: src/ui/widgets/ui-feedback.c:338
 msgid "Minecraft will close. You’ll lose any unsaved progress."
 msgstr "Minecraft se cerrará. Perderás todo el progreso que no hayas guardado."
 
-#: src/ui/widgets/ui-feedback.c:395
+#: src/ui/widgets/ui-feedback.c:342
 msgid "Keep playing"
 msgstr "Seguir jugando"
 
-#: src/ui/widgets/ui-feedback.c:421
+#: src/ui/widgets/ui-feedback.c:368
 msgid "Cancel download?"
 msgstr "¿Cancelar la descarga?"
 
-#: src/ui/widgets/ui-feedback.c:422
+#: src/ui/widgets/ui-feedback.c:369
 msgid "Keep downloading"
 msgstr "Seguir descargando"
 
-#: src/ui/widgets/ui-feedback.c:423
+#: src/ui/widgets/ui-feedback.c:370
 msgid "Cancel download"
 msgstr "Cancelar descarga"
 
-#: src/ui/widgets/ui-feedback.c:517
+#: src/ui/widgets/ui-feedback.c:464
 msgid "Less than a minute"
 msgstr "Menos de un minuto"
 
-#: src/ui/widgets/ui-feedback.c:519
+#: src/ui/widgets/ui-feedback.c:466
 #, c-format
 msgid "%llu min"
 msgstr "%llu min"
 
-#: src/ui/widgets/ui-feedback.c:521
+#: src/ui/widgets/ui-feedback.c:468
 #, c-format
 msgid "%llu h %llu min"
 msgstr "%llu h %llu min"
 
-#: src/ui/widgets/ui-feedback.c:544
+#: src/ui/widgets/ui-feedback.c:491
 #, c-format
 msgid "Today, %s"
 msgstr "Hoy, %s"
 
-#: src/ui/window/main-window-actions.c:101
+#: src/ui/window/main-window-actions.c:91
 msgid "The selected modpack file is not local."
 msgstr "El archivo del modpack seleccionado no es local."
 
-#: src/ui/window/main-window-actions.c:130
+#: src/ui/window/main-window-actions.c:120
 msgid "Modpacks (*.mrpack, *.zip)"
 msgstr "Modpacks (*.mrpack, *.zip)"
 
-#: src/ui/window/main-window-actions.c:178
+#: src/ui/window/main-window-actions.c:168
 msgid "translator-credits"
 msgstr "aKpobzwviq"
 
-#: src/ui/window/main-window-actions.c:191
+#: src/ui/window/main-window-actions.c:181
 msgid "Services & ecosystem"
 msgstr "Servicios y ecosistema"
 
-#: src/ui/window/main-window-actions.c:195
+#: src/ui/window/main-window-actions.c:185
 msgid "Minecraft disclaimer"
 msgstr "Descargo de responsabilidad de Minecraft"
 
-#: src/ui/window/main-window-actions.c:198
+#: src/ui/window/main-window-actions.c:188
 msgid ""
 "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG "
 "OR MICROSOFT.\n"
@@ -2886,11 +2877,11 @@ msgstr ""
 "\n"
 "Minecraft es una marca comercial de Mojang AB."
 
-#: src/ui/window/main-window-actions.c:203
+#: src/ui/window/main-window-actions.c:193
 msgid "Modrinth & mod loaders"
 msgstr "Modrinth y cargadores de mods"
 
-#: src/ui/window/main-window-actions.c:206
+#: src/ui/window/main-window-actions.c:196
 msgid ""
 "Modpacks, mods, resource packs, and shaders are hosted by Modrinth and "
 "CurseForge and created by their respective authors.\n"
@@ -2904,34 +2895,34 @@ msgstr ""
 "Los cargadores de mods son desarrollados independientemente por los "
 "proyectos Fabric, Quilt, Forge y NeoForge."
 
-#: src/ui/window/main-window-actions.c:209
-#: src/ui/window/main-window-actions.c:383
+#: src/ui/window/main-window-actions.c:199
+#: src/ui/window/main-window-actions.c:350
 msgid "About Nuvasha Launcher"
 msgstr "Acerca de Nuvasha Launcher"
 
-#: src/ui/window/main-window-actions.c:311
+#: src/ui/window/main-window-actions.c:295
 msgid "Lists & Search"
 msgstr "Listas y búsqueda"
 
-#: src/ui/window/main-window-actions.c:318
-#: src/ui/window/main-window-actions.c:381
+#: src/ui/window/main-window-actions.c:302
+#: src/ui/window/main-window-actions.c:348
 msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"
 
-#: src/ui/window/main-window-actions.c:320
-#: src/ui/window/main-window-actions.c:382
+#: src/ui/window/main-window-actions.c:304
+#: src/ui/window/main-window-actions.c:349
 msgid "Help"
 msgstr "Ayuda"
 
-#: src/ui/window/main-window-actions.c:322
+#: src/ui/window/main-window-actions.c:306
 msgid "Quit"
 msgstr "Salir"
 
-#: src/ui/window/main-window-actions.c:327
+#: src/ui/window/main-window-actions.c:309
 msgid "Instance Menu"
 msgstr "Menú de la instancia"
 
-#: src/ui/window/main-window-actions.c:366
+#: src/ui/window/main-window-actions.c:333
 msgid "Import Modpack…"
 msgstr "Importar modpack…"
 
@@ -2983,13 +2974,9 @@ msgstr "Deteniendo…"
 msgid "Launching…"
 msgstr "Iniciando…"
 
-#: src/ui/window/main-window-instance-row.c:591
-msgid "Manage…"
-msgstr "Administrar…"
-
-#: src/ui/window/main-window-instance-row.c:601
-msgid "Delete…"
-msgstr "Eliminar…"
+#: src/ui/window/main-window-instance-row.c:588
+msgid "Manage"
+msgstr "Administrar"
 
 #: src/ui/window/main-window-settings.c:172
 msgid "Cache cleared"
@@ -3049,19 +3036,19 @@ msgstr "1 día"
 msgid "7 days"
 msgstr "7 días"
 
-#: src/ui/window/main-window-ui.c:95
+#: src/ui/window/main-window-ui.c:77
 msgid "No instances yet"
 msgstr "Todavía no hay instancias"
 
-#: src/ui/window/main-window-ui.c:97
+#: src/ui/window/main-window-ui.c:79
 msgid "Create a new instance or import a modpack to get started."
 msgstr "Crea una nueva instancia o importa un modpack para empezar."
 
-#: src/ui/window/main-window-ui.c:133
+#: src/ui/window/main-window-ui.c:115
 msgid "Accounts"
 msgstr "Cuentas"
 
-#: src/ui/window/main-window-ui.c:137
+#: src/ui/window/main-window-ui.c:119
 msgid "Main menu"
 msgstr "Menú principal"
 
@@ -3076,3 +3063,18 @@ msgstr "Minecraft se cerró inesperadamente"
 #: src/ui/window/main-window.c:257
 msgid "Minecraft could not start"
 msgstr "No se pudo iniciar Minecraft"
+
+#~ msgid "Search instances"
+#~ msgstr "Buscar instancias"
+
+#~ msgid "No Results Found"
+#~ msgstr "No se encontraron resultados"
+
+#~ msgid "Try a different search"
+#~ msgstr "Prueba con otra búsqueda"
+
+#~ msgid "Filter instances…"
+#~ msgstr "Filtrar instancias…"
+
+#~ msgid "No matching instances"
+#~ msgstr "No hay instancias que coincidan"

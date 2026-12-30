@@ -532,16 +532,6 @@ advance (gpointer user_data)
           return G_SOURCE_CONTINUE;
         }
       NuvashaLauncherMainWindow *mw = NUVASHALAUNCHER_MAIN_WINDOW (run->window);
-      g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (mw->ui.search_entry)));
-      g_assert_true (gtk_widget_activate_action (GTK_WIDGET (mw), "win.search", NULL));
-      gtk_editable_set_text (GTK_EDITABLE (mw->ui.search_entry), "no-such-test-instance");
-      g_signal_emit_by_name (mw->ui.search_entry, "search-changed");
-      g_assert_cmpstr (gtk_stack_get_visible_child_name (mw->ui.grid_stack), ==, "no-results");
-      g_signal_emit_by_name (mw->ui.search_entry, "stop-search");
-      g_signal_emit_by_name (mw->ui.search_entry, "search-changed");
-      g_assert_cmpstr (gtk_editable_get_text (GTK_EDITABLE (mw->ui.search_entry)), ==, "");
-      g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (mw->ui.search_entry)));
-      g_assert_cmpstr (gtk_stack_get_visible_child_name (mw->ui.grid_stack), ==, "grid");
       g_assert_true (gtk_grid_view_get_single_click_activate (mw->ui.instances));
       g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (mw->ui.grid_model)), >=, 1);
       g_assert_nonnull (find_widget_type (GTK_WIDGET (run->window),

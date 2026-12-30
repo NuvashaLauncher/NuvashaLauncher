@@ -219,8 +219,8 @@ typedef struct {
   GtkLabel *title;
   GtkLabel *subtitle;
   GtkWidget *join_btn;
-  GtkWidget *popover;
-  GtkWidget *copy_seed_btn;
+  GtkMenuButton *menu_button;
+  GSimpleAction *copy_seed_action; /* owned by the world action group */
   WorldRowItem *item;
   GCancellable *icon_cancellable;
 } WorldRowWidgets;
@@ -285,41 +285,41 @@ on_row_join_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
-on_row_rename_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_row_rename (GSimpleAction *action G_GNUC_UNUSED,
+               GVariant      *parameter G_GNUC_UNUSED,
+               gpointer       user_data)
 {
   WorldRowWidgets *rw = user_data;
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   if (rw->page != NULL && rw->item != NULL)
     worlds_page_rename_world (rw->page, rw->item->world);
 }
 
 static void
-on_row_duplicate_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_row_duplicate (GSimpleAction *action G_GNUC_UNUSED,
+                  GVariant      *parameter G_GNUC_UNUSED,
+                  gpointer       user_data)
 {
   WorldRowWidgets *rw = user_data;
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   if (rw->page != NULL && rw->item != NULL)
     worlds_page_duplicate_world (rw->page, rw->item->world);
 }
 
 static void
-on_row_datapacks_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_row_datapacks (GSimpleAction *action G_GNUC_UNUSED,
+                  GVariant      *parameter G_GNUC_UNUSED,
+                  gpointer       user_data)
 {
   WorldRowWidgets *rw = user_data;
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   if (rw->page != NULL && rw->item != NULL)
     worlds_page_open_datapacks (rw->page, rw->item->world);
 }
 
 static void
-on_row_copy_seed_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_row_copy_seed (GSimpleAction *action G_GNUC_UNUSED,
+                  GVariant      *parameter G_GNUC_UNUSED,
+                  gpointer       user_data)
 {
   WorldRowWidgets *rw = user_data;
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   if (rw->page != NULL && rw->item != NULL)
     worlds_page_copy_seed (rw->page, rw->item->world);
 }
@@ -345,11 +345,11 @@ on_world_shortcut_done (GObject *source G_GNUC_UNUSED,
 }
 
 static void
-on_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_row_shortcut (GSimpleAction *action G_GNUC_UNUSED,
+                 GVariant      *parameter G_GNUC_UNUSED,
+                 gpointer       user_data)
 {
   WorldRowWidgets *rw = user_data;
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   if (rw->page == NULL || rw->item == NULL || rw->item->world == NULL || rw->page->instance == NULL)
     return;
 
@@ -365,11 +365,11 @@ on_row_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
-on_row_delete_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
+on_row_delete (GSimpleAction *action G_GNUC_UNUSED,
+               GVariant      *parameter G_GNUC_UNUSED,
+               gpointer       user_data)
 {
   WorldRowWidgets *rw = user_data;
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
   if (rw->page != NULL && rw->item != NULL)
     worlds_page_delete_world (rw->page, rw->item->world);
 }
@@ -388,7 +388,6 @@ world_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
     gtk_builder_new_from_resource (NUVASHALAUNCHER_RESOURCE_PATH "/ui/world-row.ui");
   GtkWidget *root = GTK_WIDGET (gtk_builder_get_object (builder, "root"));
   GtkBox *card = GTK_BOX (gtk_builder_get_object (builder, "card"));
-  GtkWidget *labels = GTK_WIDGET (gtk_builder_get_object (builder, "labels"));
 
   nuvashalauncher_reorder_row_attach_dnd (
     GTK_WIDGET (card), G_CALLBACK (on_world_drag_prepare), G_CALLBACK (on_world_drop), rw);
@@ -399,25 +398,25 @@ world_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
 
   rw->title = GTK_LABEL (gtk_builder_get_object (builder, "title"));
   rw->subtitle = GTK_LABEL (gtk_builder_get_object (builder, "subtitle"));
-  rw->popover = GTK_WIDGET (gtk_builder_get_object (builder, "popover"));
-  rw->copy_seed_btn = GTK_WIDGET (gtk_builder_get_object (builder, "copy_seed_btn"));
+  rw->menu_button = GTK_MENU_BUTTON (gtk_builder_get_object (builder, "menu_button"));
 
-  rw->join_btn = nuvashalauncher_ui_play_button_new_for_target (NULL, NULL, NULL);
+  static const GActionEntry world_entries[] = {
+    { .name = "rename", .activate = on_row_rename },
+    { .name = "duplicate", .activate = on_row_duplicate },
+    { .name = "datapacks", .activate = on_row_datapacks },
+    { .name = "copy-seed", .activate = on_row_copy_seed },
+    { .name = "shortcut", .activate = on_row_shortcut },
+    { .name = "delete", .activate = on_row_delete },
+  };
+  g_autoptr (GSimpleActionGroup) actions = g_simple_action_group_new ();
+  g_action_map_add_action_entries (G_ACTION_MAP (actions), world_entries,
+                                   G_N_ELEMENTS (world_entries), rw);
+  rw->copy_seed_action =
+    G_SIMPLE_ACTION (g_action_map_lookup_action (G_ACTION_MAP (actions), "copy-seed"));
+  gtk_widget_insert_action_group (GTK_WIDGET (card), "world", G_ACTION_GROUP (actions));
+
+  rw->join_btn = GTK_WIDGET (gtk_builder_get_object (builder, "play_btn"));
   g_signal_connect (rw->join_btn, "clicked", G_CALLBACK (on_row_join_clicked), rw);
-  gtk_box_insert_child_after (card, rw->join_btn, labels);
-
-  g_signal_connect (gtk_builder_get_object (builder, "rename_btn"), "clicked",
-                    G_CALLBACK (on_row_rename_clicked), rw);
-  g_signal_connect (gtk_builder_get_object (builder, "duplicate_btn"), "clicked",
-                    G_CALLBACK (on_row_duplicate_clicked), rw);
-  g_signal_connect (gtk_builder_get_object (builder, "datapacks_btn"), "clicked",
-                    G_CALLBACK (on_row_datapacks_clicked), rw);
-  g_signal_connect (rw->copy_seed_btn, "clicked",
-                    G_CALLBACK (on_row_copy_seed_clicked), rw);
-  g_signal_connect (gtk_builder_get_object (builder, "shortcut_btn"), "clicked",
-                    G_CALLBACK (on_row_shortcut_clicked), rw);
-  g_signal_connect (gtk_builder_get_object (builder, "delete_btn"), "clicked",
-                    G_CALLBACK (on_row_delete_clicked), rw);
 
   gtk_list_item_set_child (list_item, root);
   gtk_list_item_set_activatable (list_item, FALSE);
@@ -459,7 +458,7 @@ world_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
     }
   gtk_label_set_text (rw->subtitle, sub->str);
 
-  gtk_widget_set_visible (rw->copy_seed_btn, w->has_seed);
+  g_simple_action_set_enabled (rw->copy_seed_action, w->has_seed);
   nuvashalauncher_ui_play_button_set_target (rw->join_btn, w->folder_name, NULL);
   nuvashalauncher_ui_play_button_set_launcher (
     rw->join_btn, rw->page != NULL ? rw->page->launcher : NULL);
@@ -483,8 +482,8 @@ world_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   g_cancellable_cancel (rw->icon_cancellable);
   g_clear_object (&rw->icon_cancellable);
   nuvashalauncher_icon_widget_clear (rw->icon);
-  if (rw->popover != NULL)
-    gtk_popover_popdown (GTK_POPOVER (rw->popover));
+  if (rw->menu_button != NULL)
+    gtk_menu_button_popdown (rw->menu_button);
   nuvashalauncher_ui_play_button_set_launcher (rw->join_btn, NULL);
   nuvashalauncher_ui_play_button_set_target (rw->join_btn, NULL, NULL);
   g_clear_object (&rw->item);

@@ -200,19 +200,6 @@ close_dialogs_of_removed_instances (NuvashaLauncherMainWindow *self)
     adw_dialog_force_close (g_ptr_array_index (doomed, i));
 }
 
-void
-sync_grid_results (NuvashaLauncherMainWindow *self)
-{
-  if (self->ui.grid_model == NULL || self->ui.grid_stack == NULL)
-    return;
-
-  guint n_items = g_list_model_get_n_items (G_LIST_MODEL (self->ui.grid_model));
-  gboolean filtering = self->ui.search_needle != NULL && self->ui.search_needle[0] != '\0';
-
-  gtk_stack_set_visible_child_name (self->ui.grid_stack,
-                                    (filtering && n_items == 0) ? "no-results" : "grid");
-}
-
 /* Single-click and Enter open the instance management dialog at every window width. */
 void
 on_instance_list_activate (GtkGridView *grid G_GNUC_UNUSED,
@@ -241,65 +228,23 @@ update_visible_page (NuvashaLauncherMainWindow *self)
 
   if (self->loading)
     {
-      gtk_editable_set_text (GTK_EDITABLE (self->ui.search_entry), "");
       adw_view_stack_set_visible_child_name (self->ui.stack, "loading");
       return;
     }
 
   GListStore *instances = nuvashalauncher_instance_manager_get_instances (self->model->manager);
   guint n_items = g_list_model_get_n_items (G_LIST_MODEL (instances));
-  gboolean has_items = n_items > 0;
 
-  if (has_items)
-    {
-      adw_view_stack_set_visible_child_name (self->ui.stack, "instances");
-      sync_grid_results (self);
-    }
-  else
-    {
-      gtk_editable_set_text (GTK_EDITABLE (self->ui.search_entry), "");
-      adw_view_stack_set_visible_child_name (self->ui.stack, "empty");
-    }
-}
-
-static void
-on_filter_property_changed (GObject *object G_GNUC_UNUSED,
-                            GParamSpec *pspec G_GNUC_UNUSED,
-                            gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = user_data;
-
-  if (self->ui.search_needle != NULL && *self->ui.search_needle != '\0')
-    {
-      gtk_filter_changed (GTK_FILTER (self->ui.filter), GTK_FILTER_CHANGE_DIFFERENT);
-      sync_grid_results (self);
-    }
+  adw_view_stack_set_visible_child_name (self->ui.stack, n_items > 0 ? "instances" : "empty");
 }
 
 void
-on_instances_changed (GListModel                *model,
-                      guint                      position,
-                      guint                      removed,
-                      guint                      added,
+on_instances_changed (GListModel                *model G_GNUC_UNUSED,
+                      guint                      position G_GNUC_UNUSED,
+                      guint                      removed G_GNUC_UNUSED,
+                      guint                      added G_GNUC_UNUSED,
                       NuvashaLauncherMainWindow *self)
 {
-  static const char *properties[] = { "notify::name", "notify::minecraft-version", "notify::loader" };
-
-  /* Watch the original list so hidden instances can start matching too. */
-  if (removed > 0)
-    g_ptr_array_remove_range (self->ui.filter_signals, position, removed);
-  for (guint i = 0; i < added; i++)
-    {
-      g_autoptr (GObject) instance = g_list_model_get_item (model, position + i);
-      GSignalGroup *group = g_signal_group_new (NUVASHALAUNCHER_TYPE_INSTANCE);
-
-      for (guint j = 0; j < G_N_ELEMENTS (properties); j++)
-        g_signal_group_connect_object (group, properties[j],
-                                       G_CALLBACK (on_filter_property_changed), self, 0);
-      g_signal_group_set_target (group, instance);
-      g_ptr_array_insert (self->ui.filter_signals, position + i, group);
-    }
-
   update_visible_page (self);
   nuvashalauncher_main_window_model_drop_removed_launchers (self->model);
   close_dialogs_of_removed_instances (self);
