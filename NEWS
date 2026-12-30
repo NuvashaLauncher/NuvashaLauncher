@@ -1,6 +1,24 @@
 Changelog
 =========
 
+Version 3.8 - 2026-12-30
+------------------------
+
+### New features
+
+- Browse instances in an adaptive card grid that scales from 1 to 6 columns with window width.
+- Launch an instance directly from its card Play button, click once or press Enter to open its management dialog, and right-click or press Shift+F10 for card actions.
+- Customize the icon collection in the data folder for random new-instance icons, with a question-mark fallback when empty.
+
+### Improvements
+
+- Share folder, duplicate and delete actions between the instance card menu and instance Settings.
+- Expand the Create Instance dialog so the mod loader version row fits without scrolling.
+
+### Bug fixes
+
+- Open Help inside Flatpak using the runtime’s Yelp handler so mounted language translations load offline.
+
 Version 3.7 - 2026-12-29
 ------------------------
 

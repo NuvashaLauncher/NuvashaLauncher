@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 project('nuvashalauncher', 'c',
-  version: '3.7',
+  version: '3.8',
   license: 'GPL-3.0-only',
   meson_version: '>= 1.1.0',
   default_options: [

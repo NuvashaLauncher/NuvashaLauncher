@@ -220,12 +220,11 @@ open_web_help (GtkWindow *window)
 }
 
 static void
-on_help_opened (GObject *source, GAsyncResult *result, gpointer user_data)
+on_help_opened (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
   g_autoptr (GError) error = NULL;
   g_autoptr (GtkWindow) window = user_data;
-  if (gtk_uri_launcher_launch_finish (GTK_URI_LAUNCHER (source), result, &error) ||
-      g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED) ||
+  if (g_app_info_launch_default_for_uri_finish (result, &error) ||
       g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     return;
 
@@ -278,24 +277,19 @@ on_help (GSimpleAction *action G_GNUC_UNUSED,
     : NULL;
   const char *uri = local ? local : "help:" NUVASHALAUNCHER_APP_ID;
 
-  /* The host URI handler cannot see /app or the mounted Locale extension. */
-  if (g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS))
-    {
-      g_autoptr (GError) error = NULL;
-      g_autoptr (GSubprocess) viewer =
-        g_subprocess_new (G_SUBPROCESS_FLAGS_NONE, &error, "/usr/bin/yelp", uri, NULL);
-
-      if (viewer == NULL)
-        {
-          g_warning ("Could not start Yelp: %s", error->message);
-          open_web_help (GTK_WINDOW (user_data));
-        }
-      return;
-    }
-
-  g_autoptr (GtkUriLauncher) help = gtk_uri_launcher_new (uri);
-  gtk_uri_launcher_launch (help, GTK_WINDOW (user_data), NULL, on_help_opened,
-                           g_object_ref (user_data));
+  /* GtkUriLauncher routes through the host OpenURI portal inside Flatpak,
+   * which cannot see /app/share/help or the mounted Locale extension.
+   * GAppInfo resolves the runtime's org.gnome.Yelp.desktop handler directly,
+   * matching GNOME apps such as Papers while passing the activation token. */
+  GtkWindow *window = GTK_WINDOW (user_data);
+  GdkDisplay *display = gtk_widget_get_display (GTK_WIDGET (window));
+  g_autoptr (GdkAppLaunchContext) context =
+    gdk_display_get_app_launch_context (display);
+  g_app_info_launch_default_for_uri_async (uri,
+                                           G_APP_LAUNCH_CONTEXT (context),
+                                           NULL,
+                                           on_help_opened,
+                                           g_object_ref (window));
 }
 
 /* The shortcuts the window answers to, in the list the Shortcuts dialog

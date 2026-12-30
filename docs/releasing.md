@@ -10,8 +10,9 @@
 ```sh
 meson test -C build test-version-sync --print-errorlogs
 meson test -C build --print-errorlogs
-meson setup build-web -Dlauncher=false -Dtests=false -Dwebsite=true
+meson setup build-web -Dlauncher=false -Dtests=true -Dwebsite=true
 meson compile -C build-web website
+meson test -C build-web --suite website --print-errorlogs
 ```
 
 ## Verify packages
