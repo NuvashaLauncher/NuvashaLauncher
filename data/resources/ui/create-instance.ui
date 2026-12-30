@@ -2,6 +2,7 @@
 <interface>
   <template class="NuvashaLauncherCreateInstanceDialog" parent="AdwDialog">
     <property name="title" translatable="yes">Create Instance</property>
+    <property name="follows-content-size">True</property>
     <child>
       <object class="AdwToastOverlay" id="toast_overlay">
         <property name="child">

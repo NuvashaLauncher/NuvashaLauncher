@@ -224,8 +224,11 @@ static void
 sync_create_dialog_height (AdwDialog *dialog, GParamSpec *pspec G_GNUC_UNUSED,
                            gpointer user_data G_GNUC_UNUSED)
 {
+  NuvashaLauncherCreateInstanceDialog *self = NUVASHALAUNCHER_CREATE_INSTANCE_DIALOG (dialog);
   gboolean narrow = gtk_widget_has_css_class (GTK_WIDGET (dialog), "narrow");
+  adw_dialog_set_follows_content_size (dialog, !narrow);
   adw_dialog_set_content_height (dialog, narrow ? 420 : -1);
+  gtk_widget_set_size_request (GTK_WIDGET (self->content), narrow ? -1 : 416, -1);
 }
 
 static void
