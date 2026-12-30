@@ -8,6 +8,7 @@
 #define _GNU_SOURCE
 
 #include "modpack.h"
+#include "instance/instance-private.h"
 #include "modpack-private.h"
 #include "content/content-index.h"
 #include "util/archive-reader.h"
@@ -240,20 +241,17 @@ mrpack_excludes_path (const char *relative, gboolean include_transient)
          (!include_transient && root_name_matches (relative, extra, G_N_ELEMENTS (extra)));
 }
 
+/* Older collections saved icon.jpg, icon.webp, etc. The current selection
+ * is exported separately. Never include stale root artwork or a second
+ * copy of the selected file when walking overrides. */
 static gboolean
-path_is_within_root (const char *path, const char *root)
+is_export_icon (ExportRun *run, const char *source, const char *relative)
 {
-  if (path == NULL || root == NULL)
-    return FALSE;
-
-  gsize root_len = strlen (root);
-  while (root_len > 1 && root[root_len - 1] == '/')
-    root_len--;
-
-  if (strncmp (path, root, root_len) != 0)
-    return FALSE;
-
-  return path[root_len] == '/' || path[root_len] == '\0';
+  if (g_strcmp0 (source, run->icon_path) == 0)
+    return TRUE;
+  return g_ascii_strncasecmp (relative, "icon.", 5) == 0 &&
+         strchr (relative + 5, '.') == NULL && strchr (relative, '/') == NULL &&
+         instance_icon_has_extension (relative);
 }
 
 static gboolean
@@ -306,20 +304,8 @@ export_directory (ExportRun *run, struct archive *archive, const char *root,
           g_autofree char *target =
             g_build_filename ("overrides", child_relative, NULL);
 
-           /* The instance icon is written explicitly below so it is also
-            * available to compatible importers. Do not emit
-           * the same source while walking the instance, or the ZIP gets
-           * duplicate overrides/icon.png entries. */
-           if (run->icon_path != NULL)
-             {
-               if (g_strcmp0 (source, run->icon_path) == 0)
-                 continue;
-               /* An externally selected icon supersedes the stale default
-                * icon that may still be present in the instance directory. */
-               if (g_str_equal (child_relative, NUVASHALAUNCHER_INSTANCE_ICON_FILE) &&
-                   !path_is_within_root (run->icon_path, root))
-                 continue;
-             }
+          if (is_export_icon (run, source, child_relative))
+            continue;
 
           if (g_hash_table_contains (indexed_paths, child_relative))
             continue;
@@ -541,7 +527,7 @@ export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
 }
 
 static guint64
-export_count_directory (const char *root, const char *relative,
+export_count_directory (ExportRun *run, const char *root, const char *relative,
                         GHashTable *indexed_paths, gboolean include_transient)
 {
   g_autofree char *directory = g_build_filename (root, relative, NULL);
@@ -563,9 +549,10 @@ export_count_directory (const char *root, const char *relative,
       if (g_lstat (source, &stat_buf) != 0)
         continue;
       if (S_ISDIR (stat_buf.st_mode))
-        total += export_count_directory (root, child, indexed_paths,
+        total += export_count_directory (run, root, child, indexed_paths,
                                          include_transient);
       else if (S_ISREG (stat_buf.st_mode) &&
+               !is_export_icon (run, source, child) &&
                !g_hash_table_contains (indexed_paths, child))
         total++;
     }
@@ -574,21 +561,36 @@ export_count_directory (const char *root, const char *relative,
 }
 
 static gboolean
-write_export_manifest (struct archive *archive, const char *manifest, GError **error)
+write_export_bytes (struct archive *archive, const char *name, const void *data,
+                    gsize length, GError **error)
 {
-  gsize length = strlen (manifest);
   struct archive_entry *entry = archive_entry_new ();
-  archive_entry_set_pathname (entry, NUVASHALAUNCHER_MODRINTH_INDEX_FILE);
+  archive_entry_set_pathname (entry, name);
   archive_entry_set_size (entry, (la_int64_t) length);
   archive_entry_set_filetype (entry, AE_IFREG);
   archive_entry_set_perm (entry, 0644);
   gboolean ok = archive_write_header (archive, entry) == ARCHIVE_OK &&
-                archive_write_data (archive, manifest, length) == (la_ssize_t) length;
+                archive_write_data (archive, data, length) == (la_ssize_t) length;
   archive_entry_free (entry);
   if (!ok)
     g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                 "cannot write the modpack manifest: %s", archive_error_string (archive));
+                 "cannot write %s: %s", name, archive_error_string (archive));
   return ok;
+}
+
+static gboolean
+archive_inside_instance (const char *archive_path, const char *canonical_root)
+{
+  g_autofree char *archive_parent = g_path_get_dirname (archive_path);
+  g_autofree char *archive_base = g_path_get_basename (archive_path);
+  g_autofree char *real_parent = realpath (archive_parent, NULL);
+  g_autofree char *canonical_archive =
+    real_parent != NULL ? g_build_filename (real_parent, archive_base, NULL)
+                        : g_canonicalize_filename (archive_path, NULL);
+  g_autofree char *root_prefix =
+    g_strconcat (canonical_root, G_DIR_SEPARATOR_S, NULL);
+
+  return g_str_has_prefix (canonical_archive, root_prefix);
 }
 
 static void
@@ -603,14 +605,6 @@ export_thread (GTask *task G_GNUC_UNUSED,
   g_autofree char *canonical_root = realpath (run->instance_directory, NULL);
   if (canonical_root == NULL)
     canonical_root = g_canonicalize_filename (run->instance_directory, NULL);
-  g_autofree char *archive_parent = g_path_get_dirname (run->archive_path);
-  g_autofree char *archive_base = g_path_get_basename (run->archive_path);
-  g_autofree char *real_parent = realpath (archive_parent, NULL);
-  g_autofree char *canonical_archive =
-    real_parent != NULL ? g_build_filename (real_parent, archive_base, NULL)
-                        : g_canonicalize_filename (run->archive_path, NULL);
-  g_autofree char *root_prefix =
-    g_strconcat (canonical_root, G_DIR_SEPARATOR_S, NULL);
 
   run->active_scope = scope; /* borrowed while export_thread runs */
 
@@ -629,14 +623,24 @@ export_thread (GTask *task G_GNUC_UNUSED,
       return;
     }
 
-  run->total = export_count_directory (canonical_root, "", run->indexed_paths,
+  g_autoptr (GBytes) png = NULL;
+  if (run->icon_path)
+    {
+      png = instance_icon_png (run->icon_path, &error);
+      if (!png)
+        {
+          nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
+          return;
+        }
+    }
+
+  run->total = export_count_directory (run, canonical_root, "", run->indexed_paths,
                                        run->include_transient) + 1;
   if (run->icon_path != NULL)
     run->total++;
   export_progress (run, 0, run->total, _("Writing archive"));
 
-
-  if (g_str_has_prefix (canonical_archive, root_prefix))
+  if (archive_inside_instance (run->archive_path, canonical_root))
     {
       nuvashalauncher_task_scope_return_error (
         scope,
@@ -676,7 +680,8 @@ export_thread (GTask *task G_GNUC_UNUSED,
       goto open_failed;
     }
 
-  if (!write_export_manifest (archive, run->manifest, &error))
+  if (!write_export_bytes (archive, NUVASHALAUNCHER_MODRINTH_INDEX_FILE,
+                           run->manifest, strlen (run->manifest), &error))
     goto write_failed;
 
   run->done = 1;
@@ -684,10 +689,8 @@ export_thread (GTask *task G_GNUC_UNUSED,
 
   if (!export_directory (run, archive, canonical_root, "", run->indexed_paths,
                          run->include_transient, cancellable, &error) ||
-      (run->icon_path != NULL &&
-       !export_file (run, archive, run->icon_path, "overrides/" NUVASHALAUNCHER_INSTANCE_ICON_FILE,
-                     cancellable,
-                     &error)) ||
+      (png && !write_export_bytes (archive, "overrides/" NUVASHALAUNCHER_INSTANCE_ICON_FILE,
+                                   g_bytes_get_data (png, NULL), g_bytes_get_size (png), &error)) ||
       g_cancellable_is_cancelled (cancellable) ||
       archive_write_close (archive) != ARCHIVE_OK)
     {

@@ -1,27 +1,126 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
   <template class="NuvashaLauncherMainWindow" parent="AdwApplicationWindow">
     <property name="title">Nuvasha Launcher</property>
-    <property name="default-width">960</property>
-    <property name="default-height">640</property>
+    <property name="default-width">1120</property>
+    <property name="default-height">680</property>
+    <child>
+      <object class="AdwBreakpoint" id="narrow_breakpoint">
+        <condition>max-width: 820sp</condition>
+      </object>
+    </child>
+    <child>
+      <object class="AdwBreakpoint" id="wide_breakpoint">
+        <condition>min-width: 1200sp</condition>
+      </object>
+    </child>
+    <child>
+      <object class="AdwBreakpoint" id="ultrawide_breakpoint">
+        <condition>min-width: 2200sp</condition>
+      </object>
+    </child>
     <property name="content">
-      <object class="AdwToolbarView" id="toolbar">
-        <property name="top-bar-style">raised</property>
-        <style>
-          <class name="nuvashalauncher-main-toolbar"/>
-        </style>
-        <child type="top">
-          <object class="AdwHeaderBar" id="header"/>
-        </child>
-        <property name="content">
-          <object class="AdwToastOverlay" id="toast_overlay">
-            <property name="child">
-              <object class="AdwViewStack" id="stack">
-                <property name="hexpand">true</property>
-                <property name="vexpand">true</property>
-                <style>
-                  <class name="nuvashalauncher-main-content"/>
-                </style>
+      <object class="AdwToastOverlay" id="toast_overlay">
+        <property name="child">
+          <object class="AdwToolbarView" id="content_toolbar">
+            <property name="top-bar-style">raised</property>
+            <child type="top">
+              <object class="AdwHeaderBar" id="header"/>
+            </child>
+            <property name="content">
+              <object class="GtkBox">
+                <property name="orientation">horizontal</property>
+                <child>
+                  <object class="AdwViewStack" id="stack">
+                    <property name="hexpand">true</property>
+                    <property name="vexpand">true</property>
+                    <child>
+                      <object class="AdwViewStackPage">
+                        <property name="name">instances</property>
+                        <property name="child">
+                          <object class="GtkBox">
+                            <property name="orientation">vertical</property>
+                            <child>
+                              <object class="GtkSearchEntry" id="search_entry">
+                                <property name="hexpand">true</property>
+                                <property name="placeholder-text" translatable="yes">Filter instances…</property>
+                                <property name="margin-start">24</property>
+                                <property name="margin-end">24</property>
+                                <property name="margin-top">16</property>
+                                <property name="margin-bottom">8</property>
+                                <accessibility>
+                                  <property name="label" translatable="yes">Filter instances</property>
+                                </accessibility>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkStack" id="grid_stack">
+                                <property name="hexpand">true</property>
+                                <property name="vexpand">true</property>
+                                <child>
+                                  <object class="GtkStackPage">
+                                    <property name="name">grid</property>
+                                    <property name="child">
+                                      <object class="GtkScrolledWindow">
+                                        <property name="hscrollbar-policy">never</property>
+                                        <property name="vscrollbar-policy">automatic</property>
+                                        <property name="hexpand">true</property>
+                                        <property name="vexpand">true</property>
+                                        <property name="child">
+                                          <object class="GtkGridView" id="instances">
+                                            <property name="min-columns">1</property>
+                                            <property name="max-columns">1</property>
+                                            <property name="single-click-activate">false</property>
+                                            <property name="focus-on-click">false</property>
+                                            <style>
+                                              <class name="nuvashalauncher-reorder-list"/>
+                                              <class name="nuvashalauncher-inspector-list"/>
+                                            </style>
+                                          </object>
+                                        </property>
+                                      </object>
+                                    </property>
+                                  </object>
+                                </child>
+                                <child>
+                                  <object class="GtkStackPage">
+                                    <property name="name">no-results</property>
+                                    <property name="child">
+                                      <object class="AdwStatusPage">
+                                        <property name="icon-name">system-search-symbolic</property>
+                                        <property name="title" translatable="yes">No matching instances</property>
+                                        <property name="description" translatable="yes">Try a different search term.</property>
+                                      </object>
+                                    </property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkSeparator" id="sidebar_separator">
+                    <property name="orientation">vertical</property>
+                    <property name="visible">false</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwToolbarView" id="sidebar_toolbar">
+                    <property name="hexpand">false</property>
+                    <property name="hexpand-set">true</property>
+                    <property name="width-request">360</property>
+                    <property name="visible">false</property>
+                    <style>
+                      <class name="sidebar-pane"/>
+                    </style>
+                  </object>
+                </child>
               </object>
             </property>
           </object>

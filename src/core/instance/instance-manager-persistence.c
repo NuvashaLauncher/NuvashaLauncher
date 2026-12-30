@@ -22,6 +22,7 @@
 typedef struct {
   char *directory;
   char *json;
+  char *icon_instance_id;
   gboolean is_external;
 } InstanceSaveItem;
 
@@ -32,6 +33,7 @@ instance_save_item_free (InstanceSaveItem *item)
     return;
   g_free (item->directory);
   g_free (item->json);
+  g_free (item->icon_instance_id);
   g_free (item);
 }
 
@@ -98,6 +100,14 @@ build_save_batch (NuvashaLauncherInstanceManager *self, GError **error)
       item->directory = g_strdup (dir);
       item->json = json_generator_to_data (gen, NULL);
       item->is_external = is_ext;
+      if (instance->pending_default_icon)
+        {
+          g_autofree char *icon = g_build_filename (dir, NUVASHALAUNCHER_INSTANCE_ICON_FILE, NULL);
+          if (g_strcmp0 (instance->icon, icon) == 0)
+            item->icon_instance_id = g_strdup (instance->id);
+          else
+            instance->pending_default_icon = FALSE;
+        }
       g_ptr_array_add (items, item);
 
       if (is_ext)
@@ -198,6 +208,11 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
           return FALSE;
         }
       g_autofree char *path = g_build_filename (item->directory, NUVASHALAUNCHER_INSTANCE_FILE, NULL);
+      if (item->icon_instance_id)
+        {
+          g_autofree char *icon = g_build_filename (item->directory, NUVASHALAUNCHER_INSTANCE_ICON_FILE, NULL);
+          instance_manager_write_icon (batch->data_dir, icon);
+        }
       backup_previous_valid_file (path, 0644);
       if (!nuvashalauncher_fs_replace_contents (path, item->json, -1, 0644, &local_error))
         {
@@ -266,6 +281,27 @@ deferred_save_worker (GTask        *task,
   g_task_return_boolean (task, TRUE);
 }
 
+/* Publish the finished thumbnail on the main thread. The worker only
+ * receives paths and IDs, never a live instance or GTK object. */
+static void
+publish_saved_icons (NuvashaLauncherInstanceManager *self, SaveBatch *batch)
+{
+  for (guint i = 0; i < batch->items->len; i++)
+    {
+      InstanceSaveItem *item = g_ptr_array_index (batch->items, i);
+      if (!item->icon_instance_id)
+        continue;
+      NuvashaLauncherInstance *instance =
+        nuvashalauncher_instance_manager_get_by_id (self, item->icon_instance_id);
+      if (instance && instance->pending_default_icon &&
+          g_str_equal (instance->directory, item->directory))
+        {
+          instance->pending_default_icon = FALSE;
+          g_object_notify (G_OBJECT (instance), "icon");
+        }
+    }
+}
+
 static void
 on_deferred_write_done (GObject      *source,
                         GAsyncResult *result,
@@ -280,6 +316,8 @@ on_deferred_write_done (GObject      *source,
   if (error != NULL)
     g_warning ("%s", error->message);
 
+  if (!self->save_failed)
+    publish_saved_icons (self, g_task_get_task_data (G_TASK (result)));
   self->save_in_flight = FALSE;
   if (self->save_dirty && (self->save_debounce_source == 0 || self->flush_requested))
     {
@@ -379,6 +417,8 @@ write_current_instances (NuvashaLauncherInstanceManager *self, GError **error)
   g_mutex_unlock (&self->save_io_mutex);
 
   gboolean ok = write_save_batch_disk (self, batch, error);
+  if (ok)
+    publish_saved_icons (self, batch);
   save_batch_free (batch);
   return ok;
 }
@@ -661,6 +701,9 @@ perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
   g_autoptr (GPtrArray) candidate_dirs = g_ptr_array_new_with_free_func (g_free);
   g_autoptr (GHashTable) seen_dirs =
     g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+
+  g_autofree char *data_dir = g_path_get_dirname (res->instances_dir);
+  instance_manager_seed_icons (data_dir);
 
   /* 1. Discover every instance under instances/<dir>/instance.json. */
   g_autoptr (GDir) dir = g_dir_open (res->instances_dir, 0, NULL);

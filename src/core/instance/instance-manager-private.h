@@ -7,10 +7,9 @@
 
 #include "instance-manager.h"
 
-void instance_manager_seed_icons (NuvashaLauncherInstanceManager *self);
-GPtrArray *instance_manager_icon_paths (NuvashaLauncherInstanceManager *self);
-char *instance_manager_assign_icon (NuvashaLauncherInstanceManager *self,
-                                    NuvashaLauncherInstance *instance);
+void instance_manager_seed_icons (const char *data_dir);
+GPtrArray *instance_manager_icon_paths (const char *data_dir);
+gboolean instance_manager_write_icon (const char *data_dir, const char *target);
 
 struct _NuvashaLauncherInstanceManager
 {

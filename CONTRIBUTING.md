@@ -4,7 +4,7 @@ For bugs, include the launcher version, package type, steps to reproduce and wha
 
 ## Build and run
 
-Use GCC with C17 support, Meson 1.1 or newer, Ninja, pkg-config, gettext and the GLib build tools. Install development packages for GTK 4, libadwaita 1.8 or newer, GLib/GIO, JSON-GLib, libsoup 3, libarchive, libsecret, libepoxy, md4c-html and libxml2.
+Use GCC with C17 support, Meson 1.1 or newer, Ninja, pkg-config, gettext and the GLib build tools. Install development packages for GTK 4, GdkPixbuf, libadwaita 1.8 or newer, GLib/GIO, JSON-GLib, libsoup 3, libarchive, libsecret, libepoxy, md4c-html and libxml2.
 
 ```sh
 meson setup build

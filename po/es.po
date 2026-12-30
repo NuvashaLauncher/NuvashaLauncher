@@ -2686,11 +2686,15 @@ msgstr "Código fuente"
 
 #: src/ui/widgets/modrinth-project.c:853
 msgid "Issues"
-msgstr "Incidencias"
+msgstr "Problemas"
 
 #: src/ui/widgets/modrinth-project.c:854
 msgid "Wiki"
 msgstr "Wiki"
+
+#: src/ui/widgets/modrinth-project.c:856
+msgid "Donate on Patreon"
+msgstr "Donar en Patreon"
 
 #: src/ui/widgets/modrinth-project.c:869
 msgid "Could not load project details."
@@ -2910,3 +2914,63 @@ msgstr "Minecraft se cerró inesperadamente"
 #: src/ui/window/main-window.c:261
 msgid "Minecraft could not start"
 msgstr "No se pudo iniciar Minecraft"
+
+#: data/resources/ui/instance-row.ui:57
+msgid "Instance Settings"
+msgstr "Configuración de la instancia"
+
+#: data/resources/ui/instance-inspector.ui:150
+msgid "Quick Access"
+msgstr "Acceso rápido"
+
+#: data/resources/ui/main-shell.ui:53
+msgid "Filter instances…"
+msgstr "Filtrar instancias…"
+
+#: data/resources/ui/main-shell.ui:55
+msgid "Filter instances"
+msgstr "Filtrar instancias"
+
+#: data/resources/ui/main-shell.ui:97
+msgid "No matching instances"
+msgstr "No hay instancias que coincidan"
+
+#: data/resources/ui/main-shell.ui:98
+msgid "Try a different search term."
+msgstr "Prueba con otro término de búsqueda."
+
+#: src/ui/window/main-window-instance-row.c:295
+#, c-format
+msgid "%lldm ago"
+msgstr "Hace %lld min"
+
+#: src/ui/window/main-window-instance-row.c:297
+#, c-format
+msgid "%lldh ago"
+msgstr "Hace %lld h"
+
+#: src/ui/window/main-window-instance-row.c:299
+msgid "Yesterday"
+msgstr "Ayer"
+
+#: src/ui/window/main-window-instance-row.c:301
+#, c-format
+msgid "%lldd ago"
+msgstr "Hace %lld d"
+
+#: src/ui/window/main-window-instance-row.c:303
+#, c-format
+msgid "%lld month ago"
+msgid_plural "%lld months ago"
+msgstr[0] "Hace %lld mes"
+msgstr[1] "Hace %lld meses"
+
+#: src/ui/window/main-window-instance-row.c:307
+#, c-format
+msgid "%lluh"
+msgstr "%llu h"
+
+#: src/ui/window/main-window-instance-row.c:309
+#, c-format
+msgid "%llum"
+msgstr "%llu min"

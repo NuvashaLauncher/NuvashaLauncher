@@ -68,6 +68,10 @@ void nuvashalauncher_ui_set_search_visible (GtkWidget *page, GtkSearchEntry *ent
 void nuvashalauncher_ui_attach_header_search (AdwHeaderBar *header, GtkSearchEntry *entry,
                                          AdwClamp **clamp);
 
+char *nuvashalauncher_ui_format_duration (guint64 seconds, const char *zero_text);
+
+char *nuvashalauncher_ui_format_timestamp (gint64 unix_seconds, gboolean include_time, const char *never_text);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_UI_FEEDBACK_H */

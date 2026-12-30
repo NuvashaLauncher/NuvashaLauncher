@@ -402,6 +402,26 @@ detach_header_page (NuvashaLauncherInstancePage *self)
 }
 
 static void
+sync_compact_content_header (NuvashaLauncherInstancePage *self)
+{
+  if (self->split_view == NULL || self->attached_header_page == NULL)
+    return;
+
+  if (NUVASHALAUNCHER_IS_CONTENT_PAGE (self->attached_header_page))
+    nuvashalauncher_content_page_set_compact_header (
+      NUVASHALAUNCHER_CONTENT_PAGE (self->attached_header_page),
+      adw_overlay_split_view_get_collapsed (self->split_view));
+}
+
+static void
+on_split_view_collapsed_changed (GObject    *object G_GNUC_UNUSED,
+                                 GParamSpec *pspec G_GNUC_UNUSED,
+                                 gpointer    user_data)
+{
+  sync_compact_content_header (NUVASHALAUNCHER_INSTANCE_PAGE (user_data));
+}
+
+static void
 sync_header_to_visible_page (NuvashaLauncherInstancePage *self)
 {
   GtkWidget *child;
@@ -429,6 +449,7 @@ sync_header_to_visible_page (NuvashaLauncherInstancePage *self)
     {
       ops->attach_header (target, self->content_header);
       self->attached_header_page = child;
+      sync_compact_content_header (self);
     }
 
   GtkWidget *title_widget = adw_header_bar_get_title_widget (self->content_header);
@@ -840,15 +861,17 @@ nuvashalauncher_instance_page_new (NuvashaLauncherInstanceManager *manager, Nuva
 }
 
 void
-nuvashalauncher_instance_page_show_logs (NuvashaLauncherInstancePage *self)
+nuvashalauncher_instance_page_show_page (NuvashaLauncherInstancePage *self,
+                                         const char                  *page_name)
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_INSTANCE_PAGE (self));
+  g_return_if_fail (page_name != NULL && *page_name != '\0');
 
   if (self->stack != NULL)
     {
       adw_navigation_view_pop_to_tag (self->navigation, "instance");
-      ensure_tab_created (self, "logs");
-      adw_view_stack_set_visible_child_name (ADW_VIEW_STACK (self->stack), "logs");
+      ensure_tab_created (self, page_name);
+      adw_view_stack_set_visible_child_name (ADW_VIEW_STACK (self->stack), page_name);
     }
 }
 
@@ -990,6 +1013,8 @@ nuvashalauncher_instance_page_init (NuvashaLauncherInstancePage *self)
 {
   self->scope = nuvashalauncher_task_scope_new (NULL, NULL, NULL, NULL);
   gtk_widget_init_template (GTK_WIDGET (self));
+  g_signal_connect_object (self->split_view, "notify::collapsed",
+                           G_CALLBACK (on_split_view_collapsed_changed), self, 0);
 }
 
 GtkListBoxRow *

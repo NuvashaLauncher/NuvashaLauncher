@@ -10,6 +10,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "capture-art.h"
+#include "content/content-files.h"
 #include "content/content-browser-model.h"
 #include "download/download-private.h"
 #include "loaders/loaders.h"
@@ -41,6 +42,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (cairo_surface_t, cairo_surface_destroy)
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (cairo_t, cairo_destroy)
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (cairo_pattern_t, cairo_pattern_destroy)
 
 typedef enum {
   CAPTURE_MODE_SCREENSHOTS,
@@ -214,20 +219,20 @@ seed_survival_logs (CaptureApp *cap)
   g_autofree char *version = nuvashalauncher_instance_component_get_version (
     cap->survival, NUVASHALAUNCHER_COMPONENT_MINECRAFT);
   log_launch_header (launcher, version, FALSE);
-  log_section (launcher, "Preparation");
-  log_line (launcher, TAG_STATE, "  Fetching Fabric 0.16.10 for Minecraft %s", version);
-  log_section (launcher, "Mods (4)");
-  log_line_raw (launcher, TAG_STATE, "  [✔] fabric-api-0.114.0+1.21.4.jar");
-  log_line_raw (launcher, TAG_STATE, "  [✔] lithium-fabric-0.14.7+mc1.21.4.jar");
-  log_line_raw (launcher, TAG_STATE, "  [✔] ferritecore-7.1.1-fabric.jar");
-  log_line_raw (launcher, TAG_STATE, "  [✘] iris-fabric-1.8.1+mc1.21.4.jar (disabled)");
-  log_section (launcher, "Java runtime");
-  log_line_raw (launcher, TAG_STATE, "  Java 21");
-  log_line_raw (launcher, TAG_STATE, "  Path: /usr/lib/jvm/java-21-openjdk/bin/java");
-  log_line_raw (launcher, TAG_STATE, "  Window: 854 × 480");
-  log_line_raw (launcher, TAG_STATE, "");
-  log_line_raw (launcher, TAG_STATE, "Minecraft process ID: 48219");
-  log_line_raw (launcher, TAG_STATE, "");
+  NuvashaLauncherLoader loader;
+  g_autofree char *release = NULL;
+  g_object_get (cap->survival, "loader", &loader, "loader-version", &release, NULL);
+  if (release)
+    log_loader_fetch (launcher, nuvashalauncher_loader_display_name (loader), release, version);
+
+  g_autoptr (GPtrArray) mods = g_ptr_array_new ();
+  g_ptr_array_add (mods, "fabric-api-0.114.0+1.21.4.jar");
+  g_ptr_array_add (mods, "ferritecore-7.1.1-fabric.jar");
+  g_ptr_array_add (mods, "iris-fabric-1.8.1+mc1.21.4.jar" NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX);
+  g_ptr_array_add (mods, "lithium-fabric-0.14.7+mc1.21.4.jar");
+  log_launch_mods (launcher, mods);
+  log_java_runtime (launcher, NULL, 21, "/usr/lib/jvm/java-21-openjdk/bin/java", NULL, 854, 480, FALSE);
+  log_process_id (launcher, "48219");
   flush_log_batch (launcher);
 }
 
@@ -351,7 +356,7 @@ seed_demo_data (CaptureApp *cap)
 }
 
 static void
-seed_demo_instances (CaptureApp *cap, gsize start_index)
+seed_demo_instances (CaptureApp *cap)
 {
   NuvashaLauncherInstanceManager *manager = cap->win->model->manager;
   g_autofree char *instances_root =
@@ -375,7 +380,7 @@ seed_demo_instances (CaptureApp *cap, gsize start_index)
     { "Hardcore",        "hardcore",       "1.21.4", NUVASHALAUNCHER_LOADER_VANILLA,  NULL,        3900,  4 },
   };
 
-  for (gsize i = start_index; i < G_N_ELEMENTS (demos); i++)
+  for (gsize i = 0; i < G_N_ELEMENTS (demos); i++)
     {
       g_autoptr (GError) error = NULL;
       g_autofree char *dir = g_build_filename (instances_root, demos[i].dir, NULL);
@@ -415,7 +420,7 @@ seed_instances_and_account (CaptureApp *cap)
   NuvashaLauncherInstanceManager *manager = cap->win->model->manager;
 
   /* Independent processes share one shuffle for both themes and formats. */
-  cap->demo_icons = instance_manager_icon_paths (manager);
+  cap->demo_icons = instance_manager_icon_paths (manager->data_dir);
   if (cap->demo_icons->len < 12)
     g_error ("Missing sample icons. Run the website-media target.");
   g_ptr_array_sort_values (cap->demo_icons, (GCompareFunc) g_strcmp0);
@@ -429,8 +434,7 @@ seed_instances_and_account (CaptureApp *cap)
       cap->demo_icons->pdata[j] = tmp;
     }
 
-  if (cap->mode == CAPTURE_MODE_SCREENSHOTS)
-    seed_demo_instances (cap, 0);
+  seed_demo_instances (cap);
 
   /* Add a demo offline account with the Main skin head for the header + popover. */
   g_autoptr (GError) acc_err = NULL;
@@ -448,18 +452,17 @@ seed_instances_and_account (CaptureApp *cap)
   cap->skin_avatar = GTK_IMAGE (g_object_ref_sink (gtk_image_new ()));
 
   nuvashalauncher_main_window_set_loading (cap->win, FALSE);
-  if (cap->mode == CAPTURE_MODE_SCREENSHOTS)
-    seed_survival_logs (cap);
+  seed_survival_logs (cap);
   drain_events ();
 }
 
 static cairo_surface_t *
 create_wallpaper_surface (int w, int h, gboolean dark)
 {
-  cairo_surface_t *surface = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, w, h);
-  cairo_t *cr = cairo_create (surface);
+  g_autoptr (cairo_surface_t) surface = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, w, h);
+  g_autoptr (cairo_t) cr = cairo_create (surface);
 
-  cairo_pattern_t *bg = cairo_pattern_create_linear (0, 0, w, h);
+  g_autoptr (cairo_pattern_t) bg = cairo_pattern_create_linear (0, 0, w, h);
   if (dark)
     {
       cairo_pattern_add_color_stop_rgb (bg, 0.0, 0.08, 0.09, 0.14);
@@ -474,10 +477,9 @@ create_wallpaper_surface (int w, int h, gboolean dark)
     }
   cairo_set_source (cr, bg);
   cairo_paint (cr);
-  cairo_pattern_destroy (bg);
 
   /* Soft ambient glow circles */
-  cairo_pattern_t *glow1 = cairo_pattern_create_radial (w * 0.22, h * 0.25, 10,
+  g_autoptr (cairo_pattern_t) glow1 = cairo_pattern_create_radial (w * 0.22, h * 0.25, 10,
                                                         w * 0.22, h * 0.25, w * 0.45);
   if (dark)
     {
@@ -491,9 +493,8 @@ create_wallpaper_surface (int w, int h, gboolean dark)
     }
   cairo_set_source (cr, glow1);
   cairo_paint (cr);
-  cairo_pattern_destroy (glow1);
 
-  cairo_pattern_t *glow2 = cairo_pattern_create_radial (w * 0.80, h * 0.78, 10,
+  g_autoptr (cairo_pattern_t) glow2 = cairo_pattern_create_radial (w * 0.80, h * 0.78, 10,
                                                         w * 0.80, h * 0.78, w * 0.42);
   if (dark)
     {
@@ -507,7 +508,6 @@ create_wallpaper_surface (int w, int h, gboolean dark)
     }
   cairo_set_source (cr, glow2);
   cairo_paint (cr);
-  cairo_pattern_destroy (glow2);
 
   /* Layered curved wave ribbons */
   for (int layer = 0; layer < 3; layer++)
@@ -522,7 +522,7 @@ create_wallpaper_surface (int w, int h, gboolean dark)
       cairo_line_to (cr, w, h);
       cairo_close_path (cr);
 
-      cairo_pattern_t *wave = cairo_pattern_create_linear (0, y_base - h * 0.1, w, h);
+      g_autoptr (cairo_pattern_t) wave = cairo_pattern_create_linear (0, y_base - h * 0.1, w, h);
       if (dark)
         {
           double a = 0.14 + layer * 0.05;
@@ -537,7 +537,6 @@ create_wallpaper_surface (int w, int h, gboolean dark)
         }
       cairo_set_source (cr, wave);
       cairo_fill_preserve (cr);
-      cairo_pattern_destroy (wave);
 
       /* Subtle highlight edge along each wave */
       cairo_set_source_rgba (cr, dark ? 0.65 : 1.0, dark ? 0.72 : 1.0, dark ? 0.98 : 1.0,
@@ -573,8 +572,7 @@ create_wallpaper_surface (int w, int h, gboolean dark)
       cairo_fill (cr);
     }
 
-  cairo_destroy (cr);
-  return surface;
+  return g_steal_pointer (&surface);
 }
 
 static gboolean
@@ -587,7 +585,8 @@ capture_window (CaptureApp *cap, const char *path, gboolean with_wallpaper)
 
   for (int attempt = 0; attempt < 40; attempt++)
     {
-      drain_events ();
+      if (cap->active_popover == NULL)
+        drain_events ();
 
       width = gtk_widget_get_width (widget);
       height = gtk_widget_get_height (widget);
@@ -628,11 +627,12 @@ capture_window (CaptureApp *cap, const char *path, gboolean with_wallpaper)
   if (!with_wallpaper)
     return gdk_texture_save_to_png (texture, path);
 
-  const int pad = cap->mode == CAPTURE_MODE_SHOWCASE ? 64 : 80;
-  const int out_w = width + pad * 2;
-  const int out_h = height + pad * 2;
+  const int pad_x = cap->mode == CAPTURE_MODE_SHOWCASE ? 64 : 80;
+  const int pad_y = cap->mode == CAPTURE_MODE_SHOWCASE ? 32 : 80;
+  const int out_w = width + pad_x * 2;
+  const int out_h = height + pad_y * 2;
 
-  cairo_surface_t *win_surf = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, width, height);
+  g_autoptr (cairo_surface_t) win_surf = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, width, height);
   unsigned char *win_data = cairo_image_surface_get_data (win_surf);
   int win_stride = cairo_image_surface_get_stride (win_surf);
   gdk_texture_download (texture, win_data, (gsize) win_stride);
@@ -649,8 +649,8 @@ capture_window (CaptureApp *cap, const char *path, gboolean with_wallpaper)
       cap->wallpaper_dark = dark;
     }
 
-  cairo_surface_t *bg = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, out_w, out_h);
-  cairo_t *cr = cairo_create (bg);
+  g_autoptr (cairo_surface_t) bg = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, out_w, out_h);
+  g_autoptr (cairo_t) cr = cairo_create (bg);
   cairo_set_source_surface (cr, cap->wallpaper, 0, 0);
   cairo_paint (cr);
 
@@ -661,10 +661,10 @@ capture_window (CaptureApp *cap, const char *path, gboolean with_wallpaper)
       cairo_set_source_rgba (cr, 0.0, 0.0, 0.0, alpha);
       double d = i * .5;
       cairo_new_sub_path (cr);
-      cairo_arc (cr, pad + width - 12, pad + 18, 12 + d, -G_PI_2, 0);
-      cairo_arc (cr, pad + width - 12, pad + height - 6, 12 + d, 0, G_PI_2);
-      cairo_arc (cr, pad + 12, pad + height - 6, 12 + d, G_PI_2, G_PI);
-      cairo_arc (cr, pad + 12, pad + 18, 12 + d, G_PI, 3 * G_PI_2);
+      cairo_arc (cr, pad_x + width - 12, pad_y + 18, 12 + d, -G_PI_2, 0);
+      cairo_arc (cr, pad_x + width - 12, pad_y + height - 6, 12 + d, 0, G_PI_2);
+      cairo_arc (cr, pad_x + 12, pad_y + height - 6, 12 + d, G_PI_2, G_PI);
+      cairo_arc (cr, pad_x + 12, pad_y + 18, 12 + d, G_PI, 3 * G_PI_2);
       cairo_fill (cr);
     }
 
@@ -672,17 +672,17 @@ capture_window (CaptureApp *cap, const char *path, gboolean with_wallpaper)
   const double r = 12.0;
   cairo_save (cr);
   cairo_new_sub_path (cr);
-  cairo_arc (cr, pad + width - r, pad + r, r, -G_PI_2, 0);
-  cairo_arc (cr, pad + width - r, pad + height - r, r, 0, G_PI_2);
-  cairo_arc (cr, pad + r, pad + height - r, r, G_PI_2, G_PI);
-  cairo_arc (cr, pad + r, pad + r, r, G_PI, 3 * G_PI_2);
+  cairo_arc (cr, pad_x + width - r, pad_y + r, r, -G_PI_2, 0);
+  cairo_arc (cr, pad_x + width - r, pad_y + height - r, r, 0, G_PI_2);
+  cairo_arc (cr, pad_x + r, pad_y + height - r, r, G_PI_2, G_PI);
+  cairo_arc (cr, pad_x + r, pad_y + r, r, G_PI, 3 * G_PI_2);
   cairo_close_path (cr);
   cairo_clip (cr);
 
   /* Direct widget snapshots omit the toplevel CSS background. */
   cairo_set_source_rgb (cr, dark ? .133 : .98, dark ? .133 : .98, dark ? .149 : .98);
   cairo_paint (cr);
-  cairo_set_source_surface (cr, win_surf, pad, pad);
+  cairo_set_source_surface (cr, win_surf, pad_x, pad_y);
   cairo_paint (cr);
   cairo_restore (cr);
 
@@ -709,8 +709,7 @@ capture_window (CaptureApp *cap, const char *path, gboolean with_wallpaper)
           gtk_widget_compute_bounds (cap->active_popover_anchor, widget, &anchor))
         {
           g_autoptr (GtkSnapshot) pop_snap = gtk_snapshot_new ();
-          g_autoptr (GdkPaintable) pop_paintable = gtk_widget_paintable_new (pop);
-          gdk_paintable_snapshot (pop_paintable, pop_snap, pop_w, pop_h);
+          GTK_WIDGET_GET_CLASS (pop)->snapshot (pop, pop_snap);
           g_autoptr (GskRenderNode) pop_node =
             gtk_snapshot_free_to_node (g_steal_pointer (&pop_snap));
           if (pop_node != NULL)
@@ -725,42 +724,38 @@ capture_window (CaptureApp *cap, const char *path, gboolean with_wallpaper)
                     gsk_renderer_render_texture (cap->renderer, pop_node, &pb);
                   if (pop_tex != NULL)
                     {
-                      cairo_surface_t *pop_surf =
+                      g_autoptr (cairo_surface_t) pop_surf =
                         cairo_image_surface_create (CAIRO_FORMAT_ARGB32, tex_w, tex_h);
                       gdk_texture_download (pop_tex,
                                             cairo_image_surface_get_data (pop_surf),
                                             (gsize) cairo_image_surface_get_stride (pop_surf));
                       cairo_surface_mark_dirty (pop_surf);
-                      double px = pad + anchor.origin.x + (anchor.size.width - pop_w) * 0.5;
-                      double py = pad + anchor.origin.y + anchor.size.height - 6.0;
+                      double px = pad_x + anchor.origin.x + (anchor.size.width - pop_w) * 0.5;
+                      double py = pad_y + anchor.origin.y + anchor.size.height - 6.0;
                       GdkSurface *pop_surface = gtk_native_get_surface (GTK_NATIVE (pop));
                       if (GDK_IS_POPUP (pop_surface))
                         {
                           double win_sx = 0, win_sy = 0;
                           gtk_native_get_surface_transform (GTK_NATIVE (cap->win), &win_sx, &win_sy);
-                          px = pad + gdk_popup_get_position_x (GDK_POPUP (pop_surface)) - win_sx;
-                          py = pad + gdk_popup_get_position_y (GDK_POPUP (pop_surface)) - win_sy - 18.0;
+                          px = pad_x + gdk_popup_get_position_x (GDK_POPUP (pop_surface)) - win_sx;
+                          py = pad_y + gdk_popup_get_position_y (GDK_POPUP (pop_surface)) - win_sy - 18.0;
                         }
                       cairo_set_source_surface (cr, pop_surf,
                                                 px + pb.origin.x, py + pb.origin.y);
                       cairo_paint (cr);
-                      cairo_surface_destroy (pop_surf);
                     }
                 }
             }
         }
     }
 
-  cairo_destroy (cr);
-  cairo_surface_destroy (win_surf);
 
   if (path == NULL)
     {
-      cap->frame = bg;
+      cap->frame = g_steal_pointer (&bg);
       return TRUE;
     }
   gboolean ok = cairo_surface_write_to_png (bg, path) == CAIRO_STATUS_SUCCESS;
-  cairo_surface_destroy (bg);
   return ok;
 }
 
@@ -856,7 +851,7 @@ ease (double t)
 static void
 record_frame (CaptureApp *cap, double seconds, gboolean transition)
 {
-  cairo_surface_t *previous = cap->frame;
+  g_autoptr (cairo_surface_t) previous = cap->frame;
   cap->frame = NULL;
   if (!capture_window (cap, NULL, TRUE))
     g_error ("Cannot capture showcase frame");
@@ -876,8 +871,8 @@ record_frame (CaptureApp *cap, double seconds, gboolean transition)
       if (transition)
         {
           int steps = MAX (2, cap->fps / 5);
-          cairo_surface_t *blend = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, w, h);
-          cairo_t *cr = cairo_create (blend);
+          g_autoptr (cairo_surface_t) blend = cairo_image_surface_create (CAIRO_FORMAT_ARGB32, w, h);
+          g_autoptr (cairo_t) cr = cairo_create (blend);
           for (int i = 1; i < steps; i++)
             {
               cairo_set_source_surface (cr, previous, 0, 0);
@@ -886,10 +881,7 @@ record_frame (CaptureApp *cap, double seconds, gboolean transition)
               cairo_paint_with_alpha (cr, ease ((double) i / steps));
               emit_frame (blend);
             }
-          cairo_destroy (cr);
-          cairo_surface_destroy (blend);
         }
-      cairo_surface_destroy (previous);
     }
 
   int count = MAX (1, (int) (seconds * cap->fps + .5));
@@ -1240,21 +1232,21 @@ show_header_popover (CaptureApp *cap, const char *tooltip, double hold_seconds)
   if (btn == NULL || !GTK_IS_MENU_BUTTON (btn))
     return;
   GtkPopover *popover = gtk_menu_button_get_popover (GTK_MENU_BUTTON (btn));
-  if (popover != NULL)
-    {
-      gtk_popover_set_autohide (popover, FALSE);
-      if (g_strcmp0 (tooltip, "Main menu") == 0)
-        gtk_popover_set_pointing_to (popover, &(GdkRectangle) { 4, 0, 1, 34 });
-    }
-  gtk_menu_button_popup (GTK_MENU_BUTTON (btn));
-  wait_ms (120);
+  if (popover == NULL)
+    g_error ("Missing %s popover", tooltip);
+  gtk_popover_set_autohide (popover, FALSE);
   wait_for_frame (GTK_WIDGET (cap->win));
+  /* Broadway shares the window frame clock with native popovers. Snapshot
+   * the menu directly and release its surface before the next display tick
+   * so the same frame is never submitted twice. */
+  gtk_menu_button_popup (GTK_MENU_BUTTON (btn));
   cap->active_popover = popover;
   cap->active_popover_anchor = btn;
   record_frame (cap, hold_seconds, TRUE);
   cap->active_popover = NULL;
   cap->active_popover_anchor = NULL;
   gtk_menu_button_popdown (GTK_MENU_BUTTON (btn));
+  gtk_widget_unrealize (GTK_WIDGET (popover));
   wait_ms (120);
   gtk_window_present (GTK_WINDOW (cap->win));
   wait_for_frame (GTK_WIDGET (cap->win));
@@ -1281,6 +1273,28 @@ select_loader_in_dialog (AdwDialog *dlg, const char *loader_name)
 }
 
 static void
+record_selection (CaptureApp *cap, guint position, double seconds)
+{
+  /* Allow the inspector's delayed scan and icon load to finish before holding the frame. */
+  wait_ms (400);
+  wait_for_frame (GTK_WIDGET (cap->win));
+  if (gtk_single_selection_get_selected (cap->win->ui.selection) != position ||
+      nuvashalauncher_instance_inspector_get_instance (cap->win->ui.inspector) !=
+        gtk_single_selection_get_selected_item (cap->win->ui.selection))
+    g_error ("Inspector did not follow the selected instance");
+  /* A crossfade would leave both selection outlines visible during the cut. */
+  record_frame (cap, seconds, FALSE);
+}
+
+static void
+select_and_record (CaptureApp *cap, guint position, double seconds)
+{
+  gtk_single_selection_set_selected (cap->win->ui.selection, position);
+  gtk_grid_view_scroll_to (cap->win->ui.instances, position, GTK_LIST_SCROLL_FOCUS, NULL);
+  record_selection (cap, position, seconds);
+}
+
+static void
 record_create (CaptureApp *cap)
 {
   g_action_group_activate_action (G_ACTION_GROUP (cap->win), "create-instance", NULL);
@@ -1289,7 +1303,7 @@ record_create (CaptureApp *cap)
   GtkWidget *entry = find_widget_by_type (adw_dialog_get_child (dlg), ADW_TYPE_ENTRY_ROW);
   show_example_directory (adw_dialog_get_child (dlg), cap->tmp_root);
   wait_for_frame (GTK_WIDGET (cap->win));
-  const char *name = "Survival";
+  const char *name = "Sky Islands";
   record_frame (cap, .45, TRUE);
   for (gsize i = 1; i <= strlen (name); i++)
     {
@@ -1311,9 +1325,6 @@ record_create (CaptureApp *cap)
   wait_for_frame (GTK_WIDGET (cap->win));
   record_frame (cap, .6, TRUE);
 
-  const char *seed = g_getenv ("CAPTURE_ICON_SEED");
-  if (seed != NULL)
-    g_random_set_seed (g_str_hash (seed));
   GtkWidget *create_btn = find_create_button (adw_dialog_get_child (dlg));
   if (create_btn == NULL || !gtk_widget_get_sensitive (create_btn))
     g_error ("Create button not ready in showcase");
@@ -1324,9 +1335,10 @@ record_create (CaptureApp *cap)
   drain_events ();
   if (g_list_model_get_n_items (instances) != before + 1)
     g_error ("Create Instance did not add a new instance (count stayed %u)", before);
+  g_autoptr (NuvashaLauncherInstance) created = g_list_model_get_item (instances, before);
+  g_object_set (created, "icon", g_ptr_array_index (cap->demo_icons, before), NULL);
   close_visible_dialog (cap);
-  wait_for_frame (GTK_WIDGET (cap->win));
-  record_frame (cap, .65, TRUE);
+  record_selection (cap, before, 2.1);
 }
 
 static void
@@ -1375,40 +1387,42 @@ record_logs (CaptureApp *cap)
 }
 
 static void
-populate_showcase_instances (CaptureApp *cap)
+record_library (CaptureApp *cap)
 {
-  NuvashaLauncherInstanceManager *manager = cap->win->model->manager;
-  GListModel *instances =
-    G_LIST_MODEL (nuvashalauncher_instance_manager_get_instances (manager));
-  g_autoptr (NuvashaLauncherInstance) created = g_list_model_get_item (instances, 0);
-  if (created == NULL)
-    g_error ("Expected created Survival instance");
+  GtkEditable *search = GTK_EDITABLE (cap->win->ui.search_entry);
+  const char *query = "Fabric";
 
-  g_autofree char *dir = NULL;
-  g_object_get (created, "directory", &dir, NULL);
-  g_object_set (created,
-                "play-seconds", (guint64) 98880,
-                "launch-count", (guint) 42,
-                "created-at", (gint64) 1794000000,
-                "last-played-at", (gint64) 1796850000,
-                NULL);
-  nuvashalauncher_instance_manager_save (manager, NULL);
-
-  g_autofree char *mods_dir = g_build_filename (dir, "mods", NULL);
-  g_mkdir_with_parents (mods_dir, 0755);
-  seed_survival_worlds_and_servers (dir, cap->demo_icons);
-  cap->survival = g_object_ref (created);
-  seed_survival_logs (cap);
-  drain_events ();
+  gtk_window_set_focus (GTK_WINDOW (cap->win), NULL);
+  wait_ms (400);
+  record_frame (cap, 3.2, FALSE);
+  select_and_record (cap, 2, 1.8);
+  gtk_widget_grab_focus (GTK_WIDGET (search));
+  for (gsize i = 1; i <= strlen (query); i++)
+    {
+      g_autofree char *prefix = g_strndup (query, i);
+      gtk_editable_set_text (search, prefix);
+      gtk_editable_set_position (search, -1);
+      wait_ms (30);
+      record_frame (cap, .1, FALSE);
+    }
+  wait_ms (550);
+  if (g_list_model_get_n_items (G_LIST_MODEL (cap->win->ui.selection)) != 2)
+    g_error ("Expected two Fabric instances in the showcase");
+  record_frame (cap, 1.6, TRUE);
+  g_signal_emit_by_name (search, "stop-search");
+  wait_ms (300);
+  select_and_record (cap, 0, 1.5);
 }
 
 static void
 run_showcase (CaptureApp *cap)
 {
-  resize_window (cap, 1024, 640);
-  record_frame (cap, 1.3, FALSE);
+  /* Fit seven cards without pushing the menu past Broadway's 1024px display. */
+  resize_window (cap, 1024, 704);
+  record_library (cap);
+  show_header_popover (cap, "Add", .9);
   record_create (cap);
-  populate_showcase_instances (cap);
+  select_and_record (cap, 0, 1.6);
 
   NuvashaLauncherInstancePage *page = open_survival (cap);
   wait_for_frame (GTK_WIDGET (cap->win));
@@ -1437,19 +1451,19 @@ run_showcase (CaptureApp *cap)
     }
   close_visible_dialog (cap);
   wait_for_frame (GTK_WIDGET (cap->win));
-  record_frame (cap, .5, TRUE);
+  record_frame (cap, 1.3, TRUE);
 
   show_header_popover (cap, "Add", .65);
   AdwDialog *packs = open_modpacks (cap);
   record_scroll (cap, GTK_WIDGET (packs), 1.5, 215);
   close_visible_dialog (cap);
   wait_for_frame (GTK_WIDGET (cap->win));
-  record_frame (cap, .5, TRUE);
+  record_frame (cap, 1.3, TRUE);
 
   show_header_popover (cap, "Accounts", .85);
   record_skin (cap);
   wait_for_frame (GTK_WIDGET (cap->win));
-  record_frame (cap, .5, TRUE);
+  record_frame (cap, 1.3, TRUE);
 
   show_header_popover (cap, "Main menu", .65);
   AdwDialog *prefs = main_window_create_settings_dialog (cap->win);
@@ -1461,7 +1475,7 @@ run_showcase (CaptureApp *cap)
   record_scroll (cap, GTK_WIDGET (prefs), 2.8, 0);
   close_visible_dialog (cap);
   wait_for_frame (GTK_WIDGET (cap->win));
-  record_frame (cap, .8, TRUE);
+  record_frame (cap, 2.5, TRUE);
   if (fflush (stdout) != 0)
     cap->exit_code = 1;
 }

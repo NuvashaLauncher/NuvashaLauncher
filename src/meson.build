@@ -189,6 +189,7 @@ ui_sources = files(
   'ui/widgets/texture-lru.c',
   'ui/widgets/ui-feedback.c',
   'ui/widgets/version-row.c',
+  'ui/window/instance-inspector.c',
   'ui/window/main-window-actions.c',
   'ui/window/main-window-downloads.c',
   'ui/window/main-window-instance-row.c',

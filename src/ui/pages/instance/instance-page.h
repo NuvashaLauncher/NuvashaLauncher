@@ -45,8 +45,10 @@ NuvashaLauncherInstancePage *nuvashalauncher_instance_page_new (NuvashaLauncherI
 void nuvashalauncher_instance_page_add_breakpoint (NuvashaLauncherInstancePage *self,
                                                   AdwDialog *dialog);
 
-/* Selects the instance's live log view. */
-void nuvashalauncher_instance_page_show_logs (NuvashaLauncherInstancePage *self);
+/* Selects one of the instance page's sections by view-stack name
+ * (e.g. "settings", "mods", "worlds", "servers", "logs", "stats"). */
+void nuvashalauncher_instance_page_show_page (NuvashaLauncherInstancePage *self,
+                                              const char                  *page_name);
 
 /* Returns the currently selected sidebar row, or NULL. */
 GtkListBoxRow *nuvashalauncher_instance_page_get_selected_sidebar_row (NuvashaLauncherInstancePage *self);

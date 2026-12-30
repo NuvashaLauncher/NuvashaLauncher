@@ -240,6 +240,8 @@ test_scan_and_toggle (void)
                                           &error));
   g_assert_no_error (error);
 
+  g_assert_cmpuint (nuvashalauncher_content_count (instance, NUVASHALAUNCHER_CONTENT_MOD, NULL),
+                    ==, 2);
   lithium = scan (instance, NUVASHALAUNCHER_CONTENT_MOD);
 
   /* Only the mods are listed, and both are: a disabled one is still in

@@ -278,12 +278,34 @@ test_project_details (void)
 
   /* The license is an object with an id in the answer. */
   g_assert_nonnull (details->source_url);
+  g_assert_null (details->patreon_url);
 
   /* A project answer names the team rather than an author, and a row
    * shows one name, so the detail page has to have one too. */
   g_assert_nonnull (details->author);
 
   g_print ("ok - a project answer is read, license and author included\n");
+}
+
+static void
+test_project_details_patreon_donation (void)
+{
+  const char *json =
+    "{"
+    "  \"id\": \"abc123\","
+    "  \"title\": \"Example\","
+    "  \"donation_urls\": ["
+    "    {\"id\": \"ko-fi\", \"platform\": \"Ko-fi\", \"url\": \"https://ko-fi.com/example\"},"
+    "    {\"id\": \"patreon\", \"platform\": \"Patreon\", \"url\": \"https://www.patreon.com/example\"}"
+    "  ]"
+    "}";
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherModrinthDetails) details =
+    nuvashalauncher_modrinth_details_from_json (json, -1, &error);
+
+  g_assert_no_error (error);
+  g_assert_nonnull (details);
+  g_assert_cmpstr (details->patreon_url, ==, "https://www.patreon.com/example");
 }
 
 static GPtrArray *
@@ -622,6 +644,7 @@ main (int argc, char **argv)
   g_test_add_func ("/modrinth/search_without_hits", test_search_without_hits);
   g_test_add_func ("/modrinth/search_rejects_malformed_hit", test_search_rejects_malformed_hit);
   g_test_add_func ("/modrinth/project_details", test_project_details);
+  g_test_add_func ("/modrinth/project_details_patreon_donation", test_project_details_patreon_donation);
   g_test_add_func ("/modrinth/versions_of_a_mod", test_versions_of_a_mod);
   g_test_add_func ("/modrinth/versions_of_a_pack", test_versions_of_a_pack);
   g_test_add_func ("/modrinth/versions_of_a_shader", test_versions_of_a_shader);

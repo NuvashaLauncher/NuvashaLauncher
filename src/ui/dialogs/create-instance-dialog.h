@@ -27,6 +27,10 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherCreateInstanceDialog, nuvashalauncher_creat
 NuvashaLauncherCreateInstanceDialog *nuvashalauncher_create_instance_dialog_new (NuvashaLauncherInstanceManager *manager,
                                                          NuvashaLauncherSettings        *settings);
 
+/* Borrowed result, or NULL when the dialog was cancelled. */
+NuvashaLauncherInstance *nuvashalauncher_create_instance_dialog_get_created (
+  NuvashaLauncherCreateInstanceDialog *self);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_CREATE_INSTANCE_DIALOG_H */

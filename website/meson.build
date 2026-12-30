@@ -46,6 +46,7 @@ if get_option('launcher')
     build_by_default: false,
   )
   capture_media_env = environment()
+  capture_media_env.set('CAPTURE_VERSION', meson.project_version())
   capture_media_env.set('CAPTURE_MEDIA_BIN', capture_media_exe.full_path())
   run_target('screenshots',
     command: [bash, meson.project_source_root() / 'website/tools/capture-media.sh', 'screenshots'],

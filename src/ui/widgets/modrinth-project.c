@@ -73,10 +73,120 @@ nuvashalauncher_project_page_class_init (NuvashaLauncherProjectPageClass *klass)
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherProjectPage, links_bar);
 }
 
+#define LINKS_BAR_SPACING 6
+
+static GtkSizeRequestMode
+links_bar_request_mode (GtkWidget *widget G_GNUC_UNUSED)
+{
+  return GTK_SIZE_REQUEST_CONSTANT_SIZE;
+}
+
+static void
+links_bar_measure (GtkWidget      *widget,
+                   GtkOrientation  orientation,
+                   int             for_size G_GNUC_UNUSED,
+                   int            *minimum,
+                   int            *natural,
+                   int            *minimum_baseline,
+                   int            *natural_baseline)
+{
+  int min_size = 0;
+  int nat_size = 0;
+  int min_base = -1;
+  int nat_base = -1;
+  int count = 0;
+
+  for (GtkWidget *child = gtk_widget_get_first_child (widget);
+       child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      if (!gtk_widget_get_visible (child))
+        continue;
+      int cmin = 0, cnat = 0, cmin_base = -1, cnat_base = -1;
+      gtk_widget_measure (child, orientation, -1, &cmin, &cnat, &cmin_base, &cnat_base);
+      if (orientation == GTK_ORIENTATION_HORIZONTAL)
+        {
+          if (count == 0)
+            min_size = cmin;
+          nat_size += (count > 0 ? LINKS_BAR_SPACING : 0) + cnat;
+          count++;
+        }
+      else
+        {
+          min_size = MAX (min_size, cmin);
+          nat_size = MAX (nat_size, cnat);
+          if (cmin_base >= 0)
+            min_base = MAX (min_base, cmin_base);
+          if (cnat_base >= 0)
+            nat_base = MAX (nat_base, cnat_base);
+        }
+    }
+
+  *minimum = min_size;
+  *natural = nat_size;
+  *minimum_baseline = min_base;
+  *natural_baseline = nat_base;
+}
+
+static void
+links_bar_allocate (GtkWidget *widget, int width, int height, int baseline)
+{
+  int used = 0;
+  int fit_count = 0;
+
+  for (GtkWidget *child = gtk_widget_get_first_child (widget);
+       child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      if (!gtk_widget_get_visible (child))
+        continue;
+      int cmin = 0, cnat = 0;
+      gtk_widget_measure (child, GTK_ORIENTATION_HORIZONTAL, -1, &cmin, &cnat, NULL, NULL);
+      int cw = fit_count == 0 ? MAX (cmin, MIN (cnat, width)) : cnat;
+      int needed = (fit_count > 0 ? LINKS_BAR_SPACING : 0) + cw;
+      if (fit_count == 0 || used + needed <= width)
+        {
+          used += needed;
+          fit_count++;
+        }
+      else
+        break;
+    }
+
+  int x = MAX (0, (width - used) / 2);
+  int index = 0;
+  for (GtkWidget *child = gtk_widget_get_first_child (widget);
+       child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    {
+      if (!gtk_widget_get_visible (child))
+        continue;
+      if (index < fit_count)
+        {
+          int cmin = 0, cnat = 0;
+          gtk_widget_measure (child, GTK_ORIENTATION_HORIZONTAL, -1, &cmin, &cnat, NULL, NULL);
+          int cw = index == 0 ? MAX (cmin, MIN (cnat, width)) : cnat;
+          gtk_widget_set_child_visible (child, TRUE);
+          gtk_widget_allocate (child, cw, height, baseline,
+                               gsk_transform_translate (NULL, &GRAPHENE_POINT_INIT ((float) x, 0.0f)));
+          x += cw + LINKS_BAR_SPACING;
+        }
+      else
+        {
+          gtk_widget_set_child_visible (child, FALSE);
+        }
+      index++;
+    }
+}
+
 static void
 nuvashalauncher_project_page_init (NuvashaLauncherProjectPage *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
+  gtk_widget_set_layout_manager (GTK_WIDGET (self->links_bar),
+                                 gtk_custom_layout_new (links_bar_request_mode,
+                                                        links_bar_measure,
+                                                        links_bar_allocate));
   self->cancel = g_cancellable_new ();
   gtk_stack_add_named (self->stack, nuvashalauncher_ui_loading_child (), "loading");
   g_signal_connect_object (self, "hidden", G_CALLBACK (g_cancellable_cancel),
@@ -669,9 +779,6 @@ render_video (Paragraph style, xmlNode *node)
   g_autofree char *watch = g_strdup_printf ("https://www.youtube.com/watch?v=%s", id);
   append_image (style.view, node, preview, NULL, watch, GTK_ALIGN_CENTER, NULL, fallback);
   style.view->image_row = NULL;
-  GtkWidget *link = gtk_link_button_new_with_label (watch, _("Watch on YouTube"));
-  gtk_widget_set_halign (link, GTK_ALIGN_CENTER);
-  gtk_box_append (style.view->body, link);
 }
 
 static void
@@ -841,7 +948,8 @@ static void
 add_project_links (ProjectView *view,
                    const char  *source_url,
                    const char  *issues_url,
-                   const char  *wiki_url)
+                   const char  *wiki_url,
+                   const char  *patreon_url)
 {
   if (view->links_bar == NULL || view->links_added)
     return;
@@ -849,9 +957,10 @@ add_project_links (ProjectView *view,
     const char *url;
     const char *label;
   } links[] = {
-    { source_url, _("Source") },
-    { issues_url, _("Issues") },
-    { wiki_url,   _("Wiki") },
+    { source_url,  _("Source") },
+    { issues_url,  _("Issues") },
+    { patreon_url, _("Donate on Patreon") },
+    { wiki_url,    _("Wiki") },
   };
   for (gsize i = 0; i < G_N_ELEMENTS (links); i++)
     {
@@ -888,7 +997,8 @@ project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer dat
   else
     {
       render_description (view, details->body, TRUE);
-      add_project_links (view, details->source_url, details->issues_url, details->wiki_url);
+      add_project_links (view, details->source_url, details->issues_url,
+                         details->wiki_url, details->patreon_url);
     }
 
   if (view->pending_images == 0)
@@ -936,7 +1046,7 @@ cf_project_links_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpo
     return;
 
   NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (projects, 0);
-  add_project_links (view, p->source_url, p->issues_url, p->wiki_url);
+  add_project_links (view, p->source_url, p->issues_url, p->wiki_url, NULL);
 }
 
 static void

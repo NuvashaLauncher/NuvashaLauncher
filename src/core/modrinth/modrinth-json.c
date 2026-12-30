@@ -165,6 +165,7 @@ nuvashalauncher_modrinth_details_free (NuvashaLauncherModrinthDetails *details)
   g_free (details->source_url);
   g_free (details->issues_url);
   g_free (details->wiki_url);
+  g_free (details->patreon_url);
   g_clear_pointer (&details->game_versions, g_ptr_array_unref);
   g_clear_pointer (&details->categories, g_ptr_array_unref);
   g_clear_pointer (&details->loaders, g_ptr_array_unref);
@@ -197,6 +198,22 @@ nuvashalauncher_modrinth_details_from_node (JsonNode *root,
   details->source_url = nuvashalauncher_json_string (root, "source_url");
   details->issues_url = nuvashalauncher_json_string (root, "issues_url");
   details->wiki_url = nuvashalauncher_json_string (root, "wiki_url");
+  JsonArray *donations =
+    nuvashalauncher_json_object_get_array (nuvashalauncher_json_object_of (root), "donation_urls");
+  for (guint i = 0; donations != NULL && i < json_array_get_length (donations); i++)
+    {
+      JsonObject *entry = nuvashalauncher_json_object_of (json_array_get_element (donations, i));
+      const char *id = nuvashalauncher_json_nonempty_string (entry, "id");
+      const char *platform = nuvashalauncher_json_nonempty_string (entry, "platform");
+      const char *url = nuvashalauncher_json_nonempty_string (entry, "url");
+      if (url != NULL &&
+          ((id != NULL && g_ascii_strcasecmp (id, "patreon") == 0) ||
+           (platform != NULL && g_ascii_strcasecmp (platform, "patreon") == 0)))
+        {
+          details->patreon_url = g_strdup (url);
+          break;
+        }
+    }
   details->downloads = (guint64) nuvashalauncher_json_int (root, "downloads", 0);
   details->followers = (guint64) nuvashalauncher_json_int (root, "followers", 0);
   details->game_versions = nuvashalauncher_json_string_array (root, "game_versions");

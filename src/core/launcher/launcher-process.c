@@ -580,9 +580,7 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
   if (self->preparation.use_gamemode && self->process.pgid > 1)
     register_gamemode_portal_for_pid (self->process.pgid);
 
-  log_line_raw (self, TAG_STATE, "");
-  log_line (self, TAG_STATE, "Minecraft process ID: %s", ident);
-  log_line_raw (self, TAG_STATE, "");
+  log_process_id (self, ident);
 
   g_clear_pointer (&self->process.xml_prefix[0], g_free);
   g_clear_pointer (&self->process.xml_prefix[1], g_free);

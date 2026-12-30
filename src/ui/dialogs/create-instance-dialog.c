@@ -8,7 +8,6 @@
 
 #include "config.h"
 #include "create-instance-dialog.h"
-#include "dialogs.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
@@ -23,6 +22,7 @@ struct _NuvashaLauncherCreateInstanceDialog
 
   NuvashaLauncherInstanceManager *manager;
   NuvashaLauncherSettings *settings;
+  NuvashaLauncherInstance *created;
 
   /* Directory picked with the file chooser, or NULL to keep the default. */
   char *directory;
@@ -33,7 +33,6 @@ struct _NuvashaLauncherCreateInstanceDialog
   AdwActionRow *directory_row;
   AdwPreferencesGroup *group;
   AdwToastOverlay *toast_overlay;
-  GtkBox *content;
   GtkButton *create_button;
   GtkButton *cancel_button;
 };
@@ -161,7 +160,16 @@ on_create_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
       return;
     }
 
+  self->created = g_steal_pointer (&instance);
   adw_dialog_close (ADW_DIALOG (self));
+}
+
+NuvashaLauncherInstance *
+nuvashalauncher_create_instance_dialog_get_created (NuvashaLauncherCreateInstanceDialog *self)
+{
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_CREATE_INSTANCE_DIALOG (self), NULL);
+
+  return self->created;
 }
 
 static void
@@ -221,30 +229,12 @@ on_pick_directory (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
-sync_create_dialog_height (AdwDialog *dialog, GParamSpec *pspec G_GNUC_UNUSED,
-                           gpointer user_data G_GNUC_UNUSED)
-{
-  NuvashaLauncherCreateInstanceDialog *self = NUVASHALAUNCHER_CREATE_INSTANCE_DIALOG (dialog);
-  gboolean narrow = gtk_widget_has_css_class (GTK_WIDGET (dialog), "narrow");
-  adw_dialog_set_follows_content_size (dialog, !narrow);
-  adw_dialog_set_content_height (dialog, narrow ? 420 : -1);
-  gtk_widget_set_size_request (GTK_WIDGET (self->content), narrow ? -1 : 416, -1);
-}
-
-static void
 nuvashalauncher_create_instance_dialog_init (NuvashaLauncherCreateInstanceDialog *self)
 {
   g_autofree char *default_directory = nuvashalauncher_data_get_instances_directory ();
   GtkButton *pick_button;
 
   gtk_widget_init_template (GTK_WIDGET (self));
-  gtk_widget_set_size_request (GTK_WIDGET (self), 320, 120);
-  nuvashalauncher_dialog_add_content_margin_breakpoint (ADW_DIALOG (self),
-                                                GTK_WIDGET (self->content),
-                                                420, 6);
-  adw_dialog_set_content_width (ADW_DIALOG (self), 440);
-  g_signal_connect (self, "notify::css-classes",
-                    G_CALLBACK (sync_create_dialog_height), NULL);
   adw_entry_row_set_activates_default (self->name_row, TRUE);
   adw_entry_row_set_max_length (self->name_row, NUVASHALAUNCHER_INSTANCE_MAX_NAME_CHARS);
 
@@ -312,6 +302,7 @@ nuvashalauncher_create_instance_dialog_dispose (GObject *object)
 {
   NuvashaLauncherCreateInstanceDialog *self = NUVASHALAUNCHER_CREATE_INSTANCE_DIALOG (object);
 
+  g_clear_object (&self->created);
   g_clear_object (&self->manager);
   g_clear_object (&self->settings);
 
@@ -344,7 +335,6 @@ nuvashalauncher_create_instance_dialog_class_init (NuvashaLauncherCreateInstance
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherCreateInstanceDialog, name_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherCreateInstanceDialog, group);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherCreateInstanceDialog, toast_overlay);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherCreateInstanceDialog, content);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherCreateInstanceDialog, cancel_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherCreateInstanceDialog, create_button);
 

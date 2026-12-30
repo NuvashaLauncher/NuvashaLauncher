@@ -114,6 +114,7 @@ if get_option('launcher')
   math_dep = cc.find_library('m', required: false)
 
   core_deps = [
+    dependency('gdk-pixbuf-2.0', include_type: 'system'),
     dependency('gio-2.0', version: '>= 2.80', include_type: 'system'),
     dependency('gio-unix-2.0', version: '>= 2.80', include_type: 'system'),
     dependency('json-glib-1.0', include_type: 'system'),

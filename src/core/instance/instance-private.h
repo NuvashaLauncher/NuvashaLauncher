@@ -6,6 +6,7 @@
 #define NUVASHALAUNCHER_INSTANCE_PRIVATE_H
 #include "instance.h"
 
+GBytes *instance_icon_png (const char *path, GError **error);
 gboolean instance_icon_has_extension (const char *name);
 
 #define INSTANCE_SCHEMA_VERSION 1
@@ -30,6 +31,7 @@ struct _NuvashaLauncherInstance
   NuvashaLauncherLoader loader;
   char *loader_version;
   char *icon;
+  gboolean pending_default_icon;
   char *java_path;
   char *jvm_args;
   guint memory_mib;

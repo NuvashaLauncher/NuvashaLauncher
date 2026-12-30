@@ -363,12 +363,12 @@ activate_instance (Run *run)
       (run->cycles == 2 && run->compact_dialogs < 3))
     return advance_compact_dialog (run);
 
-  GtkWidget *widget = find_widget_type (GTK_WIDGET (run->window), GTK_TYPE_LIST_VIEW);
+  GtkWidget *widget = find_widget_type (GTK_WIDGET (run->window), GTK_TYPE_GRID_VIEW);
 
   if (widget == NULL ||
-      gtk_list_view_get_model (GTK_LIST_VIEW (widget)) == NULL ||
+      gtk_grid_view_get_model (GTK_GRID_VIEW (widget)) == NULL ||
       g_list_model_get_n_items (
-        G_LIST_MODEL (gtk_list_view_get_model (GTK_LIST_VIEW (widget)))) == 0)
+        G_LIST_MODEL (gtk_grid_view_get_model (GTK_GRID_VIEW (widget)))) == 0)
     {
       run->step = 1;
       return G_SOURCE_CONTINUE;
@@ -508,6 +508,29 @@ advance (gpointer user_data)
           run->step = 0;
           return G_SOURCE_CONTINUE;
         }
+      NuvashaLauncherMainWindow *mw = NUVASHALAUNCHER_MAIN_WINDOW (run->window);
+      g_assert_nonnull (mw->ui.sidebar_toolbar);
+      g_assert_nonnull (mw->ui.inspector);
+      g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (mw->ui.search_entry)));
+      g_assert_true (gtk_widget_activate_action (GTK_WIDGET (mw), "win.search", NULL));
+      gtk_editable_set_text (GTK_EDITABLE (mw->ui.search_entry), "no-such-test-instance");
+      g_signal_emit_by_name (mw->ui.search_entry, "search-changed");
+      g_assert_null (nuvashalauncher_instance_inspector_get_instance (mw->ui.inspector));
+      g_assert_false (gtk_widget_get_visible (GTK_WIDGET (mw->ui.sidebar_toolbar)));
+      g_signal_emit_by_name (mw->ui.search_entry, "stop-search");
+      g_signal_emit_by_name (mw->ui.search_entry, "search-changed");
+      g_assert_cmpstr (gtk_editable_get_text (GTK_EDITABLE (mw->ui.search_entry)), ==, "");
+      g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (mw->ui.search_entry)));
+      NuvashaLauncherInstance *selected = gtk_single_selection_get_selected_item (mw->ui.selection);
+      g_assert_nonnull (selected);
+      g_assert_false (gtk_grid_view_get_single_click_activate (mw->ui.instances));
+      g_assert_true (gtk_selection_model_is_selected (
+        gtk_grid_view_get_model (mw->ui.instances),
+        gtk_single_selection_get_selected (mw->ui.selection)));
+      g_assert_cmpint (gtk_widget_get_visible (GTK_WIDGET (mw->ui.sidebar_toolbar)),
+                       ==, !mw->ui.narrow_window);
+      g_assert_true (nuvashalauncher_instance_inspector_get_instance (mw->ui.inspector) ==
+                     (mw->ui.narrow_window ? NULL : selected));
       g_assert_nonnull (find_widget_type (GTK_WIDGET (run->window),
                                           ADW_TYPE_TOOLBAR_VIEW));
       g_assert_nonnull (find_widget_type (GTK_WIDGET (run->window),

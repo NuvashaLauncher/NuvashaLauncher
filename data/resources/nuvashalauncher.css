@@ -1,10 +1,6 @@
 /* Shared nuvashalauncher UI styling. Keep layout in widgets; use this file for
  * surfaces and reusable visual states so the launcher follows Adwaita themes. */
 
-.nuvashalauncher-main-toolbar {
-  padding: 0;
-}
-
 .nuvashalauncher-empty-state {
   padding: 24px;
   border-radius: 14px;
@@ -53,9 +49,10 @@
 }
 
 .nuvashalauncher-instance-row {
-  padding-top: 4px;
-  padding-bottom: 4px;
-  min-height: 60px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  min-height: 64px;
+  border-radius: 12px;
 }
 
 .nuvashalauncher-instance-icon {
@@ -74,13 +71,43 @@
   padding: 10px 18px;
 }
 
-.nuvashalauncher-main-content {
-  padding: 12px;
+.nuvashalauncher-inspector-body {
+  padding: 16px 18px 24px;
 }
 
-.nuvashalauncher-main-content > .card,
-.nuvashalauncher-main-content > scrolledwindow {
-  border-radius: 12px;
+gridview.nuvashalauncher-inspector-list {
+  background: transparent;
+  padding: 2px 18px 24px;
+}
+
+gridview.nuvashalauncher-inspector-list > child {
+  background: transparent;
+  padding: 5px 6px;
+}
+
+gridview.nuvashalauncher-inspector-list > child:hover,
+gridview.nuvashalauncher-inspector-list > child:selected,
+gridview.nuvashalauncher-inspector-list > child:selected:hover,
+gridview.nuvashalauncher-inspector-list > child:selected:active {
+  background: transparent;
+}
+
+gridview.nuvashalauncher-inspector-list > child:focus,
+gridview.nuvashalauncher-inspector-list > child:focus-visible,
+gridview.nuvashalauncher-inspector-list > child:focus:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+gridview.nuvashalauncher-inspector-list > child:focus:focus-visible .nuvashalauncher-instance-row {
+  outline: 2px solid color-mix(in srgb, var(--accent-bg-color) 50%, transparent);
+  outline-offset: 2px;
+}
+
+gridview.nuvashalauncher-inspector-list > child:selected .nuvashalauncher-instance-row,
+gridview.nuvashalauncher-inspector-list > child:selected:focus:focus-visible .nuvashalauncher-instance-row {
+  outline: 2px solid var(--accent-bg-color);
+  outline-offset: -2px;
 }
 
 .nuvashalauncher-compact-toolbar {

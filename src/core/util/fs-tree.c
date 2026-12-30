@@ -515,3 +515,57 @@ nuvashalauncher_fs_copy_tree_finish (GAsyncResult *result, GError **error)
   g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), FALSE);
   return g_task_propagate_boolean (G_TASK (result), error);
 }
+
+gint64
+nuvashalauncher_fs_directory_created_timestamp (const char *directory)
+{
+  g_autoptr (GFile) file = g_file_new_for_path (directory);
+  g_autoptr (GFileInfo) info = g_file_query_info (
+    file, G_FILE_ATTRIBUTE_TIME_CREATED "," G_FILE_ATTRIBUTE_TIME_MODIFIED,
+    G_FILE_QUERY_INFO_NONE, NULL, NULL);
+  guint64 ts = 0;
+
+  if (info == NULL)
+    return 0;
+
+  if (g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_TIME_CREATED))
+    ts = g_file_info_get_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_CREATED);
+  if (ts == 0 && g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_TIME_MODIFIED))
+    ts = g_file_info_get_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_MODIFIED);
+
+  return (gint64) ts;
+}
+
+guint64
+nuvashalauncher_fs_directory_size_recursive (const char *path, GCancellable *cancellable)
+{
+  g_autoptr (GDir) dir = NULL;
+  const char *entry = NULL;
+  guint64 total = 0;
+
+  if (g_cancellable_is_cancelled (cancellable))
+    return 0;
+
+  dir = g_dir_open (path, 0, NULL);
+  if (dir == NULL)
+    return 0;
+
+  while ((entry = g_dir_read_name (dir)) != NULL)
+    {
+      GStatBuf st;
+
+      if (g_cancellable_is_cancelled (cancellable))
+        return total;
+
+      g_autofree char *full = g_build_filename (path, entry, NULL);
+      if (g_lstat (full, &st) != 0)
+        continue;
+
+      if (S_ISDIR (st.st_mode))
+        total += nuvashalauncher_fs_directory_size_recursive (full, cancellable);
+      else if (st.st_size > 0)
+        total += (guint64) st.st_size;
+    }
+
+  return total;
+}

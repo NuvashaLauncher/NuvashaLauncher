@@ -479,7 +479,6 @@ nuvashalauncher_instance_manager_new (const char *data_dir)
   else
     self->data_dir = canonicalize_with_existing_ancestor (data_dir);
 
-  instance_manager_seed_icons (self);
   self->metadata_path =
     g_build_filename (self->data_dir, METADATA_FILE, NULL);
   self->instances_dir =
@@ -595,6 +594,26 @@ nuvashalauncher_instance_manager_find (NuvashaLauncherInstanceManager *self,
   return match;
 }
 
+static gboolean
+prepare_instance_icon (NuvashaLauncherInstanceManager *self,
+                       NuvashaLauncherInstance        *instance,
+                       const char                     *icon)
+{
+  gboolean created_icon = FALSE;
+  if (!g_file_test (icon, G_FILE_TEST_IS_REGULAR))
+    {
+      if (self->deferred_save)
+        instance->pending_default_icon = TRUE;
+      else
+        created_icon = instance_manager_write_icon (self->data_dir, icon);
+    }
+  if (created_icon || instance->pending_default_icon || g_file_test (icon, G_FILE_TEST_IS_REGULAR))
+    nuvashalauncher_instance_set_string (instance, "icon", icon, NULL);
+
+  /* Only remove a newly written icon if saving the instance fails. */
+  return created_icon;
+}
+
 NuvashaLauncherInstance *
 nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
                              const char *name,
@@ -674,7 +693,9 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
       created_dir = TRUE;
     }
 
-  g_autofree char *created_icon = instance_manager_assign_icon (self, instance);
+  g_autofree char *icon = g_build_filename (path, NUVASHALAUNCHER_INSTANCE_ICON_FILE, NULL);
+  gboolean created_icon = prepare_instance_icon (self, instance, icon);
+
   g_list_store_append (self->instances, instance);
 
   if (!nuvashalauncher_instance_manager_save (self, error))
@@ -684,8 +705,8 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
                            g_list_model_get_n_items (G_LIST_MODEL (self->instances)) - 1);
       if (created_dir)
         nuvashalauncher_fs_remove_tree (path);
-      else if (created_icon != NULL)
-        nuvashalauncher_fs_unlink (created_icon, NULL);
+      else if (created_icon)
+        nuvashalauncher_fs_unlink (icon, NULL);
       return NULL;
     }
 

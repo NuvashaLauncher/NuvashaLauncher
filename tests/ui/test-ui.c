@@ -886,6 +886,8 @@ test_server_edits (NuvashaLauncherInstance *instance)
 {
   AdwWindow *window = ADW_WINDOW (adw_window_new ());
   NuvashaLauncherServersPage *page = nuvashalauncher_servers_page_new (instance, NULL);
+  g_assert_true (GTK_IS_BUTTON (page->add_button));
+  g_assert_true (gtk_widget_is_ancestor (page->add_button, GTK_WIDGET (page)));
   adw_window_set_content (window, GTK_WIDGET (page));
   gtk_window_present (GTK_WINDOW (window));
   wait_for_server_io (page);
@@ -1008,6 +1010,8 @@ test_world_lifecycle (NuvashaLauncherInstance *instance)
   adw_window_set_content (window, GTK_WIDGET (page));
   gtk_window_present (GTK_WINDOW (window));
   WorldEntry *original = wait_for_world (page, "A & B", 1);
+  g_assert_true (GTK_IS_BUTTON (page->add_button));
+  g_assert_true (gtk_widget_is_ancestor (page->add_button, GTK_WIDGET (page)));
   g_assert_true (original->has_seed);
   g_assert_cmpint (original->seed, ==, -12345);
   g_assert_cmpstr (worlds_page_game_type_label (original->game_type), ==, "Creative");

@@ -18,6 +18,7 @@
     <file>ui/java-row.ui</file>
     <file>ui/version-row.ui</file>
     <file>ui/instance-row.ui</file>
+    <file>ui/instance-inspector.ui</file>
     <file>ui/installed-content-row.ui</file>
     <file>ui/catalog-row.ui</file>
     <file>ui/world-row.ui</file>

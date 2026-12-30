@@ -116,6 +116,11 @@ NuvashaLauncherTaskScope *nuvashalauncher_content_load_local_icon_async (
 char *nuvashalauncher_content_load_local_icon_finish (GAsyncResult *result,
                                                       GError      **error);
 
+/* Synchronous, for worker threads. */
+guint nuvashalauncher_content_count (const char                *instance_directory,
+                               NuvashaLauncherContentType type,
+                               GCancellable              *cancellable);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_CONTENT_FILES_H */

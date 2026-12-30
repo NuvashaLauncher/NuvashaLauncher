@@ -71,6 +71,7 @@ struct _NuvashaLauncherContentPage
   GtkBox *bar_spacer; /* expands between actions and switcher */
   GtkBox *switcher;
   AdwHeaderBar *header_bar;
+  gboolean compact_header;
   GtkStack *search_stack;
   GtkToggleButton *switcher_installed; /* the Installed button of the pair */
   GtkToggleButton *switcher_browse;    /* the Browse button of the pair */

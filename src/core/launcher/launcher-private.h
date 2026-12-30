@@ -124,6 +124,13 @@ void log_line (NuvashaLauncher *self, const char *tag, const char *format, ...)
 void log_line_raw (NuvashaLauncher *self, const char *tag, const char *text);
 char *launch_redact_lines (GPtrArray *argv);
 void log_launch_header (NuvashaLauncher *self, const char *version, gboolean online);
+void log_loader_fetch (NuvashaLauncher *self, const char *loader, const char *release,
+                       const char *version);
+void log_launch_mods (NuvashaLauncher *self, GPtrArray *mods);
+void log_java_runtime (NuvashaLauncher *self, const char *description, int major,
+                       const char *executable, const char *natives,
+                       guint width, guint height, gboolean fullscreen);
+void log_process_id (NuvashaLauncher *self, const char *identifier);
 void log_section (NuvashaLauncher *self, const char *title);
 void flush_log_batch (NuvashaLauncher *self);
 void set_state (NuvashaLauncher *self, NuvashaLauncherLaunchState state,

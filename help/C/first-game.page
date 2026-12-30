@@ -12,5 +12,7 @@
   </steps>
   <note style="warning"><p>If you change the <gui>Directory</gui>, choose an empty folder just for this instance. Nuvasha stores files directly in it. Deleting the instance removes the entire folder.</p></note>
   <p>Looking for a snapshot? Turn on <gui>Show unstable Minecraft versions</gui> in <gui>Preferences</gui>. For a preview version of a loader, use <gui>Show unstable mod loader versions</gui> instead.</p>
+  <p>Press <keyseq><key>Ctrl</key><key>F</key></keyseq> to search by instance name, Minecraft version or mod loader. Press <key>Esc</key> to clear the search and show all instances.</p>
+  <p>In a wide window, select an instance to see its stats and shortcuts in the side panel. Double-click the instance or press <key>Enter</key> to open its settings. You can also click the gear button on the instance.</p>
   <p>If Minecraft fails to open, see <link xref="launch-crashes"/>.</p>
 </page>

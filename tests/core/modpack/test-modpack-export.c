@@ -1,4 +1,5 @@
 #include "test-modpack-common.h"
+#include <gdk-pixbuf/gdk-pixbuf.h>
 #include "content/content-index.h"
 #include "test-common.h"
 
@@ -9,7 +10,7 @@ test_export_import_round_trip (void)
   g_autofree char *source_data = g_build_filename (root, "source-data", NULL);
   g_autofree char *target_data = g_build_filename (root, "target-data", NULL);
   g_autofree char *source_dir = g_build_filename (root, "source-instance", NULL);
-  g_autofree char *icon_source = g_build_filename (root, "source-icon.png", NULL);
+  g_autofree char *icon_source = g_build_filename (root, "source-icon.jpg", NULL);
   g_autofree char *archive = g_build_filename (root, "round-trip.mrpack", NULL);
   g_autofree char *override = g_build_filename (source_dir, "config", "test.txt", NULL);
   g_autofree char *log = g_build_filename (source_dir, "logs", "latest.log", NULL);
@@ -26,7 +27,6 @@ test_export_import_round_trip (void)
   g_autofree char *imported_name = NULL;
   g_autofree char *imported_version = NULL;
   g_autofree char *imported_summary = NULL;
-  g_autofree char *icon_bytes = NULL;
   g_autofree char *override_bytes = NULL;
   NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
 
@@ -35,7 +35,11 @@ test_export_import_round_trip (void)
                                         NULL, &error);
   g_assert_no_error (error);
   g_assert_nonnull (source);
-  g_assert_true (g_file_set_contents (icon_source, "icon bytes", -1, &error));
+  g_autoptr (GdkPixbuf) artwork = gdk_pixbuf_new (GDK_COLORSPACE_RGB, FALSE, 8, 32, 32);
+  gdk_pixbuf_fill (artwork, 0x559966ff);
+  g_assert_true (gdk_pixbuf_save (artwork, icon_source, "jpeg", &error, NULL));
+  g_autofree char *old_icon = g_build_filename (source_dir, "icon.jpg", NULL);
+  g_assert_true (g_file_set_contents (old_icon, "stale icon", -1, &error));
   g_assert_no_error (error);
   {
     g_autofree char *override_dir = g_path_get_dirname (override);
@@ -83,9 +87,12 @@ test_export_import_round_trip (void)
     g_assert_cmpint (archive_read_open_filename (reader, archive, 10240), ==,
                      ARCHIVE_OK);
     while (archive_read_next_header (reader, &entry) == ARCHIVE_OK)
-      if (g_strcmp0 (archive_entry_pathname (entry), "overrides/icon.png") ==
-          0)
-        icon_entries++;
+      {
+        const char *name = archive_entry_pathname (entry);
+        g_assert_cmpstr (name, !=, "overrides/icon.jpg");
+        if (g_str_equal (name, "overrides/icon.png"))
+          icon_entries++;
+      }
     g_assert_cmpint (archive_read_free (reader), ==, ARCHIVE_OK);
     g_assert_cmpuint (icon_entries, ==, 1);
   }
@@ -114,8 +121,13 @@ test_export_import_round_trip (void)
   }
   (void) imported_summary;
   g_assert_nonnull (imported_icon);
-  icon_bytes = read_file (imported_icon);
-  g_assert_cmpstr (icon_bytes, ==, "icon bytes");
+  int width, height;
+  GdkPixbufFormat *format = gdk_pixbuf_get_file_info (imported_icon, &width, &height);
+  g_assert_nonnull (format);
+  g_autofree char *format_name = gdk_pixbuf_format_get_name (format);
+  g_assert_cmpstr (format_name, ==, "png");
+  g_assert_cmpint (width, ==, 32);
+  g_assert_cmpint (height, ==, 32);
 
   {
     g_autofree char *imported_override =

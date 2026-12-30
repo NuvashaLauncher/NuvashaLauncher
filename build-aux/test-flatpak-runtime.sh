@@ -40,4 +40,18 @@ flatpak run --command=sh io.github.nuvashalauncher.nuvashalauncher -c '
   rm -f "$probe"
   ! test -e "$HOME/.local/share/nuvashalauncher/accounts.json"' sh "${1:-}"
 
+# Resolve the help: URI and render the actual index with the sandbox's Yelp.
+# Broadway keeps the same probe usable on headless release runners.
+flatpak run --command=sh --unshare=network --env=LANGUAGE="${1:-C}" \
+  --env=GDK_BACKEND=broadway --env=GTK_A11Y=none \
+  io.github.nuvashalauncher.nuvashalauncher -c '
+    set -eu
+    export BROADWAY_DISPLAY=":$((100 + $$ % 1000))"
+    gtk4-broadwayd "$BROADWAY_DISPLAY" >/dev/null 2>&1 &
+    pid=$!
+    trap "kill $pid 2>/dev/null || true" EXIT
+    sleep 0.4
+    python3 - "$1"
+  ' sh "${1:-C}" < build-aux/test-yelp.py
+
 echo "PASS Flatpak runtime smoke test"

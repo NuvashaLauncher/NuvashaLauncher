@@ -580,6 +580,49 @@ is_directory_pack (GFile *child, NuvashaLauncherContentType type)
   return g_file_test (marker, shader ? G_FILE_TEST_IS_DIR : G_FILE_TEST_IS_REGULAR);
 }
 
+static gboolean
+is_content_entry (GFile                     *child,
+                  GFileInfo                 *info,
+                  NuvashaLauncherContentType type,
+                  const char                *extension)
+{
+  const char *name = g_file_info_get_name (info);
+  GFileType kind = g_file_info_get_file_type (info);
+
+  if (name == NULL || name[0] == '.')
+    return FALSE;
+  if (kind == G_FILE_TYPE_DIRECTORY)
+    return type != NUVASHALAUNCHER_CONTENT_MOD && is_directory_pack (child, type);
+  return kind == G_FILE_TYPE_REGULAR && name_is_content (name, extension);
+}
+
+guint
+nuvashalauncher_content_count (const char                *instance_directory,
+                               NuvashaLauncherContentType type,
+                               GCancellable              *cancellable)
+{
+  g_autofree char *path = nuvashalauncher_content_folder_path (instance_directory, type);
+  const char *extension = nuvashalauncher_content_type_extension (type);
+  GFileInfo *info;
+  GFile *child;
+  guint count = 0;
+
+  if (path == NULL || g_cancellable_is_cancelled (cancellable))
+    return 0;
+
+  g_autoptr (GFile) folder = g_file_new_for_path (path);
+  g_autoptr (GFileEnumerator) entries = g_file_enumerate_children (
+    folder, G_FILE_ATTRIBUTE_STANDARD_NAME "," G_FILE_ATTRIBUTE_STANDARD_TYPE,
+    G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancellable, NULL);
+
+  while (entries != NULL &&
+         g_file_enumerator_iterate (entries, &info, &child, cancellable, NULL) && info != NULL)
+    if (is_content_entry (child, info, type, extension))
+      count++;
+
+  return count;
+}
+
 /* One batch of the folder, then the next, so that a folder with a
  * thousand files in it is read without the main loop waiting. */
 static void
@@ -625,20 +668,13 @@ batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       NuvashaLauncherContentFile *file = NULL;
 
       GFileType ftype = g_file_info_get_file_type (info);
-      gboolean is_dir_pack = FALSE;
+      gboolean is_dir_pack = ftype == G_FILE_TYPE_DIRECTORY;
 
-      if (name == NULL || name[0] == '.')
+      if (name == NULL)
         continue;
 
-      if (ftype == G_FILE_TYPE_DIRECTORY &&
-          run->type != NUVASHALAUNCHER_CONTENT_MOD)
-        {
-          child = g_file_get_child (run->folder, name);
-          is_dir_pack = is_directory_pack (child, run->type);
-          if (!is_dir_pack)
-            continue;
-        }
-      else if (ftype != G_FILE_TYPE_REGULAR || !name_is_content (name, run->extension))
+      child = g_file_get_child (run->folder, name);
+      if (!is_content_entry (child, info, run->type, run->extension))
         continue;
 
       guint64 mtime_sec = g_file_info_get_attribute_uint64 (
@@ -646,8 +682,6 @@ batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       guint32 mtime_subsec = g_file_info_get_attribute_uint32 (
         info, G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC);
 
-      if (child == NULL)
-        child = g_file_get_child (run->folder, name);
       file = g_new0 (NuvashaLauncherContentFile, 1);
       file->path = g_file_get_path (child);
       file->filename = is_dir_pack

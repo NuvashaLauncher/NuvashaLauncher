@@ -535,3 +535,46 @@ nuvashalauncher_ui_attach_header_search (AdwHeaderBar *header, GtkSearchEntry *e
                           gtk_widget_get_visible (GTK_WIDGET (entry)));
   adw_header_bar_set_title_widget (header, GTK_WIDGET (*clamp));
 }
+
+char *
+nuvashalauncher_ui_format_duration (guint64 seconds, const char *zero_text)
+{
+  guint64 minutes = seconds / 60;
+
+  if (seconds == 0)
+    return g_strdup (zero_text);
+  if (minutes == 0)
+    return g_strdup (_("Less than a minute"));
+  if (minutes < 60)
+    return g_strdup_printf (_("%llu min"), (unsigned long long) minutes);
+
+  return g_strdup_printf (_("%llu h %llu min"),
+                          (unsigned long long) (minutes / 60),
+                          (unsigned long long) (minutes % 60));
+}
+
+char *
+nuvashalauncher_ui_format_timestamp (gint64 unix_seconds, gboolean include_time, const char *never_text)
+{
+  if (unix_seconds <= 0)
+    return g_strdup (never_text);
+
+  g_autoptr (GDateTime) dt = g_date_time_new_from_unix_local (unix_seconds);
+  if (dt == NULL)
+    return g_strdup (never_text);
+
+  if (include_time)
+    {
+      g_autoptr (GDateTime) now = g_date_time_new_now_local ();
+      g_autofree char *time_str = g_date_time_format (dt, "%H:%M");
+
+      if (now != NULL &&
+          g_date_time_get_year (dt) == g_date_time_get_year (now) &&
+          g_date_time_get_day_of_year (dt) == g_date_time_get_day_of_year (now))
+        return g_strdup_printf (_("Today, %s"), time_str);
+
+      return g_date_time_format (dt, "%Y-%m-%d %H:%M");
+    }
+
+  return g_date_time_format (dt, "%Y-%m-%d");
+}

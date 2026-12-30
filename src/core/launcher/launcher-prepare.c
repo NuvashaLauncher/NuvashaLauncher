@@ -284,20 +284,9 @@ finish_run_the_game (NuvashaLauncher *self,
         main_class_index++;
       }
 
-  log_section (self, "Java runtime");
-  if (self->preparation.java_description)
-    log_line (self, TAG_STATE, "  %s", self->preparation.java_description);
-  else
-    log_line (self, TAG_STATE, "  Java %d", self->preparation.java_major_version);
-  log_line (self, TAG_STATE, "  Path: %s", self->preparation.java_executable);
-  if (self->preparation.resolved->natives_directory)
-    log_line (self, TAG_STATE, "  Natives path: %s", self->preparation.resolved->natives_directory);
-  if (effective_fullscreen)
-    log_line (self, TAG_STATE, "  Window: fullscreen");
-  else if (effective_width && effective_height)
-    log_line (self, TAG_STATE, "  Window: %u × %u", effective_width, effective_height);
-  else
-    log_line (self, TAG_STATE, "  Window: game default");
+  log_java_runtime (self, self->preparation.java_description, self->preparation.java_major_version,
+                    self->preparation.java_executable, self->preparation.resolved->natives_directory,
+                    effective_width, effective_height, effective_fullscreen);
 
   /* The spawn reports its own failure as the Failed state; the error is
      only here for a caller that asked for one. */
@@ -382,21 +371,7 @@ on_launch_tools_ready (GObject      *source G_GNUC_UNUSED,
       return;
     }
 
-  if (plan->mods->len > 0)
-    {
-      g_autofree char *title = g_strdup_printf ("Mods (%u)", plan->mods->len);
-      log_section (self, title);
-      for (guint i = 0; i < plan->mods->len; i++)
-        {
-          g_autofree char *file = g_filename_display_name (g_ptr_array_index (plan->mods, i));
-          gboolean disabled = g_str_has_suffix (file, NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX);
-          if (disabled)
-            file[strlen (file) - strlen (NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX)] = 0;
-          g_strdelimit (file, "\r\n", ' ');
-          log_line (self, TAG_STATE, "  [%s] %s%s", disabled ? "✘" : "✔",
-                    file, disabled ? " (disabled)" : "");
-        }
-    }
+  log_launch_mods (self, plan->mods);
   self->preparation.use_gamemode = plan->find_gamemode && plan->gamemode_bin == NULL;
 
   finish_run_the_game (self, plan->jvm_args, plan->memory_mib,

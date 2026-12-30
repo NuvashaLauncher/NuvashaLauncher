@@ -2,12 +2,12 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* The nuvashalauncher main window: header bar menus and the vertical list of
- * instances, shown exactly as NuvashaLauncherInstanceManager keeps them, with an
- * empty state behind it. The Play button of a row starts the game
- * through the launcher of that instance and follows it while it runs. */
+/* The nuvashalauncher main window: header bar menus, the filterable vertical
+ * list of instances, and a collapsible right-hand inspector panel for the
+ * selected instance. */
 
 #include "config.h"
+#include "loaders/loaders.h"
 #include "main-window.h"
 #include "main-window-private.h"
 #include "app/application.h"
@@ -16,16 +16,13 @@
 #include "modpack/modpack-curseforge.h"
 #include "modpack/modpack-prism.h"
 #include "download/cache.h"
-#include "dialogs/create-instance-dialog.h"
 #include "dialogs/modpack/download-modpack-dialog.h"
 #include "download/download.h"
 #include "download/downloads.h"
-#include "pages/instance/instance-page.h"
 #include "util/i18n.h"
 #include "launcher/launcher.h"
 #include "util/settings.h"
 #include "util/task.h"
-#include "users/users-popover.h"
 #include "widgets/ui-feedback.h"
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherMainWindow, nuvashalauncher_main_window, ADW_TYPE_APPLICATION_WINDOW)
@@ -365,6 +362,34 @@ nuvashalauncher_main_window_init (NuvashaLauncherMainWindow *self)
     }
 }
 
+static gboolean
+match_instance_filter (gpointer item, gpointer user_data)
+{
+  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
+
+  if (self->ui.search_needle == NULL || self->ui.search_needle[0] == '\0')
+    return TRUE;
+
+  NuvashaLauncherInstance *instance = NUVASHALAUNCHER_INSTANCE (item);
+  g_autofree char *name = NULL;
+  g_autofree char *version = NULL;
+  NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
+  g_object_get (instance,
+                "name", &name,
+                "minecraft-version", &version,
+                "loader", &loader,
+                NULL);
+
+  const char *loader_str = nuvashalauncher_loader_display_name (loader);
+  g_autofree char *haystack = g_strdup_printf ("%s %s %s",
+                                               name != NULL ? name : "",
+                                               version != NULL ? version : "",
+                                               loader_str != NULL ? loader_str : "");
+  g_autofree char *folded = g_utf8_casefold (haystack, -1);
+
+  return strstr (folded, self->ui.search_needle) != NULL;
+}
+
 NuvashaLauncherMainWindow *
 nuvashalauncher_main_window_new_with_model (AdwApplication                 *application,
                                             NuvashaLauncherMainWindowModel *model)
@@ -377,10 +402,8 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
                                       "application", application,
                                       NULL);
   GListStore *instances = nuvashalauncher_instance_manager_get_instances (model->manager);
-  g_autoptr (GtkNoSelection) selection = NULL;
+  g_autoptr (GtkFilterListModel) filtered = NULL;
   g_autoptr (GtkListItemFactory) factory = NULL;
-  GtkListView *list = NULL;
-  GtkScrolledWindow *scroll = NULL;
 
   self->model = nuvashalauncher_main_window_model_ref (model);
   if (!self->model->cache_pruned)
@@ -400,31 +423,27 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
     }
   nuvashalauncher_main_window_build_ui (self);
 
-  selection = gtk_no_selection_new (G_LIST_MODEL (g_object_ref (instances)));
+  self->ui.filter = gtk_custom_filter_new (match_instance_filter, self, NULL);
+  filtered = gtk_filter_list_model_new (
+    G_LIST_MODEL (g_object_ref (instances)),
+    GTK_FILTER (g_object_ref (self->ui.filter)));
+  self->ui.selection = gtk_single_selection_new (G_LIST_MODEL (g_steal_pointer (&filtered)));
+  gtk_single_selection_set_autoselect (self->ui.selection, TRUE);
+  gtk_single_selection_set_can_unselect (self->ui.selection, FALSE);
+  g_signal_connect_object (self->ui.selection, "notify::selected-item",
+                           G_CALLBACK (on_instance_selection_changed), self, 0);
+
   factory = create_instance_row_factory (self);
-  list = GTK_LIST_VIEW (gtk_list_view_new (
-    GTK_SELECTION_MODEL (g_steal_pointer (&selection)),
-    g_steal_pointer (&factory)));
-  gtk_list_view_set_single_click_activate (list, TRUE);
-  gtk_widget_set_focus_on_click (GTK_WIDGET (list), FALSE);
-  gtk_widget_add_css_class (GTK_WIDGET (list), "nuvashalauncher-virtual-list");
-  gtk_widget_add_css_class (GTK_WIDGET (list), "nuvashalauncher-reorder-list");
-  g_signal_connect_object (list, "activate",
+  gtk_grid_view_set_model (self->ui.instances, GTK_SELECTION_MODEL (self->ui.selection));
+  gtk_grid_view_set_factory (self->ui.instances, factory);
+  g_signal_connect_object (self->ui.instances, "activate",
                            G_CALLBACK (on_instance_list_activate), self, 0);
 
-  scroll = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  gtk_scrolled_window_set_policy (scroll, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_child (scroll, GTK_WIDGET (list));
-  gtk_widget_set_hexpand (GTK_WIDGET (scroll), TRUE);
-  gtk_widget_set_vexpand (GTK_WIDGET (scroll), TRUE);
-  adw_view_stack_add_named (self->ui.stack, GTK_WIDGET (scroll), "instances");
-  self->ui.instances = list;
-
-  /* The connection goes away with the window, which outlives every
-   * callback it could receive. */
+  self->ui.filter_signals = g_ptr_array_new_with_free_func (g_object_unref);
   g_signal_connect_object (instances, "items-changed",
                            G_CALLBACK (on_instances_changed), self, 0);
-  update_visible_page (self);
+  on_instances_changed (G_LIST_MODEL (instances), 0, 0,
+                        g_list_model_get_n_items (G_LIST_MODEL (instances)), self);
 
   return self;
 }
@@ -474,7 +493,11 @@ nuvashalauncher_main_window_dispose (GObject *object)
     }
 
   self->downloads.popover = NULL;
-  self->ui.instances = NULL;
+  self->ui.inspector = NULL;
+  g_clear_object (&self->ui.selection);
+  g_clear_pointer (&self->ui.filter_signals, g_ptr_array_unref);
+  g_clear_object (&self->ui.filter);
+  g_clear_pointer (&self->ui.search_needle, g_free);
   g_clear_object (&self->window_settings);
   g_clear_pointer (&self->downloads.rows, g_hash_table_unref);
   if (self->instance_dialogs != NULL)
@@ -507,13 +530,29 @@ nuvashalauncher_main_window_class_init (NuvashaLauncherMainWindowClass *klass)
   gtk_widget_class_set_template_from_resource (
     widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/main-shell.ui");
   gtk_widget_class_bind_template_child_full (
-    widget_class, "toolbar", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.toolbar));
-  gtk_widget_class_bind_template_child_full (
     widget_class, "header", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.header));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "sidebar_toolbar", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.sidebar_toolbar));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "sidebar_separator", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.sidebar_separator));
   gtk_widget_class_bind_template_child_full (
     widget_class, "toast_overlay", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.toast_overlay));
   gtk_widget_class_bind_template_child_full (
     widget_class, "stack", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.stack));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "narrow_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.narrow_breakpoint));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "wide_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.wide_breakpoint));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "ultrawide_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.ultrawide_breakpoint));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "grid_stack", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.grid_stack));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "search_entry", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.search_entry));
+  gtk_widget_class_bind_template_child_full (
+    widget_class, "instances", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.instances));
+
+  gtk_widget_class_add_binding_action (widget_class, GDK_KEY_f, GDK_CONTROL_MASK, "win.search", NULL);
 }
 
 gboolean

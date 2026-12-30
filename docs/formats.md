@@ -11,6 +11,12 @@ Identify an archive by its contents. A world save and a modpack can both end in 
 
 Both modpack exporters normally leave out saves, server lists, logs, crash reports and screenshots. Only the graphical Modrinth exporter offers **Include extra files**. The command line always skips those extras. Check the archive for private files before sharing it.
 
+## Instance icons
+
+Nuvasha copies the bundled collection into the data folder’s `icons/` directory when it first creates that directory. You can add or remove images there. When creating an instance, Nuvasha skips unreadable images and uses the question mark if the collection has no usable images. Imported packs keep their own artwork.
+
+The Modrinth exporter writes the selected image to `overrides/icon.png`. It converts the image to PNG, fits it within 512 × 512 pixels without enlarging it, and skips old instance icons such as `icon.jpg` in the instance root. The original image stays unchanged.
+
 ## Loader patches
 
 Save each patch as a separate `.json` file in the instance’s `patches/` folder.

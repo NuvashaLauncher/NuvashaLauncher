@@ -37,6 +37,8 @@ start_display() {
     gtk4-broadwayd ":$disp_num" >/dev/null 2>&1 &
     BROADWAY_PID=$!
     sleep 0.4
+    # Use the same software renderer as the recorder for headless surfaces.
+    export GSK_RENDERER="${GSK_RENDERER:-cairo}"
     export GDK_BACKEND=broadway
     export BROADWAY_DISPLAY=":$disp_num"
     unset WAYLAND_DISPLAY DISPLAY
@@ -81,6 +83,7 @@ encode_mp4() {
 fetch_catalog_icons() {
   local dir="$1"
   mkdir -p "$dir"
+  local agent="NuvashaLauncher${CAPTURE_VERSION:+/$CAPTURE_VERSION}"
   local entries=(
     "fabric-api|https://cdn.modrinth.com/data/P7dR8mSH/icon.png"
     "lithium|https://cdn.modrinth.com/data/gvQqBUqZ/bcc8686c13af0143adf4285d741256af824f70b7_96.webp"
@@ -104,7 +107,7 @@ fetch_catalog_icons() {
     local ext="${url##*.}"
     local raw="$dir/$slug.$ext"
     local dst="$dir/$slug.png"
-    if curl -fsSL --max-time 15 -A "NuvashaLauncher/3.7" "$url" -o "$raw" 2>/dev/null; then
+    if curl -fsSL --max-time 15 -A "$agent" "$url" -o "$raw" 2>/dev/null; then
       if [[ "$ext" == "png" ]]; then
         :
       elif command -v magick >/dev/null 2>&1; then

@@ -153,6 +153,7 @@ typedef struct {
   char *source_url;
   char *issues_url;
   char *wiki_url;
+  char *patreon_url;
   guint64 downloads;
   guint64 followers;
   GPtrArray *game_versions; /* const char* */

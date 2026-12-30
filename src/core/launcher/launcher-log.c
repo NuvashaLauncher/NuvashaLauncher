@@ -5,6 +5,7 @@
  */
 
 #include "launcher-private.h"
+#include "content/content-files.h"
 #include "util/i18n.h"
 
 #include <stdio.h>
@@ -489,4 +490,60 @@ nuvashalauncher_launcher_format_log_entry (const char *line, NuvashaLauncherLogL
       return g_strdup_printf ("[%.8s] [%s] %s", line, label, result);
     }
   return g_steal_pointer (&result);
+}
+
+void
+log_loader_fetch (NuvashaLauncher *self, const char *loader, const char *release, const char *version)
+{
+  log_line (self, TAG_STATE, "  Fetching %s %s for Minecraft %s",
+            loader, release, version ? version : "");
+}
+
+void
+log_launch_mods (NuvashaLauncher *self, GPtrArray *mods)
+{
+  if (mods->len > 0)
+    {
+      g_autofree char *title = g_strdup_printf ("Mods (%u)", mods->len);
+      log_section (self, title);
+      for (guint i = 0; i < mods->len; i++)
+        {
+          g_autofree char *file = g_filename_display_name (g_ptr_array_index (mods, i));
+          gboolean disabled = g_str_has_suffix (file, NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX);
+          if (disabled)
+            file[strlen (file) - strlen (NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX)] = 0;
+          g_strdelimit (file, "\r\n", ' ');
+          log_line (self, TAG_STATE, "  [%s] %s%s", disabled ? "✘" : "✔",
+                    file, disabled ? " (disabled)" : "");
+        }
+    }
+}
+
+void
+log_java_runtime (NuvashaLauncher *self, const char *description, int major,
+                  const char *executable, const char *natives,
+                  guint width, guint height, gboolean fullscreen)
+{
+  log_section (self, "Java runtime");
+  if (description)
+    log_line (self, TAG_STATE, "  %s", description);
+  else
+    log_line (self, TAG_STATE, "  Java %d", major);
+  log_line (self, TAG_STATE, "  Path: %s", executable);
+  if (natives)
+    log_line (self, TAG_STATE, "  Natives path: %s", natives);
+  if (fullscreen)
+    log_line (self, TAG_STATE, "  Window: fullscreen");
+  else if (width && height)
+    log_line (self, TAG_STATE, "  Window: %u × %u", width, height);
+  else
+    log_line (self, TAG_STATE, "  Window: game default");
+}
+
+void
+log_process_id (NuvashaLauncher *self, const char *ident)
+{
+  log_line_raw (self, TAG_STATE, "");
+  log_line (self, TAG_STATE, "Minecraft process ID: %s", ident);
+  log_line_raw (self, TAG_STATE, "");
 }

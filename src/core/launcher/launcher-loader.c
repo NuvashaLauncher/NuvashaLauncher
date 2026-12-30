@@ -458,9 +458,7 @@ resolve_with_a_loader (NuvashaLauncher *self,
       return;
     }
 
-  log_line (self, TAG_STATE, "  Fetching %s %s for Minecraft %s",
-            nuvashalauncher_loader_display_name (loader), loader_version,
-            self->version != NULL ? self->version : "");
+  log_loader_fetch (self, nuvashalauncher_loader_display_name (loader), loader_version, self->version);
 
   request->operation = nuvashalauncher_loaders_profile_async (loader, request->game_version,
                                                  loader_version,

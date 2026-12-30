@@ -146,6 +146,10 @@ char *nuvashalauncher_data_get_java_directory (void);
 char *nuvashalauncher_data_get_minecraft_directory (void);
 char *nuvashalauncher_data_get_portal_shortcuts_file (void);
 
+gint64 nuvashalauncher_fs_directory_created_timestamp (const char *directory);
+
+guint64 nuvashalauncher_fs_directory_size_recursive (const char *path, GCancellable *cancellable);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_FS_H */

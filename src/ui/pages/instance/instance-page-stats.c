@@ -8,8 +8,8 @@
 #include "instance-page-private.h"
 #include "util/task.h"
 #include "util/i18n.h"
-#include <glib/gstdio.h>
-#include <sys/stat.h>
+#include "util/fs.h"
+#include "widgets/ui-feedback.h"
 
 /* The Stats page of an instance: activity history and instance storage/creation
  * metadata. Read-only, searchable via the shared header search bar. */
@@ -44,69 +44,6 @@ stats_state_unref (StatsState *state)
   g_free (state);
 }
 
-static char *
-format_duration (guint64 seconds, const char *zero_text)
-{
-  guint64 minutes = seconds / 60;
-
-  if (seconds == 0)
-    return g_strdup (zero_text);
-  if (minutes == 0)
-    return g_strdup (_("Less than a minute"));
-  if (minutes < 60)
-    return g_strdup_printf (_("%llu min"), (unsigned long long) minutes);
-
-  return g_strdup_printf (_("%llu h %llu min"),
-                          (unsigned long long) (minutes / 60),
-                          (unsigned long long) (minutes % 60));
-}
-
-static char *
-format_timestamp (gint64 unix_seconds, gboolean include_time, const char *never_text)
-{
-  if (unix_seconds <= 0)
-    return g_strdup (never_text);
-
-  g_autoptr (GDateTime) dt = g_date_time_new_from_unix_local (unix_seconds);
-  if (dt == NULL)
-    return g_strdup (never_text);
-
-  if (include_time)
-    {
-      g_autoptr (GDateTime) now = g_date_time_new_now_local ();
-      g_autofree char *time_str = g_date_time_format (dt, "%H:%M");
-
-      if (now != NULL &&
-          g_date_time_get_year (dt) == g_date_time_get_year (now) &&
-          g_date_time_get_day_of_year (dt) == g_date_time_get_day_of_year (now))
-        return g_strdup_printf (_("Today, %s"), time_str);
-
-      return g_date_time_format (dt, "%Y-%m-%d %H:%M");
-    }
-
-  return g_date_time_format (dt, "%Y-%m-%d");
-}
-
-static gint64
-directory_created_timestamp (const char *directory)
-{
-  g_autoptr (GFile) file = g_file_new_for_path (directory);
-  g_autoptr (GFileInfo) info = g_file_query_info (
-    file, G_FILE_ATTRIBUTE_TIME_CREATED "," G_FILE_ATTRIBUTE_TIME_MODIFIED,
-    G_FILE_QUERY_INFO_NONE, NULL, NULL);
-  guint64 ts = 0;
-
-  if (info == NULL)
-    return 0;
-
-  if (g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_TIME_CREATED))
-    ts = g_file_info_get_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_CREATED);
-  if (ts == 0 && g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_TIME_MODIFIED))
-    ts = g_file_info_get_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_MODIFIED);
-
-  return (gint64) ts;
-}
-
 static void
 set_uint_label (GtkLabel *label, guint value)
 {
@@ -137,51 +74,17 @@ refresh_stats (StatsState *state)
                 "crash-count", &crashes,
                 NULL);
 
-  played_text = format_duration (play_seconds, _("Not played yet"));
+  played_text = nuvashalauncher_ui_format_duration (play_seconds, _("Not played yet"));
   gtk_label_set_label (state->time_played, played_text);
 
-  last_played_text = format_timestamp (last_played, TRUE, _("Never"));
+  last_played_text = nuvashalauncher_ui_format_timestamp (last_played, TRUE, _("Never"));
   gtk_label_set_label (state->last_played, last_played_text);
 
   set_uint_label (state->total_launches, launches);
   set_uint_label (state->total_crashes, crashes);
 
-  created_text = format_timestamp (created_at, FALSE, "—");
+  created_text = nuvashalauncher_ui_format_timestamp (created_at, FALSE, "—");
   gtk_label_set_label (state->created_on, created_text);
-}
-
-static guint64
-directory_size_recursive (const char *path, GCancellable *cancellable)
-{
-  g_autoptr (GDir) dir = NULL;
-  const char *entry = NULL;
-  guint64 total = 0;
-
-  if (g_cancellable_is_cancelled (cancellable))
-    return 0;
-
-  dir = g_dir_open (path, 0, NULL);
-  if (dir == NULL)
-    return 0;
-
-  while ((entry = g_dir_read_name (dir)) != NULL)
-    {
-      GStatBuf st;
-
-      if (g_cancellable_is_cancelled (cancellable))
-        return total;
-
-      g_autofree char *full = g_build_filename (path, entry, NULL);
-      if (g_lstat (full, &st) != 0)
-        continue;
-
-      if (S_ISDIR (st.st_mode))
-        total += directory_size_recursive (full, cancellable);
-      else if (st.st_size > 0)
-        total += (guint64) st.st_size;
-    }
-
-  return total;
 }
 
 typedef struct {
@@ -194,7 +97,7 @@ size_worker (GTask *task, gpointer source_object G_GNUC_UNUSED,
              gpointer task_data, GCancellable *cancellable)
 {
   const char *directory = task_data;
-  guint64 total = directory_size_recursive (directory, cancellable);
+  guint64 total = nuvashalauncher_fs_directory_size_recursive (directory, cancellable);
 
   if (g_cancellable_is_cancelled (cancellable))
     {
@@ -205,7 +108,7 @@ size_worker (GTask *task, gpointer source_object G_GNUC_UNUSED,
 
   SizeScanResult *res = g_new0 (SizeScanResult, 1);
   res->size = total;
-  res->created_at = directory_created_timestamp (directory);
+  res->created_at = nuvashalauncher_fs_directory_created_timestamp (directory);
   g_task_return_pointer (task, res, g_free);
 }
 
@@ -224,7 +127,7 @@ on_size_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer use
       g_object_get (state->instance, "created-at", &created_at, NULL);
       if (created_at <= 0 && res->created_at > 0)
         {
-          g_autofree char *created_text = format_timestamp (res->created_at, FALSE, "—");
+          g_autofree char *created_text = nuvashalauncher_ui_format_timestamp (res->created_at, FALSE, "—");
           gtk_label_set_label (state->created_on, created_text);
         }
     }

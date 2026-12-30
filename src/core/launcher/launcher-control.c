@@ -40,6 +40,7 @@ log_launch_header (NuvashaLauncher *self, const char *version, gboolean online)
       if (!g_str_equal (id, NUVASHALAUNCHER_COMPONENT_MINECRAFT))
         log_line (self, TAG_STATE, "  %s: %s", id, (char *) g_hash_table_lookup (components, id));
     }
+  log_section (self, "Preparation");
 }
 
 /* The first request of a launch: the version manifest, and from there
@@ -66,7 +67,6 @@ start_preparing (NuvashaLauncher *self)
     : (account ? g_strdup (account->name) : NULL);
   log_launch_header (self, self->version, self->active_offline_username == NULL &&
                      account && account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT);
-  log_section (self, "Preparation");
   {
     NuvashaLauncherTaskScope *fetching =
       nuvashalauncher_version_manifest_fetch_async (NUVASHALAUNCHER_VERSION_MANIFEST_URL,

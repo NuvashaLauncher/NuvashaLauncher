@@ -268,6 +268,16 @@ msgstr "¿Quieres probar una snapshot? Activa <gui>Mostrar versiones inestables 
 
 #. (itstool) path: page/p
 #: ../help/C/first-game.page:15
+msgid "Press <keyseq><key>Ctrl</key><key>F</key></keyseq> to search by instance name, Minecraft version or mod loader. Press <key>Esc</key> to clear the search and show all instances."
+msgstr "Pulsa <keyseq><key>Ctrl</key><key>F</key></keyseq> para buscar por nombre de instancia, versión de Minecraft o cargador de mods. Pulsa <key>Esc</key> para borrar la búsqueda y volver a ver todas las instancias."
+
+#. (itstool) path: page/p
+#: ../help/C/first-game.page:16
+msgid "In a wide window, select an instance to see its stats and shortcuts in the side panel. Double-click the instance or press <key>Enter</key> to open its settings. You can also click the gear button on the instance."
+msgstr "Si la ventana es ancha, selecciona una instancia para ver sus estadísticas y accesos rápidos en el panel lateral. Haz doble clic en la instancia o pulsa <key>Intro</key> para abrir sus ajustes. También puedes pulsar el botón con el engranaje de la instancia."
+
+#. (itstool) path: page/p
+#: ../help/C/first-game.page:17
 msgid "If Minecraft fails to open, see <link xref=\"launch-crashes\"/>."
 msgstr "Si Minecraft no arranca, consulta <link xref=\"launch-crashes\"/>."
 

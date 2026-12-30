@@ -135,6 +135,30 @@ mark_reachable (MallardPage *page, GPtrArray *all, GHashTable *by_id)
 }
 
 static gboolean
+render_key_sequence (const xmlNode *sequence, GString *out, const char *page_id, GError **error)
+{
+  gboolean first = TRUE;
+  g_autofree char *type = get_prop (sequence, "type");
+  const char *separator = g_strcmp0 (type, "sequence") == 0 ? " → " : "+";
+
+  for (const xmlNode *key = sequence->children; key != NULL; key = key->next)
+    {
+      if (key->type == XML_COMMENT_NODE || xmlIsBlankNode (key))
+        continue;
+      if (!is_elem (key, "key"))
+        return fail (error, "help/C/%s.page has an invalid key sequence", page_id);
+
+      g_autoptr (xmlChar) label = xmlNodeGetContent (key);
+      g_autofree char *escaped = g_markup_escape_text ((const char *) label, -1);
+      if (!first)
+        g_string_append (out, separator);
+      g_string_append_printf (out, "<kbd>%s</kbd>", escaped);
+      first = FALSE;
+    }
+  return !first || fail (error, "help/C/%s.page has an empty key sequence", page_id);
+}
+
+static gboolean
 render_inline (const xmlNode *parent, GString *out, GHashTable *by_id,
                const char *page_id, GError **error)
 {
@@ -150,9 +174,15 @@ render_inline (const xmlNode *parent, GString *out, GHashTable *by_id,
         }
       else if (c->type != XML_ELEMENT_NODE)
         continue;
-      else if (is_elem (c, "gui") || is_elem (c, "file") || is_elem (c, "code"))
+      else if (is_elem (c, "keyseq"))
         {
-          const char *tag = is_elem (c, "gui") ? "strong" : "code";
+          if (!render_key_sequence (c, out, page_id, error))
+            return FALSE;
+        }
+      else if (is_elem (c, "gui") || is_elem (c, "file") || is_elem (c, "code") ||
+               is_elem (c, "key"))
+        {
+          const char *tag = is_elem (c, "gui") ? "strong" : is_elem (c, "key") ? "kbd" : "code";
           g_string_append_printf (out, "<%s>", tag);
           if (!render_inline (c, out, by_id, page_id, error))
             return FALSE;

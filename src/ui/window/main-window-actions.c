@@ -12,6 +12,34 @@
 #include "util/task.h"
 
 static void
+on_create_closed (NuvashaLauncherCreateInstanceDialog *dialog,
+                  NuvashaLauncherMainWindow           *self)
+{
+  NuvashaLauncherInstance *created = nuvashalauncher_create_instance_dialog_get_created (dialog);
+  guint position;
+
+  if (created == NULL || self->model == NULL || self->ui.selection == NULL)
+    return;
+
+  GListStore *instances = nuvashalauncher_instance_manager_get_instances (self->model->manager);
+  if (!g_list_store_find (instances, created, &position))
+    return;
+
+  /* Clear the filter synchronously before using a position from the full list. */
+  GtkEditable *search = GTK_EDITABLE (self->ui.search_entry);
+  gtk_editable_set_text (search, "");
+  if (self->ui.search_needle != NULL)
+    {
+      nuvashalauncher_ui_update_search_filter (self->ui.search_entry,
+                                              &self->ui.search_needle, self->ui.filter);
+      sync_grid_columns (self);
+    }
+
+  gtk_single_selection_set_selected (self->ui.selection, position);
+  gtk_grid_view_scroll_to (self->ui.instances, position, GTK_LIST_SCROLL_FOCUS, NULL);
+}
+
+static void
 on_create_instance (GSimpleAction *action G_GNUC_UNUSED,
                     GVariant      *parameter G_GNUC_UNUSED,
                     gpointer       user_data)
@@ -22,6 +50,7 @@ on_create_instance (GSimpleAction *action G_GNUC_UNUSED,
   NuvashaLauncherCreateInstanceDialog *dialog =
     nuvashalauncher_create_instance_dialog_new (self->model->manager, self->model->settings);
 
+  g_signal_connect_object (dialog, "closed", G_CALLBACK (on_create_closed), self, 0);
   adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (self));
 }
 
@@ -301,10 +330,25 @@ on_shortcuts (GSimpleAction *action G_GNUC_UNUSED,
   adw_dialog_present (dialog, GTK_WIDGET (self));
 }
 
+static void
+on_search (GSimpleAction *action G_GNUC_UNUSED,
+           GVariant      *parameter G_GNUC_UNUSED,
+           gpointer       user_data)
+{
+  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
+
+  if (gtk_widget_get_mapped (GTK_WIDGET (self->ui.search_entry)))
+    {
+      gtk_widget_grab_focus (GTK_WIDGET (self->ui.search_entry));
+      gtk_editable_select_region (GTK_EDITABLE (self->ui.search_entry), 0, -1);
+    }
+}
+
 const GActionEntry window_entries[] = {
   { .name = "create-instance", .activate = on_create_instance },
   { .name = "download-modpack", .activate = on_download_modpack },
   { .name = "import-modpack", .activate = on_import_modpack },
+  { .name = "search", .activate = on_search },
   { .name = "settings", .activate = on_settings },
   { .name = "shortcuts", .activate = on_shortcuts },
   { .name = "help", .activate = on_help },
