@@ -26,7 +26,6 @@ on_compact_breakpoint_apply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data
   if (self->ui.users_popover != NULL)
     nuvashalauncher_users_popover_set_compact (self->ui.users_popover, TRUE);
   sync_compact_cards (self);
-  sync_grid_columns (self);
 }
 
 static void
@@ -38,25 +37,6 @@ on_compact_breakpoint_unapply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_da
   if (self->ui.users_popover != NULL)
     nuvashalauncher_users_popover_set_compact (self->ui.users_popover, FALSE);
   sync_compact_cards (self);
-  sync_grid_columns (self);
-}
-
-static void
-on_wide_breakpoint_apply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-
-  self->ui.wide_grid = TRUE;
-  sync_grid_columns (self);
-}
-
-static void
-on_wide_breakpoint_unapply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-
-  self->ui.wide_grid = FALSE;
-  sync_grid_columns (self);
 }
 
 static void
@@ -175,10 +155,6 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
                            G_CALLBACK (on_compact_breakpoint_apply), self, 0);
   g_signal_connect_object (self->ui.compact_breakpoint, "unapply",
                            G_CALLBACK (on_compact_breakpoint_unapply), self, 0);
-  g_signal_connect_object (self->ui.wide_breakpoint, "apply",
-                           G_CALLBACK (on_wide_breakpoint_apply), self, 0);
-  g_signal_connect_object (self->ui.wide_breakpoint, "unapply",
-                           G_CALLBACK (on_wide_breakpoint_unapply), self, 0);
 
   g_signal_connect_object (self->ui.search_entry, "search-changed",
                            G_CALLBACK (on_search_changed), self, 0);

@@ -29,7 +29,6 @@ struct _NuvashaLauncherMainWindow
     AdwHeaderBar *header;
     AdwToastOverlay *toast_overlay;
     AdwBreakpoint *compact_breakpoint;
-    AdwBreakpoint *wide_breakpoint;
     GtkStack *grid_stack;
     GtkSearchEntry *search_entry;
     GtkGridView *instances;
@@ -39,7 +38,6 @@ struct _NuvashaLauncherMainWindow
     GPtrArray *card_rows;
     char *search_needle;
     gboolean compact_grid;
-    gboolean wide_grid;
     NuvashaLauncherUsersPopover *users_popover;
   } ui;
 

@@ -535,8 +535,6 @@ nuvashalauncher_main_window_class_init (NuvashaLauncherMainWindowClass *klass)
   gtk_widget_class_bind_template_child_full (
     widget_class, "compact_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.compact_breakpoint));
   gtk_widget_class_bind_template_child_full (
-    widget_class, "wide_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.wide_breakpoint));
-  gtk_widget_class_bind_template_child_full (
     widget_class, "grid_stack", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.grid_stack));
   gtk_widget_class_bind_template_child_full (
     widget_class, "search_entry", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.search_entry));

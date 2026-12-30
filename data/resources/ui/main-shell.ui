@@ -10,11 +10,31 @@
       <object class="AdwBreakpoint" id="compact_breakpoint">
         <condition>max-width: 560sp</condition>
         <setter object="header" property="show-title">false</setter>
+        <setter object="instances" property="max-columns">1</setter>
       </object>
     </child>
     <child>
-      <object class="AdwBreakpoint" id="wide_breakpoint">
+      <object class="AdwBreakpoint">
         <condition>min-width: 860sp</condition>
+        <setter object="instances" property="max-columns">3</setter>
+      </object>
+    </child>
+    <child>
+      <object class="AdwBreakpoint">
+        <condition>min-width: 1160sp</condition>
+        <setter object="instances" property="max-columns">4</setter>
+      </object>
+    </child>
+    <child>
+      <object class="AdwBreakpoint">
+        <condition>min-width: 1560sp</condition>
+        <setter object="instances" property="max-columns">5</setter>
+      </object>
+    </child>
+    <child>
+      <object class="AdwBreakpoint">
+        <condition>min-width: 1960sp</condition>
+        <setter object="instances" property="max-columns">6</setter>
       </object>
     </child>
     <property name="content">
@@ -71,12 +91,12 @@
                                     <property name="vexpand">true</property>
                                     <property name="child">
                                       <object class="AdwClamp">
-                                        <property name="maximum-size">1040</property>
-                                        <property name="tightening-threshold">720</property>
+                                        <property name="maximum-size">1920</property>
+                                        <property name="tightening-threshold">1440</property>
                                         <property name="child">
                                           <object class="GtkGridView" id="instances">
                                             <property name="min-columns">1</property>
-                                            <property name="max-columns">3</property>
+                                            <property name="max-columns">2</property>
                                             <property name="single-click-activate">true</property>
                                             <property name="focus-on-click">false</property>
                                             <style>

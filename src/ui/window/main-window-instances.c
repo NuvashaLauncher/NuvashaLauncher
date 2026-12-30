@@ -403,25 +403,14 @@ close_dialogs_of_removed_instances (NuvashaLauncherMainWindow *self)
 void
 sync_grid_columns (NuvashaLauncherMainWindow *self)
 {
-  if (self->ui.instances == NULL || self->ui.selection == NULL)
+  if (self->ui.selection == NULL || self->ui.grid_stack == NULL)
     return;
 
   guint n_items = g_list_model_get_n_items (G_LIST_MODEL (self->ui.selection));
   gboolean filtering = self->ui.search_needle != NULL && self->ui.search_needle[0] != '\0';
-  guint max_cols = 1;
 
-  if (self->ui.compact_grid)
-    max_cols = 1;
-  else if (self->ui.wide_grid && n_items > 2)
-    max_cols = 3;
-  else if (n_items > 1)
-    max_cols = 2;
-
-  gtk_grid_view_set_max_columns (self->ui.instances, max_cols);
-
-  if (self->ui.grid_stack != NULL)
-    gtk_stack_set_visible_child_name (self->ui.grid_stack,
-                                      (filtering && n_items == 0) ? "no-results" : "grid");
+  gtk_stack_set_visible_child_name (self->ui.grid_stack,
+                                    (filtering && n_items == 0) ? "no-results" : "grid");
 }
 
 /* Single-click and Enter open the instance management dialog at every window width. */
