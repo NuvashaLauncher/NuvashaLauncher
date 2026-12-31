@@ -25,7 +25,7 @@ struct _NuvashaLauncherInstancePage
   NuvashaLauncherSettings *settings;
   NuvashaLauncher *launcher;
   gboolean export_include_transient;
-  NuvashaLauncherTaskScope *scope;
+  GCancellable *patch_cancel;
 
   /* Borrowed from the widget tree of the page. Cleared in dispose(),
    * because the tree can go away while a running operation still keeps

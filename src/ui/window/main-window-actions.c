@@ -61,7 +61,7 @@ static void
 on_import_modpack_chosen (GObject *source, GAsyncResult *result,
                           gpointer user_data)
 {
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
+  g_autoptr (NuvashaLauncherMainWindow) self = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (GFile) file =
     gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, &error);
@@ -76,33 +76,21 @@ on_import_modpack_chosen (GObject *source, GAsyncResult *result,
         nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
                                         GTK_WIDGET (self->ui.toast_overlay),
                                         error);
-      g_object_unref (self);
       return;
     }
 
-  {
-    g_autofree char *path = g_file_get_path (file);
+  g_autofree char *path = g_file_get_path (file);
+  if (path == NULL)
+    {
+      if (self->ui.toast_overlay != NULL)
+        nuvashalauncher_ui_show_toast (GTK_WIDGET (self),
+                                       GTK_WIDGET (self->ui.toast_overlay),
+                                       _("The selected modpack file is not local."));
+      return;
+    }
 
-    if (path == NULL)
-      {
-        if (self->ui.toast_overlay != NULL)
-          nuvashalauncher_ui_show_toast (GTK_WIDGET (self),
-                                         GTK_WIDGET (self->ui.toast_overlay),
-                                         _("The selected modpack file is not local."));
-        g_object_unref (self);
-        return;
-      }
-
-    if (self->model == NULL)
-      {
-        g_object_unref (self);
-        return;
-      }
-
+  if (self->model != NULL)
     nuvashalauncher_main_window_import_file (self, path);
-  }
-
-  g_object_unref (self);
 }
 
 static void

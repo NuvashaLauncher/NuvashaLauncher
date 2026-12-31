@@ -74,8 +74,6 @@ refresh_downloads (NuvashaLauncherMainWindow *self)
     return;
 
   gtk_widget_set_visible (GTK_WIDGET (self->downloads.button), has_jobs);
-  gtk_widget_set_visible (GTK_WIDGET (self->downloads.spinner), has_jobs);
-  gtk_widget_set_visible (GTK_WIDGET (self->downloads.icon), !has_jobs);
 
   if (!has_jobs)
     {

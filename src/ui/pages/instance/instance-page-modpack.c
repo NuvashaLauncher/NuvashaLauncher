@@ -132,6 +132,14 @@ start_merge (ModpackUpdate *update)
 }
 
 static void
+cancel_update (ModpackUpdate *update)
+{
+  g_autoptr (GError) cancelled =
+    g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "cancelled");
+  finish_update (update, cancelled);
+}
+
+static void
 on_collision_confirmed (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   ModpackUpdate *update = user_data;
@@ -143,9 +151,7 @@ on_collision_confirmed (GObject *source, GAsyncResult *result, gpointer user_dat
       return;
     }
 
-  g_autoptr (GError) cancelled =
-    g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "cancelled");
-  finish_update (update, cancelled);
+  cancel_update (update);
 }
 
 static void
@@ -176,10 +182,14 @@ on_collisions_checked (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpoi
       return;
     }
 
-  if (collisions == NULL || collisions->len == 0 ||
-      gtk_widget_get_root (GTK_WIDGET (update->page)) == NULL)
+  if (collisions->len == 0)
     {
       start_merge (update);
+      return;
+    }
+  if (gtk_widget_get_root (GTK_WIDGET (update->page)) == NULL)
+    {
+      cancel_update (update);
       return;
     }
 
@@ -196,15 +206,8 @@ on_collisions_checked (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpoi
   if (collisions->len > shown)
     g_string_append (body, "\n…");
 
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (
-    adw_alert_dialog_new (_("Overwrite existing files?"), body->str));
-  adw_alert_dialog_add_responses (dialog,
-                                  "cancel", _("Cancel"),
-                                  "update", _("Update"),
-                                  NULL);
-  adw_alert_dialog_set_response_appearance (dialog, "update", ADW_RESPONSE_DESTRUCTIVE);
-  adw_alert_dialog_set_default_response (dialog, "cancel");
-  adw_alert_dialog_set_close_response (dialog, "cancel");
+  AdwAlertDialog *dialog = nuvashalauncher_ui_action_dialog (
+    _("Overwrite existing files?"), body->str, "update", _("Update"), ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_choose (dialog, GTK_WIDGET (update->page),
                            nuvashalauncher_download_get_cancellable (update->download),
                            on_collision_confirmed, update);
@@ -523,8 +526,7 @@ add_version_row (ModpackPicker *picker, NuvashaLauncherCatalogVersion *version)
   gtk_widget_add_css_class (installed, "dim-label");
   adw_action_row_add_suffix (row, installed);
   g_object_set_data (G_OBJECT (row), "installed-label", installed);
-  g_object_set_data_full (G_OBJECT (row), "pack-version",
-                          nuvashalauncher_catalog_version_copy (version),
+  g_object_set_data_full (G_OBJECT (row), "pack-version", version,
                           (GDestroyNotify) nuvashalauncher_catalog_version_free);
   gtk_widget_set_visible (installed, g_strcmp0 (version->version_id, picker->installed_id) == 0);
   gtk_list_box_append (picker->list, GTK_WIDGET (row));
@@ -539,7 +541,7 @@ append_version_batch (ModpackPicker *picker)
   picker->appending = TRUE;
   guint end = MIN (picker->loaded + MODPACK_VERSION_BATCH_SIZE, picker->versions->len);
   for (; picker->loaded < end; picker->loaded++)
-    add_version_row (picker, g_ptr_array_index (picker->versions, picker->loaded));
+    add_version_row (picker, g_steal_pointer (&g_ptr_array_index (picker->versions, picker->loaded)));
   picker->appending = FALSE;
 }
 

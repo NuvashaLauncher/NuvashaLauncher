@@ -242,22 +242,13 @@ nuvashalauncher_export_modpack_dialog_class_init (NuvashaLauncherExportModpackDi
 }
 
 static void
-on_export_format_toggled (GtkToggleButton *btn G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherExportModpackDialog *self =
-    NUVASHALAUNCHER_EXPORT_MODPACK_DIALOG (user_data);
-  gboolean is_zip = gtk_toggle_button_get_active (self->format_zip_btn);
-  gtk_widget_set_visible (GTK_WIDGET (self->summary_row), !is_zip);
-}
-
-static void
 nuvashalauncher_export_modpack_dialog_init (NuvashaLauncherExportModpackDialog *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
   g_signal_connect_object (self->cancel_button, "clicked",
                            G_CALLBACK (adw_dialog_close), self, G_CONNECT_SWAPPED);
-  g_signal_connect_object (self->format_zip_btn, "toggled",
-                           G_CALLBACK (on_export_format_toggled), self, 0);
+  g_object_bind_property (self->format_zip_btn, "active", self->summary_row, "visible",
+                          G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);
 }
 
 static void
@@ -298,17 +289,11 @@ show_export_metadata (NuvashaLauncherInstancePage *self)
   g_autofree char *directory = instance_string (self->instance, "directory");
   g_autoptr (NuvashaLauncherModpackMetadata) mp =
     directory != NULL ? nuvashalauncher_modpack_metadata_read (directory) : NULL;
-  g_autofree char *stored_name = NULL;
-  g_autofree char *stored_summary = NULL;
-  g_autofree char *stored_version = NULL;
-
-  if (mp != NULL)
-    {
-      stored_name = g_strdup (mp->name);
-      stored_summary = g_strdup (mp->summary);
-      stored_version = g_strdup (mp->version_name != NULL && *mp->version_name != '\0'
-                                 ? mp->version_name : mp->version_id);
-    }
+  const char *stored_name = mp != NULL ? mp->name : NULL;
+  const char *stored_summary = mp != NULL ? mp->summary : NULL;
+  const char *stored_version = mp != NULL ? mp->version_name : NULL;
+  if (mp != NULL && (stored_version == NULL || *stored_version == '\0'))
+    stored_version = mp->version_id;
 
   dialog->page = g_object_ref (self);
   gtk_editable_set_text (GTK_EDITABLE (dialog->name_row),
@@ -454,28 +439,16 @@ set_moving (NuvashaLauncherInstancePage *self, gboolean moving)
     gtk_widget_set_sensitive (GTK_WIDGET (self->directory_change), !moving);
 }
 
-typedef struct
-{
-  NuvashaLauncherInstancePage *page;
-  NuvashaLauncherTaskScope *operation;
-} ChangeDirectoryWait;
-
 static void
 on_change_directory_ready (GObject *source, GAsyncResult *result,
                            gpointer user_data)
 {
-  ChangeDirectoryWait *wait = user_data;
-  NuvashaLauncherInstancePage *self = wait->page;
+  g_autoptr (NuvashaLauncherInstancePage) self = user_data;
   g_autoptr (GError) error = NULL;
 
   if (nuvashalauncher_instance_manager_move_into_finish (
         NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &error))
-    {
-      /* The instance stores the new path; the row reads it from there, so
-         what it says is what the file says. */
-      update_directory_row (self);
-      invalidate_directory_dependent_tabs (self);
-    }
+    invalidate_directory_dependent_tabs (self);
   else if (!nuvashalauncher_error_is_cancelled (error))
     {
       instance_page_show_error (self, error);
@@ -483,10 +456,6 @@ on_change_directory_ready (GObject *source, GAsyncResult *result,
 
   set_moving (self, FALSE);
   update_directory_row (self);
-
-  g_object_unref (self);
-  nuvashalauncher_task_scope_unref (wait->operation);
-  g_free (wait);
 }
 
 static void
@@ -516,10 +485,9 @@ on_directory_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 
   g_autofree char *parent = g_file_get_path (file);
   set_moving (self, TRUE);
-  ChangeDirectoryWait *wait = g_new0 (ChangeDirectoryWait, 1);
-  wait->page = self;
-  wait->operation = nuvashalauncher_instance_manager_move_into_async (
-    self->manager, self->instance, parent, on_change_directory_ready, wait);
+  nuvashalauncher_task_scope_unref_when_done (
+    nuvashalauncher_instance_manager_move_into_async (
+      self->manager, self->instance, parent, on_change_directory_ready, self));
 }
 
 void
@@ -569,53 +537,40 @@ on_delete_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
  * Launch Offline with Custom Username
  * ---------------------------------------------------------- */
 
-typedef struct {
-  NuvashaLauncherInstancePage *page;
-  GtkWidget *entry;
-} LaunchOfflineDialogData;
-
-static void
-launch_offline_dialog_data_free (LaunchOfflineDialogData *data)
-{
-  g_clear_object (&data->page);
-  g_free (data);
-}
-
 static void
 on_launch_offline_response (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  LaunchOfflineDialogData *data = user_data;
+  g_autoptr (NuvashaLauncherInstancePage) self = user_data;
+  GtkWidget *entry = adw_alert_dialog_get_extra_child (ADW_ALERT_DIALOG (source));
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
 
-  if (g_strcmp0 (response, "launch") == 0 && data->page != NULL && data->page->launcher != NULL)
+  if (g_strcmp0 (response, "launch") == 0 && self->launcher != NULL)
     {
       if (nuvashalauncher_launch_state_is_busy (
-            nuvashalauncher_launcher_get_state (data->page->launcher)))
+            nuvashalauncher_launcher_get_state (self->launcher)))
         {
-          instance_page_show_toast (data->page, _("This instance is already running"));
+          instance_page_show_toast (self, _("This instance is already running"));
         }
       else
         {
-          const char *raw = gtk_editable_get_text (GTK_EDITABLE (data->entry));
+          const char *raw = gtk_editable_get_text (GTK_EDITABLE (entry));
           g_autofree char *trimmed = g_strstrip (g_strdup (raw != NULL ? raw : ""));
           const char *username = trimmed[0] != '\0' ? trimmed : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
 
           if (!nuvashalauncher_offline_username_is_valid (username))
             {
               instance_page_show_toast (
-                data->page,
+                self,
                 _("Username must be 1–16 characters (letters, numbers, and underscores only)."));
             }
           else
             {
-              nuvashalauncher_launcher_set_offline_username (data->page->launcher, username);
-              nuvashalauncher_launcher_start (data->page->launcher);
+              nuvashalauncher_launcher_set_offline_username (self->launcher, username);
+              nuvashalauncher_launcher_start (self->launcher);
             }
         }
     }
-
-  launch_offline_dialog_data_free (data);
 }
 
 static void
@@ -675,29 +630,13 @@ on_launch_offline_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   g_signal_connect_object (entry, "changed", G_CALLBACK (on_launch_offline_entry_changed), alert, 0);
   on_launch_offline_entry_changed (GTK_EDITABLE (entry), alert);
 
-  LaunchOfflineDialogData *data = g_new0 (LaunchOfflineDialogData, 1);
-  data->page = g_object_ref (self);
-  data->entry = entry;
-
   adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
-                           on_launch_offline_response, data);
+                           on_launch_offline_response, g_object_ref (self));
 }
 
 /* ---------------------------------------------------------- *
  * Create .desktop Shortcut
  * ---------------------------------------------------------- */
-
-typedef struct {
-  NuvashaLauncherInstancePage *page;
-  GtkWidget *name_entry;
-} ShortcutDialogData;
-
-static void
-shortcut_dialog_data_free (ShortcutDialogData *data)
-{
-  g_clear_object (&data->page);
-  g_free (data);
-}
 
 static void
 on_create_shortcut_done (GObject *source G_GNUC_UNUSED,
@@ -721,16 +660,17 @@ on_create_shortcut_done (GObject *source G_GNUC_UNUSED,
 static void
 on_create_shortcut_response (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  ShortcutDialogData *data = user_data;
+  g_autoptr (NuvashaLauncherInstancePage) self = user_data;
+  GtkWidget *entry = adw_alert_dialog_get_extra_child (ADW_ALERT_DIALOG (source));
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
 
-  if (g_strcmp0 (response, "create") == 0 && data->page != NULL && data->page->instance != NULL)
+  if (g_strcmp0 (response, "create") == 0 && self->instance != NULL)
     {
-      const char *name = gtk_editable_get_text (GTK_EDITABLE (data->name_entry));
+      const char *name = gtk_editable_get_text (GTK_EDITABLE (entry));
       nuvashalauncher_desktop_shortcut_create_async (
-        data->page->instance, name, NULL, NULL,
-        on_create_shortcut_done, g_object_ref (data->page));
+        self->instance, name, NULL, NULL,
+        on_create_shortcut_done, g_object_ref (self));
     }
 }
 
@@ -757,12 +697,6 @@ on_create_shortcut_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
   adw_alert_dialog_set_default_response (alert, "create");
   adw_alert_dialog_set_close_response (alert, "cancel");
 
-  ShortcutDialogData *data = g_new0 (ShortcutDialogData, 1);
-  data->page = g_object_ref (self);
-  data->name_entry = name_entry;
-  g_object_set_data_full (G_OBJECT (alert), "nuvashalauncher-shortcut-data",
-                          data, (GDestroyNotify) shortcut_dialog_data_free);
-
   adw_alert_dialog_choose (alert, instance_page_dialog_parent (self), NULL,
-                           on_create_shortcut_response, data);
+                           on_create_shortcut_response, g_object_ref (self));
 }

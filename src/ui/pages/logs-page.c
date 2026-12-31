@@ -538,8 +538,7 @@ on_adjustment_changed (GtkAdjustment *adjustment, gpointer user_data)
     return;
 
   at_end = gtk_adjustment_get_upper (adjustment) -
-           gtk_adjustment_get_page_size (adjustment) -
-           gtk_adjustment_get_lower (adjustment);
+           gtk_adjustment_get_page_size (adjustment);
 
   at_end = MAX (gtk_adjustment_get_lower (adjustment), at_end);
 

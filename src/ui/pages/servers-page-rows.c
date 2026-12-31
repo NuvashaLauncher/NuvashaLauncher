@@ -167,7 +167,7 @@ servers_page_bind_icon (NuvashaLauncherServersPage *self,
 
   nuvashalauncher_task_scope_run_worker (
     nuvashalauncher_task_scope_new (icon, cancellable, on_server_icon_decoded, req),
-    server_icon_decode_thread, g_strdup (icon_b64), g_free);
+    server_icon_decode_thread, req->icon_b64, NULL);
 }
 
 /* ---------------------------------------------------------- *
@@ -191,22 +191,12 @@ struct _ServerRowItemClass
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (ServerRowItem, g_object_unref)
 
-enum {
-  SERVER_ITEM_SIGNAL_CHANGED,
-  SERVER_ITEM_N_SIGNALS
-};
-
-static guint server_item_signals[SERVER_ITEM_N_SIGNALS];
-
 GType server_row_item_get_type (void);
 G_DEFINE_FINAL_TYPE (ServerRowItem, server_row_item, G_TYPE_OBJECT)
 
 static void
-server_row_item_class_init (ServerRowItemClass *klass)
+server_row_item_class_init (ServerRowItemClass *klass G_GNUC_UNUSED)
 {
-  server_item_signals[SERVER_ITEM_SIGNAL_CHANGED] =
-    g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
-                  NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 
 static void
@@ -231,10 +221,7 @@ typedef struct {
   GtkWidget *play_btn;
   GtkMenuButton *menu_button;
   ServerRowItem *item;
-  gulong changed_handler;
   GCancellable *icon_cancellable;
-  char *bound_icon_b64;
-  gboolean icon_bound;
 } ServerRowWidgets;
 
 static void
@@ -245,9 +232,7 @@ server_row_widgets_free (gpointer data)
     return;
 
   nuvashalauncher_icon_cancel_load (&rw->icon_cancellable);
-  g_clear_signal_handler (&rw->changed_handler, rw->item);
   g_clear_object (&rw->item);
-  g_clear_pointer (&rw->bound_icon_b64, g_free);
   if (rw->page != NULL)
     g_object_remove_weak_pointer (G_OBJECT (rw->page), (gpointer *) &rw->page);
   g_free (rw);
@@ -275,21 +260,8 @@ sync_server_row (ServerRowWidgets *rw)
       gtk_widget_set_visible (GTK_WIDGET (rw->subtitle_label), show_ip);
     }
 
-  if (!rw->icon_bound || g_strcmp0 (rw->bound_icon_b64, s->icon_b64) != 0)
-    {
-      nuvashalauncher_icon_cancel_load (&rw->icon_cancellable);
-      rw->icon_cancellable = g_cancellable_new ();
-      g_clear_pointer (&rw->bound_icon_b64, g_free);
-      rw->bound_icon_b64 = g_strdup (s->icon_b64);
-      rw->icon_bound = TRUE;
-      servers_page_bind_icon (rw->page, rw->icon, s->icon_b64, rw->icon_cancellable);
-    }
-}
-
-static void
-on_server_item_changed (ServerRowItem *item G_GNUC_UNUSED, gpointer user_data)
-{
-  sync_server_row (user_data);
+  rw->icon_cancellable = g_cancellable_new ();
+  servers_page_bind_icon (rw->page, rw->icon, s->icon_b64, rw->icon_cancellable);
 }
 
 static GdkContentProvider *
@@ -454,15 +426,10 @@ server_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
     return;
 
   rw->item = g_object_ref (item);
-  rw->changed_handler = g_signal_connect (item, "changed",
-                                          G_CALLBACK (on_server_item_changed), rw);
-
   nuvashalauncher_ui_play_button_set_target (rw->play_btn, NULL, s->ip);
   nuvashalauncher_ui_play_button_set_launcher (
     rw->play_btn, rw->page != NULL ? rw->page->launcher : NULL);
 
-  rw->icon_bound = FALSE;
-  g_clear_pointer (&rw->bound_icon_b64, g_free);
   sync_server_row (rw);
 }
 
@@ -477,14 +444,11 @@ server_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
     return;
 
   nuvashalauncher_icon_cancel_load (&rw->icon_cancellable);
-  g_clear_pointer (&rw->bound_icon_b64, g_free);
-  rw->icon_bound = FALSE;
   nuvashalauncher_icon_widget_clear (rw->icon);
   if (rw->menu_button != NULL)
     gtk_menu_button_popdown (rw->menu_button);
   nuvashalauncher_ui_play_button_set_launcher (rw->play_btn, NULL);
   nuvashalauncher_ui_play_button_set_target (rw->play_btn, NULL, NULL);
-  g_clear_signal_handler (&rw->changed_handler, rw->item);
   g_clear_object (&rw->item);
 }
 

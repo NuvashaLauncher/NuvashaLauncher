@@ -12,7 +12,6 @@
 #include "minecraft/minecraft-versions.h"
 #include "util/fs.h"
 
-#include <glib/gstdio.h>
 #include "widgets/version-row.h"
 #include "widgets/settings-controls.h"
 
@@ -23,12 +22,33 @@
 static void rebuild_patches_list (NuvashaLauncherInstancePage *self);
 
 static void
+on_remove_patch_response (AdwAlertDialog *dialog, const char *response, gpointer user_data)
+{
+  NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  if (!g_str_equal (response, "delete") || self->instance == NULL)
+    return;
+
+  const char *path = g_object_get_data (G_OBJECT (dialog), "patch-path");
+  g_autofree char *directory = instance_string (self->instance, "directory");
+  g_autofree char *parent = g_path_get_dirname (path);
+  g_autofree char *patches = g_build_filename (directory, NUVASHALAUNCHER_PATCHES_SUBDIR, NULL);
+  g_autoptr (GError) error = NULL;
+  if (g_str_equal (parent, patches) && !nuvashalauncher_fs_unlink (path, &error))
+    instance_page_show_error (self, error);
+  rebuild_patches_list (self);
+}
+
+static void
 on_remove_patch_clicked (GtkButton *button, gpointer user_data)
 {
   NuvashaLauncherInstancePage *self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
   const char *path = g_object_get_data (G_OBJECT (button), "patch-path");
-  if (path != NULL && g_remove (path) == 0)
-    rebuild_patches_list (self);
+  g_autofree char *name = g_path_get_basename (path);
+  g_autofree char *body = g_strdup_printf (_("The patch file “%s” will be permanently deleted."), name);
+  AdwAlertDialog *dialog = nuvashalauncher_ui_delete_dialog_new (_("Delete Patch?"), body);
+  g_object_set_data_full (G_OBJECT (dialog), "patch-path", g_strdup (path), g_free);
+  g_signal_connect_object (dialog, "response", G_CALLBACK (on_remove_patch_response), self, 0);
+  adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (button));
 }
 
 static void
@@ -57,7 +77,10 @@ on_add_patch_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
     gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, &error);
 
   if (file == NULL)
-    return;
+    {
+      instance_page_report_chooser_error (self, error);
+      return;
+    }
 
   if (self->instance == NULL)
     return;
@@ -78,12 +101,9 @@ on_add_patch_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   g_autofree char *base = g_path_get_basename (src_path);
   g_autofree char *dest_path = g_build_filename (patches_dir, base, NULL);
   g_autoptr (GFile) dest = g_file_new_for_path (dest_path);
-  GCancellable *cancellable = self->scope != NULL
-    ? nuvashalauncher_task_scope_get_cancellable (self->scope) : NULL;
 
   g_file_copy_async (file, dest, G_FILE_COPY_OVERWRITE, G_PRIORITY_DEFAULT,
-                                 cancellable, NULL, NULL,
-                                 on_add_patch_copied, g_object_ref (self));
+                     self->patch_cancel, NULL, NULL, on_add_patch_copied, g_object_ref (self));
 }
 
 static void
@@ -156,6 +176,7 @@ rebuild_patches_list (NuvashaLauncherInstancePage *self)
     {
       NuvashaLauncherPatchInfo *info = g_ptr_array_index (patches, i);
       GtkWidget *row = adw_action_row_new ();
+      adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
       adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row),
                                      info->name != NULL ? info->name : info->uid);
       if (info->version != NULL && info->version[0] != '\0')
@@ -165,8 +186,7 @@ rebuild_patches_list (NuvashaLauncherInstancePage *self)
 
       GtkWidget *remove_btn = gtk_button_new_from_icon_name ("user-trash-symbolic");
       gtk_widget_set_valign (remove_btn, GTK_ALIGN_CENTER);
-      gtk_widget_add_css_class (remove_btn, "flat");
-      gtk_widget_set_tooltip_text (remove_btn, _("Remove Patch"));
+      nuvashalauncher_ui_prepare_icon_button (remove_btn, _("Remove Patch"));
       g_object_set_data_full (G_OBJECT (remove_btn), "patch-path",
                               g_strdup (info->path), g_free);
       g_signal_connect_object (remove_btn, "clicked",
@@ -567,16 +587,14 @@ create_settings_page (NuvashaLauncherInstancePage *self)
 
     GtkWidget *add_btn = gtk_button_new_from_icon_name ("list-add-symbolic");
     gtk_widget_set_valign (add_btn, GTK_ALIGN_CENTER);
-    gtk_widget_add_css_class (add_btn, "flat");
-    gtk_widget_set_tooltip_text (add_btn, _("Add Patch File"));
+    nuvashalauncher_ui_prepare_icon_button (add_btn, _("Add Patch File"));
     g_signal_connect_object (add_btn, "clicked",
                              G_CALLBACK (on_add_patch_clicked), self, 0);
     adw_expander_row_add_suffix (patches_row, add_btn);
 
     GtkWidget *open_btn = gtk_button_new_from_icon_name ("folder-symbolic");
     gtk_widget_set_valign (open_btn, GTK_ALIGN_CENTER);
-    gtk_widget_add_css_class (open_btn, "flat");
-    gtk_widget_set_tooltip_text (open_btn, _("Open Patches Folder"));
+    nuvashalauncher_ui_prepare_icon_button (open_btn, _("Open Patches Folder"));
     g_signal_connect_object (open_btn, "clicked",
                              G_CALLBACK (on_open_patches_folder_clicked), self, 0);
     adw_expander_row_add_suffix (patches_row, open_btn);

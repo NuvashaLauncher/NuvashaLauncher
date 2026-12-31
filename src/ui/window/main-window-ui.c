@@ -11,27 +11,19 @@
 static GtkWidget *
 build_downloads_button (NuvashaLauncherMainWindow *self)
 {
-  GtkBox *packed = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0));
-  GtkBox *icon_row = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 4));
+  GtkWidget *spinner = adw_spinner_new ();
   GtkPopover *popover = GTK_POPOVER (gtk_popover_new ());
   GtkScrolledWindow *scroller = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
 
-  self->downloads.icon = GTK_IMAGE (gtk_image_new_from_icon_name ("folder-download-symbolic"));
-  self->downloads.spinner = ADW_SPINNER (adw_spinner_new ());
   self->downloads.button = GTK_MENU_BUTTON (gtk_menu_button_new ());
   self->downloads.list = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
   self->downloads.rows = g_hash_table_new (g_direct_hash, g_direct_equal);
 
-  gtk_widget_set_valign (GTK_WIDGET (self->downloads.icon), GTK_ALIGN_CENTER);
-  gtk_box_append (icon_row, GTK_WIDGET (self->downloads.icon));
-  gtk_widget_set_valign (GTK_WIDGET (self->downloads.spinner), GTK_ALIGN_CENTER);
-  gtk_box_append (icon_row, GTK_WIDGET (self->downloads.spinner));
-
-  gtk_menu_button_set_child (self->downloads.button, GTK_WIDGET (icon_row));
+  gtk_widget_set_valign (spinner, GTK_ALIGN_CENTER);
+  gtk_menu_button_set_child (self->downloads.button, spinner);
   gtk_menu_button_set_always_show_arrow (self->downloads.button, FALSE);
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->downloads.button), _("Downloads"));
   gtk_widget_set_visible (GTK_WIDGET (self->downloads.button), FALSE);
-  gtk_box_append (packed, GTK_WIDGET (self->downloads.button));
 
   gtk_scrolled_window_set_policy (scroller, GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   gtk_scrolled_window_set_propagate_natural_height (scroller, TRUE);
@@ -47,7 +39,7 @@ build_downloads_button (NuvashaLauncherMainWindow *self)
                            G_CALLBACK (on_downloads_popover_closed), self, 0);
   gtk_menu_button_set_popover (self->downloads.button, GTK_WIDGET (popover));
 
-  return GTK_WIDGET (packed);
+  return GTK_WIDGET (self->downloads.button);
 }
 
 static GtkWidget *

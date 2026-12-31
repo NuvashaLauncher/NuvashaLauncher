@@ -11,15 +11,6 @@
  * Instance dialogs and grid
  * ---------------------------------------------------------- */
 
-static AdwDialog *
-dialog_of_instance (NuvashaLauncherMainWindow *self, const char *id)
-{
-  if (id == NULL || self->instance_dialogs == NULL)
-    return NULL;
-
-  return g_hash_table_lookup (self->instance_dialogs, id);
-}
-
 static void
 on_instance_dialog_closed (AdwDialog *dialog, gpointer user_data)
 {
@@ -27,39 +18,8 @@ on_instance_dialog_closed (AdwDialog *dialog, gpointer user_data)
   const char *id = g_object_get_data (G_OBJECT (dialog), "nuvashalauncher-instance-id");
 
   adw_dialog_set_child (dialog, NULL);
-  if (id != NULL && self->model != NULL)
-    {
-      NuvashaLauncherInstance *instance =
-        nuvashalauncher_instance_manager_get_by_id (self->model->manager, id);
-      gulong handler = (gulong) GPOINTER_TO_SIZE (
-        g_object_get_data (G_OBJECT (dialog), "nuvashalauncher-rename-handler"));
-
-      if (instance != NULL && handler != 0)
-        g_signal_handler_disconnect (instance, handler);
-      if (self->instance_dialogs != NULL)
-        g_hash_table_remove (self->instance_dialogs, id);
-    }
-}
-
-static void
-on_instance_renamed (NuvashaLauncherInstance *instance,
-                     GParamSpec              *pspec G_GNUC_UNUSED,
-                     gpointer                 user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-  const char *id = nuvashalauncher_instance_get_id (instance);
-  AdwDialog *dialog = NULL;
-  g_autofree char *name = NULL;
-
-  if (id == NULL || self->model == NULL)
-    return;
-
-  dialog = dialog_of_instance (self, id);
-  if (dialog == NULL)
-    return;
-
-  g_object_get (instance, "name", &name, NULL);
-  adw_dialog_set_title (dialog, name != NULL ? name : "");
+  if (self->instance_dialogs != NULL && id != NULL)
+    g_hash_table_remove (self->instance_dialogs, id);
 }
 
 static void
@@ -70,12 +30,11 @@ open_instance_dialog_page (NuvashaLauncherMainWindow *self,
   const char *id = nuvashalauncher_instance_get_id (instance);
   AdwDialog *dialog = NULL;
   NuvashaLauncherInstancePage *page = NULL;
-  g_autofree char *name = NULL;
 
-  if (id == NULL || self->model == NULL)
+  if (id == NULL || self->model == NULL || self->instance_dialogs == NULL)
     return;
 
-  dialog = dialog_of_instance (self, id);
+  dialog = g_hash_table_lookup (self->instance_dialogs, id);
   if (dialog != NULL)
     {
       GtkWidget *child = adw_dialog_get_child (dialog);
@@ -91,25 +50,17 @@ open_instance_dialog_page (NuvashaLauncherMainWindow *self,
   if (page_name != NULL)
     nuvashalauncher_instance_page_show_page (page, page_name);
 
-  g_object_get (instance, "name", &name, NULL);
-
   dialog = adw_dialog_new ();
-  adw_dialog_set_title (dialog, name != NULL ? name : "");
+  g_object_bind_property (instance, "name", dialog, "title", G_BINDING_SYNC_CREATE);
   adw_dialog_set_content_width (dialog, 900);
   adw_dialog_set_content_height (dialog, 620);
   adw_dialog_set_child (dialog, GTK_WIDGET (page));
 
   g_object_set_data_full (G_OBJECT (dialog), "nuvashalauncher-instance-id",
                           g_strdup (id), g_free);
-  if (self->instance_dialogs != NULL)
-    g_hash_table_insert (self->instance_dialogs, g_strdup (id), dialog);
+  g_hash_table_insert (self->instance_dialogs, g_strdup (id), dialog);
   g_signal_connect_object (dialog, "closed",
                            G_CALLBACK (on_instance_dialog_closed), self, 0);
-
-  gulong handler = g_signal_connect_object (
-    instance, "notify::name", G_CALLBACK (on_instance_renamed), self, 0);
-  g_object_set_data (G_OBJECT (dialog), "nuvashalauncher-rename-handler",
-                     GSIZE_TO_POINTER ((gsize) handler));
 
   adw_dialog_present (dialog, GTK_WIDGET (self));
 }

@@ -15,7 +15,6 @@
  * metadata. Read-only, searchable via the shared header search bar. */
 
 typedef struct {
-  gatomicrefcount refs;
   NuvashaLauncherInstance *instance;
   GtkLabel *time_played;
   GtkLabel *last_played;
@@ -24,25 +23,8 @@ typedef struct {
   GtkLabel *total_size;
   GtkLabel *created_on;
   GCancellable *size_cancel;
-  gboolean alive;
+  gint64 directory_created_at;
 } StatsState;
-
-static StatsState *
-stats_state_ref (StatsState *state)
-{
-  g_atomic_ref_count_inc (&state->refs);
-  return state;
-}
-
-static void
-stats_state_unref (StatsState *state)
-{
-  if (state == NULL || !g_atomic_ref_count_dec (&state->refs))
-    return;
-  g_clear_object (&state->size_cancel);
-  g_clear_object (&state->instance);
-  g_free (state);
-}
 
 static void
 set_uint_label (GtkLabel *label, guint value)
@@ -60,13 +42,11 @@ refresh_stats (StatsState *state)
   gint64 created_at = 0;
   guint launches = 0;
   guint crashes = 0;
-  g_autofree char *directory = NULL;
   g_autofree char *played_text = NULL;
   g_autofree char *last_played_text = NULL;
   g_autofree char *created_text = NULL;
 
   g_object_get (state->instance,
-                "directory", &directory,
                 "play-seconds", &play_seconds,
                 "last-played-at", &last_played,
                 "created-at", &created_at,
@@ -83,6 +63,8 @@ refresh_stats (StatsState *state)
   set_uint_label (state->total_launches, launches);
   set_uint_label (state->total_crashes, crashes);
 
+  if (created_at <= 0)
+    created_at = state->directory_created_at;
   created_text = nuvashalauncher_ui_format_timestamp (created_at, FALSE, "—");
   gtk_label_set_label (state->created_on, created_text);
 }
@@ -118,33 +100,24 @@ on_size_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer use
   StatsState *state = user_data;
   g_autofree SizeScanResult *res = g_task_propagate_pointer (G_TASK (result), NULL);
 
-  if (state->alive && res != NULL)
+  if (state->size_cancel != g_task_get_cancellable (G_TASK (result)))
+    return;
+
+  g_clear_object (&state->size_cancel);
+  if (res != NULL)
     {
       g_autofree char *formatted = g_format_size (res->size);
       gtk_label_set_label (state->total_size, formatted);
-
-      gint64 created_at = 0;
-      g_object_get (state->instance, "created-at", &created_at, NULL);
-      if (created_at <= 0 && res->created_at > 0)
-        {
-          g_autofree char *created_text = nuvashalauncher_ui_format_timestamp (res->created_at, FALSE, "—");
-          gtk_label_set_label (state->created_on, created_text);
-        }
+      state->directory_created_at = res->created_at;
+      refresh_stats (state);
     }
-
-  stats_state_unref (state);
 }
 
 static void
-start_size_scan (StatsState *state)
+on_stats_map (GtkWidget *widget, gpointer user_data)
 {
+  StatsState *state = user_data;
   g_autofree char *directory = NULL;
-
-  if (state->size_cancel != NULL)
-    {
-      g_cancellable_cancel (state->size_cancel);
-      g_clear_object (&state->size_cancel);
-    }
 
   g_object_get (state->instance, "directory", &directory, NULL);
   if (directory == NULL)
@@ -157,30 +130,8 @@ start_size_scan (StatsState *state)
   state->size_cancel = g_cancellable_new ();
 
   nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (NULL, state->size_cancel, on_size_ready, stats_state_ref (state)),
-    size_worker, g_strdup (directory), g_free);
-}
-
-static void
-on_stats_map (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
-{
-  StatsState *state = user_data;
-
-  refresh_stats (state);
-  start_size_scan (state);
-}
-
-static void
-on_stats_destroy (GtkWidget *widget G_GNUC_UNUSED, gpointer user_data)
-{
-  StatsState *state = user_data;
-
-  state->alive = FALSE;
-  if (state->size_cancel != NULL)
-    {
-      g_cancellable_cancel (state->size_cancel);
-      g_clear_object (&state->size_cancel);
-    }
+    nuvashalauncher_task_scope_new (widget, state->size_cancel, on_size_ready, state),
+    size_worker, g_steal_pointer (&directory), g_free);
 }
 
 static void
@@ -203,21 +154,16 @@ on_instance_stat_changed (GObject *object G_GNUC_UNUSED,
   StatsState *state = g_object_get_data (G_OBJECT (user_data),
                                          "nuvashalauncher-stats-state");
 
-  if (state != NULL && state->alive)
+  if (state != NULL)
     refresh_stats (state);
 }
 
 static void
 stats_state_free (StatsState *state)
 {
-  state->alive = FALSE;
-  if (state->size_cancel != NULL)
-    {
-      g_cancellable_cancel (state->size_cancel);
-      g_clear_object (&state->size_cancel);
-    }
-  g_signal_handlers_disconnect_by_data (state->instance, state);
-  stats_state_unref (state);
+  g_clear_object (&state->size_cancel);
+  g_clear_object (&state->instance);
+  g_free (state);
 }
 
 GtkWidget *
@@ -234,12 +180,8 @@ create_stats_page (NuvashaLauncherInstancePage *self)
   gpointer activity_search = nuvashalauncher_preferences_search_add_group (search, activity);
   gpointer instance_search = nuvashalauncher_preferences_search_add_group (search, instance_group);
   StatsState *state = g_new0 (StatsState, 1);
-  g_atomic_ref_count_init (&state->refs);
 
   state->instance = g_object_ref (self->instance);
-  state->alive = TRUE;
-  g_signal_connect (page, "destroy", G_CALLBACK (on_stats_destroy), state);
-
   state->time_played = GTK_LABEL (gtk_builder_get_object (builder, "time_played"));
   state->last_played = GTK_LABEL (gtk_builder_get_object (builder, "last_played"));
   state->total_launches = GTK_LABEL (gtk_builder_get_object (builder, "total_launches"));

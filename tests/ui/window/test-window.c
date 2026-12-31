@@ -538,6 +538,7 @@ advance (gpointer user_data)
          comes back while its dialog is open. */
       gtk_editable_set_text (GTK_EDITABLE (widget), "Renamed");
       g_signal_emit_by_name (widget, "apply");
+      g_assert_cmpstr (adw_dialog_get_title (run->dialog), ==, "Renamed");
 
       g_timeout_add (50, finish, run);
       return G_SOURCE_REMOVE;

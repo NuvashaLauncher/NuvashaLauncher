@@ -225,9 +225,8 @@ on_cf_update_apply_done (GObject *source G_GNUC_UNUSED,
                 "loader", up->pack->loader,
                 "loader-version", up->pack->loader_version,
                 NULL);
-  nuvashalauncher_instance_manager_save (up->page->manager, NULL);
-
-  cf_modpack_update_finish (up, NULL);
+  nuvashalauncher_instance_manager_save (up->page->manager, &error);
+  cf_modpack_update_finish (up, error);
 }
 
 static void
@@ -249,13 +248,12 @@ on_cf_update_mod_downloaded (GObject *source G_GNUC_UNUSED,
     {
       if (up->first_error == NULL && error != NULL)
         {
-          up->first_error = g_error_copy (error);
+          up->first_error = g_steal_pointer (&error);
           g_cancellable_cancel (nuvashalauncher_download_get_cancellable (up->download));
         }
     }
   up->in_flight--;
   up->completed++;
-  nuvashalauncher_download_set_progress (up->download, up->completed, up->total);
   cf_modpack_update_pump (up);
 }
 

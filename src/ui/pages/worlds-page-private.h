@@ -40,11 +40,12 @@ struct _NuvashaLauncherWorldsPage {
   GCancellable *reload_cancellable;
   gboolean first_map_done;
   gboolean reorder_in_flight;
-  GPtrArray *pending_reorder_updates;
+  GHashTable *pending_reorder_updates; /* level.dat path -> latest gint64 timestamp */
 };
 
 /* worlds-page.c */
 void worlds_page_show_toast (NuvashaLauncherWorldsPage *self, const char *msg);
+void worlds_page_on_change_done (GObject *source, GAsyncResult *result, gpointer user_data);
 gboolean worlds_page_can_modify (NuvashaLauncherWorldsPage *self);
 void worlds_page_open_datapacks (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 

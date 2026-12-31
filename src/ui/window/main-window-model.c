@@ -321,6 +321,13 @@ nuvashalauncher_main_window_model_launch_instance_full (
       return FALSE;
     }
 
+  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (launcher)))
+    {
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_BUSY,
+                   "instance \"%s\" is already running", instance_id);
+      return FALSE;
+    }
+
   if (offline || offline_username != NULL)
     {
       g_autofree char *trimmed = offline_username != NULL ? g_strdup (offline_username) : NULL;
@@ -333,13 +340,6 @@ nuvashalauncher_main_window_model_launch_instance_full (
   else if (account_id != NULL &&
            !nuvashalauncher_launcher_set_account (launcher, account_id, error))
     return FALSE;
-
-  if (nuvashalauncher_launch_state_is_busy (nuvashalauncher_launcher_get_state (launcher)))
-    {
-      g_set_error (error, G_IO_ERROR, G_IO_ERROR_BUSY,
-                   "instance \"%s\" is already running", instance_id);
-      return FALSE;
-    }
 
   if (world_name != NULL || server_address != NULL)
     nuvashalauncher_launcher_set_quick_play (launcher, world_name, server_address);

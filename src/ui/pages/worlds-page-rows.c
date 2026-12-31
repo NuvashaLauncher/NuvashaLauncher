@@ -16,48 +16,43 @@
 
 /* Virtualized world rows, native GTK4 drag-to-reorder, and async icon loading. */
 
-typedef struct {
-  char *level_dat_path;
-  gint64 last_played;
-} WorldOrderUpdate;
-
-static void
-world_order_update_free (WorldOrderUpdate *u)
-{
-  if (u == NULL)
-    return;
-  g_free (u->level_dat_path);
-  g_free (u);
-}
-
 static void
 reorder_worlds_thread (GTask *task,
                        gpointer source_object G_GNUC_UNUSED,
                        gpointer task_data,
                        GCancellable *cancellable G_GNUC_UNUSED)
 {
-  GPtrArray *updates = task_data;
+  GHashTableIter iter;
+  gpointer path, timestamp;
+  g_autoptr (GError) first_error = NULL;
 
-  for (guint i = 0; i < updates->len; i++)
+  g_hash_table_iter_init (&iter, task_data);
+  while (g_hash_table_iter_next (&iter, &path, &timestamp))
     {
-      WorldOrderUpdate *u = g_ptr_array_index (updates, i);
-      g_autoptr (NuvashaLauncherNbtTag) root =
-        nuvashalauncher_nbt_parse_file (u->level_dat_path, NULL);
-      NuvashaLauncherNbtTag *data =
-        root != NULL ? nuvashalauncher_nbt_compound_get (root, "Data") : NULL;
-
-      if (data == NULL || data->type != NUVASHALAUNCHER_NBT_COMPOUND)
+      GError **error = first_error == NULL ? &first_error : NULL;
+      g_autoptr (NuvashaLauncherNbtTag) root = nuvashalauncher_nbt_parse_file (path, error);
+      if (root == NULL)
         continue;
 
+      NuvashaLauncherNbtTag *data = nuvashalauncher_nbt_compound_get (root, "Data");
+      if (data == NULL || data->type != NUVASHALAUNCHER_NBT_COMPOUND)
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Missing world data");
+          continue;
+        }
+
       nuvashalauncher_nbt_compound_set (
-        data, nuvashalauncher_nbt_new_long ("LastPlayed", u->last_played));
-      nuvashalauncher_nbt_write_file (root, u->level_dat_path, TRUE, NULL);
+        data, nuvashalauncher_nbt_new_long ("LastPlayed", *(gint64 *) timestamp));
+      nuvashalauncher_nbt_write_file (root, path, TRUE, error);
     }
 
-  g_task_return_boolean (task, TRUE);
+  if (first_error != NULL)
+    g_task_return_error (task, g_steal_pointer (&first_error));
+  else
+    g_task_return_boolean (task, TRUE);
 }
 
-static void start_reorder_batch (NuvashaLauncherWorldsPage *self, GPtrArray *updates);
+static void start_reorder_batch (NuvashaLauncherWorldsPage *self);
 
 static void
 on_reorder_worlds_done (GObject *source,
@@ -66,23 +61,30 @@ on_reorder_worlds_done (GObject *source,
 {
   NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (source);
 
-  g_task_propagate_boolean (G_TASK (result), NULL);
-  self->reorder_in_flight = FALSE;
+  g_autoptr (GError) error = NULL;
+  if (!g_task_propagate_boolean (G_TASK (result), &error))
+    nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), error);
 
   if (self->pending_reorder_updates != NULL)
+    start_reorder_batch (self);
+  else
     {
-      GPtrArray *pending = g_steal_pointer (&self->pending_reorder_updates);
-      start_reorder_batch (self, pending);
+      self->reorder_in_flight = FALSE;
+      if (self->instance != NULL)
+        nuvashalauncher_instance_track_file_change (self->instance, FALSE);
     }
 }
 
 static void
-start_reorder_batch (NuvashaLauncherWorldsPage *self, GPtrArray *updates)
+start_reorder_batch (NuvashaLauncherWorldsPage *self)
 {
+  GHashTable *updates = g_steal_pointer (&self->pending_reorder_updates);
+  if (!self->reorder_in_flight && self->instance != NULL)
+    nuvashalauncher_instance_track_file_change (self->instance, TRUE);
   self->reorder_in_flight = TRUE;
   nuvashalauncher_task_scope_run_worker (
     nuvashalauncher_task_scope_new (self, NULL, on_reorder_worlds_done, NULL),
-    reorder_worlds_thread, updates, (GDestroyNotify) g_ptr_array_unref);
+    reorder_worlds_thread, updates, (GDestroyNotify) g_hash_table_unref);
 }
 
 static void
@@ -90,7 +92,6 @@ reorder_world (NuvashaLauncherWorldsPage *self, guint from_index, guint to_index
 {
   gpointer item;
   gint64 max_ts = g_get_real_time () / 1000;
-  GPtrArray *updates;
 
   if (!worlds_page_can_modify (self) ||
       self->worlds == NULL || self->store == NULL ||
@@ -109,65 +110,25 @@ reorder_world (NuvashaLauncherWorldsPage *self, guint from_index, guint to_index
         max_ts = w->last_played;
     }
 
-  updates = g_ptr_array_new_with_free_func ((GDestroyNotify) world_order_update_free);
   for (guint i = 0; i < self->worlds->len; i++)
     {
       WorldEntry *w = g_ptr_array_index (self->worlds, i);
       gint64 desired = max_ts - (gint64) i * 1000;
       if (w->last_played != desired)
         {
-          WorldOrderUpdate *u = g_new0 (WorldOrderUpdate, 1);
           w->last_played = desired;
-          u->level_dat_path = g_strdup (w->level_dat_path);
-          u->last_played = desired;
-          g_ptr_array_add (updates, u);
+          if (self->pending_reorder_updates == NULL)
+            self->pending_reorder_updates =
+              g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+          g_hash_table_replace (self->pending_reorder_updates, g_strdup (w->level_dat_path),
+                                g_memdup2 (&desired, sizeof desired));
         }
     }
 
   worlds_page_rebuild_rows (self);
 
-  if (updates->len > 0)
-    {
-      if (!self->reorder_in_flight)
-        {
-          start_reorder_batch (self, updates);
-        }
-      else
-        {
-          if (self->pending_reorder_updates == NULL)
-            self->pending_reorder_updates =
-              g_ptr_array_new_with_free_func ((GDestroyNotify) world_order_update_free);
-
-          for (guint i = 0; i < updates->len; i++)
-            {
-              WorldOrderUpdate *u = g_ptr_array_index (updates, i);
-              gboolean merged = FALSE;
-
-              for (guint j = 0; j < self->pending_reorder_updates->len; j++)
-                {
-                  WorldOrderUpdate *existing =
-                    g_ptr_array_index (self->pending_reorder_updates, j);
-                  if (g_strcmp0 (existing->level_dat_path, u->level_dat_path) == 0)
-                    {
-                      existing->last_played = u->last_played;
-                      merged = TRUE;
-                      break;
-                    }
-                }
-
-              if (!merged)
-                {
-                  g_ptr_array_index (updates, i) = NULL;
-                  g_ptr_array_add (self->pending_reorder_updates, u);
-                }
-            }
-          g_ptr_array_unref (updates);
-        }
-    }
-  else
-    {
-      g_ptr_array_unref (updates);
-    }
+  if (!self->reorder_in_flight && self->pending_reorder_updates != NULL)
+    start_reorder_batch (self);
 }
 
 /* ---------------------------------------------------------- *

@@ -69,25 +69,6 @@ extract_world_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
 }
 
 static void
-on_add_world_extracted (GObject *source, GAsyncResult *result,
-                        gpointer user_data G_GNUC_UNUSED)
-{
-  NuvashaLauncherWorldsPage *self = NUVASHALAUNCHER_WORLDS_PAGE (source);
-  g_autoptr (GError) error = NULL;
-
-  if (self->saves_dir == NULL || self->worlds == NULL)
-    return;
-
-  if (!g_task_propagate_boolean (G_TASK (result), &error))
-    {
-      nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), error);
-      return;
-    }
-
-  nuvashalauncher_worlds_page_reload (self);
-}
-
-static void
 on_add_world_file_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   g_autoptr (NuvashaLauncherWorldsPage) self = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
@@ -103,7 +84,7 @@ on_add_world_file_chosen (GObject *source, GAsyncResult *result, gpointer user_d
         nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), error);
       return;
     }
-  if (self->saves_dir == NULL)
+  if (self->saves_dir == NULL || !worlds_page_can_modify (self))
     return;
 
   char *path = g_file_get_path (file);
@@ -115,8 +96,10 @@ on_add_world_file_chosen (GObject *source, GAsyncResult *result, gpointer user_d
   op->zip_path = path;
   op->saves_dir = g_strdup (self->saves_dir);
 
+  if (self->instance != NULL)
+    nuvashalauncher_instance_track_file_change (self->instance, TRUE);
   nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (self, NULL, on_add_world_extracted, NULL),
+    nuvashalauncher_task_scope_new (self, NULL, worlds_page_on_change_done, NULL),
     extract_world_thread, op, (GDestroyNotify) extract_world_op_free);
 }
 

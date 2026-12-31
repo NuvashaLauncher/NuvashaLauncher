@@ -38,8 +38,6 @@ struct _NuvashaLauncherMainWindow
   struct {
     GtkMenuButton *button; /* around the spinner */
     GtkPopover *popover;
-    AdwSpinner *spinner;
-    GtkImage *icon;        /* icon beside the spinner */
     GtkBox *list;          /* the box inside the dropdown */
     GHashTable *rows;      /* NuvashaLauncherDownload* -> DownloadRow* */
   } downloads;

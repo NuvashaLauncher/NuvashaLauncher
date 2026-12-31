@@ -529,10 +529,14 @@ show_card_menu (InstanceRowWidgets *rw, double x, double y)
   if (rw->instance == NULL || rw->context_menu == NULL)
     return;
 
-  g_autoptr (GMenu) model = build_card_context_menu ();
+  GtkPopoverMenu *menu = GTK_POPOVER_MENU (rw->context_menu);
+  if (gtk_popover_menu_get_menu_model (menu) == NULL)
+    {
+      g_autoptr (GMenu) model = build_card_context_menu ();
+      gtk_popover_menu_set_menu_model (menu, G_MENU_MODEL (model));
+    }
   GdkRectangle rect = { (int) x, (int) y, 1, 1 };
 
-  gtk_popover_menu_set_menu_model (GTK_POPOVER_MENU (rw->context_menu), G_MENU_MODEL (model));
   gtk_popover_set_pointing_to (GTK_POPOVER (rw->context_menu), &rect);
   gtk_popover_popup (GTK_POPOVER (rw->context_menu));
 }

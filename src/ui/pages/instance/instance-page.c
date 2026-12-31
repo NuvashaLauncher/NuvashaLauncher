@@ -430,15 +430,6 @@ sync_header_to_visible_page (NuvashaLauncherInstancePage *self)
 
   GtkWidget *title_widget = adw_header_bar_get_title_widget (self->content_header);
   adw_header_bar_set_show_title (self->content_header, title_widget != NULL);
-  if (title_widget != NULL)
-    {
-      g_signal_connect_object (title_widget, "notify::visible",
-                               G_CALLBACK (on_content_page_subview_changed), self, 0);
-      if (ADW_IS_CLAMP (title_widget))
-        g_signal_connect_object (title_widget, "notify::child",
-                                 G_CALLBACK (on_content_page_subview_changed), self, 0);
-    }
-
   sync_sidebar_search_button (self);
 }
 
@@ -496,9 +487,10 @@ ensure_tab_created (NuvashaLauncherInstancePage *self, const char *name)
     }
   else if (g_str_equal (name, "stats"))
     {
-      widget = create_stats_page (self);
-      title = _("Stats");
-      icon = "power-profile-performance-symbolic";
+      g_autoptr (GtkWidget) stats = create_stats_page (self);
+      adw_view_stack_add_titled_with_icon (self->stack, stats, name, _("Stats"),
+                                           "power-profile-performance-symbolic");
+      return;
     }
 
   if (widget != NULL)
@@ -829,12 +821,8 @@ nuvashalauncher_instance_page_dispose (GObject *object)
   self->directory_path_label = NULL;
   self->directory_spinner = NULL;
 
-  if (self->scope != NULL)
-    {
-      nuvashalauncher_task_scope_cancel (self->scope);
-      nuvashalauncher_task_scope_unref (self->scope);
-      self->scope = NULL;
-    }
+  g_cancellable_cancel (self->patch_cancel);
+  g_clear_object (&self->patch_cancel);
 
   /* The Java warning's manifest read is this page's: it stops with it. */
   self->versions_generation++;
@@ -928,7 +916,7 @@ nuvashalauncher_instance_page_class_init (NuvashaLauncherInstancePageClass *klas
 static void
 nuvashalauncher_instance_page_init (NuvashaLauncherInstancePage *self)
 {
-  self->scope = nuvashalauncher_task_scope_new (NULL, NULL, NULL, NULL);
+  self->patch_cancel = g_cancellable_new ();
   gtk_widget_init_template (GTK_WIDGET (self));
 }
 

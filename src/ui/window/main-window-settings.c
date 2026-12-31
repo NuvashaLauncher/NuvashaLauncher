@@ -114,6 +114,15 @@ nuvashalauncher_preferences_dialog_init (NuvashaLauncherPreferencesDialog *self)
   gtk_widget_init_template (GTK_WIDGET (self));
 }
 
+static const NuvashaLauncherSettingsCacheExpiration cache_expirations[] = {
+  NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR,
+  NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_6_HOURS,
+  NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY,
+  NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS
+};
+
+static const char *const paste_services[] = { "mclogs", "0x0st", "dpaste" };
+
 static void
 on_cache_expiration_selected (GObject *object,
                               GParamSpec *pspec G_GNUC_UNUSED,
@@ -121,46 +130,33 @@ on_cache_expiration_selected (GObject *object,
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
   AdwComboRow *row = ADW_COMBO_ROW (object);
-  static const NuvashaLauncherSettingsCacheExpiration values[] = {
-    NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR,
-    NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_6_HOURS,
-    NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY,
-    NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS
-  };
   guint selected = adw_combo_row_get_selected (row);
   g_autoptr (GError) error = NULL;
 
   if (self->model == NULL || self->model->settings == NULL ||
-      selected >= G_N_ELEMENTS (values) ||
-      values[selected] == nuvashalauncher_settings_get_cache_expiration (self->model->settings))
+      selected >= G_N_ELEMENTS (cache_expirations) ||
+      cache_expirations[selected] == nuvashalauncher_settings_get_cache_expiration (self->model->settings))
     return;
 
-  if (!nuvashalauncher_settings_set_cache_expiration (self->model->settings, values[selected], &error))
+  if (!nuvashalauncher_settings_set_cache_expiration (self->model->settings, cache_expirations[selected], &error))
     {
       NuvashaLauncherSettingsCacheExpiration current =
         nuvashalauncher_settings_get_cache_expiration (self->model->settings);
       guint current_index = 0;
 
-      for (guint i = 0; i < G_N_ELEMENTS (values); i++)
-        if (values[i] == current)
+      for (guint i = 0; i < G_N_ELEMENTS (cache_expirations); i++)
+        if (cache_expirations[i] == current)
           current_index = i;
       adw_combo_row_set_selected (row, current_index);
       nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Error"), error);
     }
 }
 
-typedef struct
-{
-  NuvashaLauncherMainWindow *window;
-  NuvashaLauncherTaskScope *operation;
-} CacheClearWait;
-
 static void
 on_cache_cleared (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                   gpointer user_data)
 {
-  CacheClearWait *wait = user_data;
-  NuvashaLauncherMainWindow *self = wait->window;
+  g_autoptr (NuvashaLauncherMainWindow) self = user_data;
   g_autoptr (GError) error = NULL;
   gboolean success = g_task_propagate_boolean (G_TASK (result), &error);
 
@@ -173,10 +169,6 @@ on_cache_cleared (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     }
   else
     nuvashalauncher_ui_show_error (GTK_WIDGET (self), _("Cache cleanup failed"), error);
-
-  g_object_unref (self);
-  nuvashalauncher_task_scope_unref (wait->operation);
-  g_free (wait);
 }
 
 static void
@@ -193,9 +185,8 @@ on_clear_cache_confirmed (GObject *source, GAsyncResult *result,
       return;
     }
 
-  CacheClearWait *wait = g_new0 (CacheClearWait, 1);
-  wait->window = self;
-  wait->operation = nuvashalauncher_cache_clear_all_async (on_cache_cleared, wait);
+  nuvashalauncher_task_scope_unref_when_done (
+    nuvashalauncher_cache_clear_all_async (on_cache_cleared, self));
 }
 
 static void
@@ -301,18 +292,17 @@ on_paste_service_selected (GObject *object,
 {
   NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
   AdwComboRow *row = ADW_COMBO_ROW (object);
-  static const char *const ids[] = { "mclogs", "0x0st", "dpaste" };
   guint selected = adw_combo_row_get_selected (row);
   g_autoptr (GError) error = NULL;
 
-  if (self->model == NULL || self->model->settings == NULL || selected >= G_N_ELEMENTS (ids))
+  if (self->model == NULL || self->model->settings == NULL || selected >= G_N_ELEMENTS (paste_services))
     return;
-  if (!nuvashalauncher_settings_set_log_paste_service (self->model->settings, ids[selected], &error))
+  if (!nuvashalauncher_settings_set_log_paste_service (self->model->settings, paste_services[selected], &error))
     {
       nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Could not save setting"), error);
       const char *cur = nuvashalauncher_settings_get_log_paste_service (self->model->settings);
-      for (guint i = 0; i < G_N_ELEMENTS (ids); i++)
-        if (g_strcmp0 (cur, ids[i]) == 0)
+      for (guint i = 0; i < G_N_ELEMENTS (paste_services); i++)
+        if (g_strcmp0 (cur, paste_services[i]) == 0)
           adw_combo_row_set_selected (row, i);
     }
 }
@@ -411,12 +401,6 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   {
     g_autoptr (GtkStringList) model = gtk_string_list_new (NULL);
     const char *labels[] = { _("1 hour"), _("6 hours"), _("1 day"), _("7 days") };
-    const NuvashaLauncherSettingsCacheExpiration values[] = {
-      NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_HOUR,
-      NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_6_HOURS,
-      NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_1_DAY,
-      NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS
-    };
     NuvashaLauncherSettingsCacheExpiration current =
       nuvashalauncher_settings_get_cache_expiration (settings);
     guint selected = 0;
@@ -424,7 +408,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     for (guint i = 0; i < G_N_ELEMENTS (labels); i++)
       {
         gtk_string_list_append (model, labels[i]);
-        if (values[i] == current)
+        if (cache_expirations[i] == current)
           selected = i;
       }
     adw_combo_row_set_model (prefs->cache_expiration_row, G_LIST_MODEL (model));
@@ -434,11 +418,10 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   }
 
   {
-    static const char *const ids[] = { "mclogs", "0x0st", "dpaste" };
     const char *cur = nuvashalauncher_settings_get_log_paste_service (settings);
     guint selected = 0;
-    for (guint i = 0; i < G_N_ELEMENTS (ids); i++)
-      if (g_strcmp0 (cur, ids[i]) == 0)
+    for (guint i = 0; i < G_N_ELEMENTS (paste_services); i++)
+      if (g_strcmp0 (cur, paste_services[i]) == 0)
         selected = i;
     adw_combo_row_set_selected (prefs->paste_service_row, selected);
     g_signal_connect_object (prefs->paste_service_row, "notify::selected",

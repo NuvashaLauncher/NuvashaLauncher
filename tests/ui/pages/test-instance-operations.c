@@ -29,7 +29,8 @@ static GtkButton *
 find_button (GtkWidget *widget, const char *label)
 {
   if (GTK_IS_BUTTON (widget) &&
-      g_strcmp0 (gtk_button_get_label (GTK_BUTTON (widget)), label) == 0)
+      (g_strcmp0 (gtk_button_get_label (GTK_BUTTON (widget)), label) == 0 ||
+       g_strcmp0 (gtk_widget_get_tooltip_text (widget), label) == 0))
     return GTK_BUTTON (widget);
 
   for (GtkWidget *child = gtk_widget_get_first_child (widget); child != NULL;
@@ -215,6 +216,11 @@ test_duplicate_delete (void)
   g_autofree char *dir = NULL;
   g_object_get (original, "directory", &dir, NULL);
 
+  g_autofree char *patches = g_build_filename (dir, "patches", NULL);
+  g_autofree char *patch = g_build_filename (patches, "example.json", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (patches, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (patch, "{}", -1, NULL));
+
   const char *folders[] = { "saves", "screenshots", "mods", "resourcepacks",
                            "shaderpacks", "config", "logs" };
   for (guint i = 0; i < G_N_ELEMENTS (folders); i++)
@@ -233,6 +239,15 @@ test_duplicate_delete (void)
     nuvashalauncher_instance_page_new (manager, original, settings, launcher);
   adw_window_set_content (window, GTK_WIDGET (page));
   gtk_window_present (GTK_WINDOW (window));
+
+  GtkButton *remove = find_button (GTK_WIDGET (page), "Remove Patch");
+  g_assert_nonnull (remove);
+  g_signal_emit_by_name (remove, "clicked");
+  click_response (visible_alert (window), "cancel");
+  g_assert_true (g_file_test (patch, G_FILE_TEST_EXISTS));
+  g_signal_emit_by_name (remove, "clicked");
+  click_response (visible_alert (window), "delete");
+  g_assert_false (g_file_test (patch, G_FILE_TEST_EXISTS));
 
   test_exports (window, page, root);
   on_duplicate_clicked (NULL, page);
