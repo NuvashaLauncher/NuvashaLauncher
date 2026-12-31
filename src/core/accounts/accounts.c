@@ -341,13 +341,9 @@ on_accounts_load_ready (GObject      *source G_GNUC_UNUSED,
       if (account != NULL && account->id != NULL &&
           !g_hash_table_contains (seen, account->id))
         {
-          NuvashaLauncherAccount *copy = nuvashalauncher_account_copy (account);
-          if (copy != NULL)
-            {
-              g_hash_table_add (seen, copy->id);
-              g_ptr_array_add (self->accounts, copy);
-              changed = TRUE;
-            }
+          g_hash_table_add (seen, account->id);
+          g_ptr_array_add (self->accounts, g_steal_pointer (&g_ptr_array_index (loaded, i)));
+          changed = TRUE;
         }
     }
 

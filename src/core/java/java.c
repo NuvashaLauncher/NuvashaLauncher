@@ -266,41 +266,20 @@ nuvashalauncher_java_select (GPtrArray  *javas,
       return NULL;
     }
 
-  /* Older version documents do not declare a Java version. Pick the
-   * closest usable runtime. */
-  if (required_major == 0)
-    return nuvashalauncher_java_best_compatible (javas, 0);
+  /* Only the Java 16 compatibility rule permits a specific fallback (17). */
+  if (required_major == 0 || required_major == 16)
+    return nuvashalauncher_java_best_compatible (javas, required_major);
 
-  /* Automatic selection prefers the exact requested major version. For
-   * Java 16 (Minecraft 1.17, now EOL), fall back to Java 17 LTS if 16 is absent. */
   NuvashaLauncherJava *best_headless = NULL;
   for (guint i = 0; i < javas->len; i++)
     {
       NuvashaLauncherJava *java = g_ptr_array_index (javas, i);
-
-      if (java->major_version == required_major)
-        {
-          if (!java->headless)
-            return java;
-          if (best_headless == NULL)
-            best_headless = java;
-        }
-    }
-
-  if (required_major == 16)
-    {
-      for (guint i = 0; i < javas->len; i++)
-        {
-          NuvashaLauncherJava *java = g_ptr_array_index (javas, i);
-
-          if (java->major_version == 17)
-            {
-              if (!java->headless)
-                return java;
-              if (best_headless == NULL)
-                best_headless = java;
-            }
-        }
+      if (java->major_version != required_major)
+        continue;
+      if (!java->headless)
+        return java;
+      if (best_headless == NULL)
+        best_headless = java;
     }
 
   return best_headless;

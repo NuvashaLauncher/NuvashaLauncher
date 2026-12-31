@@ -26,6 +26,7 @@ struct _NuvashaLauncherInstance
   GObject parent_instance;
   char *id;
   char *name;
+  char *name_key; /* Cached casefold of the normalized name. */
   char *directory;
   char *minecraft_version;
   NuvashaLauncherLoader loader;

@@ -86,6 +86,8 @@ test_rename (void)
     nuvashalauncher_instance_manager_new (data_dir);
 
   NuvashaLauncherInstance *instance = create_vanilla_instance (manager, "Original");
+  g_autofree char *before =
+    nuvashalauncher_instance_manager_default_directory (manager, "renamed pack");
 
   g_assert_true (nuvashalauncher_instance_manager_rename (manager, instance,
                                               "  Renamed Pack  ", &error));
@@ -93,6 +95,10 @@ test_rename (void)
 
   g_autofree char *name = prop_string (instance, "name");
   g_assert_cmpstr (name, ==, "Renamed Pack");
+
+  g_autofree char *after =
+    nuvashalauncher_instance_manager_default_directory (manager, "renamed pack");
+  g_assert_cmpstr (before, !=, after);
 
   /* The new name is on disk. */
   g_autoptr (NuvashaLauncherInstanceManager) fresh = nuvashalauncher_instance_manager_new (data_dir);

@@ -620,6 +620,22 @@ test_detect_headless_roots (void)
 }
 
 static void
+test_cancelled_probe (void)
+{
+  g_autofree char *dir = fake_java_dir ();
+  g_autofree char *script = write_fake_java (dir, "java-cancel", report_with_settings);
+  JavaCall call = { 0 };
+
+  call.operation = nuvashalauncher_java_probe_async (script, single_finished, &call);
+  nuvashalauncher_task_scope_cancel (call.operation);
+  run_one (&call.run);
+
+  g_assert_error (call.error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+  g_assert_null (call.single);
+  g_clear_error (&call.error);
+}
+
+static void
 test_probing_parses_the_report (void)
 {
   g_autofree char *dir = fake_java_dir ();
@@ -868,6 +884,7 @@ main (void)
   test_probing_fake_scripts_and_dedup ();
   g_print ("ok - siblings and symlinks probe once, dead paths are skipped\n");
 
+  test_cancelled_probe ();
   test_probing_parses_the_report ();
   g_print ("ok - probing a script parses its known report\n");
 

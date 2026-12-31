@@ -55,25 +55,24 @@ account_to_json (JsonBuilder *builder, const NuvashaLauncherAccount *account)
 NuvashaLauncherAccount *
 account_from_json (JsonObject *object)
 {
-  g_autofree char *type = nuvashalauncher_json_object_dup_string (object, "type");
-  g_autofree char *id = nuvashalauncher_json_object_dup_string (object, "id");
-  g_autofree char *name = nuvashalauncher_json_object_dup_string (object, "name");
-  g_autofree char *uuid = nuvashalauncher_json_object_dup_string (object, "uuid");
+  const char *type = nuvashalauncher_json_nonempty_string (object, "type");
+  const char *id = nuvashalauncher_json_nonempty_string (object, "id");
+  const char *name = nuvashalauncher_json_nonempty_string (object, "name");
+  const char *uuid = nuvashalauncher_json_nonempty_string (object, "uuid");
   NuvashaLauncherAccount *account;
 
-  if (type == NULL || id == NULL || *id == '\0' || name == NULL ||
-      *name == '\0' || uuid == NULL || *uuid == '\0')
+  if (type == NULL || id == NULL || name == NULL || uuid == NULL)
     return NULL;
-  if (!g_str_equal (type, "microsoft") && !g_str_equal (type, "offline"))
+  gboolean microsoft = g_str_equal (type, "microsoft");
+  if (!microsoft && !g_str_equal (type, "offline"))
     return NULL;
 
   account = g_new0 (NuvashaLauncherAccount, 1);
-  account->type = g_str_equal (type, "microsoft") ? NUVASHALAUNCHER_ACCOUNT_MICROSOFT
-                                                  : NUVASHALAUNCHER_ACCOUNT_OFFLINE;
-  account->id = g_steal_pointer (&id);
-  account->name = g_steal_pointer (&name);
-  account->uuid = g_steal_pointer (&uuid);
-  if (account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT)
+  account->type = microsoft ? NUVASHALAUNCHER_ACCOUNT_MICROSOFT : NUVASHALAUNCHER_ACCOUNT_OFFLINE;
+  account->id = g_strdup (id);
+  account->name = g_strdup (name);
+  account->uuid = g_strdup (uuid);
+  if (microsoft)
     {
       account->access_token = nuvashalauncher_json_object_dup_string (object, "access_token");
       account->refresh_token = nuvashalauncher_json_object_dup_string (object, "refresh_token");

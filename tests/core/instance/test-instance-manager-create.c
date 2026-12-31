@@ -377,6 +377,24 @@ assert_quarantined_file (const char *file_path, const char *original_text)
 
 
 static void
+test_registry_removal_failure (void)
+{
+  g_autofree char *dir = make_tmp_dir ();
+  g_autofree char *path = g_build_filename (dir, "external-instances.json", NULL);
+  g_autoptr (NuvashaLauncherInstanceManager) manager = nuvashalauncher_instance_manager_new (dir);
+  g_autoptr (GError) error = NULL;
+
+  g_assert_cmpint (g_mkdir (path, 0700), ==, 0);
+  g_assert_false (nuvashalauncher_instance_manager_save (manager, &error));
+  g_assert_error (error, G_FILE_ERROR, G_FILE_ERROR_ISDIR);
+  g_clear_error (&error);
+  g_assert_cmpint (g_rmdir (path), ==, 0);
+  g_assert_true (nuvashalauncher_instance_manager_save (manager, &error));
+  g_assert_no_error (error);
+  remove_recursive (dir);
+}
+
+static void
 test_invalid_external_registry (void)
 {
   const char *invalid[] = {
@@ -835,6 +853,7 @@ main (int argc, char **argv)
   test_load_removes_missing_directory ();
   test_corrupt_file ();
   test_corrupt_recovers_from_backup ();
+  test_registry_removal_failure ();
   test_invalid_external_registry ();
   test_missing_field_file ();
   test_version_mismatch ();

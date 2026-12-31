@@ -42,7 +42,6 @@ probe_destroyed (gpointer data)
   g_clear_pointer (&probe->cache_path, g_free);
   g_clear_pointer (&probe->java_home, g_free);
   g_clear_pointer (&probe->resolved_java, nuvashalauncher_java_free);
-  g_clear_handle_id (&probe->timeout_source, g_source_remove);
   g_clear_object (&probe->process);
   g_clear_pointer (&probe->scope, nuvashalauncher_task_scope_unref);
   g_free (probe);
@@ -66,29 +65,15 @@ probe_save_worker_thread (GTask        *task,
   g_task_return_boolean (task, TRUE);
 }
 
+static void probe_worker_ready (GObject *source, GAsyncResult *result, gpointer user_data);
+
 static void
-probe_save_ready (GObject      *source G_GNUC_UNUSED,
-                  GAsyncResult *result,
-                  gpointer      user_data)
+run_probe_worker (Probe *probe, GTaskThreadFunc worker)
 {
-  Probe *probe = user_data;
-  g_autoptr (GError) error = NULL;
-
-  g_task_propagate_boolean (G_TASK (result), &error);
-
-  if (g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (probe->scope)))
-    {
-      nuvashalauncher_task_scope_return_error (
-        probe->scope,
-        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "Cancelled"));
-      probe_destroyed (probe);
-      return;
-    }
-
-  nuvashalauncher_task_scope_return_pointer (probe->scope,
-                                 g_steal_pointer (&probe->resolved_java),
-                                 (GDestroyNotify) nuvashalauncher_java_free);
-  probe_destroyed (probe);
+  GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (probe->scope);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, cancellable, probe_worker_ready, probe),
+    worker, probe, NULL);
 }
 
 static void
@@ -100,6 +85,9 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
   g_autofree char *output = NULL;
   g_autoptr (GError) error = NULL;
 
+  if (probe->timeout_source != 0)
+    nuvashalauncher_task_scope_remove_source (probe->scope, probe->timeout_source);
+
   if (!g_subprocess_communicate_utf8_finish (G_SUBPROCESS (source), result,
                                              &output, NULL, &error))
     {
@@ -110,8 +98,8 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
     }
 
   int major = 0;
-  char *arch = NULL;
-  char *vendor_out = NULL;
+  g_autofree char *arch = NULL;
+  g_autofree char *vendor_out = NULL;
   g_autofree char *version = NULL;
 
   if (!g_subprocess_get_if_exited (G_SUBPROCESS (source)) ||
@@ -123,8 +111,6 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
         probe->scope,
         g_error_new (NUVASHALAUNCHER_JAVA_ERROR, NUVASHALAUNCHER_JAVA_ERROR_PARSE,
                      "\"%s\" did not report a version", probe->executable));
-      g_free (arch);
-      g_free (vendor_out);
       probe_destroyed (probe);
       return;
     }
@@ -139,15 +125,7 @@ probe_communicate (GObject      *source G_GNUC_UNUSED,
   java->vendor = g_steal_pointer (&vendor_out);
   probe->resolved_java = java;
 
-  {
-    g_autoptr (GTask) save_task =
-      nuvashalauncher_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (probe->scope),
-                  probe_save_ready, probe);
-    nuvashalauncher_task_scope_attach_task (save_task);
-    g_task_set_check_cancellable (save_task, FALSE);
-    g_task_set_task_data (save_task, probe, NULL);
-    nuvashalauncher_task_run_in_thread (save_task, probe_save_worker_thread);
-  }
+  run_probe_worker (probe, probe_save_worker_thread);
 }
 
 static char *
@@ -304,6 +282,7 @@ on_probe_timeout (gpointer user_data)
 {
   Probe *probe = user_data;
 
+  nuvashalauncher_task_scope_forget_source (probe->scope, probe->timeout_source);
   probe->timeout_source = 0;
   if (probe->process != NULL)
     g_subprocess_force_exit (probe->process);
@@ -311,22 +290,17 @@ on_probe_timeout (gpointer user_data)
 }
 
 static void
-fast_probe_ready (GObject      *source G_GNUC_UNUSED,
-                  GAsyncResult *result,
-                  gpointer      user_data)
+probe_worker_ready (GObject      *source G_GNUC_UNUSED,
+                    GAsyncResult *result G_GNUC_UNUSED,
+                    gpointer      user_data)
 {
   Probe *probe = user_data;
   g_autoptr (GError) error = NULL;
   const char * const argv[] = { probe->executable, "-XshowSettings:properties",
                                 "-version", NULL };
 
-  g_task_propagate_boolean (G_TASK (result), &error);
-
-  if (g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (probe->scope)))
+  if (nuvashalauncher_task_scope_return_error_if_cancelled (probe->scope))
     {
-      nuvashalauncher_task_scope_return_error (
-        probe->scope,
-        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "Cancelled"));
       probe_destroyed (probe);
       return;
     }
@@ -352,7 +326,10 @@ fast_probe_ready (GObject      *source G_GNUC_UNUSED,
       return;
     }
 
-  probe->timeout_source = g_timeout_add_seconds (JAVA_PROBE_TIMEOUT_SECONDS, on_probe_timeout, probe);
+  g_autoptr (GSource) timeout = g_timeout_source_new_seconds (JAVA_PROBE_TIMEOUT_SECONDS);
+  g_source_set_callback (timeout, on_probe_timeout, probe, NULL);
+  GTask *task = nuvashalauncher_task_scope_task (probe->scope);
+  probe->timeout_source = g_source_attach (timeout, g_task_get_context (task));
   nuvashalauncher_task_scope_track_source (probe->scope, probe->timeout_source);
 
   g_subprocess_communicate_utf8_async (probe->process, NULL,
@@ -369,7 +346,6 @@ java_probe_async_internal (const char         *executable,
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   Probe *probe = NULL;
-  g_autoptr (GTask) fast_task = NULL;
 
   nuvashalauncher_task_scope_set_check_cancellable (scope, FALSE);
 
@@ -379,12 +355,7 @@ java_probe_async_internal (const char         *executable,
   probe->cache_path = nuvashalauncher_java_probe_cache_file_path ();
   probe->defer_cache_save = defer_cache_save;
 
-  fast_task = nuvashalauncher_task_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
-                          fast_probe_ready, probe);
-  nuvashalauncher_task_scope_attach_task (fast_task);
-  g_task_set_check_cancellable (fast_task, FALSE);
-  g_task_set_task_data (fast_task, probe, NULL);
-  nuvashalauncher_task_run_in_thread (fast_task, fast_probe_thread);
+  run_probe_worker (probe, fast_probe_thread);
 
   return g_steal_pointer (&scope);
 }
@@ -422,7 +393,6 @@ typedef struct
   GPtrArray *javas;   /* NuvashaLauncherJava*, element free nuvashalauncher_java_free */
   GHashTable *seen;   /* resolved real paths, for dedup */
   NuvashaLauncherTaskScope *scope;
-  gboolean finished;
 } ProbeList;
 
 typedef struct
@@ -488,17 +458,9 @@ probe_list_save_ready (GObject      *source G_GNUC_UNUSED,
                        gpointer      user_data)
 {
   ProbeList *list = user_data;
-  GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (list->scope);
-
   g_task_propagate_boolean (G_TASK (result), NULL);
 
-  if (g_cancellable_is_cancelled (cancellable))
-    {
-      nuvashalauncher_task_scope_return_error (
-        list->scope,
-        g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "Cancelled"));
-    }
-  else
+  if (!nuvashalauncher_task_scope_return_error_if_cancelled (list->scope))
     {
       for (guint i = 0; i < list->total; i++)
         {
@@ -521,9 +483,6 @@ probe_list_pump (ProbeList *list)
 {
   GCancellable *cancellable = nuvashalauncher_task_scope_get_cancellable (list->scope);
 
-  if (list->finished)
-    return;
-
   while (!g_cancellable_is_cancelled (cancellable) &&
          list->in_flight < JAVA_PROBE_CONCURRENCY &&
          list->next < list->total)
@@ -544,7 +503,6 @@ probe_list_pump (ProbeList *list)
   if (list->in_flight == 0 &&
       (g_cancellable_is_cancelled (cancellable) || list->next >= list->total))
     {
-      list->finished = TRUE;
       nuvashalauncher_task_scope_run_worker (
         nuvashalauncher_task_scope_new (NULL, NULL, probe_list_save_ready, list),
         probe_list_save_thread, nuvashalauncher_java_probe_cache_file_path (), g_free);
@@ -811,33 +769,20 @@ dedupe_candidates (char **candidates)
   return (char **) g_ptr_array_free (g_steal_pointer (&out), FALSE);
 }
 
-typedef struct
-{
-  NuvashaLauncherTaskScope *scope;
-} Detect;
-
 static void
 detected (GObject      *source G_GNUC_UNUSED,
           GAsyncResult *result,
           gpointer      user_data)
 {
-  Detect *detect = user_data;
+  g_autoptr (NuvashaLauncherTaskScope) scope = user_data;
   g_autoptr (GError) error = NULL;
   GPtrArray *javas = nuvashalauncher_java_probe_list_finish (result, &error);
 
-  /* The reference this detection held is handed back to the operation,
-     which releases it once the answer is in. The answer is also deferred:
-     an empty machine answers before the call that asked is over. */
-  nuvashalauncher_task_scope_unref_when_done (detect->scope);
-
   if (javas == NULL)
-    nuvashalauncher_task_scope_return_error_deferred (detect->scope,
-                                          g_steal_pointer (&error));
+    nuvashalauncher_task_scope_return_error_deferred (scope, g_steal_pointer (&error));
   else
-    nuvashalauncher_task_scope_return_pointer_deferred (detect->scope, javas,
-                                            (GDestroyNotify) g_ptr_array_unref);
-
-  g_free (detect);
+    nuvashalauncher_task_scope_return_pointer_deferred (
+      scope, javas, (GDestroyNotify) g_ptr_array_unref);
 }
 
 typedef struct
@@ -899,15 +844,12 @@ candidate_scan_ready (GObject *source G_GNUC_UNUSED,
   CandidateScan *scan = user_data;
   g_autoptr (GError) error = NULL;
   NuvashaLauncherTaskScope *scope = scan->scope;
-  Detect *detect = NULL;
   NuvashaLauncherTaskScope *listing = NULL;
 
   g_task_propagate_boolean (G_TASK (result), &error);
 
-  if (g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (scope)))
+  if (nuvashalauncher_task_scope_return_error_if_cancelled (scope))
     {
-      nuvashalauncher_task_scope_return_error (
-        scope, g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "cancelled"));
       candidate_scan_free (scan);
       return;
     }
@@ -941,11 +883,8 @@ candidate_scan_ready (GObject *source G_GNUC_UNUSED,
         }
     }
 
-  detect = g_new0 (Detect, 1);
-  detect->scope = nuvashalauncher_task_scope_ref (scope);
-
   listing = nuvashalauncher_java_probe_list_async (
-    g_steal_pointer (&scan->candidates), detected, detect);
+    g_steal_pointer (&scan->candidates), detected, g_steal_pointer (&scan->scope));
   nuvashalauncher_task_scope_follow_cancellable (
     listing, nuvashalauncher_task_scope_get_cancellable (scope));
   nuvashalauncher_task_scope_unref_when_done (listing);

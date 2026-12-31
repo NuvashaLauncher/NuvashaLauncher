@@ -18,8 +18,6 @@ typedef struct {
   char *stale_json;
   gboolean is_not_modified;
   gboolean encode_cache;
-  gboolean try_touch_only;
-  gboolean touched_in_place;
   char *cache_path;
   char *etag;
   GError *status_error;
@@ -65,15 +63,12 @@ json_process_body_worker (GTask *task,
           json_parser_get_root (stale) != NULL)
         {
           state->parser = g_steal_pointer (&stale);
-          if (state->encode_cache)
-            {
-              if (state->try_touch_only && state->cache_path != NULL &&
-                  utimensat (AT_FDCWD, state->cache_path, NULL, AT_SYMLINK_NOFOLLOW) == 0)
-                state->touched_in_place = TRUE;
-              else
-                state->cache_data = nuvashalauncher_download_cache_encode (
-                  state->stale_json, state->etag, &state->cache_len);
-            }
+          /* An unchanged ETag only needs a fresh timestamp. */
+          if (state->encode_cache &&
+              (state->cache_path == NULL ||
+               utimensat (AT_FDCWD, state->cache_path, NULL, AT_SYMLINK_NOFOLLOW) != 0))
+            state->cache_data = nuvashalauncher_download_cache_encode (
+              state->stale_json, state->etag, &state->cache_len);
         }
       g_clear_pointer (&state->stale_json, g_free);
       g_task_return_boolean (task, TRUE);
@@ -135,36 +130,8 @@ json_process_body_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  if (state->is_not_modified)
+  if (state->is_not_modified && state->parser == NULL)
     {
-      if (state->parser != NULL)
-        {
-          g_clear_error (&state->status_error);
-
-          /* The server confirmed the cached copy: renew its timestamp so it
-             is not revalidated on every request. */
-          if (request->api_cache && request->cache_path != NULL &&
-              (state->touched_in_place || state->cache_data != NULL))
-            {
-              g_clear_pointer (&request->response_etag, g_free);
-              request->response_etag = g_strdup (state->etag != NULL ? state->etag : request->cache_etag);
-              if (state->touched_in_place)
-                {
-                  nuvashalauncher_download_request_succeed_json (
-                    request, g_steal_pointer (&state->parser));
-                  return;
-                }
-              request->pending_parser = g_steal_pointer (&state->parser);
-              nuvashalauncher_download_cache_write_encoded (
-                request, g_steal_pointer (&state->cache_data), state->cache_len);
-              return;
-            }
-
-          nuvashalauncher_download_request_succeed_json (
-            request, g_steal_pointer (&state->parser));
-          return;
-        }
-
       end_attempt (request, g_steal_pointer (&state->status_error));
       return;
     }
@@ -176,8 +143,7 @@ json_process_body_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  if (request->api_cache && request->cache_path != NULL &&
-      state->cache_data != NULL)
+  if (state->cache_data != NULL)
     {
       request->pending_parser = g_steal_pointer (&state->parser);
       nuvashalauncher_download_cache_write_encoded (
@@ -197,70 +163,43 @@ nuvashalauncher_download_json_process_body (DownloadRequest *request, GBytes *bo
   gboolean is_not_modified =
     request->stale_json != NULL && status == SOUP_STATUS_NOT_MODIFIED;
   gboolean encode_cache = request->api_cache && request->cache_path != NULL;
-  JsonProcessTask *state = NULL;
-
-  if (!is_not_modified)
+  if (!is_not_modified && status_error != NULL)
     {
-      if (status_error != NULL)
-        {
-          end_attempt (request, status_error);
-          return;
-        }
-
-      {
-        const char *etag = soup_message_headers_get_one (
-          soup_message_get_response_headers (request->message), "ETag");
-
-        g_clear_pointer (&request->response_etag, g_free);
-        request->response_etag = g_strdup (etag);
-      }
-
-      {
-        gsize size = 0;
-
-        if (body != NULL)
-          g_bytes_get_data (body, &size);
-
-        if (size > NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE)
-          {
-            nuvashalauncher_download_request_fail (
-              request,
-              g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
-                           "the JSON response is too large (%zu bytes)",
-                           size));
-            return;
-          }
-      }
+      end_attempt (request, status_error);
+      return;
     }
 
-  state = g_new0 (JsonProcessTask, 1);
+  gsize size = body != NULL ? g_bytes_get_size (body) : 0;
+  if (!is_not_modified && size > NUVASHALAUNCHER_FS_MAX_REMOTE_JSON_SIZE)
+    {
+      nuvashalauncher_download_request_fail (
+        request, g_error_new (NUVASHALAUNCHER_DOWNLOAD_ERROR,
+                              NUVASHALAUNCHER_DOWNLOAD_ERROR_INVALID,
+                              "the JSON response is too large (%zu bytes)", size));
+      return;
+    }
+
+  JsonProcessTask *state = g_new0 (JsonProcessTask, 1);
   state->is_not_modified = is_not_modified;
   state->encode_cache = encode_cache;
   if (is_not_modified)
     {
-      const char *resp_etag = soup_message_headers_get_one (
-        soup_message_get_response_headers (request->message), "ETag");
-      gboolean etag_changed = resp_etag != NULL &&
-        g_strcmp0 (resp_etag, request->cache_etag) != 0;
-
       state->stale_json = g_strdup (request->stale_json);
       state->status_error = status_error;
-      if (encode_cache)
-        {
-          state->etag = g_strdup (etag_changed ? resp_etag : request->cache_etag);
-          if (!etag_changed)
-            {
-              state->try_touch_only = TRUE;
-              state->cache_path = g_strdup (request->cache_path);
-            }
-        }
     }
-  else
+  else if (body != NULL)
+    state->body = g_bytes_ref (body);
+
+  if (encode_cache)
     {
-      state->body = body != NULL ? g_bytes_ref (body) : NULL;
-      if (encode_cache)
-        state->etag = g_strdup (request->response_etag);
+      const char *etag = soup_message_headers_get_one (
+        soup_message_get_response_headers (request->message), "ETag");
+      if (is_not_modified && (etag == NULL || g_strcmp0 (etag, request->cache_etag) == 0))
+        {
+          state->cache_path = g_strdup (request->cache_path);
+          etag = request->cache_etag;
+        }
+      state->etag = g_strdup (etag);
     }
 
   nuvashalauncher_task_scope_run_worker (

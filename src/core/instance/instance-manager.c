@@ -51,7 +51,7 @@ instance_name (NuvashaLauncherInstance *instance)
   return name;
 }
 
-char *
+static char *
 instance_name_key (const char *name)
 {
   g_autofree char *normalized = nuvashalauncher_instance_normalize_name (name);
@@ -61,15 +61,7 @@ instance_name_key (const char *name)
 /* The display name is also the automatically chosen directory name. Do not
  * silently turn a name that cannot be a directory component into another
  * name; the user should fix it instead. */
-gboolean
-instance_name_is_usable (const char *name)
-{
-  g_autofree char *safe = nuvashalauncher_instance_sanitize_display_name (name);
-
-  return g_strcmp0 (name, safe) == 0;
-}
-
-const char *
+static const char *
 instance_name_forbidden_character (const char *name)
 {
   if (name == NULL || *name == '\0')
@@ -89,21 +81,25 @@ instance_name_forbidden_character (const char *name)
   return NULL;
 }
 
-static const char *
-instance_name_key_cached (NuvashaLauncherInstance *inst, const char *name)
+char *
+instance_checked_name (const char *name, GError **error)
 {
-  const char *raw = g_object_get_data (G_OBJECT (inst), "nuvashalauncher-name-raw");
-  const char *key = g_object_get_data (G_OBJECT (inst), "nuvashalauncher-name-key");
+  g_autofree char *normalized = nuvashalauncher_instance_normalize_name (name);
+  g_autofree char *safe = nuvashalauncher_instance_sanitize_display_name (normalized);
+  if (*normalized != '\0' && g_str_equal (normalized, safe))
+    return g_steal_pointer (&normalized);
 
-  if (key != NULL && g_strcmp0 (raw, name) == 0)
-    return key;
-
-  char *computed = instance_name_key (name);
-  g_object_set_data_full (G_OBJECT (inst), "nuvashalauncher-name-raw",
-                          g_strdup (name), g_free);
-  g_object_set_data_full (G_OBJECT (inst), "nuvashalauncher-name-key",
-                          computed, g_free);
-  return computed;
+  const char *forbidden = instance_name_forbidden_character (normalized);
+  if (forbidden != NULL)
+    g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                 NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
+                 _("Instances cannot contain %s in their name"), forbidden);
+  else
+    g_set_error_literal (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                         NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
+                         *normalized == '\0' ? _("the instance name is empty")
+                                             : _("the instance name cannot be used as a directory name"));
+  return NULL;
 }
 
 gboolean
@@ -117,10 +113,11 @@ instance_name_is_taken (NuvashaLauncherInstanceManager *self, NuvashaLauncherIns
     {
       g_autoptr (NuvashaLauncherInstance) other =
         g_list_model_get_item (G_LIST_MODEL (self->instances), i);
-      g_autofree char *other_name = instance_name (other);
-      const char *other_key = instance_name_key_cached (other, other_name);
-
-      if (other != except && g_strcmp0 (wanted, other_key) == 0)
+      if (other == except)
+        continue;
+      if (other->name_key == NULL)
+        other->name_key = g_utf8_casefold (other->name, -1);
+      if (g_str_equal (wanted, other->name_key))
         return TRUE;
     }
 
@@ -271,7 +268,7 @@ instance_directory_is_used (NuvashaLauncherInstanceManager *self,
     {
       g_autoptr (NuvashaLauncherInstance) other =
         g_list_model_get_item (G_LIST_MODEL (self->instances), i);
-      g_autofree char *other_directory = instance_directory (other);
+      const char *other_directory = other->directory;
 
       if (other == except)
         continue;
@@ -343,8 +340,8 @@ check_instance_directory (NuvashaLauncherInstanceManager  *self,
     {
       g_autoptr (NuvashaLauncherInstance) other =
         g_list_model_get_item (G_LIST_MODEL (self->instances), i);
-      g_autofree char *other_name = instance_name (other);
-      g_autofree char *other_directory = instance_directory (other);
+      const char *other_name = other->name;
+      const char *other_directory = other->directory;
 
       /* A move must also stay outside its own source tree. */
       if (path_contains (path, other_directory) ||
@@ -628,31 +625,10 @@ nuvashalauncher_instance_manager_create (NuvashaLauncherInstanceManager *self,
 
   g_autofree char *id = g_uuid_string_random ();
   g_autofree char *path = NULL;
-  g_autofree char *normalized_name = nuvashalauncher_instance_normalize_name (name);
-
-  if (normalized_name[0] == '\0' ||
-      !instance_name_is_usable (normalized_name))
-    {
-      const char *forbidden = instance_name_forbidden_character (normalized_name);
-
-      g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
-                   normalized_name[0] == '\0'
-                      ? _("the instance name is empty")
-                      : forbidden != NULL
-                        ? _("Instances cannot contain %s in their name")
-                        : _("the instance name cannot be used as a directory name"),
-                   normalized_name[0] == '\0' || forbidden == NULL
-                     ? "" : forbidden);
-      return NULL;
-    }
-
-  {
-    g_autofree char *unique =
-      unique_instance_name (self, normalized_name);
-    g_free (normalized_name);
-    normalized_name = g_steal_pointer (&unique);
-  }
+  g_autofree char *checked = instance_checked_name (name, error);
+  if (checked == NULL)
+    return NULL;
+  g_autofree char *normalized_name = unique_instance_name (self, checked);
 
   if (directory != NULL)
     {

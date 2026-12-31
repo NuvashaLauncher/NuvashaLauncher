@@ -758,6 +758,20 @@ retry_delay (DownloadRequest *request, int code)
 }
 
 static void
+schedule_retry (DownloadRequest *request, guint delay_ms, const char *source_name)
+{
+  nuvashalauncher_task_scope_set_state (request->scope, NUVASHALAUNCHER_TASK_STATE_RETRYING);
+  g_autoptr (GSource) timer = g_timeout_source_new (delay_ms);
+  g_source_set_callback (timer, retry_when_due, request, NULL);
+  g_source_set_name (timer, source_name);
+  request->retry_source = g_source_attach (timer, g_task_get_context (request->task));
+  nuvashalauncher_task_scope_track_source (request->scope, request->retry_source);
+  request->retry_cancel_source =
+    nuvashalauncher_cancellable_watch (g_task_get_cancellable (request->task),
+                                      retry_cancelled, request, NULL);
+}
+
+static void
 attempt_failed (DownloadRequest *request, GError *error)
 {
   if (request_was_cancelled (request, error))
@@ -797,18 +811,9 @@ attempt_failed (DownloadRequest *request, GError *error)
       nuvashalauncher_download_discard_temporary (request);
       nuvashalauncher_download_release_slot (request);
       g_clear_error (&error);
-      nuvashalauncher_task_scope_set_state (request->scope, NUVASHALAUNCHER_TASK_STATE_RETRYING);
       g_debug ("download operation=%" G_GUINT64_FORMAT " retry attempt=%u",
                nuvashalauncher_task_scope_get_id (request->scope), request->attempts + 1);
-      GSource *timer = g_timeout_source_new (delay_ms);
-      g_source_set_callback (timer, retry_when_due, request, NULL);
-      g_source_set_name (timer, "nuvashalauncher-download-retry");
-      request->retry_source = g_source_attach (timer, g_task_get_context (request->task));
-      g_source_unref (timer);
-      nuvashalauncher_task_scope_track_source (request->scope, request->retry_source);
-      request->retry_cancel_source =
-        nuvashalauncher_cancellable_watch (g_task_get_cancellable (request->task),
-                               retry_cancelled, request, NULL);
+      schedule_retry (request, delay_ms, "nuvashalauncher-download-retry");
       return;
     }
 
@@ -969,15 +974,7 @@ start_attempt (DownloadRequest *request)
       if (cooldown_ms > 1 && nuvashalauncher_task_use_fast_timers ())
         cooldown_ms = 1;
       nuvashalauncher_download_release_slot (request);
-      nuvashalauncher_task_scope_set_state (request->scope, NUVASHALAUNCHER_TASK_STATE_RETRYING);
-      GSource *timer = g_timeout_source_new (cooldown_ms);
-      g_source_set_callback (timer, retry_when_due, request, NULL);
-      g_source_set_name (timer, "nuvashalauncher-download-cooldown");
-      request->retry_source = g_source_attach (timer, g_task_get_context (request->task));
-      g_source_unref (timer);
-      nuvashalauncher_task_scope_track_source (request->scope, request->retry_source);
-      request->retry_cancel_source =
-        nuvashalauncher_cancellable_watch (cancellable, retry_cancelled, request, NULL);
+      schedule_retry (request, cooldown_ms, "nuvashalauncher-download-cooldown");
       return;
     }
 

@@ -16,26 +16,9 @@ nuvashalauncher_instance_manager_rename (NuvashaLauncherInstanceManager *self,
   if (!instance_manager_check_registered (self, instance, NULL, error))
     return FALSE;
 
-  g_autofree char *old_name = NULL;
-  g_object_get (instance, "name", &old_name, NULL);
-
-  g_autofree char *stripped = nuvashalauncher_instance_normalize_name (new_name);
-
-  if (stripped[0] == '\0' || !instance_name_is_usable (stripped))
-    {
-      const char *forbidden = instance_name_forbidden_character (stripped);
-
-      g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
-                    stripped[0] == '\0'
-                      ? _("the instance name is empty")
-                      : forbidden != NULL
-                        ? _("Instances cannot contain %s in their name")
-                        : _("the instance name cannot be used as a directory name"),
-                   stripped[0] == '\0' || forbidden == NULL
-                     ? "" : forbidden);
-      return FALSE;
-    }
+  g_autofree char *stripped = instance_checked_name (new_name, error);
+  if (stripped == NULL)
+    return FALSE;
 
   if (instance_name_is_taken (self, instance, stripped))
     {
@@ -45,14 +28,9 @@ nuvashalauncher_instance_manager_rename (NuvashaLauncherInstanceManager *self,
       return FALSE;
     }
 
-  g_autoptr (GError) local_error = NULL;
-
-  if (!nuvashalauncher_instance_set_name (instance, stripped, &local_error))
-    {
-      nuvashalauncher_instance_set_name (instance, old_name, NULL);
-      g_propagate_error (error, g_steal_pointer (&local_error));
-      return FALSE;
-    }
+  g_autofree char *old_name = instance_name (instance);
+  if (!nuvashalauncher_instance_set_name (instance, stripped, error))
+    return FALSE;
 
   if (!nuvashalauncher_instance_manager_save (self, error))
     {

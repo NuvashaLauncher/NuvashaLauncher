@@ -59,7 +59,6 @@ typedef struct _DownloadRequest
   int global_cache_parent_fd;
   char *stale_json;
   char *cache_etag;
-  char *response_etag;
   NuvashaLauncherSettingsCacheExpiration cache_expiration;
   JsonParser *pending_parser;
   char *pending_cache_data;

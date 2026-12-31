@@ -574,9 +574,11 @@ nuvashalauncher_download_destroy_source (DownloadRequest *request, guint *source
     g_source_destroy (source);
 }
 
-static void
+static NuvashaLauncherTaskScope *
 request_free (DownloadRequest *request)
 {
+  NuvashaLauncherTaskScope *scope = request->scope;
+
   if (request->service != NULL)
     {
       g_queue_remove (&request->service->interactive_waiting, request);
@@ -584,12 +586,9 @@ request_free (DownloadRequest *request)
     }
   nuvashalauncher_download_release_slot (request);
 
-  if (request->scope != NULL)
-    {
-      nuvashalauncher_task_scope_set_state (request->scope, NUVASHALAUNCHER_TASK_STATE_CLEANING);
-      g_debug ("download operation=%" G_GUINT64_FORMAT " cleaning",
-               nuvashalauncher_task_scope_get_id (request->scope));
-    }
+  nuvashalauncher_task_scope_set_state (scope, NUVASHALAUNCHER_TASK_STATE_CLEANING);
+  g_debug ("download operation=%" G_GUINT64_FORMAT " cleaning",
+           nuvashalauncher_task_scope_get_id (scope));
   if (request->retry_source != 0)
     nuvashalauncher_task_scope_remove_source (request->scope, request->retry_source);
 
@@ -604,7 +603,6 @@ request_free (DownloadRequest *request)
   g_clear_pointer (&request->checksum2, g_checksum_free);
   g_clear_pointer (&request->tmp_path, g_free);
   g_clear_pointer (&request->tmp_name, g_free);
-  g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   if (request->parent_fd >= 0)
     close (request->parent_fd);
   if (request->global_cache_tmp_path != NULL)
@@ -638,10 +636,10 @@ request_free (DownloadRequest *request)
   g_free (request->global_cache_path);
   g_free (request->stale_json);
   g_free (request->cache_etag);
-  g_free (request->response_etag);
   g_clear_object (&request->pending_parser);
   g_free (request->pending_cache_data);
   g_free (request);
+  return scope;
 }
 
 /* Every answer is given in the same order: the request is torn down first,
@@ -651,61 +649,42 @@ request_free (DownloadRequest *request)
 void
 nuvashalauncher_download_request_fail (DownloadRequest *request, GError *error)
 {
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    request->scope != NULL ? nuvashalauncher_task_scope_ref (request->scope) : NULL;
   gboolean cancelled = g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
                                         NUVASHALAUNCHER_DOWNLOAD_ERROR_CANCELLED);
-
-  if (scope != NULL)
-    nuvashalauncher_task_scope_set_state (scope, cancelled ? NUVASHALAUNCHER_TASK_STATE_CANCELLED
-                                                           : NUVASHALAUNCHER_TASK_STATE_FAILED);
-  if (scope != NULL)
-    g_debug ("download operation=%" G_GUINT64_FORMAT " %s",
-             nuvashalauncher_task_scope_get_id (scope), cancelled ? "cancelled" : "failed");
+  nuvashalauncher_task_scope_set_state (request->scope, cancelled
+    ? NUVASHALAUNCHER_TASK_STATE_CANCELLED : NUVASHALAUNCHER_TASK_STATE_FAILED);
+  g_debug ("download operation=%" G_GUINT64_FORMAT " %s",
+           nuvashalauncher_task_scope_get_id (request->scope), cancelled ? "cancelled" : "failed");
   nuvashalauncher_download_discard_temporary (request);
-  request_free (request);
-  if (scope != NULL)
-    nuvashalauncher_task_scope_return_error (scope, error);
-  else
-    g_clear_error (&error);
+  g_autoptr (NuvashaLauncherTaskScope) scope = request_free (request);
+  nuvashalauncher_task_scope_return_error (scope, error);
+}
+
+static NuvashaLauncherTaskScope *
+finish_successful_request (DownloadRequest *request)
+{
+  g_debug ("download operation=%" G_GUINT64_FORMAT " completed",
+           nuvashalauncher_task_scope_get_id (request->scope));
+
+  if (request->attempts > 0)
+    nuvashalauncher_download_service_note_success (
+      request->service, request->priority < DOWNLOAD_PRIORITY_INTERACTIVE);
+
+  return request_free (request);
 }
 
 void
 request_succeed (DownloadRequest *request)
 {
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    request->scope != NULL ? nuvashalauncher_task_scope_ref (request->scope) : NULL;
-  if (scope != NULL)
-    g_debug ("download operation=%" G_GUINT64_FORMAT " completed",
-             nuvashalauncher_task_scope_get_id (scope));
-
-  if (request->attempts > 0)
-    nuvashalauncher_download_service_note_success (
-      request->service, request->priority < DOWNLOAD_PRIORITY_INTERACTIVE);
-
-  request_free (request);
-  if (scope != NULL)
-    nuvashalauncher_task_scope_return_boolean (scope, TRUE);
+  g_autoptr (NuvashaLauncherTaskScope) scope = finish_successful_request (request);
+  nuvashalauncher_task_scope_return_boolean (scope, TRUE);
 }
 
 void
 nuvashalauncher_download_request_succeed_json (DownloadRequest *request, JsonParser *parser)
 {
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    request->scope != NULL ? nuvashalauncher_task_scope_ref (request->scope) : NULL;
-  if (scope != NULL)
-    g_debug ("download operation=%" G_GUINT64_FORMAT " completed",
-             nuvashalauncher_task_scope_get_id (scope));
-
-  if (request->attempts > 0)
-    nuvashalauncher_download_service_note_success (
-      request->service, request->priority < DOWNLOAD_PRIORITY_INTERACTIVE);
-
-  request_free (request);
-  if (scope != NULL)
-    nuvashalauncher_task_scope_return_pointer (scope, parser, g_object_unref);
-  else
-    g_clear_object (&parser);
+  g_autoptr (NuvashaLauncherTaskScope) scope = finish_successful_request (request);
+  nuvashalauncher_task_scope_return_pointer (scope, parser, g_object_unref);
 }
 
 /* Transfer and retry state machine lives in nuvashalauncher-download-transfer.c. */
@@ -756,7 +735,7 @@ new_download_request (NuvashaLauncherDownloadService *service,
   request->parent_fd = -1;
   request->global_cache_parent_fd = -1;
 
-  /* Held: the request holds a reference until freed. */
+  /* request_free transfers this reference to the completion path. */
   request->scope = nuvashalauncher_task_scope_ref (scope);
   request->service = nuvashalauncher_download_service_ref (service);
   request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));

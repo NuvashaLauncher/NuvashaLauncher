@@ -89,11 +89,10 @@ nuvashalauncher_instance_new (const char  *id,
       id = generated_id;
     }
 
-  g_autofree char *normalized_name = nuvashalauncher_instance_normalize_name (name);
   NuvashaLauncherInstance *self =
     g_object_new (NUVASHALAUNCHER_TYPE_INSTANCE,
                   "id", id,
-                  "name", normalized_name,
+                  "name", name,
                   "directory", canonical,
                   "minecraft-version", minecraft_version,
                   "loader", loader,
@@ -219,6 +218,7 @@ nuvashalauncher_instance_set_property (GObject      *object,
       {
         g_autofree char *normalized =
           nuvashalauncher_instance_normalize_name (g_value_get_string (value));
+        g_clear_pointer (&self->name_key, g_free);
         g_free (self->name);
         self->name = g_steal_pointer (&normalized);
       }
@@ -403,6 +403,7 @@ nuvashalauncher_instance_finalize (GObject *object)
   NuvashaLauncherInstance *self = NUVASHALAUNCHER_INSTANCE (object);
 
   g_free (self->id);
+  g_free (self->name_key);
   g_free (self->name);
   g_free (self->directory);
   g_free (self->minecraft_version);

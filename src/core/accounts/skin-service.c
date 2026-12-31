@@ -483,11 +483,22 @@ send_skin_upload (SkinUpload *upload, GBytes *bytes)
                                                    on_skin_upload_done, upload));
 }
 
+static void on_skin_download_chunk (GObject *source, GAsyncResult *result, gpointer user_data);
+
+static void
+read_skin_chunk (SkinUpload *upload)
+{
+  g_input_stream_read_bytes_async (
+    upload->download_stream,
+    MIN (65536u, (gsize) (SKIN_MAX_BYTES + 1) - upload->download_buf->len),
+    G_PRIORITY_DEFAULT, upload->cancellable,
+    on_skin_download_chunk, upload);
+}
+
 static void
 on_skin_download_chunk (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   SkinUpload *upload = user_data;
-  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GBytes) chunk = g_input_stream_read_bytes_finish (
     G_INPUT_STREAM (source), result, &error);
@@ -505,7 +516,7 @@ on_skin_download_chunk (GObject *source, GAsyncResult *result, gpointer user_dat
         g_steal_pointer (&upload->download_buf));
       g_clear_object (&upload->download_stream);
 
-      if (self->pending_upload_url != NULL)
+      if (upload->service->pending_upload_url != NULL)
         {
           skin_upload_finish_and_advance (upload, NULL);
           return;
@@ -524,18 +535,13 @@ on_skin_download_chunk (GObject *source, GAsyncResult *result, gpointer user_dat
     }
 
   g_byte_array_append (upload->download_buf, g_bytes_get_data (chunk, NULL), (guint) n);
-  g_input_stream_read_bytes_async (
-    upload->download_stream,
-    MIN (65536u, (gsize) (SKIN_MAX_BYTES + 1) - upload->download_buf->len),
-    G_PRIORITY_DEFAULT, upload->cancellable,
-    on_skin_download_chunk, upload);
+  read_skin_chunk (upload);
 }
 
 static void
 on_skin_download_stream_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   SkinUpload *upload = user_data;
-  g_autoptr (NuvashaLauncherSkinService) self = g_object_ref (upload->service);
   g_autoptr (GError) error = NULL;
   g_autoptr (GInputStream) stream = soup_session_send_finish (
     SOUP_SESSION (source), result, &error);
@@ -567,7 +573,7 @@ on_skin_download_stream_ready (GObject *source, GAsyncResult *result, gpointer u
       return;
     }
 
-  if (self->pending_upload_url != NULL)
+  if (upload->service->pending_upload_url != NULL)
     {
       skin_upload_finish_and_advance (upload, NULL);
       return;
@@ -575,11 +581,7 @@ on_skin_download_stream_ready (GObject *source, GAsyncResult *result, gpointer u
 
   upload->download_stream = g_steal_pointer (&stream);
   upload->download_buf = g_byte_array_new ();
-  g_input_stream_read_bytes_async (
-    upload->download_stream,
-    MIN (65536u, (gsize) (SKIN_MAX_BYTES + 1) - upload->download_buf->len),
-    G_PRIORITY_DEFAULT, upload->cancellable,
-    on_skin_download_chunk, upload);
+  read_skin_chunk (upload);
 }
 
 static gboolean

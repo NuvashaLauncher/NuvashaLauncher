@@ -84,7 +84,7 @@ build_save_batch (NuvashaLauncherInstanceManager *self, GError **error)
       if (!nuvashalauncher_instance_validate (instance, error))
         return NULL;
 
-      g_autofree char *dir = instance_directory (instance);
+      const char *dir = instance->directory;
       g_autoptr (JsonNode) node = nuvashalauncher_instance_to_json_portable (instance, FALSE);
       if (node == NULL)
         return NULL;
@@ -175,17 +175,13 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
 {
   g_autoptr (GError) local_error = NULL;
 
-  g_mutex_lock (&self->save_io_mutex);
+  g_autoptr (GMutexLocker) lock = g_mutex_locker_new (&self->save_io_mutex);
 
   if (batch->generation != 0 && batch->generation < self->save_generation)
-    {
-      g_mutex_unlock (&self->save_io_mutex);
-      return TRUE;
-    }
+    return TRUE;
 
   if (!nuvashalauncher_fs_make_directory (batch->data_dir, 0700, &local_error))
     {
-      g_mutex_unlock (&self->save_io_mutex);
       g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                    NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO,
                    "cannot create \"%s\": %s",
@@ -200,7 +196,6 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
         continue;
       if (!nuvashalauncher_fs_make_directory (item->directory, 0755, &local_error))
         {
-          g_mutex_unlock (&self->save_io_mutex);
           g_set_error (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                        NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO,
                        "cannot create \"%s\": %s",
@@ -216,7 +211,6 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
       backup_previous_valid_file (path, 0644);
       if (!nuvashalauncher_fs_replace_contents (path, item->json, -1, 0644, &local_error))
         {
-          g_mutex_unlock (&self->save_io_mutex);
           g_prefix_error (&local_error, "cannot save \"%s\": ", path);
           g_propagate_error (error, g_steal_pointer (&local_error));
           return FALSE;
@@ -231,19 +225,15 @@ write_save_batch_disk (NuvashaLauncherInstanceManager *self,
           if (!nuvashalauncher_fs_replace_contents (batch->external_path, batch->external_json,
                                                     -1, 0600, &local_error))
             {
-              g_mutex_unlock (&self->save_io_mutex);
               g_prefix_error (&local_error, "cannot save \"%s\": ", batch->external_path);
               g_propagate_error (error, g_steal_pointer (&local_error));
               return FALSE;
             }
         }
-      else
-        {
-          nuvashalauncher_fs_unlink (batch->external_path, NULL);
-        }
+      else if (!nuvashalauncher_fs_unlink (batch->external_path, error))
+        return FALSE;
     }
 
-  g_mutex_unlock (&self->save_io_mutex);
   return TRUE;
 }
 
@@ -662,14 +652,9 @@ compare_instances_stable (gconstpointer a, gconstpointer b)
 {
   NuvashaLauncherInstance *ia = *(NuvashaLauncherInstance *const *) a;
   NuvashaLauncherInstance *ib = *(NuvashaLauncherInstance *const *) b;
-  gint64 ca = 0, cb = 0;
-  g_object_get (ia, "created-at", &ca, NULL);
-  g_object_get (ib, "created-at", &cb, NULL);
-  if (ca != cb)
-    return (ca < cb) ? -1 : 1;
-  g_autofree char *na = instance_name (ia);
-  g_autofree char *nb = instance_name (ib);
-  return g_strcmp0 (na, nb);
+  if (ia->created_at != ib->created_at)
+    return ia->created_at < ib->created_at ? -1 : 1;
+  return g_strcmp0 (ia->name, ib->name);
 }
 
 typedef struct {
@@ -774,8 +759,8 @@ perform_load_from_disk (LoadWorkResult *res)
         }
 
       const char *id = nuvashalauncher_instance_get_id (instance);
-      g_autofree char *name = instance_name (instance);
-      g_autofree char *key = instance_name_key (name);
+      const char *name = instance->name;
+      g_autofree char *key = g_utf8_casefold (name, -1);
 
       if (g_hash_table_contains (seen_ids, id) || g_hash_table_contains (seen_keys, key))
         {
@@ -785,10 +770,8 @@ perform_load_from_disk (LoadWorkResult *res)
       g_hash_table_add (seen_ids, g_strdup (id));
       g_hash_table_add (seen_keys, g_steal_pointer (&key));
 
-      g_autofree char *java_path = NULL;
-      g_object_get (instance, "java-path", &java_path, NULL);
-      if (java_path != NULL &&
-          !nuvashalauncher_java_is_executable (java_path))
+      if (instance->java_path != NULL &&
+          !nuvashalauncher_java_is_executable (instance->java_path))
         {
           nuvashalauncher_instance_set_string (instance, "java-path", NULL, NULL);
           res->needs_resave = TRUE;

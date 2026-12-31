@@ -49,9 +49,7 @@ gboolean instance_manager_check_registered (NuvashaLauncherInstanceManager *self
                                             guint *position, GError **error);
 char *instance_directory (NuvashaLauncherInstance *instance);
 char *instance_name (NuvashaLauncherInstance *instance);
-char *instance_name_key (const char *name);
-gboolean instance_name_is_usable (const char *name);
-const char *instance_name_forbidden_character (const char *name);
+char *instance_checked_name (const char *name, GError **error);
 gboolean instance_name_is_taken (NuvashaLauncherInstanceManager *self,
                                  NuvashaLauncherInstance *except,
                                  const char *name);

@@ -172,6 +172,11 @@ nuvashalauncher_instance_normalize_name (const char *name)
       end = previous;
     }
 
+  if (start == normalized)
+    {
+      normalized[end - start] = '\0';
+      return g_steal_pointer (&normalized);
+    }
   return g_strndup (start, end - start);
 }
 
@@ -195,10 +200,10 @@ validate_text (const char  *value,
 
   /* Blank is as unusable as empty: a name of only spaces would show as
    * an unnamed instance. */
-  g_autofree char *stripped = g_strdup (value);
-  g_strstrip (stripped);
-
-  if (stripped[0] == '\0')
+  const char *first = value;
+  while (g_ascii_isspace (*first))
+    first++;
+  if (*first == '\0')
     {
       g_set_error (error, NUVASHALAUNCHER_INSTANCE_ERROR, NUVASHALAUNCHER_INSTANCE_ERROR_INVALID,
                    "instance %s must not be empty", field);
@@ -372,12 +377,11 @@ gboolean
 nuvashalauncher_instance_set_name (NuvashaLauncherInstance *self, const char *name, GError **error)
 {
   g_autofree char *old = NULL;
-  g_autofree char *normalized = nuvashalauncher_instance_normalize_name (name);
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
   old = g_strdup (self->name);
-  g_object_set (self, "name", normalized, NULL);
+  g_object_set (self, "name", name, NULL);
   if (!nuvashalauncher_instance_validate (self, error))
     {
       g_object_set (self, "name", old, NULL);

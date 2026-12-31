@@ -623,23 +623,30 @@ move_undo_deleted (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   move_return_error (data, g_steal_pointer (&data->undo_error));
 }
 
-static void
-move_undo (MoveData *data, gboolean restore_instance, GError *error)
+static gboolean
+save_move (MoveData *data, GError **error)
 {
-  if (restore_instance)
-    {
-      nuvashalauncher_instance_set_directory (data->instance, data->old_directory, NULL);
-      if (data->old_icon != NULL)
-        nuvashalauncher_instance_set_string (data->instance, "icon", data->old_icon, NULL);
-    }
+  if (!nuvashalauncher_instance_set_directory (data->instance, data->new_directory, error))
+    return FALSE;
 
+  if ((data->new_icon == NULL ||
+       nuvashalauncher_instance_set_string (data->instance, "icon", data->new_icon, error)) &&
+      nuvashalauncher_instance_manager_save (data->self, error) &&
+      instance_manager_flush_sync (data->self, error))
+    return TRUE;
+
+  nuvashalauncher_instance_set_directory (data->instance, data->old_directory, NULL);
+  if (data->new_icon != NULL)
+    nuvashalauncher_instance_set_string (data->instance, "icon", data->old_icon, NULL);
+  return FALSE;
+}
+
+static void
+move_undo (MoveData *data, GError *error)
+{
   data->undo_error = error;
 
-  if (data->destination != NULL)
-    data->tree_scope = delete_tree_async (data->destination, NULL,
-                                          move_undo_deleted, data);
-  else
-    move_return_error (data, g_steal_pointer (&data->undo_error));
+  data->tree_scope = delete_tree_async (data->destination, NULL, move_undo_deleted, data);
 }
 
 /* Remove the old directory after a successful move. Cleanup failure does not
@@ -668,14 +675,14 @@ move_copy_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   if (!nuvashalauncher_fs_copy_tree_finish (result, &error))
     {
-      move_undo (data, FALSE, g_steal_pointer (&error));
+      move_undo (data, g_steal_pointer (&error));
       return;
     }
 
   if (!g_list_store_find (data->self->instances, data->instance, NULL) ||
       instance_directory_is_used (data->self, data->instance, data->new_directory))
     {
-      move_undo (data, FALSE,
+      move_undo (data,
                  g_error_new_literal (NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
                                       NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,
                                       "the instance or target directory is no longer available"));
@@ -684,14 +691,9 @@ move_copy_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   /* The files are all in the new place; only now does the stored path
      change, and the file that records it is written whole. */
-  nuvashalauncher_instance_set_directory (data->instance, data->new_directory, NULL);
-  if (data->new_icon != NULL)
-    nuvashalauncher_instance_set_string (data->instance, "icon", data->new_icon, NULL);
-
-  if (!nuvashalauncher_instance_manager_save (data->self, &error) ||
-      !instance_manager_flush_sync (data->self, &error))
+  if (!save_move (data, &error))
     {
-      move_undo (data, TRUE, g_steal_pointer (&error));
+      move_undo (data, g_steal_pointer (&error));
       return;
     }
 
@@ -708,20 +710,11 @@ static void
 finish_local_move (MoveData *data, gboolean renamed)
 {
   g_autoptr (GError) local_error = NULL;
-  NuvashaLauncherInstance *instance = data->instance;
-  NuvashaLauncherInstanceManager *self = data->self;
-  nuvashalauncher_instance_set_directory (instance, data->new_directory, NULL);
-  if (data->new_icon != NULL)
-    nuvashalauncher_instance_set_string (instance, "icon", data->new_icon, NULL);
 
-  if (!nuvashalauncher_instance_manager_save (self, &local_error) ||
-      !instance_manager_flush_sync (self, &local_error))
+  if (!save_move (data, &local_error))
     {
       if (!renamed)
         nuvashalauncher_fs_remove_tree (data->new_directory);
-      nuvashalauncher_instance_set_directory (instance, data->old_directory, NULL);
-      if (data->old_icon != NULL)
-        nuvashalauncher_instance_set_string (instance, "icon", data->old_icon, NULL);
       if (renamed && g_rename (data->new_directory, data->old_directory) != 0)
         g_warning ("cannot restore renamed instance directory %s -> %s: %s",
                    data->new_directory, data->old_directory, g_strerror (errno));
@@ -764,31 +757,30 @@ nuvashalauncher_instance_manager_move_into_async (NuvashaLauncherInstanceManager
   data->scope = nuvashalauncher_task_scope_ref (task_scope);
   nuvashalauncher_instance_track_file_change (instance, TRUE);
   data->instance = g_object_ref (instance);
-   data->old_directory = g_steal_pointer (&old_directory);
-   data->new_directory = g_strdup (path);
-   data->destination = g_file_new_for_path (path);
+  data->old_directory = g_steal_pointer (&old_directory);
+  data->new_directory = g_steal_pointer (&path);
 
-   g_object_get (instance, "icon", &data->old_icon, NULL);
-   if (data->old_icon != NULL &&
-       g_str_has_prefix (data->old_icon, data->old_directory) &&
-       (data->old_icon[strlen (data->old_directory)] == '\0' ||
-        data->old_icon[strlen (data->old_directory)] == '/'))
-     {
-       const char *relative = data->old_icon + strlen (data->old_directory);
-       while (*relative == '/')
-         relative++;
-       data->new_icon = g_build_filename (data->new_directory, relative, NULL);
-     }
+  g_object_get (instance, "icon", &data->old_icon, NULL);
+  if (data->old_icon != NULL &&
+      g_str_has_prefix (data->old_icon, data->old_directory) &&
+      (data->old_icon[strlen (data->old_directory)] == '\0' ||
+       data->old_icon[strlen (data->old_directory)] == '/'))
+    {
+      const char *relative = data->old_icon + strlen (data->old_directory);
+      while (*relative == '/')
+        relative++;
+      data->new_icon = g_build_filename (data->new_directory, relative, NULL);
+    }
 
   /* An instance whose directory is gone has nothing to move: create the new
      directory so the monitor sees it, then update and save the path. */
-   if (!g_file_test (data->old_directory, G_FILE_TEST_IS_DIR))
-     {
-       if (!nuvashalauncher_fs_make_directory (data->new_directory, 0755, &local_error))
-         {
-           move_return_error (data, g_steal_pointer (&local_error));
-           return task_scope;
-         }
+  if (!g_file_test (data->old_directory, G_FILE_TEST_IS_DIR))
+    {
+      if (!nuvashalauncher_fs_make_directory (data->new_directory, 0755, &local_error))
+        {
+          move_return_error (data, g_steal_pointer (&local_error));
+          return task_scope;
+        }
 
       finish_local_move (data, FALSE);
       return task_scope;
@@ -819,6 +811,7 @@ nuvashalauncher_instance_manager_move_into_async (NuvashaLauncherInstanceManager
   {
     g_autoptr (GFile) source = g_file_new_for_path (data->old_directory);
 
+    data->destination = g_file_new_for_path (data->new_directory);
     data->copy_scope = nuvashalauncher_fs_copy_tree_async (
       source, data->destination, move_copy_ready, data);
     nuvashalauncher_task_scope_follow_cancellable (
