@@ -50,7 +50,6 @@ install_request_free (gpointer data)
 {
   InstallRequest *request = data;
 
-  g_clear_object (&request->task);
   g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   g_clear_pointer (&request->profile_libraries, g_hash_table_unref);
   g_clear_object (&request->profile);
@@ -69,7 +68,6 @@ install_request_free (gpointer data)
   g_free (request->installer);
   g_free (request->client_jar);
   g_free (request->patched_jar);
-  g_free (request->main_class);
   g_free (request);
 }
 
@@ -89,10 +87,9 @@ install_finished (InstallRequest *request, GError *error)
     {
       NuvashaLauncherLoaderInstall *install = g_new0 (NuvashaLauncherLoaderInstall, 1);
 
-      install->description = g_object_ref (request->description);
-      install->client_jar = g_strdup (request->stage == STAGE_LEGACY_ARTIFACT
-                                        ? request->client_jar : request->patched_jar);
-
+      install->description = g_steal_pointer (&request->description);
+      install->client_jar = request->stage == STAGE_LEGACY_ARTIFACT
+        ? g_steal_pointer (&request->client_jar) : g_steal_pointer (&request->patched_jar);
       nuvashalauncher_task_scope_return_pointer_deferred (
         request->scope, install, (GDestroyNotify) nuvashalauncher_loader_install_free);
     }
@@ -107,7 +104,7 @@ report_progress (InstallRequest *request)
     return;
 
   request->progress ("installing the loader", request->done,
-                     request->done + request->pending->len,
+                     request->total,
                      request->progress_data);
 }
 
@@ -280,9 +277,6 @@ document_with_install_libraries (NuvashaLauncherLoader loader,
 typedef struct
 {
   InstallRequest *request;
-  NuvashaLauncherLoader loader;
-  char *loader_version;
-  char *installer;
   char *embedded_entry;
   char *embedded_path;
   char *embedded_sha1;
@@ -297,8 +291,6 @@ profile_load_work_free (ProfileLoadWork *work)
 {
   if (work == NULL)
     return;
-  g_free (work->loader_version);
-  g_free (work->installer);
   g_free (work->embedded_entry);
   g_free (work->embedded_path);
   g_free (work->embedded_sha1);
@@ -365,14 +357,14 @@ load_legacy_description (ProfileLoadWork *work, JsonNode *document,
   JsonObject *version = nuvashalauncher_json_object_of (document);
   if (version == NULL || entry == NULL ||
       !nuvashalauncher_resolve_entry_name_is_safe (entry))
-    return legacy_forge_invalid (work->loader_version, error);
+    return legacy_forge_invalid (work->request->loader_version, error);
 
   const char *main_class = nuvashalauncher_json_object_get_string (version, "mainClass");
   const char *parent_version = nuvashalauncher_json_object_get_string (version, "inheritsFrom");
   if (g_strcmp0 (main_class, "net.minecraft.launchwrapper.Launch") != 0 ||
       (parent_version != NULL &&
        g_strcmp0 (parent_version, work->request->game_version) != 0))
-    return legacy_forge_invalid (work->loader_version, error);
+    return legacy_forge_invalid (work->request->loader_version, error);
 
   inherit_legacy_native_downloads (document, work->request->game_document->libraries);
   if (!give_libraries_their_downloads (document, error))
@@ -407,14 +399,14 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
   g_autofree char *relative = nuvashalauncher_resolve_maven_path (coordinate);
   g_autofree char *entry = NULL;
   if (relative == NULL)
-    return legacy_forge_invalid (work->loader_version, error);
+    return legacy_forge_invalid (work->request->loader_version, error);
 
   if (embedded)
     {
       entry = nuvashalauncher_json_object_dup_string (install, "filePath");
       const char *game = nuvashalauncher_json_object_get_string (install, "minecraft");
       if (g_strcmp0 (game, work->request->game_version) != 0)
-        return legacy_forge_invalid (work->loader_version, error);
+        return legacy_forge_invalid (work->request->loader_version, error);
     }
   else
     {
@@ -424,12 +416,12 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
           json_node_get_value_type (spec) != G_TYPE_INT64 ||
           json_node_get_int (spec) != 0 ||
           !nuvashalauncher_resolve_entry_name_is_safe (path))
-        return legacy_forge_invalid (work->loader_version, error);
+        return legacy_forge_invalid (work->request->loader_version, error);
 
       entry = g_strconcat ("maven/", relative, NULL);
 
       g_autoptr (GBytes) bytes =
-        nuvashalauncher_loader_read_zip_entry (work->installer, path, error);
+        nuvashalauncher_loader_read_zip_entry (work->request->installer, path, error);
       if (bytes == NULL)
         return FALSE;
       version_parser = json_parser_new ();
@@ -449,7 +441,7 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
         continue;
 
       if (g_strcmp0 (library->artifact->path, relative) != 0)
-        return legacy_forge_invalid (work->loader_version, error);
+        return legacy_forge_invalid (work->request->loader_version, error);
       work->embedded_path = g_build_filename (work->request->libraries_dir, relative, NULL);
       work->embedded_entry = g_steal_pointer (&entry);
       work->embedded_sha1 = g_strdup (library->artifact->sha1);
@@ -457,7 +449,7 @@ load_legacy_forge (ProfileLoadWork *work, JsonNode *profile, GError **error)
       return TRUE;
     }
 
-  return legacy_forge_invalid (work->loader_version, error);
+  return legacy_forge_invalid (work->request->loader_version, error);
 }
 
 static gboolean
@@ -497,12 +489,12 @@ stage_profile_thread (GTask        *task,
     }
 
   profile_bytes = nuvashalauncher_loader_read_zip_entry (
-    work->installer, "install_profile.json", &error);
+    work->request->installer, "install_profile.json", &error);
   if (profile_bytes == NULL)
     {
       /* Remove a corrupt or truncated cached installer so a retry re-downloads it. */
       if (!nuvashalauncher_error_is_cancelled (error))
-        g_unlink (work->installer);
+        g_unlink (work->request->installer);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
@@ -513,7 +505,7 @@ stage_profile_thread (GTask        *task,
                                    (gssize) g_bytes_get_size (profile_bytes),
                                    &error))
     {
-      g_unlink (work->installer);
+      g_unlink (work->request->installer);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
@@ -522,14 +514,14 @@ stage_profile_thread (GTask        *task,
   if (node == NULL || !JSON_NODE_HOLDS_OBJECT (node))
     {
       /* A non-object profile cannot be used on retry either. */
-      g_unlink (work->installer);
+      g_unlink (work->request->installer);
       g_task_return_new_error (task,
                                NUVASHALAUNCHER_LOADERS_ERROR,
                                NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
                                "the install profile of %s %s is not a "
                                "document nuvashalauncher can read",
-                               nuvashalauncher_loader_display_name (work->loader),
-                               work->loader_version);
+                               nuvashalauncher_loader_display_name (work->request->loader),
+                               work->request->loader_version);
       return;
     }
 
@@ -548,7 +540,7 @@ stage_profile_thread (GTask        *task,
         g_ptr_array_add (work->processors, element);
     }
 
-  if (work->loader == NUVASHALAUNCHER_LOADER_FORGE && work->processors->len == 0)
+  if (work->request->loader == NUVASHALAUNCHER_LOADER_FORGE && work->processors->len == 0)
     {
       if (load_legacy_forge (work, json_parser_get_root (parser), &error))
         {
@@ -568,23 +560,23 @@ stage_profile_thread (GTask        *task,
                                "the install profile of %s %s runs no "
                                "processor for the client, which is not a "
                                "shape nuvashalauncher knows how to install",
-                               nuvashalauncher_loader_display_name (work->loader),
-                               work->loader_version);
+                               nuvashalauncher_loader_display_name (work->request->loader),
+                               work->request->loader_version);
       return;
     }
 
   document_bytes = nuvashalauncher_loader_read_zip_entry (
-    work->installer, profile_version_entry (profile_obj), &error);
+    work->request->installer, profile_version_entry (profile_obj), &error);
   if (document_bytes == NULL)
     {
       if (!nuvashalauncher_error_is_cancelled (error))
-        g_unlink (work->installer);
+        g_unlink (work->request->installer);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
 
   work->description = document_with_install_libraries (
-    work->loader, work->loader_version, profile_obj, work->processors,
+    work->request->loader, work->request->loader_version, profile_obj, work->processors,
     g_bytes_get_data (document_bytes, NULL),
     (gssize) g_bytes_get_size (document_bytes), &error);
   if (work->description == NULL)
@@ -608,7 +600,6 @@ stage_profile_ready (GObject      *source G_GNUC_UNUSED,
 
   if (!g_task_propagate_boolean (G_TASK (result), &error))
     {
-      profile_load_work_free (work);
       install_failed (request, g_steal_pointer (&error));
       return;
     }
@@ -622,12 +613,10 @@ stage_profile_ready (GObject      *source G_GNUC_UNUSED,
       request->stage = STAGE_LEGACY_ARTIFACT;
       queue_file (request, FILE_UNPACK, NULL, work->embedded_entry,
                   work->embedded_path, work->embedded_sha1, FALSE);
-      profile_load_work_free (work);
       drain_pending (request);
       return;
     }
 
-  profile_load_work_free (work);
   install_step_done (request);
 }
 
@@ -640,31 +629,10 @@ stage_profile (InstallRequest *request)
 
   request->stage = STAGE_PROFILE;
   work->request = request;
-  work->loader = request->loader;
-  work->loader_version = g_strdup (request->loader_version);
-  work->installer = g_strdup (request->installer);
-
   nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), stage_profile_ready, work),
-    stage_profile_thread, work, NULL);
-}
-
-typedef struct
-{
-  InstallRequest *request;
-  NuvashaLauncherLoader loader;
-  char *loader_version;
-  char *patched_jar;
-} InstallDoneWork;
-
-static void
-install_done_work_free (InstallDoneWork *work)
-{
-  if (work == NULL)
-    return;
-  g_free (work->loader_version);
-  g_free (work->patched_jar);
-  g_free (work);
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (request->scope),
+                                    stage_profile_ready, work),
+    stage_profile_thread, work, (GDestroyNotify) profile_load_work_free);
 }
 
 static void
@@ -673,7 +641,7 @@ install_done_thread (GTask        *task,
                      gpointer      task_data,
                      GCancellable *cancellable)
 {
-  InstallDoneWork *work = task_data;
+  InstallRequest *request = task_data;
   g_autoptr (GError) error = NULL;
   g_autofree char *dists = NULL;
 
@@ -684,37 +652,37 @@ install_done_thread (GTask        *task,
       return;
     }
 
-  if (work->patched_jar == NULL ||
-      !g_file_test (work->patched_jar, G_FILE_TEST_IS_REGULAR))
+  if (request->patched_jar == NULL ||
+      !g_file_test (request->patched_jar, G_FILE_TEST_IS_REGULAR))
     {
       g_task_return_new_error (
         task, NUVASHALAUNCHER_LOADERS_ERROR,
         NUVASHALAUNCHER_LOADERS_ERROR_GENERATION,
         "the processors of %s %s did not leave a patched client jar behind, "
         "which is not a shape nuvashalauncher knows how to install",
-        nuvashalauncher_loader_display_name (work->loader),
-        work->loader_version);
+        nuvashalauncher_loader_display_name (request->loader),
+        request->loader_version);
       return;
     }
 
   dists = nuvashalauncher_loader_jar_manifest_attribute (
-    work->patched_jar, "Minecraft-Dists");
+    request->patched_jar, "Minecraft-Dists");
   if (dists == NULL)
     dists = nuvashalauncher_loader_jar_manifest_attribute (
-      work->patched_jar, "Minecraft-Dist");
+      request->patched_jar, "Minecraft-Dist");
 
   if (dists == NULL)
     {
       g_autofree char *orig_bytes = NULL;
       gsize orig_len = 0;
       g_autofree char *orig_sha1 = NULL;
-      if (g_file_get_contents (work->patched_jar, &orig_bytes, &orig_len, NULL))
+      if (g_file_get_contents (request->patched_jar, &orig_bytes, &orig_len, NULL))
         orig_sha1 = g_compute_checksum_for_data (G_CHECKSUM_SHA1,
                                                  (const guchar *) orig_bytes,
                                                  orig_len);
 
       if (!nuvashalauncher_loader_write_jar_manifest_attribute (
-            work->patched_jar, "Minecraft-Dists", "client", &error))
+            request->patched_jar, "Minecraft-Dists", "client", &error))
         {
           g_task_return_error (task, g_steal_pointer (&error));
           return;
@@ -724,14 +692,14 @@ install_done_thread (GTask        *task,
         {
           g_autofree char *new_bytes = NULL;
           gsize new_len = 0;
-          if (g_file_get_contents (work->patched_jar, &new_bytes, &new_len, NULL))
+          if (g_file_get_contents (request->patched_jar, &new_bytes, &new_len, NULL))
             {
               g_autofree char *new_sha1 =
                 g_compute_checksum_for_data (G_CHECKSUM_SHA1,
                                              (const guchar *) new_bytes,
                                              new_len);
               g_autofree char *stamp_path =
-                g_strconcat (work->patched_jar, ".nuvasha-manifest-sha1", NULL);
+                g_strconcat (request->patched_jar, ".nuvasha-manifest-sha1", NULL);
               g_autofree char *stamp =
                 g_strdup_printf ("%s %s\n", orig_sha1, new_sha1);
               nuvashalauncher_fs_replace_contents (stamp_path, stamp,
@@ -748,12 +716,10 @@ install_done_ready (GObject      *source G_GNUC_UNUSED,
                     GAsyncResult *result,
                     gpointer      user_data)
 {
-  InstallDoneWork *work = user_data;
-  InstallRequest *request = work->request;
+  InstallRequest *request = user_data;
   g_autoptr (GError) error = NULL;
   gboolean ok = g_task_propagate_boolean (G_TASK (result), &error);
 
-  install_done_work_free (work);
   if (!ok)
     install_failed (request, g_steal_pointer (&error));
   else
@@ -768,16 +734,10 @@ install_done_ready (GObject      *source G_GNUC_UNUSED,
 static void
 install_done (InstallRequest *request)
 {
-  InstallDoneWork *work = g_new0 (InstallDoneWork, 1);
-
-  work->request = request;
-  work->loader = request->loader;
-  work->loader_version = g_strdup (request->loader_version);
-  work->patched_jar = g_strdup (request->patched_jar);
-
   nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), install_done_ready, work),
-    install_done_thread, work, NULL);
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (request->scope),
+                                    install_done_ready, request),
+    install_done_thread, request, NULL);
 }
 
 void
@@ -871,7 +831,6 @@ nuvashalauncher_loaders_install_async (NuvashaLauncherLoader              loader
 
   request = g_new0 (InstallRequest, 1);
 
-  request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
   request->scope = nuvashalauncher_task_scope_ref (scope);
   request->loader = loader;
   request->game_version = g_strdup (game_version);
@@ -892,7 +851,7 @@ nuvashalauncher_loaders_install_async (NuvashaLauncherLoader              loader
   request->progress = progress;
   request->progress_data = progress_data;
 
-  g_task_set_check_cancellable (request->task, FALSE);
+  nuvashalauncher_task_scope_set_check_cancellable (request->scope, FALSE);
 
   if (!nuvashalauncher_loader_publishes_an_installer (loader))
     {

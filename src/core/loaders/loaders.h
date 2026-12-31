@@ -94,9 +94,7 @@ typedef struct {
 void nuvashalauncher_loader_version_free (NuvashaLauncherLoaderVersion *version);
 
 
-/* The loaders nuvashalauncher installs and runs a game with, in the order a user
- * reads them: Vanilla, Fabric, Quilt, Forge, NeoForge. A loader is in
- * that list only once it has been seen to start a game here. */
+/* Supported loaders in display order. The returned array is borrowed. */
 const NuvashaLauncherLoader *nuvashalauncher_loaders_supported (void);
 
 /* How many loaders that list holds. Vanilla is one of them, so the list

@@ -152,57 +152,10 @@ read_installer_entry (struct archive *archive, struct archive_entry *header,
 GBytes *
 nuvashalauncher_loader_read_zip_entry (const char *path, const char *entry, GError **error)
 {
-  struct archive *archive = NULL;
-  struct archive_entry *header = NULL;
-  GByteArray *bytes = NULL;
-  g_autofree char *archive_message = NULL;
-  int status = ARCHIVE_EOF;
-
-  int fd = -1;
-  archive = open_installer (path, &fd, error);
-  if (archive == NULL)
-    return NULL;
-
-  while ((status = archive_read_next_header (archive, &header)) == ARCHIVE_OK ||
-         status == ARCHIVE_WARN)
-    {
-      const char *name = NULL;
-
-      if (archive_entry_filetype (header) != AE_IFREG)
-        continue;
-
-      name = archive_entry_pathname (header);
-
-      if (name == NULL || !g_str_equal (name, entry))
-        continue;
-
-      bytes = read_installer_entry (archive, header, name, MAX_INSTALLER_ENTRY_SIZE, error);
-      break;
-    }
-
-  if (status != ARCHIVE_EOF)
-    archive_message = g_strdup (archive_error_string (archive));
-
-  archive_read_close (archive);
-  close (fd);
-  fd = -1;
-  archive_read_free (archive);
-
-  if (bytes == NULL && error != NULL && *error == NULL)
-    {
-      if (status != ARCHIVE_EOF)
-        g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                     "the installer at \"%s\" cannot be read: %s", path,
-                     archive_message != NULL ? archive_message : "unknown error");
-      else
-        g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                     "the installer at \"%s\" has no \"%s\"", path, entry);
-    }
-
-  if (bytes == NULL)
-    return NULL;
-
-  return g_byte_array_free_to_bytes (bytes);
+  g_autoptr (GPtrArray) names = g_ptr_array_new ();
+  g_ptr_array_add (names, (gpointer) entry);
+  g_autoptr (GHashTable) entries = nuvashalauncher_loader_read_zip_entries (path, names, error);
+  return entries ? g_bytes_ref (g_hash_table_lookup (entries, entry)) : NULL;
 }
 
 GHashTable *

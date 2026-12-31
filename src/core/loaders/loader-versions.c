@@ -153,57 +153,22 @@ compare_versions (const char *left, const char *right)
 static gboolean
 version_is_final (const char *version)
 {
-  if (version == NULL || *version == '\0')
-    return FALSE;
-
-  gboolean has_digit = FALSE;
-  gboolean prev_dot = TRUE;
-
-  for (const char *p = version; *p != '\0'; p++)
+  /* Legacy Forge may append a numeric Minecraft version after one dash. */
+  gboolean suffix = FALSE;
+  gboolean need_digit = TRUE;
+  for (const char *p = version; *p; p++)
     {
       if (g_ascii_isdigit (*p))
+        need_digit = FALSE;
+      else if (!need_digit && (*p == '.' || (*p == '-' && !suffix)))
         {
-          has_digit = TRUE;
-          prev_dot = FALSE;
-        }
-      else if (*p == '.')
-        {
-          if (prev_dot)
-            return FALSE;
-          prev_dot = TRUE;
-        }
-      else if (*p == '-' && has_digit && !prev_dot)
-        {
-          /* Legacy Forge appends "-1.7.10" / "-1.8.9" (a numeric MC version)
-             after the build number; treat a purely numeric dotted suffix as
-             part of a final release, while "-beta"/"-rc" remains unstable. */
-          const char *q = p + 1;
-          gboolean suffix_digit = FALSE;
-          gboolean suffix_prev_dot = TRUE;
-          while (*q != '\0')
-            {
-              if (g_ascii_isdigit (*q))
-                {
-                  suffix_digit = TRUE;
-                  suffix_prev_dot = FALSE;
-                }
-              else if (*q == '.')
-                {
-                  if (suffix_prev_dot)
-                    return FALSE;
-                  suffix_prev_dot = TRUE;
-                }
-              else
-                return FALSE;
-              q++;
-            }
-          return suffix_digit && !suffix_prev_dot;
+          suffix |= *p == '-';
+          need_digit = TRUE;
         }
       else
         return FALSE;
     }
-
-  return has_digit && !prev_dot;
+  return !need_digit;
 }
 
 static char *custom_meta_base_url = NULL;
@@ -283,13 +248,6 @@ nuvashalauncher_loader_publishes_an_installer (NuvashaLauncherLoader loader)
   return loader_maven (loader) != NULL;
 }
 
-/* Separator between the Minecraft and loader versions. */
-static char
-loader_version_separator (NuvashaLauncherLoader loader)
-{
-  return loader == NUVASHALAUNCHER_LOADER_FORGE ? '-' : '.';
-}
-
 gboolean
 nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (const char *loader_name,
                                                        const char *game_version)
@@ -323,62 +281,26 @@ neoforge_game_prefix (const char *game_version)
   return g_strdup_printf ("%s.", own);
 }
 
-gboolean
-nuvashalauncher_loaders_version_runs_game (NuvashaLauncherLoader      loader,
-                               const char    *loader_version,
-                               const char    *game_version)
+static char *
+maven_version_prefix (NuvashaLauncherLoader loader, const char *game_version)
 {
-  g_autofree char *prefix = NULL;
-
-  if (loader_version == NULL || game_version == NULL)
-    return FALSE;
-
-  /* A loader that has no maven names its versions after nothing, so the
-     question is not asked of it. */
-  if (!nuvashalauncher_loader_publishes_an_installer (loader))
-    return FALSE;
-
-  /* NeoForge names its versions after the Minecraft version in its own
-     way, so the prefix is not just the version and a separator. */
+  if (loader == NUVASHALAUNCHER_LOADER_FORGE)
+    return g_strconcat (game_version, "-", NULL);
   if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
-    prefix = neoforge_game_prefix (game_version);
-  else
-    prefix = g_strdup_printf ("%s%c", game_version,
-                              loader_version_separator (loader));
-
-  return g_str_has_prefix (loader_version, prefix);
+    return neoforge_game_prefix (game_version);
+  return NULL;
 }
 
-/* Return the loader-owned portion of a Maven version string. */
-static const char *
-loader_version_own_part (NuvashaLauncherLoader   loader,
-                         const char *loader_version,
-                         const char *game_version)
+gboolean
+nuvashalauncher_loaders_version_runs_game (NuvashaLauncherLoader loader,
+                                          const char *loader_version,
+                                          const char *game_version)
 {
-  g_autofree char *neo_prefix = NULL;
-  const char *prefix_str = game_version;
-  gsize length;
+  if (!loader_version || !game_version)
+    return FALSE;
 
-  if (game_version == NULL)
-    return loader_version;
-
-  if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE)
-    {
-      neo_prefix = neoforge_game_prefix (game_version);
-      prefix_str = neo_prefix;
-    }
-
-  length = strlen (prefix_str);
-
-  if (strncmp (loader_version, prefix_str, length) != 0)
-    return loader_version;
-
-  loader_version += length;
-
-  if (*loader_version == loader_version_separator (loader))
-    loader_version++;
-
-  return loader_version;
+  g_autofree char *prefix = maven_version_prefix (loader, game_version);
+  return prefix && g_str_has_prefix (loader_version, prefix);
 }
 
 /* ---------------------------------------------------------- *
@@ -386,7 +308,6 @@ loader_version_own_part (NuvashaLauncherLoader   loader,
  * ---------------------------------------------------------- */
 
 typedef struct {
-  GTask *task;
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherLoader loader;
   char *game_version;
@@ -397,7 +318,6 @@ versions_request_free (gpointer data)
 {
   VersionsRequest *request = data;
 
-  g_clear_object (&request->task);
   g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   g_free (request->game_version);
   g_free (request);
@@ -407,55 +327,20 @@ versions_request_free (gpointer data)
 static NuvashaLauncherLoaderVersion *
 version_from_entry (JsonNode *entry)
 {
-  JsonNode *loader = NULL;
-  JsonObject *object = NULL;
-  JsonObject *loader_obj = NULL;
-  const char *version = NULL;
-  gboolean has_stable_bool = FALSE;
-  gboolean json_stable = FALSE;
-  NuvashaLauncherLoaderVersion *result = NULL;
-
-  if (!JSON_NODE_HOLDS_OBJECT (entry))
+  JsonObject *loader = nuvashalauncher_json_object_get_object (
+    nuvashalauncher_json_object_of (entry), "loader");
+  const char *version = nuvashalauncher_json_nonempty_string (loader, "version");
+  if (!version)
     return NULL;
 
-  object = json_node_get_object (entry);
-  loader = json_object_get_member (object, "loader");
-
-  if (loader == NULL || !JSON_NODE_HOLDS_OBJECT (loader))
-    return NULL;
-
-  loader_obj = json_node_get_object (loader);
-  {
-    JsonNode *value = json_object_get_member (loader_obj, "version");
-
-    if (value == NULL || !JSON_NODE_HOLDS_VALUE (value) ||
-        json_node_get_value_type (value) != G_TYPE_STRING)
-      return NULL;
-
-    version = json_node_get_string (value);
-  }
-
-  {
-    JsonNode *stable_node = json_object_get_member (loader_obj, "stable");
-
-    if (stable_node != NULL && JSON_NODE_HOLDS_VALUE (stable_node) &&
-        json_node_get_value_type (stable_node) == G_TYPE_BOOLEAN)
-      {
-        has_stable_bool = TRUE;
-        json_stable = json_node_get_boolean (stable_node);
-      }
-  }
-
-  if (version == NULL || *version == '\0')
-    return NULL;
-
-  result = g_new0 (NuvashaLauncherLoaderVersion, 1);
+  NuvashaLauncherLoaderVersion *result = g_new0 (NuvashaLauncherLoaderVersion, 1);
   result->version = g_strdup (version);
   /* Fabric Meta sets "stable": true only on the newest promoted release and
    * marks all older final numeric releases "stable": false, while Quilt
    * omits "stable" altogether. Honor explicit "stable": true and treat final
    * numeric releases without pre-release/build suffixes as stable too. */
-  result->stable = (has_stable_bool && json_stable) || version_is_final (version);
+  result->stable = nuvashalauncher_json_object_get_boolean (loader, "stable", FALSE) ||
+                   version_is_final (version);
 
   return result;
 }
@@ -621,26 +506,23 @@ versions_from_maven (JsonNode     *root,
       return NULL;
     }
 
+  g_autofree char *prefix = maven_version_prefix (loader, game_version);
+  gsize prefix_len = prefix ? strlen (prefix) : 0;
   array = json_node_get_array (node);
 
-  for (guint i = 0; i < json_array_get_length (array); i++)
+  for (guint i = 0; prefix && i < json_array_get_length (array); i++)
     {
-      JsonNode *element = json_array_get_element (array, i);
-      NuvashaLauncherLoaderVersion *version = NULL;
-
-      if (!JSON_NODE_HOLDS_VALUE (element) ||
-          json_node_get_value_type (element) != G_TYPE_STRING)
+      const char *text = nuvashalauncher_json_string_of (json_array_get_element (array, i));
+      if (!text || !g_str_has_prefix (text, prefix))
         continue;
 
-      if (!nuvashalauncher_loaders_version_runs_game (loader, json_node_get_string (element),
-                                          game_version))
-        continue;
+      const char *own = text + prefix_len;
+      if (loader == NUVASHALAUNCHER_LOADER_NEOFORGE && *own == '.')
+        own++;
 
-      version = g_new0 (NuvashaLauncherLoaderVersion, 1);
-      version->version = g_strdup (json_node_get_string (element));
-      version->stable = version_is_final (
-        loader_version_own_part (loader, version->version, game_version));
-
+      NuvashaLauncherLoaderVersion *version = g_new0 (NuvashaLauncherLoaderVersion, 1);
+      version->version = g_strdup (text);
+      version->stable = version_is_final (own);
       g_ptr_array_add (versions, version);
     }
 
@@ -754,25 +636,23 @@ nuvashalauncher_loaders_versions_async (NuvashaLauncherLoader           loader,
 
   url = loader_versions_url (loader, game_version);
 
-  request = g_new0 (VersionsRequest, 1);
-
-  request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
-  request->scope = nuvashalauncher_task_scope_ref (scope);
-  request->loader = loader;
-  request->game_version = g_strdup (game_version);
-
-  nuvashalauncher_task_scope_set_check_cancellable (request->scope, FALSE);
+  nuvashalauncher_task_scope_set_check_cancellable (scope, FALSE);
 
   if (url == NULL)
     {
       nuvashalauncher_task_scope_return_error_deferred (
-        request->scope,
+        scope,
         g_error_new (NUVASHALAUNCHER_LOADERS_ERROR, NUVASHALAUNCHER_LOADERS_ERROR_UNSUPPORTED,
                      "nuvashalauncher does not install %s",
                      nuvashalauncher_loader_display_name (loader)));
-      versions_request_free (request);
       return g_steal_pointer (&scope);
     }
+
+  request = g_new0 (VersionsRequest, 1);
+
+  request->scope = nuvashalauncher_task_scope_ref (scope);
+  request->loader = loader;
+  request->game_version = g_strdup (game_version);
 
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_download_json_metadata_cached_async (nuvashalauncher_downloads_get_service (), url, versions_loaded, request),

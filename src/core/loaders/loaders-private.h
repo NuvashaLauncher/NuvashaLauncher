@@ -66,7 +66,6 @@ typedef enum {
 } InstallStage;
 
 typedef struct {
-  GTask *task;
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherLoader loader;
   InstallStage stage;
@@ -85,11 +84,11 @@ typedef struct {
   NuvashaLauncherVersionDescription *game_document;
   GPtrArray *processors;
   guint index;
-  char *main_class;
   GPtrArray *processor_args;
   GHashTable *variables;
   GPtrArray *pending;
   guint done;
+  guint total;
   NuvashaLauncherLoadersProgressFunc progress;
   gpointer progress_data;
 } InstallRequest;

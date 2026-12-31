@@ -39,6 +39,7 @@ queue_file (InstallRequest *request, InstallFileKind kind, const char *url,
   file->optional = optional;
 
   g_ptr_array_add (request->pending, file);
+  request->total++;
 }
 
 /* Where the artifact @coordinate of the maven of the loader belongs. NULL
@@ -56,25 +57,15 @@ artifact_path (InstallRequest *request, const char *coordinate)
   return g_build_filename (request->libraries_dir, relative, NULL);
 }
 
-static gboolean
-find_profile_library_artifact (InstallRequest *request,
-                               const char     *coordinate,
-                               const char    **out_url,
-                               const char    **out_sha1,
-                               gboolean       *out_found)
+static JsonObject *
+find_profile_library_artifact (InstallRequest *request, const char *coordinate)
 {
-  JsonObject *profile = install_profile (request);
-  JsonArray *libs = nuvashalauncher_json_object_get_array (profile, "libraries");
-
-  *out_url = NULL;
-  *out_sha1 = NULL;
-  *out_found = FALSE;
-
-  if (!libs)
-    return FALSE;
-
   if (request->profile_libraries == NULL)
     {
+      JsonArray *libs = nuvashalauncher_json_object_get_array (install_profile (request), "libraries");
+      if (!libs)
+        return NULL;
+
       request->profile_libraries = g_hash_table_new (g_str_hash, g_str_equal);
       for (guint i = 0; i < json_array_get_length (libs); i++)
         {
@@ -86,15 +77,8 @@ find_profile_library_artifact (InstallRequest *request,
     }
 
   JsonObject *obj = g_hash_table_lookup (request->profile_libraries, coordinate);
-  if (obj == NULL)
-    return FALSE;
-
-  *out_found = TRUE;
   JsonObject *downloads = nuvashalauncher_json_object_get_object (obj, "downloads");
-  JsonObject *artifact = nuvashalauncher_json_object_get_object (downloads, "artifact");
-  *out_url = nuvashalauncher_json_object_get_string (artifact, "url");
-  *out_sha1 = nuvashalauncher_json_object_get_string (artifact, "sha1");
-  return TRUE;
+  return nuvashalauncher_json_object_get_object (downloads, "artifact");
 }
 
 /* Queue the artifact named by @coordinate from install_profile.json's
@@ -107,9 +91,6 @@ queue_artifact (InstallRequest *request, const char *coordinate,
                 gboolean optional)
 {
   const char *maven = NULL;
-  const char *profile_url = NULL;
-  const char *profile_sha1 = NULL;
-  gboolean in_profile = FALSE;
   g_autofree char *relative = NULL;
   g_autofree char *path = NULL;
   g_autofree char *url = NULL;
@@ -126,7 +107,9 @@ queue_artifact (InstallRequest *request, const char *coordinate,
 
   path = g_build_filename (request->libraries_dir, relative, NULL);
 
-  find_profile_library_artifact (request, coordinate, &profile_url, &profile_sha1, &in_profile);
+  JsonObject *artifact = find_profile_library_artifact (request, coordinate);
+  const char *profile_url = nuvashalauncher_json_object_get_string (artifact, "url");
+  const char *profile_sha1 = nuvashalauncher_json_object_get_string (artifact, "sha1");
 
   if (profile_sha1 == NULL || *profile_sha1 == '\0')
     {
@@ -145,24 +128,25 @@ queue_artifact (InstallRequest *request, const char *coordinate,
         }
     }
 
-  if (request->pending != NULL)
+  for (guint i = 0; i < request->pending->len; i++)
     {
-      for (guint i = 0; i < request->pending->len; i++)
+      InstallFile *existing = g_ptr_array_index (request->pending, i);
+      if (g_str_equal (existing->path, path))
         {
-          InstallFile *existing = g_ptr_array_index (request->pending, i);
-          if (g_strcmp0 (existing->path, path) == 0)
-            return;
+          /* A required classpath entry overrides an optional processor output. */
+          existing->optional = existing->optional && optional;
+          return;
         }
     }
 
-  if (in_profile && profile_url != NULL && *profile_url == '\0')
+  if (profile_url != NULL && *profile_url == '\0')
     {
       g_autofree char *maven_entry = g_strconcat ("maven/", relative, NULL);
       queue_file (request, FILE_UNPACK, NULL, maven_entry, path, profile_sha1, optional);
       return;
     }
 
-  if (in_profile && profile_url != NULL && *profile_url != '\0')
+  if (profile_url != NULL)
     url = g_strdup (profile_url);
   else
     url = g_strconcat (maven, "/", relative, NULL);
@@ -217,7 +201,6 @@ typedef struct
 {
   ArtifactBatch *batch;
   InstallFile *file;
-  char *installer;
 } ArtifactOp;
 
 static void batch_dispatch (ArtifactBatch *batch);
@@ -263,53 +246,35 @@ finish_artifact_batch_if_idle (ArtifactBatch *batch)
 }
 
 static void
-complete_artifact_op (ArtifactOp *op, gboolean ok, GError *error)
+complete_artifacts (ArtifactBatch *batch, guint count, GError *error)
 {
-  ArtifactBatch *batch = op->batch;
-  InstallRequest *request = batch->request;
-  g_autoptr (GError) owned_error = error;
-
   batch->in_flight--;
-
-  if (!ok)
+  if (error && !batch->error)
     {
-      /* A maven that does not hold an artifact a name of the profile says
-         nothing about: only the processors know, and they are run next. */
-      if (op->file->optional &&
-          g_error_matches (owned_error, NUVASHALAUNCHER_DOWNLOAD_ERROR,
-                           NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP))
-        {
-          g_clear_error (&owned_error);
-        }
-      else if (batch->error == NULL)
-        {
-          batch->error = g_steal_pointer (&owned_error);
-          g_cancellable_cancel (batch->children_cancellable);
-        }
+      batch->error = g_steal_pointer (&error);
+      g_cancellable_cancel (batch->children_cancellable);
     }
-
-  install_file_free (op->file);
-  g_free (op->installer);
-  g_free (op);
-
-  if (batch->error == NULL)
+  g_clear_error (&error);
+  if (!batch->error)
     {
-      request->done++;
-      report_progress (request);
+      batch->request->done += count;
+      report_progress (batch->request);
     }
-
   batch_dispatch (batch);
 }
 
 static void
-file_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-            gpointer user_data)
+file_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
-  ArtifactOp *op = user_data;
-  GError *error = NULL;
-  gboolean ok = nuvashalauncher_download_file_finish (result, &error);
+  g_autofree ArtifactOp *op = user_data;
+  g_autoptr (GError) error = NULL;
 
-  complete_artifact_op (op, ok, error);
+  if (!nuvashalauncher_download_file_finish (result, &error) && op->file->optional &&
+      g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP))
+    g_clear_error (&error);
+
+  install_file_free (op->file);
+  complete_artifacts (op->batch, 1, g_steal_pointer (&error));
 }
 
 static gboolean
@@ -332,64 +297,15 @@ write_bundled_artifact (InstallFile *file, GBytes *bytes, GError **error)
   return nuvashalauncher_loader_write_install_file (file->path, data, size, error);
 }
 
-static void
-unpack_worker_thread (GTask        *task,
-                      gpointer      source_object G_GNUC_UNUSED,
-                      gpointer      task_data,
-                      GCancellable *cancellable)
-{
-  ArtifactOp *op = task_data;
-  GError *error = NULL;
-
-  if (g_cancellable_is_cancelled (cancellable))
-    {
-      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
-                               "cancelled");
-      return;
-    }
-
-  g_autoptr (GBytes) bytes =
-    nuvashalauncher_loader_read_zip_entry (op->installer, op->file->entry, &error);
-  if (bytes == NULL)
-    {
-      g_task_return_error (task, error);
-      return;
-    }
-
-  if (!write_bundled_artifact (op->file, bytes, &error))
-    {
-      g_task_return_error (task, error);
-      return;
-    }
-
-  g_task_return_boolean (task, TRUE);
-}
-
-static void
-unpack_ready (GObject      *source G_GNUC_UNUSED,
-              GAsyncResult *result,
-              gpointer      user_data)
-{
-  ArtifactOp *op = user_data;
-  GError *error = NULL;
-  gboolean ok = g_task_propagate_boolean (G_TASK (result), &error);
-
-  complete_artifact_op (op, ok, error);
-}
-
 typedef struct {
   ArtifactBatch *batch;
-  char *installer;
-  GPtrArray *files; /* InstallFile * */
+  GPtrArray *files;
 } UnpackBatchOp;
 
 static void
 unpack_batch_op_free (gpointer data)
 {
   UnpackBatchOp *op = data;
-  if (op == NULL)
-    return;
-  g_free (op->installer);
   g_ptr_array_unref (op->files);
   g_free (op);
 }
@@ -418,7 +334,7 @@ unpack_batch_worker_thread (GTask        *task,
       g_ptr_array_add (entry_names, file->entry);
     }
 
-  entries = nuvashalauncher_loader_read_zip_entries (op->installer, entry_names, &error);
+  entries = nuvashalauncher_loader_read_zip_entries (op->batch->request->installer, entry_names, &error);
   if (entries == NULL)
     {
       g_task_return_error (task, error);
@@ -433,15 +349,6 @@ unpack_batch_worker_thread (GTask        *task,
         {
           g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED,
                                    "cancelled");
-          return;
-        }
-
-      if (bytes == NULL)
-        {
-          g_task_return_new_error (task, NUVASHALAUNCHER_LOADERS_ERROR,
-                                   NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
-                                   "the installer at \"%s\" has no \"%s\"",
-                                   op->installer, file->entry);
           return;
         }
 
@@ -461,79 +368,15 @@ unpack_batch_ready (GObject      *source G_GNUC_UNUSED,
                     gpointer      user_data)
 {
   UnpackBatchOp *op = user_data;
-  ArtifactBatch *batch = op->batch;
-  GError *error = NULL;
-  gboolean ok = g_task_propagate_boolean (G_TASK (result), &error);
-
-  batch->in_flight--;
-
-  if (!ok && batch->error == NULL)
-    {
-      batch->error = error;
-      g_cancellable_cancel (batch->children_cancellable);
-    }
-  else
-    {
-      g_clear_error (&error);
-      if (ok)
-        {
-          batch->request->done += op->files->len;
-          report_progress (batch->request);
-        }
-    }
-
-  unpack_batch_op_free (op);
-  batch_dispatch (batch);
+  g_autoptr (GError) error = NULL;
+  g_task_propagate_boolean (G_TASK (result), &error);
+  complete_artifacts (op->batch, op->files->len, g_steal_pointer (&error));
 }
 
 static void
 batch_dispatch (ArtifactBatch *batch)
 {
   InstallRequest *request = batch->request;
-
-  if (batch->error == NULL && batch->in_flight == 0 &&
-      request->pending->len > 1 && request->installer != NULL)
-    {
-      g_autoptr (GPtrArray) unpack_files = g_ptr_array_new ();
-
-      for (guint i = request->pending->len; i > 0; i--)
-        {
-          InstallFile *file = g_ptr_array_index (request->pending, i - 1);
-          if (file->kind == FILE_UNPACK)
-            {
-              g_autofree char *directory = g_path_get_dirname (file->path);
-              g_autoptr (GError) error = NULL;
-
-              if (!nuvashalauncher_loader_ensure_directory (directory, &error))
-                {
-                  batch->error = g_steal_pointer (&error);
-                  g_cancellable_cancel (batch->children_cancellable);
-                  break;
-                }
-              g_ptr_array_steal_index (request->pending, i - 1);
-              g_ptr_array_add (unpack_files, file);
-            }
-        }
-
-      if (batch->error == NULL && unpack_files->len > 1)
-        {
-          UnpackBatchOp *op = g_new0 (UnpackBatchOp, 1);
-          op->batch = batch;
-          op->installer = g_strdup (request->installer);
-          op->files = g_steal_pointer (&unpack_files);
-          g_ptr_array_set_free_func (op->files, install_file_free);
-          batch->in_flight++;
-          nuvashalauncher_task_scope_run_worker (
-            nuvashalauncher_task_scope_new (NULL, batch->children_cancellable, unpack_batch_ready, op),
-            unpack_batch_worker_thread, op, NULL);
-          return;
-        }
-      else if (unpack_files != NULL && unpack_files->len > 0)
-        {
-          for (guint i = 0; i < unpack_files->len; i++)
-            g_ptr_array_add (request->pending, g_ptr_array_index (unpack_files, i));
-        }
-    }
 
   while (batch->error == NULL &&
          request->pending->len > 0 &&
@@ -556,15 +399,6 @@ batch_dispatch (ArtifactBatch *batch)
       op->batch = batch;
       op->file = file;
       batch->in_flight++;
-
-      if (file->kind == FILE_UNPACK)
-        {
-          op->installer = g_strdup (request->installer);
-          nuvashalauncher_task_scope_run_worker (
-            nuvashalauncher_task_scope_new (NULL, batch->children_cancellable, unpack_ready, op),
-            unpack_worker_thread, op, NULL);
-          continue;
-        }
 
       nuvashalauncher_task_scope_release_when_done (
         nuvashalauncher_download_file_async (
@@ -590,11 +424,42 @@ drain_pending (InstallRequest *request)
 
   batch = g_new0 (ArtifactBatch, 1);
   batch->request = request;
-  batch->outer_cancellable = g_object_ref (g_task_get_cancellable (request->task));
+  batch->outer_cancellable = g_object_ref (nuvashalauncher_task_scope_get_cancellable (request->scope));
   batch->children_cancellable = g_cancellable_new ();
   batch->cancel_handler = g_cancellable_connect (
     batch->outer_cancellable, G_CALLBACK (on_batch_outer_cancelled),
     g_object_ref (batch->children_cancellable), g_object_unref);
+
+  /* Read all bundled entries in one archive pass, including a single entry. */
+  g_autoptr (GPtrArray) files = g_ptr_array_new_with_free_func (install_file_free);
+  for (guint i = request->pending->len; i > 0; i--)
+    {
+      InstallFile *file = g_ptr_array_index (request->pending, i - 1);
+      if (file->kind != FILE_UNPACK)
+        continue;
+
+      g_autofree char *directory = g_path_get_dirname (file->path);
+      if (!nuvashalauncher_loader_ensure_directory (directory, &batch->error))
+        {
+          finish_artifact_batch_if_idle (batch);
+          return;
+        }
+      g_ptr_array_add (files, g_ptr_array_steal_index (request->pending, i - 1));
+    }
+
+  if (files->len)
+    {
+      gboolean multiple = files->len > 1;
+      UnpackBatchOp *op = g_new0 (UnpackBatchOp, 1);
+      op->batch = batch;
+      op->files = g_steal_pointer (&files);
+      batch->in_flight++;
+      nuvashalauncher_task_scope_run_worker (
+        nuvashalauncher_task_scope_new (NULL, batch->children_cancellable, unpack_batch_ready, op),
+        unpack_batch_worker_thread, op, unpack_batch_op_free);
+      if (multiple)
+        return;
+    }
 
   batch_dispatch (batch);
 }

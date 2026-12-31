@@ -65,6 +65,12 @@ test_artifact_queueing (void)
     g_assert_cmpstr (file->path, ==, existing);
   }
 
+  /* An argument can name the tool before its mandatory classpath entry. */
+  queue_artifact (&request, "net.minecraftforge:forge:47.2.0", FALSE);
+  g_assert_cmpuint (pending->len, ==, 1);
+  InstallFile *required = g_ptr_array_index (pending, 0);
+  g_assert_false (required->optional);
+
   queue_artifact (&request, "../../escape", FALSE);
   g_assert_cmpuint (pending->len, ==, 1);
 

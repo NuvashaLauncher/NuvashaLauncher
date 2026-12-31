@@ -141,6 +141,12 @@ test_prism_patch_parse_and_apply (void)
   g_assert_cmpuint (fallback->len, ==, 1);
   NuvashaLauncherPatchInfo *item = g_ptr_array_index (fallback, 0);
   g_assert_cmpstr (item->uid, ==, "my.patch");
+  /* Broken patches remain visible for repair, but cannot be launched. */
+  g_assert_true (g_file_set_contents (mixed, "{", -1, &error));
+  g_autoptr (GPtrArray) broken = nuvashalauncher_loader_patches_list (tmp_dir);
+  g_assert_cmpuint (broken->len, ==, 1);
+  g_assert_null (nuvashalauncher_loader_patches_apply (vanilla, tmp_dir, &error));
+  g_assert_nonnull (error);
   g_remove (mixed);
   g_remove (local_jar);
   g_rmdir (patches_dir);

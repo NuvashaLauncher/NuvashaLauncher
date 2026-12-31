@@ -15,17 +15,27 @@
 
 #define MAVEN_CENTRAL_URL "https://repo1.maven.org/maven2"
 
+typedef struct {
+  NuvashaLauncherPatchInfo info; /* First so list callers can use the metadata directly. */
+  NuvashaLauncherVersionDescription *description;
+  GError *error;
+} Patch;
+
 static void
-nuvashalauncher_patch_info_free (NuvashaLauncherPatchInfo *info)
+patch_free (gpointer data)
 {
-  if (info == NULL)
+  Patch *patch = data;
+  if (!patch)
     return;
 
+  g_clear_object (&patch->description);
+  g_clear_error (&patch->error);
+  NuvashaLauncherPatchInfo *info = &patch->info;
   g_free (info->path);
   g_free (info->uid);
   g_free (info->name);
   g_free (info->version);
-  g_free (info);
+  g_free (patch);
 }
 
 static char *
@@ -54,11 +64,7 @@ resolve_local_library_path (const char *instance_dir,
 
       /* Prism also commonly stores local jars flat in libraries/<filename>.jar. */
       g_autofree char *base = g_path_get_basename (maven_rel);
-      g_autofree char *flat = g_build_filename (libs_dir, base, NULL);
-      if (g_file_test (flat, G_FILE_TEST_IS_REGULAR))
-        return g_steal_pointer (&flat);
-
-      return g_steal_pointer (&flat);
+      return g_build_filename (libs_dir, base, NULL);
     }
 
   return NULL;
@@ -214,19 +220,8 @@ normalize_java_version (JsonObject *src, JsonObject *normalized)
 }
 
 static NuvashaLauncherVersionDescription *
-nuvashalauncher_loader_patch_parse_json (const char *json,
-                                         gssize      length,
-                                         const char *instance_dir,
-                                         GError    **error)
+parse_patch (JsonObject *src, const char *instance_dir, GError **error)
 {
-  g_return_val_if_fail (json != NULL, NULL);
-  g_return_val_if_fail (error == NULL || *error == NULL, NULL);
-
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, json, length, error))
-    return NULL;
-
-  JsonObject *src = nuvashalauncher_json_object_of (json_parser_get_root (parser));
   if (!src)
     {
       g_set_error (error, NUVASHALAUNCHER_LOADERS_ERROR,
@@ -313,16 +308,19 @@ nuvashalauncher_loader_patch_parse_json (const char *json,
   return g_steal_pointer (&desc);
 }
 
-static NuvashaLauncherPatchInfo *
-read_patch_info (const char *path)
+static Patch *
+read_patch (const char *path, const char *instance_dir, gboolean apply)
 {
   g_autoptr (JsonParser) parser = json_parser_new ();
-  NuvashaLauncherPatchInfo *info = g_new0 (NuvashaLauncherPatchInfo, 1);
+  Patch *patch = g_new0 (Patch, 1);
+  NuvashaLauncherPatchInfo *info = &patch->info;
   info->path = g_strdup (path);
 
-  if (json_parser_load_from_file (parser, path, NULL))
+  if (json_parser_load_from_file (parser, path, apply ? &patch->error : NULL))
     {
       JsonObject *obj = nuvashalauncher_json_object_of (json_parser_get_root (parser));
+      if (apply)
+        patch->description = parse_patch (obj, instance_dir, &patch->error);
       info->uid = g_strdup (nuvashalauncher_json_nonempty_string (obj, "uid"));
       info->name = g_strdup (nuvashalauncher_json_nonempty_string (obj, "name"));
       info->version = g_strdup (nuvashalauncher_json_nonempty_string (obj, "version"));
@@ -340,7 +338,7 @@ read_patch_info (const char *path)
   if (info->name == NULL)
     info->name = g_strdup (info->uid);
 
-  return info;
+  return patch;
 }
 
 static GPtrArray *
@@ -371,28 +369,24 @@ read_mmc_pack_order (const char *instance_dir)
 static gint
 compare_patch_info_by_uid (gconstpointer a, gconstpointer b)
 {
-  const NuvashaLauncherPatchInfo *pa = *(const NuvashaLauncherPatchInfo *const *) a;
-  const NuvashaLauncherPatchInfo *pb = *(const NuvashaLauncherPatchInfo *const *) b;
-  return g_ascii_strcasecmp (pa->uid ? pa->uid : "", pb->uid ? pb->uid : "");
+  const Patch *pa = a;
+  const Patch *pb = b;
+  return g_ascii_strcasecmp (pa->info.uid, pb->info.uid);
 }
 
-GPtrArray *
-nuvashalauncher_loader_patches_list (const char *instance_dir)
+static GPtrArray *
+collect_patches (const char *instance_dir, gboolean apply)
 {
-  g_autoptr (GPtrArray) result =
-    g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_patch_info_free);
-
+  g_autoptr (GPtrArray) found = g_ptr_array_new_with_free_func (patch_free);
   if (instance_dir == NULL || instance_dir[0] == '\0')
-    return g_steal_pointer (&result);
+    return g_steal_pointer (&found);
 
   g_autofree char *patches_dir =
     g_build_filename (instance_dir, NUVASHALAUNCHER_PATCHES_SUBDIR, NULL);
   g_autoptr (GDir) dir = g_dir_open (patches_dir, 0, NULL);
   if (dir == NULL)
-    return g_steal_pointer (&result);
+    return g_steal_pointer (&found);
 
-  g_autoptr (GPtrArray) found =
-    g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_patch_info_free);
   const char *name = NULL;
   while ((name = g_dir_read_name (dir)) != NULL)
     {
@@ -401,25 +395,26 @@ nuvashalauncher_loader_patches_list (const char *instance_dir)
         continue;
       g_autofree char *full = g_build_filename (patches_dir, name, NULL);
       if (g_file_test (full, G_FILE_TEST_IS_REGULAR))
-        g_ptr_array_add (found, read_patch_info (full));
+        g_ptr_array_add (found, read_patch (full, instance_dir, apply));
     }
 
-  g_ptr_array_sort (found, compare_patch_info_by_uid);
+  g_ptr_array_sort_values (found, compare_patch_info_by_uid);
 
   g_autoptr (GPtrArray) mmc_order = read_mmc_pack_order (instance_dir);
-  if (mmc_order != NULL && mmc_order->len > 0)
+  if (!mmc_order || !mmc_order->len)
+    return g_steal_pointer (&found);
+
+  g_autoptr (GPtrArray) result = g_ptr_array_new_with_free_func (patch_free);
+  for (guint i = 0; i < mmc_order->len; i++)
     {
-      for (guint i = 0; i < mmc_order->len; i++)
+      const char *uid = g_ptr_array_index (mmc_order, i);
+      for (guint j = 0; j < found->len; j++)
         {
-          const char *uid = g_ptr_array_index (mmc_order, i);
-          for (guint j = 0; j < found->len; j++)
+          Patch *patch = g_ptr_array_index (found, j);
+          if (patch && g_str_equal (patch->info.uid, uid))
             {
-              NuvashaLauncherPatchInfo *info = g_ptr_array_index (found, j);
-              if (info != NULL && g_strcmp0 (info->uid, uid) == 0)
-                {
-                  g_ptr_array_add (result, g_steal_pointer (&found->pdata[j]));
-                  break;
-                }
+              g_ptr_array_add (result, g_steal_pointer (&found->pdata[j]));
+              break;
             }
         }
     }
@@ -433,6 +428,12 @@ nuvashalauncher_loader_patches_list (const char *instance_dir)
   return g_steal_pointer (&result);
 }
 
+GPtrArray *
+nuvashalauncher_loader_patches_list (const char *instance_dir)
+{
+  return collect_patches (instance_dir, FALSE);
+}
+
 NuvashaLauncherVersionDescription *
 nuvashalauncher_loader_patches_apply (NuvashaLauncherVersionDescription *base,
                                       const char                        *instance_dir,
@@ -441,29 +442,21 @@ nuvashalauncher_loader_patches_apply (NuvashaLauncherVersionDescription *base,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_DESCRIPTION (base), NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autoptr (GPtrArray) patches = nuvashalauncher_loader_patches_list (instance_dir);
-  if (patches->len == 0)
-    return g_object_ref (base);
-
+  g_autoptr (GPtrArray) patches = collect_patches (instance_dir, TRUE);
   g_autoptr (NuvashaLauncherVersionDescription) current = g_object_ref (base);
 
   for (guint i = 0; i < patches->len; i++)
     {
-      NuvashaLauncherPatchInfo *info = g_ptr_array_index (patches, i);
-      g_autofree char *contents = NULL;
-      gsize length = 0;
-
-      if (!g_file_get_contents (info->path, &contents, &length, error))
-        return NULL;
-
-      g_autoptr (NuvashaLauncherVersionDescription) patch_desc =
-        nuvashalauncher_loader_patch_parse_json (contents, (gssize) length,
-                                                 instance_dir, error);
-      if (patch_desc == NULL)
-        return NULL;
+      /* Report the first failure in pack order, even if directory order differs. */
+      Patch *patch = g_ptr_array_index (patches, i);
+      if (patch->error)
+        {
+          g_propagate_error (error, g_steal_pointer (&patch->error));
+          return NULL;
+        }
 
       g_autoptr (NuvashaLauncherVersionDescription) merged =
-        nuvashalauncher_version_description_merge (current, patch_desc);
+        nuvashalauncher_version_description_merge (current, patch->description);
       g_clear_object (&current);
       current = g_steal_pointer (&merged);
     }

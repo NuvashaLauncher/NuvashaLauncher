@@ -76,7 +76,6 @@ execute_processor (ProcessorWait *wait, const char *java, const char *libraries,
   wait->loop = g_main_loop_new (NULL, FALSE);
   wait->scope = nuvashalauncher_task_scope_new (NULL, NULL,
                                                processor_finished, wait);
-  request->task = g_object_ref (nuvashalauncher_task_scope_task (wait->scope));
   request->scope = nuvashalauncher_task_scope_ref (wait->scope);
   request->loader = NUVASHALAUNCHER_LOADER_FORGE;
   request->stage = STAGE_RUN;
@@ -188,7 +187,6 @@ run_profile_fixture (const char *profile, gboolean valid_profile)
   wait.loop = g_main_loop_new (NULL, FALSE);
   wait.scope = nuvashalauncher_task_scope_new (NULL, NULL,
                                                processor_finished, &wait);
-  request->task = g_object_ref (nuvashalauncher_task_scope_task (wait.scope));
   request->scope = nuvashalauncher_task_scope_ref (wait.scope);
   request->loader = NUVASHALAUNCHER_LOADER_FORGE;
   request->stage = STAGE_INSTALLER;
@@ -319,6 +317,15 @@ test_write_manifest_attribute_creates_missing_manifest (void)
 }
 
 static void
+check_transfer_progress (const char *stage G_GNUC_UNUSED, guint done, guint total, gpointer data)
+{
+  guint *completed = data;
+  g_assert_cmpuint (total, ==, 2);
+  g_assert_cmpuint (done, ==, *completed + 1);
+  *completed = done;
+}
+
+static void
 test_unpack_completion (gconstpointer data)
 {
   const char *mode = data;
@@ -341,22 +348,40 @@ test_unpack_completion (gconstpointer data)
   wait.scope = nuvashalauncher_task_scope_new (NULL, NULL, processor_finished, &wait);
   InstallRequest *request = g_new0 (InstallRequest, 1);
   request->scope = nuvashalauncher_task_scope_ref (wait.scope);
-  request->task = g_object_ref (nuvashalauncher_task_scope_task (wait.scope));
   request->description = g_object_new (NUVASHALAUNCHER_TYPE_VERSION_DESCRIPTION, NULL);
   request->stage = STAGE_LEGACY_ARTIFACT;
   request->installer = g_strdup (installer);
   request->client_jar = g_strdup (first);
   request->pending = g_ptr_array_new_with_free_func (install_file_free);
   g_autofree char *sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "first", -1);
-  queue_file (request, FILE_UNPACK, NULL, "maven/first", first, sha1, FALSE);
-  if (!single)
-    queue_file (request, FILE_UNPACK, NULL, missing ? "missing" : "maven/second",
-                second, corrupt ? sha1 : "", FALSE);
+  guint completed = 0;
+  gboolean cached = g_str_equal (mode, "cached");
+  if (cached)
+    {
+      g_autofree char *dir = g_path_get_dirname (first);
+      g_assert_cmpint (g_mkdir_with_parents (dir, 0700), ==, 0);
+      g_assert_true (g_file_set_contents (first, "first", -1, NULL));
+      g_assert_true (g_file_set_contents (second, "second", -1, NULL));
+      g_autofree char *other_sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "second", -1);
+      request->progress = check_transfer_progress;
+      request->progress_data = &completed;
+      queue_file (request, FILE_FETCH, "https://example.invalid/one", NULL, first, sha1, FALSE);
+      queue_file (request, FILE_FETCH, "https://example.invalid/two", NULL, second, other_sha1, FALSE);
+    }
+  else
+    {
+      queue_file (request, FILE_UNPACK, NULL, "maven/first", first, sha1, FALSE);
+      if (!single)
+        queue_file (request, FILE_UNPACK, NULL, missing ? "missing" : "maven/second",
+                    second, corrupt ? sha1 : "", FALSE);
+    }
   if (cancelled)
-    g_cancellable_cancel (g_task_get_cancellable (request->task));
+    g_cancellable_cancel (nuvashalauncher_task_scope_get_cancellable (request->scope));
   drain_pending (request);
   g_main_loop_run (wait.loop);
   g_main_loop_unref (wait.loop);
+  if (cached)
+    g_assert_cmpuint (completed, ==, 2);
   if (missing || corrupt || cancelled)
     {
       g_assert_null (wait.install);
@@ -486,7 +511,7 @@ main (int argc, char **argv)
       g_autofree char *path = g_strdup_printf ("/loaders/cached/%s", profiles[i]);
       g_test_add_data_func (path, profiles[i], test_cached_installer);
     }
-  const char *cases[] = { "single", "batch", "missing", "corrupt", "cancelled" };
+  const char *cases[] = { "single", "batch", "cached", "missing", "corrupt", "cancelled" };
   for (guint i = 0; i < G_N_ELEMENTS (cases); i++)
     {
       g_autofree char *path = g_strdup_printf ("/loaders/unpack/%s", cases[i]);

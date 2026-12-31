@@ -63,7 +63,7 @@ what_a_processor_said (const char *output, guint count)
       g_string_append (kept, line);
     }
 
-  return g_strdup (kept->str);
+  return g_string_free_and_steal (g_steal_pointer (&kept));
 }
 
 #define PROCESSOR_OUTPUT_TAIL_BYTES (64 * 1024)
@@ -153,17 +153,8 @@ processor_finished (GObject *source, GAsyncResult *result,
 JsonObject *
 install_profile (InstallRequest *request)
 {
-  JsonNode *root = NULL;
-
-  if (request->profile == NULL)
-    return NULL;
-
-  root = json_parser_get_root (request->profile);
-
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    return NULL;
-
-  return json_node_get_object (root);
+  return request->profile
+    ? nuvashalauncher_json_object_of (json_parser_get_root (request->profile)) : NULL;
 }
 
 /* What the profile says about one name on the client side: either the
@@ -171,37 +162,11 @@ install_profile (InstallRequest *request)
 static const char *
 profile_data (InstallRequest *request, const char *name)
 {
-  JsonNode *data = NULL;
-  JsonNode *entry = NULL;
-  JsonObject *profile = install_profile (request);
-
-  if (profile == NULL)
-    return NULL;
-
-  data = json_object_get_member (profile, "data");
-
-  if (data == NULL || !JSON_NODE_HOLDS_OBJECT (data))
-    return NULL;
-
-  entry = json_object_get_member (json_node_get_object (data), name);
-
-  if (entry == NULL)
-    return NULL;
-
-  if (JSON_NODE_HOLDS_VALUE (entry) &&
-      json_node_get_value_type (entry) == G_TYPE_STRING)
-    return json_node_get_string (entry);
-
-  if (!JSON_NODE_HOLDS_OBJECT (entry))
-    return NULL;
-
-  entry = json_object_get_member (json_node_get_object (entry), "client");
-
-  if (entry != NULL && JSON_NODE_HOLDS_VALUE (entry) &&
-      json_node_get_value_type (entry) == G_TYPE_STRING)
-    return json_node_get_string (entry);
-
-  return NULL;
+  JsonObject *data = nuvashalauncher_json_object_get_object (install_profile (request), "data");
+  JsonNode *entry = data ? json_object_get_member (data, name) : NULL;
+  const char *value = nuvashalauncher_json_string_of (entry);
+  return value ? value : nuvashalauncher_json_object_get_string (
+    nuvashalauncher_json_object_of (entry), "client");
 }
 
 /* The names the installer gives to the files of an install itself: where
@@ -219,7 +184,7 @@ installer_data (InstallRequest *request, const char *name)
   if (g_str_equal (name, "LIBRARY_DIR"))
     return request->libraries_dir;
 
-  if (g_str_equal (name, "MINECRAFT_VERSION"))
+  if (g_str_equal (name, "MINECRAFT_VERSION") || g_str_equal (name, "VERSION_NAME"))
     return request->game_version;
 
   if (g_str_equal (name, "INSTALLER"))
@@ -231,8 +196,6 @@ installer_data (InstallRequest *request, const char *name)
   if (g_str_equal (name, "SIDE"))
     return "client";
 
-  if (g_str_equal (name, "VERSION_NAME"))
-    return request->game_version;
 
   if (g_str_equal (name, "CACHE_DIR"))
     return request->root;
@@ -403,7 +366,7 @@ substitute_argument (InstallRequest *request, const char *argument,
       result->str[result->len - 1] == ']')
     return resolve_bracket_artifact (request, result->str, result->len, error);
 
-  return g_strdup (result->str);
+  return g_string_free_and_steal (g_steal_pointer (&result));
 }
 static gboolean
 resolve_processor_args (InstallRequest *request, JsonObject *processor,
@@ -469,7 +432,6 @@ stage_processor (InstallRequest *request)
   g_clear_pointer (&request->variables, g_hash_table_unref);
   request->variables = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                               g_free);
-  g_clear_pointer (&request->main_class, g_free);
 
   /* Resolve the files referenced by processor arguments. */
   if (!resolve_processor_args (request, processor, &error))
@@ -619,19 +581,16 @@ processor_main_class_ready (GObject      *source G_GNUC_UNUSED,
   g_autoptr (GString) classpath = NULL;
   JsonNode *node = NULL;
 
-  request->main_class = g_task_propagate_pointer (G_TASK (result), &error);
-  if (request->main_class == NULL)
+  g_autofree char *main_class = g_task_propagate_pointer (G_TASK (result), &error);
+  if (main_class == NULL)
     {
-      processor_run_prep_free (prep);
       install_failed (request, g_steal_pointer (&error));
       return;
     }
 
   if (prep->up_to_date)
     {
-      g_clear_pointer (&request->main_class, g_free);
       g_clear_pointer (&request->processor_args, g_ptr_array_unref);
-      processor_run_prep_free (prep);
       report_progress (request);
       install_step_done (request);
       return;
@@ -640,9 +599,7 @@ processor_main_class_ready (GObject      *source G_GNUC_UNUSED,
   /* The class path of a processor is the jar of the processor and the jars
      it runs with: NeoForge names its tool among them and Forge does not,
      and a tool that is not on its own class path has no class to run. */
-  classpath = g_string_new (NULL);
-  g_string_append (classpath, prep->jar);
-  processor_run_prep_free (prep);
+  classpath = g_string_new (prep->jar);
 
   node = json_object_get_member (processor, "classpath");
 
@@ -681,15 +638,9 @@ processor_main_class_ready (GObject      *source G_GNUC_UNUSED,
   argv = g_ptr_array_new_with_free_func (g_free);
   g_ptr_array_add (argv, g_strdup (request->java));
   g_ptr_array_add (argv, g_strdup ("-cp"));
-  g_ptr_array_add (argv, g_strdup (classpath->str));
-  g_ptr_array_add (argv, g_strdup (request->main_class));
-
-  for (guint i = 0;
-       request->processor_args != NULL && i < request->processor_args->len; i++)
-    g_ptr_array_add (argv,
-                     g_strdup (g_ptr_array_index (request->processor_args, i)));
-
-  g_clear_pointer (&request->processor_args, g_ptr_array_unref);
+  g_ptr_array_add (argv, g_string_free_and_steal (g_steal_pointer (&classpath)));
+  g_ptr_array_add (argv, g_steal_pointer (&main_class));
+  g_ptr_array_extend_and_steal (argv, g_steal_pointer (&request->processor_args));
   g_ptr_array_add (argv, NULL);
 
   {
@@ -707,7 +658,8 @@ processor_main_class_ready (GObject      *source G_GNUC_UNUSED,
       }
 
     nuvashalauncher_task_scope_run_worker (
-      nuvashalauncher_task_scope_new (process, g_task_get_cancellable (request->task), processor_finished, request),
+      nuvashalauncher_task_scope_new (process, nuvashalauncher_task_scope_get_cancellable (request->scope),
+                                      processor_finished, request),
       read_processor_output, NULL, NULL);
   }
 }
@@ -819,6 +771,7 @@ stage_run (InstallRequest *request)
     }
 
   nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), processor_main_class_ready, prep),
-    processor_main_class_thread, prep, NULL);
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (request->scope),
+                                    processor_main_class_ready, prep),
+    processor_main_class_thread, prep, (GDestroyNotify) processor_run_prep_free);
 }
