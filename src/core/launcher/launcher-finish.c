@@ -20,31 +20,14 @@ game_crashed (NuvashaLauncher *self, const char *reason)
 static void finish_after_natives_removed (GObject *source, GAsyncResult *result,
                                           gpointer user_data);
 
-typedef struct {
-  NuvashaLauncher *launcher;
-  GFileEnumerator *files;
-} CrashReportScan;
-
-static void
-crash_report_scan_free (CrashReportScan *scan)
-{
-  if (scan == NULL)
-    return;
-  g_clear_object (&scan->files);
-  g_clear_object (&scan->launcher);
-  g_free (scan);
-}
-
 static void
 crash_reports_batch_ready (GObject      *source,
                            GAsyncResult *result,
                            gpointer      user_data)
 {
-  CrashReportScan *scan = user_data;
-  NuvashaLauncher *self = scan->launcher;
-  g_autoptr (GError) error = NULL;
-  GList *batch = g_file_enumerator_next_files_finish (G_FILE_ENUMERATOR (source),
-                                                      result, &error);
+  g_autoptr (NuvashaLauncher) self = user_data;
+  GFileEnumerator *files = G_FILE_ENUMERATOR (source);
+  g_autolist (GFileInfo) batch = g_file_enumerator_next_files_finish (files, result, NULL);
   gboolean crashed = FALSE;
   gint64 started_seconds = self->process.started_at / G_USEC_PER_SEC;
 
@@ -71,27 +54,19 @@ crash_reports_batch_ready (GObject      *source,
         }
     }
 
-  if (batch != NULL)
+  if (batch && !crashed)
     {
-      gboolean has_more = !crashed;
-      g_list_free_full (batch, g_object_unref);
-      if (has_more)
-        {
-          g_file_enumerator_next_files_async (
-            scan->files, 32, G_PRIORITY_DEFAULT, NULL,
-            crash_reports_batch_ready, scan);
-          return;
-        }
+      g_file_enumerator_next_files_async (files, 32, G_PRIORITY_DEFAULT, NULL,
+                                          crash_reports_batch_ready, g_steal_pointer (&self));
+      return;
     }
 
-  g_file_enumerator_close_async (scan->files, G_PRIORITY_DEFAULT, NULL, NULL, NULL);
+  g_file_enumerator_close_async (files, G_PRIORITY_DEFAULT, NULL, NULL, NULL);
 
   if (crashed)
     game_crashed (self, _("A new crash report was created. Open the logs for details."));
   else
     set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
-
-  crash_report_scan_free (scan);
 }
 
 /* Nothing else can make a game that ended with zero a crash except a
@@ -102,23 +77,14 @@ static void
 crash_reports_listed (GObject *source, GAsyncResult *result,
                       gpointer user_data)
 {
-  NuvashaLauncher *self = NUVASHALAUNCHER_LAUNCHER (user_data);
-  g_autoptr (GError) error = NULL;
-  g_autoptr (GFileEnumerator) files = NULL;
+  g_autoptr (NuvashaLauncher) self = user_data;
+  g_autoptr (GFileEnumerator) files = g_file_enumerate_children_finish (G_FILE (source), result, NULL);
 
-  files = g_file_enumerate_children_finish (G_FILE (source), result, &error);
   if (files == NULL)
-    {
-      set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
-      g_object_unref (self);
-      return;
-    }
-
-  CrashReportScan *scan = g_new0 (CrashReportScan, 1);
-  scan->launcher = self;
-  scan->files = g_steal_pointer (&files);
-  g_file_enumerator_next_files_async (scan->files, 32, G_PRIORITY_DEFAULT,
-                                      NULL, crash_reports_batch_ready, scan);
+    set_state (self, NUVASHALAUNCHER_LAUNCH_STOPPED, NULL);
+  else
+    g_file_enumerator_next_files_async (files, 32, G_PRIORITY_DEFAULT, NULL,
+                                        crash_reports_batch_ready, g_steal_pointer (&self));
 }
 
 static void
@@ -183,23 +149,20 @@ finish_launch_after_natives (NuvashaLauncher *self)
       return;
     }
 
-  if (self->process.exited_normally && self->process.exit_status == 0)
-    log_line (self, TAG_STATE, "Process exited with code 0.");
-
   if (!self->process.exited_normally || self->process.exit_status != 0)
     {
       report_how_it_ended (self);
       return;
     }
 
+  log_line (self, TAG_STATE, "Process exited with code 0.");
   {
     g_autofree char *directory = nuvashalauncher_launcher_get_crash_report_directory (self);
     g_autoptr (GFile) reports = g_file_new_for_path (directory);
 
     g_file_enumerate_children_async (
       reports,
-      G_FILE_ATTRIBUTE_STANDARD_NAME "," G_FILE_ATTRIBUTE_STANDARD_TYPE ","
-      G_FILE_ATTRIBUTE_TIME_MODIFIED,
+      G_FILE_ATTRIBUTE_STANDARD_TYPE "," G_FILE_ATTRIBUTE_TIME_MODIFIED,
       G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, G_PRIORITY_DEFAULT, NULL,
       crash_reports_listed, g_object_ref (self));
   }

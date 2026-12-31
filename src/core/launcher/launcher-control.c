@@ -75,8 +75,7 @@ start_preparing (NuvashaLauncher *self)
 
     /* One read of a launch: it stops with the launch, and releases itself
        when the launch has what it needs. */
-    nuvashalauncher_task_scope_follow_cancellable (fetching, self->preparation.cancellable);
-    nuvashalauncher_task_scope_unref_when_done (fetching);
+    nuvashalauncher_task_scope_release_when_done (fetching, self->preparation.cancellable);
   }
 }
 
@@ -117,20 +116,14 @@ on_account_refreshed (GObject      *source G_GNUC_UNUSED,
                       GAsyncResult *result,
                       gpointer      user_data)
 {
-  LauncherGenCall *call = user_data;
-  g_autoptr (NuvashaLauncher) self = g_steal_pointer (&call->launcher);
-  guint64 generation = call->generation;
+  g_autoptr (LauncherGenCall) call = user_data;
+  NuvashaLauncher *self = call->launcher;
   g_autofree char *account_id = g_steal_pointer (&call->account_id);
   g_autoptr (GError) error = NULL;
   gboolean refreshed = nuvashalauncher_accounts_refresh_finish (self->accounts, result, &error);
 
-  if (generation != self->launch_generation || self->process.stop_requested)
-    {
-      launcher_gen_call_free (call);
-      return;
-    }
-
-  launcher_gen_call_free (call);
+  if (call->generation != self->launch_generation || self->process.stop_requested)
+    return;
 
   if (!refreshed)
     {

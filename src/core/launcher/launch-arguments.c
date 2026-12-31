@@ -92,32 +92,15 @@ nuvashalauncher_launch_substitute (const char *value, GHashTable *placeholders)
 static void
 put_placeholder (GHashTable *table, const char *name, const char *value)
 {
-  g_hash_table_insert (table, g_strdup (name),
-                       g_strdup (value != NULL ? value : ""));
-}
-
-static gboolean
-argv_has (GPtrArray *argv, const char *option, const char *prefix)
-{
-  for (guint i = 0; i < argv->len; i++)
-    {
-      const char *argument = g_ptr_array_index (argv, i);
-
-      if (option != NULL && g_strcmp0 (argument, option) == 0)
-        return TRUE;
-
-      if (prefix != NULL && g_str_has_prefix (argument, prefix))
-        return TRUE;
-    }
-
-  return FALSE;
+  /* All keys and values outlive substitution in the argument builder. */
+  g_hash_table_insert (table, (gpointer) name, (gpointer) (value ? value : ""));
 }
 
 /* Split one command line into words. Fail if parsing does not succeed. */
 static gboolean
 add_shell_words (GPtrArray *argv, const char *line, GError **error)
 {
-  g_auto (GStrv) words = NULL;
+  g_autofree char **words = NULL;
   int count = 0;
 
   if (line == NULL || *line == '\0')
@@ -132,7 +115,7 @@ add_shell_words (GPtrArray *argv, const char *line, GError **error)
     }
 
   for (int i = 0; i < count; i++)
-    g_ptr_array_add (argv, g_strdup (words[i]));
+    g_ptr_array_add (argv, words[i]);
 
   return TRUE;
 }
@@ -205,22 +188,33 @@ add_runtime_defaults (GPtrArray *argv, const NuvashaLauncherResolvedVersion *res
   /* A document of 1.13 and newer already carries the library path and
      the classpath; an older one carries neither, so both go here when
      they are missing instead of twice when they are not. */
-  if (!argv_has (argv, NULL, "-Djava.library.path="))
+  gboolean library_path = FALSE, classpath = FALSE, log4j = FALSE;
+  for (guint i = 0; i < argv->len; i++)
+    {
+      const char *arg = g_ptr_array_index (argv, i);
+      if (g_str_has_prefix (arg, "-Djava.library.path="))
+        library_path = TRUE;
+      else if (g_str_equal (arg, "-cp") || g_str_equal (arg, "-classpath") ||
+               g_str_equal (arg, "--class-path") || g_str_has_prefix (arg, "--class-path="))
+        classpath = TRUE;
+      else if (g_str_has_prefix (arg, "-Dlog4j2.formatMsgNoLookups="))
+        log4j = TRUE;
+    }
+
+  if (!library_path)
     g_ptr_array_add (argv, g_strdup_printf (
                            "-Djava.library.path=%s",
                            resolved->natives_directory != NULL
                              ? resolved->natives_directory
                              : ""));
 
-  if (!argv_has (argv, "-cp", NULL) &&
-      !argv_has (argv, "-classpath", NULL) &&
-      !argv_has (argv, "--class-path", "--class-path="))
+  if (!classpath)
     {
       g_ptr_array_add (argv, g_strdup ("-cp"));
       g_ptr_array_add (argv, g_strdup (resolved->classpath != NULL ? resolved->classpath : ""));
     }
 
-  if (!argv_has (argv, NULL, "-Dlog4j2.formatMsgNoLookups="))
+  if (!log4j)
     g_ptr_array_add (argv, g_strdup ("-Dlog4j2.formatMsgNoLookups=true"));
 }
 
@@ -258,7 +252,7 @@ nuvashalauncher_launch_build_arguments_internal (
       return NULL;
     }
 
-  placeholders = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+  placeholders = g_hash_table_new (g_str_hash, g_str_equal);
 
   g_auto (GStrv) parts = g_strsplit (session->uuid != NULL ? session->uuid : "", "-", -1);
   g_autofree char *undashed_uuid = g_strjoinv ("", parts);

@@ -26,7 +26,6 @@
 #include <signal.h>
 #include <string.h>
 
-/* The three kinds of line the log holds. */
 GQuark
 nuvashalauncher_launch_error_quark (void)
 {
@@ -160,7 +159,7 @@ launch_finished_with_error (NuvashaLauncher *self, GError *error)
     }
 
   g_clear_error (&self->launch_error);
-  self->launch_error = error != NULL ? g_error_copy (error) : NULL;
+  self->launch_error = g_steal_pointer (&owned_error);
   launcher_failed (self, nuvashalauncher_error_message (error));
 }
 

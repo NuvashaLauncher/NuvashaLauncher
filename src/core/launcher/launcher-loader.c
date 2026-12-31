@@ -58,6 +58,8 @@ resolve_java_check_free (ResolveJavaCheck *check)
   g_free (check);
 }
 
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (ResolveJavaCheck, resolve_java_check_free)
+
 static void
 on_download_cancelled (GCancellable *cancellable G_GNUC_UNUSED, gpointer user_data)
 {
@@ -94,9 +96,7 @@ begin_description_resolve (NuvashaLauncher                   *self,
     merged, merged->id, client_jar, NULL, natives_dir, NULL, self->preparation.java_arch,
     on_resolve_progress, self, on_resolved, launcher_gen_call_new (self));
 
-  nuvashalauncher_task_scope_follow_cancellable (resolving,
-                                     self->preparation.cancellable);
-  nuvashalauncher_task_scope_unref_when_done (resolving);
+  nuvashalauncher_task_scope_release_when_done (resolving, self->preparation.cancellable);
 }
 
 static void
@@ -105,7 +105,7 @@ on_resolve_java_resolved (NuvashaLauncher *self,
                           GError          *error,
                           gpointer         user_data)
 {
-  ResolveJavaCheck *check = user_data;
+  g_autoptr (ResolveJavaCheck) check = user_data;
 
   if (javas == NULL)
     {
@@ -240,9 +240,20 @@ on_install_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 /* The Java that runs the processors of an install is the Java the game
    runs, so it is chosen once and kept for the launch itself. */
 static void
-finish_java_for_the_install (LoaderRequest *request, GPtrArray *javas)
+on_install_java_resolved (NuvashaLauncher *self,
+                          GPtrArray       *javas,
+                          GError          *error,
+                          gpointer         user_data)
 {
-  NuvashaLauncher *self = request->launcher;
+  LoaderRequest *request = user_data;
+
+  if (javas == NULL)
+    {
+      launch_finished_with_error (self, g_error_copy (error));
+      loader_request_free (request);
+      return;
+    }
+
   const NuvashaLauncherJava *java = NULL;
   int required = 0;
 
@@ -264,33 +275,12 @@ finish_java_for_the_install (LoaderRequest *request, GPtrArray *javas)
             nuvashalauncher_loader_display_name (request->loader), request->loader_version,
             java->major_version, java->executable);
 
-  /* The Java answer is in: its handle is released and the install takes
-   the request's one. */
-  g_clear_pointer (&request->operation, nuvashalauncher_task_scope_unref);
   request->operation = nuvashalauncher_loaders_install_async (
     request->loader, request->game_version, request->loader_version,
     request->profile, java->executable, NULL, on_install_progress, self,
     on_install_done, request);
   nuvashalauncher_task_scope_follow_cancellable (request->operation,
                                      self->preparation.cancellable);
-}
-
-static void
-on_install_java_resolved (NuvashaLauncher *self,
-                          GPtrArray       *javas,
-                          GError          *error,
-                          gpointer         user_data)
-{
-  LoaderRequest *request = user_data;
-
-  if (javas == NULL)
-    {
-      launch_finished_with_error (self, g_error_copy (error));
-      loader_request_free (request);
-      return;
-    }
-
-  finish_java_for_the_install (request, javas);
 }
 
 /* ---------------------------------------------------------- *
@@ -333,7 +323,8 @@ on_game_document (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   set_state (self, NUVASHALAUNCHER_LAUNCH_LAUNCHING, "choosing Java");
 
   g_clear_pointer (&request->operation, nuvashalauncher_task_scope_unref);
-  launcher_resolve_java_async (self, on_install_java_resolved, request, NULL);
+  launcher_resolve_java_async (self, on_install_java_resolved, request,
+                               (GDestroyNotify) loader_request_free);
 }
 
 static void
@@ -452,20 +443,14 @@ static void
 on_vanilla_only_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                         gpointer user_data)
 {
-  LauncherGenCall *call = user_data;
-  g_autoptr (NuvashaLauncher) self = g_steal_pointer (&call->launcher);
-  guint64 generation = call->generation;
+  g_autoptr (LauncherGenCall) call = user_data;
+  NuvashaLauncher *self = call->launcher;
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherVersionDescription) document =
     nuvashalauncher_version_load_finish (result, &error);
 
-  if (generation != self->launch_generation || self->process.stop_requested)
-    {
-      launcher_gen_call_free (call);
-      return;
-    }
-
-  launcher_gen_call_free (call);
+  if (call->generation != self->launch_generation || self->process.stop_requested)
+    return;
 
   if (document == NULL)
     {
@@ -485,20 +470,14 @@ void
 on_manifest_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                    gpointer user_data)
 {
-  LauncherGenCall *call = user_data;
-  g_autoptr (NuvashaLauncher) self = g_steal_pointer (&call->launcher);
-  guint64 generation = call->generation;
+  g_autoptr (LauncherGenCall) call = user_data;
+  NuvashaLauncher *self = call->launcher;
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherVersionManifest) manifest =
     nuvashalauncher_version_manifest_fetch_finish (result, &error);
 
-  if (generation != self->launch_generation || self->process.stop_requested)
-    {
-      launcher_gen_call_free (call);
-      return;
-    }
-
-  launcher_gen_call_free (call);
+  if (call->generation != self->launch_generation || self->process.stop_requested)
+    return;
 
   if (manifest == NULL)
     {
@@ -535,8 +514,6 @@ on_manifest_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       manifest, self->version, on_vanilla_only_loaded,
       launcher_gen_call_new (self));
 
-    nuvashalauncher_task_scope_follow_cancellable (loading,
-                                                   self->preparation.cancellable);
-    nuvashalauncher_task_scope_unref_when_done (loading);
+    nuvashalauncher_task_scope_release_when_done (loading, self->preparation.cancellable);
   }
 }

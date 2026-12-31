@@ -80,7 +80,7 @@ serve_loader_profile (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *messa
 }
 
 static void
-test_incomplete_game (gconstpointer data)
+test_cached_game (gconstpointer data)
 {
   NuvashaLauncherLoader loader = GPOINTER_TO_INT (data);
   guint requests = 0;
@@ -114,7 +114,10 @@ test_incomplete_game (gconstpointer data)
   g_object_set (instance, "loader", loader, "loader-version", "0.15.0", NULL);
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
   launcher->version = g_strdup ("1.20.1");
-  launcher->preparation.java_executable = g_strdup ("/bin/false");
+  if (loader == NUVASHALAUNCHER_LOADER_FORGE)
+    g_object_set (instance, "java-path", "/bin/false", NULL);
+  else
+    launcher->preparation.java_executable = g_strdup ("/bin/false");
   launcher->preparation.cancellable = g_cancellable_new ();
   g_autoptr (NuvashaLauncherTaskScope) scope = nuvashalauncher_task_scope_new_tagged (
     NULL, NULL, NULL, NULL, "nuvashalauncher-task-scope");
@@ -122,6 +125,29 @@ test_incomplete_game (gconstpointer data)
   on_manifest_ready (NULL, G_ASYNC_RESULT (nuvashalauncher_task_scope_task (scope)),
                      launcher_gen_call_new (launcher));
   gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  if (loader == NUVASHALAUNCHER_LOADER_FORGE)
+    {
+      /* Stop after loading the game document, while the Java probe owns the request. */
+      while (launcher->state != NUVASHALAUNCHER_LAUNCH_LAUNCHING && g_get_monotonic_time () < deadline)
+        {
+          g_main_context_iteration (NULL, FALSE);
+          g_usleep (1000);
+        }
+      g_assert_cmpint (launcher->state, ==, NUVASHALAUNCHER_LAUNCH_LAUNCHING);
+      nuvashalauncher_launcher_stop (launcher);
+      NuvashaLauncher *weak = launcher;
+      g_object_add_weak_pointer (G_OBJECT (launcher), (gpointer *) &weak);
+      g_clear_object (&launcher);
+      while (weak && g_get_monotonic_time () < deadline)
+        {
+          g_main_context_iteration (NULL, FALSE);
+          g_usleep (1000);
+        }
+      g_assert_null (weak);
+      nuvashalauncher_loaders_set_meta_base_url (NULL);
+      return;
+    }
+
   while (launcher->state != NUVASHALAUNCHER_LAUNCH_FAILED && g_get_monotonic_time () < deadline)
     {
       g_main_context_iteration (NULL, FALSE);
@@ -146,9 +172,10 @@ main (int argc, char **argv)
   g_test_add_func ("/launcher/loader/manifest-error", test_manifest_ready_error_handling);
   g_test_add_func ("/launcher/loader/unsupported-loader", test_manifest_ready_unsupported_loader);
 
-  g_test_add_data_func ("/launcher/loader/vanilla", GINT_TO_POINTER (NUVASHALAUNCHER_LOADER_VANILLA), test_incomplete_game);
-  g_test_add_data_func ("/launcher/loader/fabric", GINT_TO_POINTER (NUVASHALAUNCHER_LOADER_FABRIC), test_incomplete_game);
-  g_test_add_data_func ("/launcher/loader/quilt", GINT_TO_POINTER (NUVASHALAUNCHER_LOADER_QUILT), test_incomplete_game);
+  g_test_add_data_func ("/launcher/loader/vanilla", GINT_TO_POINTER (NUVASHALAUNCHER_LOADER_VANILLA), test_cached_game);
+  g_test_add_data_func ("/launcher/loader/fabric", GINT_TO_POINTER (NUVASHALAUNCHER_LOADER_FABRIC), test_cached_game);
+  g_test_add_data_func ("/launcher/loader/quilt", GINT_TO_POINTER (NUVASHALAUNCHER_LOADER_QUILT), test_cached_game);
+  g_test_add_data_func ("/launcher/loader/cancel-forge", GINT_TO_POINTER (NUVASHALAUNCHER_LOADER_FORGE), test_cached_game);
   int ret = g_test_run ();
 
   nuvashalauncher_fs_remove_tree (root);

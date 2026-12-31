@@ -213,20 +213,9 @@ append_quick_play (NuvashaLauncher *self, GPtrArray *argv, const char *server_ho
 }
 
 static void
-finish_run_the_game (NuvashaLauncher *self,
-                     const char      *effective_jvm_args,
-                     guint            memory_mib,
-                     guint            min_memory_mib,
-                     guint            permgen_mib,
-                     guint            effective_width,
-                     guint            effective_height,
-                     gboolean         effective_fullscreen,
-                     gboolean         has_xrandr,
-                     const char      *mangohud_bin,
-                     const char      *gamemode_bin,
-                     const char      *server_host,
-                     guint16          server_port)
+finish_run_the_game (const LaunchGamePlan *plan)
 {
+  NuvashaLauncher *self = plan->launcher;
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) argv = NULL;
   g_autofree char *offline_uuid = NULL;
@@ -261,10 +250,10 @@ finish_run_the_game (NuvashaLauncher *self,
   argv = nuvashalauncher_launch_build_arguments_internal (
     self->preparation.resolved, &session,
     self->preparation.java_executable,
-    self->game_directory, effective_jvm_args,
-    memory_mib, min_memory_mib, permgen_mib,
+    self->game_directory, plan->jvm_args,
+    plan->memory_mib, plan->min_memory_mib, plan->permgen_mib,
     self->preparation.java_major_version,
-    FALSE, has_xrandr, &main_class_index, &error);
+    FALSE, plan->has_xrandr, &main_class_index, &error);
 
   if (argv == NULL)
     {
@@ -272,11 +261,11 @@ finish_run_the_game (NuvashaLauncher *self,
       return;
     }
 
-  append_window_arguments (argv, effective_width, effective_height, effective_fullscreen);
-  append_quick_play (self, argv, server_host, server_port);
+  append_window_arguments (argv, plan->effective_width, plan->effective_height, plan->effective_fullscreen);
+  append_quick_play (self, argv, plan->server_host, plan->server_port);
 
   /* Insert in reverse order so gamemoderun wraps mangohud and Java. */
-  const char *wrappers[] = { mangohud_bin, gamemode_bin };
+  const char *wrappers[] = { plan->mangohud_bin, plan->gamemode_bin };
   for (guint i = 0; i < G_N_ELEMENTS (wrappers); i++)
     if (wrappers[i] != NULL)
       {
@@ -286,7 +275,7 @@ finish_run_the_game (NuvashaLauncher *self,
 
   log_java_runtime (self, self->preparation.java_description, self->preparation.java_major_version,
                     self->preparation.java_executable, self->preparation.resolved->natives_directory,
-                    effective_width, effective_height, effective_fullscreen);
+                    plan->effective_width, plan->effective_height, plan->effective_fullscreen);
 
   /* The spawn reports its own failure as the Failed state; the error is
      only here for a caller that asked for one. */
@@ -374,12 +363,7 @@ on_launch_tools_ready (GObject      *source G_GNUC_UNUSED,
   log_launch_mods (self, plan->mods);
   self->preparation.use_gamemode = plan->find_gamemode && plan->gamemode_bin == NULL;
 
-  finish_run_the_game (self, plan->jvm_args, plan->memory_mib,
-                       plan->min_memory_mib, plan->permgen_mib,
-                       plan->effective_width, plan->effective_height,
-                       plan->effective_fullscreen, plan->has_xrandr,
-                       plan->mangohud_bin, plan->gamemode_bin,
-                       plan->server_host, plan->server_port);
+  finish_run_the_game (plan);
 }
 
 /* The last step of every launch: the arguments the game is started with,
@@ -540,7 +524,7 @@ on_resolve_java_detected_cb (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  resolve->callback (self, javas, error, resolve->user_data);
+  resolve->callback (self, javas, error, g_steal_pointer (&resolve->user_data));
   launcher_java_resolve_free (resolve);
 }
 
@@ -575,7 +559,7 @@ on_resolve_custom_java_probed_cb (GObject *source G_GNUC_UNUSED,
     }
 
   g_ptr_array_add (resolve->javas, g_steal_pointer (&custom));
-  resolve->callback (self, resolve->javas, NULL, resolve->user_data);
+  resolve->callback (self, resolve->javas, NULL, g_steal_pointer (&resolve->user_data));
   launcher_java_resolve_free (resolve);
 }
 
@@ -652,21 +636,14 @@ void
 on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
              gpointer user_data)
 {
-  LauncherGenCall *call = user_data;
-  g_autoptr (NuvashaLauncher) self = g_steal_pointer (&call->launcher);
-  guint64 generation = call->generation;
+  g_autoptr (LauncherGenCall) call = user_data;
+  NuvashaLauncher *self = call->launcher;
   g_autoptr (GError) error = NULL;
-  NuvashaLauncherResolvedVersion *resolved = nuvashalauncher_resolve_version_finish (result, &error);
+  g_autoptr (NuvashaLauncherResolvedVersion) resolved =
+    nuvashalauncher_resolve_version_finish (result, &error);
 
-  if (generation != self->launch_generation || self->process.stop_requested)
-    {
-      if (resolved != NULL)
-        nuvashalauncher_resolved_version_free (resolved);
-      launcher_gen_call_free (call);
-      return;
-    }
-
-  launcher_gen_call_free (call);
+  if (call->generation != self->launch_generation || self->process.stop_requested)
+    return;
 
   if (self->preparation.download != NULL)
     {
@@ -683,7 +660,7 @@ on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   /* The resolve is where every download of a launch happens, so this is
      the moment the command line starts being built. */
   g_clear_pointer (&self->preparation.resolved, nuvashalauncher_resolved_version_free);
-  self->preparation.resolved = resolved;
+  self->preparation.resolved = g_steal_pointer (&resolved);
 
   /* A loader that was installed on the way here already chose the Java it
      is installed and run with. */

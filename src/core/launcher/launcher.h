@@ -119,9 +119,7 @@ typedef struct {
 NuvashaLauncherLaunchSession nuvashalauncher_launch_session_for (const NuvashaLauncherAccount *account);
 
 /* Replace each ${name} placeholder in @value with its corresponding value.
- * A name the table does not hold is left exactly as the
- * document wrote it, because a launcher that does not know a
- * unknown placeholders are preserved. (transfer full) */
+ * Unknown placeholders are preserved. (transfer full) */
 char *nuvashalauncher_launch_substitute (const char  *value,
                              GHashTable  *placeholders);
 
@@ -170,10 +168,11 @@ gboolean nuvashalauncher_launcher_set_account (NuvashaLauncher *self,
                                        const char *account_id,
                                        GError **error);
 
-/* A one-shot name may contain 1 to 16 ASCII letters, digits or underscores.
- * Callers trim surrounding whitespace before validation. */
 void nuvashalauncher_launcher_disable_min_heap (NuvashaLauncher *self);
 
+
+/* A one-shot name may contain 1 to 16 ASCII letters, digits or underscores.
+ * Callers trim surrounding whitespace before validation. */
 gboolean nuvashalauncher_offline_username_is_valid (const char *name);
 
 /* Launch the next run in offline mode with a custom one-shot username. */

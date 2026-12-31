@@ -119,6 +119,8 @@ launcher_gen_call_free (LauncherGenCall *call)
   g_free (call);
 }
 
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (LauncherGenCall, launcher_gen_call_free)
+
 void log_line (NuvashaLauncher *self, const char *tag, const char *format, ...)
   G_GNUC_PRINTF (3, 4);
 void log_line_raw (NuvashaLauncher *self, const char *tag, const char *text);
@@ -197,6 +199,7 @@ gboolean nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self,
 void nuvashalauncher_launcher_signal_process_group (NuvashaLauncher *self,
                                                     int signal_number);
 
+/* The callback takes ownership of user_data. On cancellation destroy_data frees it. */
 typedef void (*LauncherJavaResolvedFunc) (NuvashaLauncher *self,
                                           GPtrArray       *javas,
                                           GError          *error,
