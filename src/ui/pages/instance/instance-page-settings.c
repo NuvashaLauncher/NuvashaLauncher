@@ -37,7 +37,7 @@ on_add_patch_copied (GObject *source, GAsyncResult *result, gpointer user_data)
   g_autoptr (NuvashaLauncherInstancePage) self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
   g_autoptr (GError) error = NULL;
 
-  if (!nuvashalauncher_fs_copy_finish (G_FILE (source), result, &error))
+  if (!g_file_copy_finish (G_FILE (source), result, &error))
     {
       if (self->instance != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
         instance_page_show_error (self, error);
@@ -81,7 +81,7 @@ on_add_patch_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   GCancellable *cancellable = self->scope != NULL
     ? nuvashalauncher_task_scope_get_cancellable (self->scope) : NULL;
 
-  nuvashalauncher_fs_copy_async (file, dest, G_FILE_COPY_OVERWRITE, G_PRIORITY_DEFAULT,
+  g_file_copy_async (file, dest, G_FILE_COPY_OVERWRITE, G_PRIORITY_DEFAULT,
                                  cancellable, NULL, NULL,
                                  on_add_patch_copied, g_object_ref (self));
 }

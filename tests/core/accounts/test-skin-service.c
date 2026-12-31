@@ -85,45 +85,6 @@ test_skin_service_gobject_and_url_validation (void)
   g_clear_error (&spy.last_error);
 }
 
-static void
-on_tracker_idle (NuvashaLauncherSkinActivityTracker *tracker G_GNUC_UNUSED,
-                 gpointer                            user_data)
-{
-  guint *idle_count = user_data;
-  (*idle_count)++;
-}
-
-static void
-test_skin_service_isolated_tracker (void)
-{
-  NuvashaLauncherAccount account = {
-    .id = (char *) "acc-iso",
-    .uuid = (char *) "00000000-0000-0000-0000-000000000002",
-    .name = (char *) "Isolated",
-    .type = NUVASHALAUNCHER_ACCOUNT_MICROSOFT,
-    .access_token = (char *) "fake-token",
-    .expires_at = G_MAXINT64
-  };
-  g_autoptr (NuvashaLauncherSkinActivityTracker) tracker =
-    nuvashalauncher_skin_activity_tracker_new ();
-  g_autoptr (NuvashaLauncherSkinService) service =
-    nuvashalauncher_skin_service_new_with_tracker (&account, tracker);
-  guint idle_count = 0;
-
-  g_signal_connect (tracker, "idle", G_CALLBACK (on_tracker_idle), &idle_count);
-
-  nuvashalauncher_skin_service_upload_skin (
-    service, "file:///nonexistent-nuvasha-isolated-test.png", "CLASSIC");
-  g_assert_true (nuvashalauncher_skin_activity_tracker_get_active (tracker));
-  g_assert_false (nuvashalauncher_skin_service_background_work_active ());
-
-  while (nuvashalauncher_skin_activity_tracker_get_active (tracker))
-    g_main_context_iteration (NULL, TRUE);
-
-  g_assert_false (nuvashalauncher_skin_activity_tracker_get_active (tracker));
-  g_assert_cmpuint (idle_count, >=, 1);
-}
-
 typedef struct {
   guint notifications;
   guint removed_notifications;
@@ -371,8 +332,6 @@ main (int argc, char **argv)
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/core/skin-service/gobject-and-validation",
                    test_skin_service_gobject_and_url_validation);
-  g_test_add_func ("/core/skin-service/isolated-tracker",
-                   test_skin_service_isolated_tracker);
   g_test_add_func ("/core/skin-service/concurrent-idle-watches",
                    test_idle_watches_after_concurrent_uploads);
   g_test_add_func ("/core/skin-service/profile-requests", test_profile_requests);

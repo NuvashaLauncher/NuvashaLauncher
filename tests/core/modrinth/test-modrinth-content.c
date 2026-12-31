@@ -1,4 +1,5 @@
 #include "test-modrinth-common.h"
+#include "util/fs.h"
 
 static void
 test_dependencies_of_a_version (void)
@@ -8,16 +9,14 @@ test_dependencies_of_a_version (void)
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherCatalogVersion) version = NULL;
   g_autoptr (GPtrArray) pending = NULL;
-  g_autoptr (GPtrArray) conflicts = NULL;
 
   version = nuvashalauncher_modrinth_version_from_json (json, -1, &error);
   g_assert_no_error (error);
   g_assert_cmpuint (version->dependencies->len, ==, 1);
 
-  pending = nuvashalauncher_modrinth_resolve_install (version, NULL, &conflicts, &error);
+  pending = nuvashalauncher_modrinth_resolve_install (version, &error);
   g_assert_no_error (error);
   g_assert_cmpuint (pending->len, ==, 1);
-  g_assert_cmpuint (conflicts->len, ==, 0);
 
   {
     NuvashaLauncherCatalogDependency *dependency = g_ptr_array_index (pending, 0);
@@ -27,22 +26,7 @@ test_dependencies_of_a_version (void)
     g_assert_cmpstr (dependency->version_id, ==, "ryOMVRuG");
   }
 
-  /* With Sodium already in the instance there is nothing left to fetch,
-   * which is how an install avoids a second copy of a dependency. */
-  {
-    g_autoptr (GHashTable) installed =
-      g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-    g_autoptr (GPtrArray) again = NULL;
-
-    g_hash_table_add (installed, g_strdup ("AANobbMI"));
-    again = nuvashalauncher_modrinth_resolve_install (version, installed, NULL, &error);
-
-    g_assert_no_error (error);
-    g_assert_cmpuint (again->len, ==, 0);
-  }
-
-  g_print ("ok - a required dependency is fetched once, and not at all "
-           "when it is there\n");
+  g_print ("ok - a required dependency is resolved\n");
 }
 
 static void
@@ -53,20 +37,12 @@ test_dependency_kinds (void)
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherCatalogVersion) version = NULL;
   g_autoptr (GPtrArray) pending = NULL;
-  g_autoptr (GPtrArray) conflicts = NULL;
-  g_autoptr (GHashTable) installed =
-    g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
 
   version = nuvashalauncher_modrinth_version_from_json (json, -1, &error);
   g_assert_no_error (error);
   g_assert_cmpuint (version->dependencies->len, ==, 5);
 
-  /* Embeddium's conflicting project is in the instance, so the install
-   * has to say so before anything is written. */
-  g_hash_table_add (installed, g_strdup ("4ZqxOvjD"));
-
-  pending = nuvashalauncher_modrinth_resolve_install (version, installed, &conflicts,
-                                          &error);
+  pending = nuvashalauncher_modrinth_resolve_install (version, &error);
   g_assert_no_error (error);
 
   /* Optional and embedded dependencies are excluded. Distinct pins for the
@@ -79,13 +55,7 @@ test_dependency_kinds (void)
   g_assert_cmpstr (first->version_id, ==, "ryOMVRuG");
   g_assert_cmpstr (second->version_id, ==, "OihdIimA");
 
-  g_assert_cmpuint (conflicts->len, ==, 1);
-  NuvashaLauncherCatalogDependency *conflict = g_ptr_array_index (conflicts, 0);
-  g_assert_cmpstr (conflict->project_id, ==, "4ZqxOvjD");
-  g_assert_cmpint (conflict->type, ==, NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE);
-
-  g_print ("ok - embedded and optional are left alone, a conflict is "
-           "reported\n");
+  g_print ("ok - embedded and optional are left alone\n");
 }
 
 static void
@@ -108,7 +78,7 @@ test_dependency_version_requirements (void)
 
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) pending =
-    nuvashalauncher_modrinth_resolve_install (&version, NULL, NULL, &error);
+    nuvashalauncher_modrinth_resolve_install (&version, &error);
   g_assert_no_error (error);
   g_assert_cmpuint (pending->len, ==, 2);
   NuvashaLauncherCatalogDependency *first = g_ptr_array_index (pending, 0);
@@ -137,7 +107,7 @@ test_dependency_without_project (void)
 
   /* A dependency that names no project names nothing that could be
    * fetched, and the install says so instead of going on without it. */
-  pending = nuvashalauncher_modrinth_resolve_install (version, NULL, NULL, &error);
+  pending = nuvashalauncher_modrinth_resolve_install (version, &error);
   g_assert_null (pending);
   g_assert_error (error, NUVASHALAUNCHER_MODRINTH_ERROR, NUVASHALAUNCHER_MODRINTH_ERROR_PARSE);
 
@@ -347,7 +317,7 @@ test_content_metadata_and_helpers (void)
   g_assert_true (g_file_set_contents (dummy_file, "hello", 5, &error));
   g_assert_no_error (error);
 
-  g_assert_true (nuvashalauncher_content_remove_file (dummy_file, &error));
+  g_assert_true (nuvashalauncher_fs_unlink (dummy_file, &error));
   g_assert_no_error (error);
   g_assert_false (g_file_test (dummy_file, G_FILE_TEST_EXISTS));
 

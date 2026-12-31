@@ -26,22 +26,10 @@ typedef struct {
   char *version;
 } NuvashaLauncherPatchInfo;
 
-void nuvashalauncher_patch_info_free (NuvashaLauncherPatchInfo *info);
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherPatchInfo, nuvashalauncher_patch_info_free)
-
 /* Lists patch files in <instance_dir>/patches/ ordered by mmc-pack.json
  * (when present) and then alphabetically. Returns a GPtrArray of
  * NuvashaLauncherPatchInfo*. (transfer full) */
 GPtrArray *nuvashalauncher_loader_patches_list (const char *instance_dir);
-
-/* Parses a single Prism/MMC patch JSON (or Mojang version JSON) into a
- * NuvashaLauncherVersionDescription that can be merged onto a base version.
- * @instance_dir is used to resolve local libraries (MMC-hint: "local") under
- * <instance_dir>/libraries/. */
-NuvashaLauncherVersionDescription *nuvashalauncher_loader_patch_parse_json (const char *json,
-                                                                            gssize      length,
-                                                                            const char *instance_dir,
-                                                                            GError    **error);
 
 /* Loads and merges all patches in <instance_dir>/patches/ onto @base in order.
  * If no patches exist, returns a new reference to @base. (transfer full) */

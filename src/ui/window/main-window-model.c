@@ -229,14 +229,10 @@ nuvashalauncher_main_window_model_set_launcher_state_callback (
 
 NuvashaLauncher *
 nuvashalauncher_main_window_model_get_or_create_launcher (NuvashaLauncherMainWindowModel *model,
-                                                          const char                     *instance_id,
-                                                          gboolean                       *created)
+                                                          const char                     *instance_id)
 {
   NuvashaLauncher *launcher = NULL;
   NuvashaLauncherInstance *instance = NULL;
-
-  if (created != NULL)
-    *created = FALSE;
 
   if (model == NULL || instance_id == NULL)
     return NULL;
@@ -256,9 +252,6 @@ nuvashalauncher_main_window_model_get_or_create_launcher (NuvashaLauncherMainWin
   g_signal_connect_object (launcher, "state",
                            G_CALLBACK (on_model_launcher_state), model, 0);
   g_hash_table_insert (model->launchers, g_strdup (instance_id), launcher);
-
-  if (created != NULL)
-    *created = TRUE;
 
   return launcher;
 }
@@ -320,7 +313,7 @@ nuvashalauncher_main_window_model_launch_instance_full (
     }
 
   launcher = nuvashalauncher_main_window_model_get_or_create_launcher (
-    model, nuvashalauncher_instance_get_id (instance), NULL);
+    model, nuvashalauncher_instance_get_id (instance));
   if (launcher == NULL)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,

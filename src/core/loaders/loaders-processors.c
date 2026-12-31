@@ -527,7 +527,6 @@ typedef struct
 {
   InstallRequest *request;
   char *jar;
-  char *tool;
   GPtrArray *outputs; /* ProcessorOutput * */
   gboolean up_to_date;
 } ProcessorRunPrep;
@@ -538,7 +537,6 @@ processor_run_prep_free (ProcessorRunPrep *prep)
   if (prep == NULL)
     return;
   g_free (prep->jar);
-  g_free (prep->tool);
   g_clear_pointer (&prep->outputs, g_ptr_array_unref);
   g_free (prep);
 }
@@ -757,7 +755,6 @@ stage_run (InstallRequest *request)
   prep = g_new0 (ProcessorRunPrep, 1);
   prep->request = request;
   prep->jar = g_steal_pointer (&jar);
-  prep->tool = g_strdup (tool);
 
   /* Resolve optional "outputs" map so up-to-date processors can be skipped. */
   node = json_object_get_member (processor, "outputs");

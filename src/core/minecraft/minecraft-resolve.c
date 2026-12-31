@@ -116,7 +116,6 @@ request_free (ResolveRequest *request)
 {
   g_clear_object (&request->task);
   g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
-  g_clear_object (&request->manifest);
   g_clear_object (&request->description);
   g_clear_pointer (&request->context, nuvashalauncher_rule_context_free);
   g_clear_object (&request->cancellable);
@@ -144,7 +143,6 @@ request_free (ResolveRequest *request)
   g_free (request);
 }
 
-static void resolve_dependencies (ResolveRequest *request);
 static void resolve_natives (ResolveRequest *request);
 
 /* ---------------------------------------------------------- *
@@ -466,25 +464,6 @@ description_ready (ResolveRequest *request)
   resolve_dependencies (request);
 }
 
-static void
-version_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                gpointer user_data)
-{
-  ResolveRequest *request = user_data;
-  g_autoptr (GError) error = NULL;
-
-  request->description = nuvashalauncher_version_load_finish (result, &error);
-
-  if (request->description == NULL)
-    {
-      request_fail (request, g_steal_pointer (&error));
-      resolve_finish (request);
-      return;
-    }
-
-  description_ready (request);
-}
-
 /* Everything a resolve needs before it knows which document it resolves:
    where the files go, how it may be cancelled and who to tell about the
  * progress. The description is added by the caller. */
@@ -570,45 +549,6 @@ request_make_directories (ResolveRequest *request)
     }
 
   return TRUE;
-}
-
-NuvashaLauncherTaskScope *
-nuvashalauncher_resolve_version_async (NuvashaLauncherVersionManifest *manifest,
-                           const char         *version_id,
-                           const char         *data_dir,
-                           const char         *natives_dir,
-                           const char         *asset_base_url,
-                           NuvashaLauncherResolveProgressFunc progress,
-                           gpointer              progress_data,
-                           GAsyncReadyCallback   callback,
-                           gpointer              user_data)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_MANIFEST (manifest), NULL);
-  g_return_val_if_fail (version_id != NULL, NULL);
-
-  g_autoptr (NuvashaLauncherTaskScope) scope =
-    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-  ResolveRequest *request;
-
-  request = request_new (version_id, data_dir, natives_dir, asset_base_url,
-                         scope, progress, progress_data);
-  request->manifest = g_object_ref (manifest);
-
-  if (!request_make_directories (request))
-    {
-      resolve_finish (request);
-      return g_steal_pointer (&scope);
-    }
-
-  {
-    NuvashaLauncherTaskScope *loading = nuvashalauncher_version_load_async (manifest, version_id,
-                                                    version_loaded, request);
-
-    nuvashalauncher_task_scope_follow_cancellable (loading, request->cancellable);
-    nuvashalauncher_task_scope_unref_when_done (loading);
-  }
-
-  return g_steal_pointer (&scope);
 }
 
 NuvashaLauncherTaskScope *

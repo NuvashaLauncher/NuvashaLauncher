@@ -16,7 +16,7 @@ nuvashalauncher_mc_missing_field (const char *member, GError **error)
   return FALSE;
 }
 
-gboolean
+static gboolean
 nuvashalauncher_mc_wrong_field (const char *member, const char *expected, GError **error)
 {
   g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,

@@ -142,9 +142,6 @@ local_icon_extract_thread (GTask *task G_GNUC_UNUSED,
   if (!nuvashalauncher_content_write_cached_local_icon (
         extract->sha1, icon->data, icon->len, &path, &error))
     {
-      if (error == NULL)
-        error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
-                                     "the local icon could not be scaled");
       nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
       return;
     }

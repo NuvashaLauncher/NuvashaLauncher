@@ -49,7 +49,6 @@ on_state (NuvashaLauncher *launcher G_GNUC_UNUSED, NuvashaLauncherLaunchState st
 static void
 watch_until (Watch *watch, NuvashaLauncher *launcher, NuvashaLauncherLaunchState wanted)
 {
-  watch->launcher = launcher;
   watch->wanted = wanted;
   watch->state = nuvashalauncher_launcher_get_state (launcher);
 
@@ -105,7 +104,6 @@ on_output (NuvashaLauncher *launcher G_GNUC_UNUSED, const char *line,
 static void
 watch_for_line (Watch *watch, NuvashaLauncher *launcher, const char *text)
 {
-  watch->launcher = launcher;
   watch->line = text;
   watch->loop = g_main_loop_new (NULL, FALSE);
   watch->watchdog = g_timeout_add_seconds (60, watchdog_fired, watch);

@@ -25,13 +25,10 @@ typedef struct
   long mtime_nsec;
 } ProbeCacheEntry;
 
-struct _NuvashaLauncherJavaProbeCache
-{
-  GMutex lock;
-  GHashTable *entries;
-  gboolean loaded;
-  gboolean dirty;
-};
+static GMutex probe_cache_lock;
+static GHashTable *probe_cache_entries = NULL;
+static gboolean probe_cache_loaded = FALSE;
+static gboolean probe_cache_dirty = FALSE;
 
 static NuvashaLauncherJava *
 java_copy (const NuvashaLauncherJava *src)
@@ -58,48 +55,14 @@ probe_cache_entry_free (gpointer data)
   g_free (entry);
 }
 
-NuvashaLauncherJavaProbeCache *
-nuvashalauncher_java_probe_cache_new (void)
-{
-  NuvashaLauncherJavaProbeCache *cache = g_new0 (NuvashaLauncherJavaProbeCache, 1);
-
-  g_mutex_init (&cache->lock);
-  return cache;
-}
-
 void
-nuvashalauncher_java_probe_cache_free (NuvashaLauncherJavaProbeCache *cache)
+nuvashalauncher_java_cache_reset_for_tests (void)
 {
-  if (cache == NULL)
-    return;
-  g_clear_pointer (&cache->entries, g_hash_table_unref);
-  g_mutex_clear (&cache->lock);
-  g_free (cache);
-}
-
-void
-nuvashalauncher_java_probe_cache_reset (NuvashaLauncherJavaProbeCache *cache)
-{
-  g_return_if_fail (cache != NULL);
-
-  g_mutex_lock (&cache->lock);
-  g_clear_pointer (&cache->entries, g_hash_table_unref);
-  cache->loaded = FALSE;
-  cache->dirty = FALSE;
-  g_mutex_unlock (&cache->lock);
-}
-
-NuvashaLauncherJavaProbeCache *
-nuvashalauncher_java_probe_cache_get_default (void)
-{
-  static gsize init_once = 0;
-
-  if (g_once_init_enter (&init_once))
-    {
-      NuvashaLauncherJavaProbeCache *cache = nuvashalauncher_java_probe_cache_new ();
-      g_once_init_leave (&init_once, (gsize) cache);
-    }
-  return (NuvashaLauncherJavaProbeCache *) init_once;
+  g_mutex_lock (&probe_cache_lock);
+  g_clear_pointer (&probe_cache_entries, g_hash_table_unref);
+  probe_cache_loaded = FALSE;
+  probe_cache_dirty = FALSE;
+  g_mutex_unlock (&probe_cache_lock);
 }
 
 static gboolean
@@ -133,16 +96,15 @@ nuvashalauncher_java_probe_cache_file_path (void)
 #define json_object_get_bool_checked(obj, name, fb) nuvashalauncher_json_object_get_boolean ((obj), (name), (fb))
 
 static void
-probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
-                                  const char                    *cache_path)
+probe_cache_ensure_loaded_locked (const char *cache_path)
 {
-  if (cache->loaded)
+  if (probe_cache_loaded)
     return;
 
-  cache->loaded = TRUE;
-  if (cache->entries == NULL)
-    cache->entries = g_hash_table_new_full (g_str_hash, g_str_equal,
-                                            g_free, probe_cache_entry_free);
+  probe_cache_loaded = TRUE;
+  if (probe_cache_entries == NULL)
+    probe_cache_entries = g_hash_table_new_full (g_str_hash, g_str_equal,
+                                                 g_free, probe_cache_entry_free);
 
   g_autofree char *owned_path =
     cache_path == NULL ? nuvashalauncher_java_probe_cache_file_path () : NULL;
@@ -199,7 +161,7 @@ probe_cache_ensure_loaded_locked (NuvashaLauncherJavaProbeCache *cache,
       entry->mtime_sec = (time_t) mtime_sec;
       entry->mtime_nsec = (long) mtime_nsec;
 
-      g_hash_table_replace (cache->entries, g_strdup (exec_key), entry);
+      g_hash_table_replace (probe_cache_entries, g_strdup (exec_key), entry);
     }
 }
 
@@ -212,18 +174,15 @@ cmp_cache_keys (gconstpointer a, gconstpointer b)
 }
 
 void
-nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
-                                          const char                    *cache_path)
+nuvashalauncher_java_probe_cache_save_to_disk (const char *cache_path)
 {
   g_autofree char *data = NULL;
   gsize len = 0;
 
-  g_return_if_fail (cache != NULL);
-
-  g_mutex_lock (&cache->lock);
-  if (!cache->dirty || cache->entries == NULL)
+  g_mutex_lock (&probe_cache_lock);
+  if (!probe_cache_dirty || probe_cache_entries == NULL)
     {
-      g_mutex_unlock (&cache->lock);
+      g_mutex_unlock (&probe_cache_lock);
       return;
     }
 
@@ -238,7 +197,7 @@ nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
   GHashTableIter iter;
   gpointer key = NULL;
   gpointer value = NULL;
-  g_hash_table_iter_init (&iter, cache->entries);
+  g_hash_table_iter_init (&iter, probe_cache_entries);
   while (g_hash_table_iter_next (&iter, &key, &value))
     {
       if (key != NULL && value != NULL)
@@ -249,7 +208,7 @@ nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
   for (guint i = 0; i < sorted_keys->len; i++)
     {
       const char *exec_key = g_ptr_array_index (sorted_keys, i);
-      const ProbeCacheEntry *entry = g_hash_table_lookup (cache->entries, exec_key);
+      const ProbeCacheEntry *entry = g_hash_table_lookup (probe_cache_entries, exec_key);
       if (entry == NULL || entry->java == NULL)
         continue;
       if (strchr (exec_key, G_DIR_SEPARATOR) != NULL &&
@@ -302,8 +261,8 @@ nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
   json_generator_set_indent (generator, 2);
   json_generator_set_root (generator, root);
   data = json_generator_to_data (generator, &len);
-  cache->dirty = FALSE;
-  g_mutex_unlock (&cache->lock);
+  probe_cache_dirty = FALSE;
+  g_mutex_unlock (&probe_cache_lock);
 
   g_autofree char *owned_path =
     cache_path == NULL ? nuvashalauncher_java_probe_cache_file_path () : NULL;
@@ -314,22 +273,19 @@ nuvashalauncher_java_probe_cache_save_in (NuvashaLauncherJavaProbeCache *cache,
 }
 
 NuvashaLauncherJava *
-nuvashalauncher_java_probe_cache_lookup_in (NuvashaLauncherJavaProbeCache *cache,
-                                            const char                    *executable,
-                                            const char                    *cache_path)
+nuvashalauncher_java_probe_cache_lookup (const char *executable,
+                                         const char *cache_path)
 {
   struct stat st;
   ProbeCacheEntry *entry = NULL;
 
-  g_return_val_if_fail (cache != NULL, NULL);
-
   if (!probe_cache_stat (executable, &st))
     return NULL;
 
-  g_mutex_lock (&cache->lock);
-  probe_cache_ensure_loaded_locked (cache, cache_path);
-  if (cache->entries != NULL)
-    entry = g_hash_table_lookup (cache->entries, executable);
+  g_mutex_lock (&probe_cache_lock);
+  probe_cache_ensure_loaded_locked (cache_path);
+  if (probe_cache_entries != NULL)
+    entry = g_hash_table_lookup (probe_cache_entries, executable);
   if (entry != NULL &&
       entry->dev == st.st_dev &&
       entry->ino == st.st_ino &&
@@ -338,7 +294,7 @@ nuvashalauncher_java_probe_cache_lookup_in (NuvashaLauncherJavaProbeCache *cache
       entry->mtime_nsec == st.st_mtim.tv_nsec)
     {
       NuvashaLauncherJava *copy = java_copy (entry->java);
-      g_mutex_unlock (&cache->lock);
+      g_mutex_unlock (&probe_cache_lock);
       /* Re-check libawt_xawt.so cheaply on disk without spawning a JVM.
          For wrapper scripts (e.g. NixOS) where realpath(executable) does not
          reside under <home>/bin/java, preserve the cached headless flag if
@@ -359,21 +315,18 @@ nuvashalauncher_java_probe_cache_lookup_in (NuvashaLauncherJavaProbeCache *cache
         }
       return copy;
     }
-  g_mutex_unlock (&cache->lock);
+  g_mutex_unlock (&probe_cache_lock);
   return NULL;
 }
 
 void
-nuvashalauncher_java_probe_cache_store_in (NuvashaLauncherJavaProbeCache *cache,
-                                           const char                    *executable,
-                                           const NuvashaLauncherJava     *java,
-                                           const char                    *cache_path,
-                                           gboolean                       save_now)
+nuvashalauncher_java_probe_cache_store (const char                *executable,
+                                        const NuvashaLauncherJava *java,
+                                        const char                *cache_path,
+                                        gboolean                   save_now)
 {
   struct stat st;
   ProbeCacheEntry *entry = NULL;
-
-  g_return_if_fail (cache != NULL);
 
   if (!probe_cache_stat (executable, &st))
     return;
@@ -386,43 +339,12 @@ nuvashalauncher_java_probe_cache_store_in (NuvashaLauncherJavaProbeCache *cache,
   entry->mtime_sec = st.st_mtim.tv_sec;
   entry->mtime_nsec = st.st_mtim.tv_nsec;
 
-  g_mutex_lock (&cache->lock);
-  probe_cache_ensure_loaded_locked (cache, cache_path);
-  g_hash_table_replace (cache->entries, g_strdup (executable), entry);
-  cache->dirty = TRUE;
-  g_mutex_unlock (&cache->lock);
+  g_mutex_lock (&probe_cache_lock);
+  probe_cache_ensure_loaded_locked (cache_path);
+  g_hash_table_replace (probe_cache_entries, g_strdup (executable), entry);
+  probe_cache_dirty = TRUE;
+  g_mutex_unlock (&probe_cache_lock);
 
   if (save_now)
-    nuvashalauncher_java_probe_cache_save_in (cache, cache_path);
-}
-
-void
-nuvashalauncher_java_cache_reset_for_tests (void)
-{
-  nuvashalauncher_java_probe_cache_reset (nuvashalauncher_java_probe_cache_get_default ());
-}
-
-void
-nuvashalauncher_java_probe_cache_save_to_disk (const char *cache_path)
-{
-  nuvashalauncher_java_probe_cache_save_in (nuvashalauncher_java_probe_cache_get_default (),
-                                            cache_path);
-}
-
-NuvashaLauncherJava *
-nuvashalauncher_java_probe_cache_lookup (const char *executable,
-                                         const char *cache_path)
-{
-  return nuvashalauncher_java_probe_cache_lookup_in (
-    nuvashalauncher_java_probe_cache_get_default (), executable, cache_path);
-}
-
-void
-nuvashalauncher_java_probe_cache_store (const char                *executable,
-                                        const NuvashaLauncherJava *java,
-                                        const char                *cache_path,
-                                        gboolean                   save_now)
-{
-  nuvashalauncher_java_probe_cache_store_in (
-    nuvashalauncher_java_probe_cache_get_default (), executable, java, cache_path, save_now);
+    nuvashalauncher_java_probe_cache_save_to_disk (cache_path);
 }

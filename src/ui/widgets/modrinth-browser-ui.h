@@ -34,10 +34,6 @@ NuvashaLauncherModrinthRowItem *nuvashalauncher_modrinth_row_item_new (
   NuvashaLauncherCatalogProject *project,
   gboolean                        selected);
 
-void nuvashalauncher_modrinth_row_item_set_selected (
-  NuvashaLauncherModrinthRowItem *self,
-  gboolean                        selected);
-
 typedef void (*NuvashaLauncherModrinthRowToggleFunc) (
   NuvashaLauncherCatalogProject *project,
   gboolean                        selected,
@@ -73,10 +69,6 @@ void nuvashalauncher_modrinth_selection_clear (
  * NULL when nothing is selected. */
 GPtrArray *nuvashalauncher_modrinth_selection_collect (
   GHashTable *selected_projects);
-
-/* Folds runs of whitespace/newlines in @text into single spaces for 2-line
- * card subtitles. */
-char *nuvashalauncher_modrinth_format_one_line (const char *text);
 
 typedef GtkWidget *(*NuvashaLauncherModrinthVersionRowFunc) (
   NuvashaLauncherCatalogVersion *version);

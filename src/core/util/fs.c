@@ -126,7 +126,6 @@ nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
   g_autofree char *directory = NULL;
   g_autofree char *base_name = NULL;
   g_autofree char *tmp_name = NULL;
-  g_autofree char *tmp_path = NULL;
   gsize byte_len = 0;
   int parent_fd = -1;
   int fd = -1;
@@ -144,7 +143,7 @@ nuvashalauncher_fs_replace_contents (const char *path, const void *contents,
   directory = g_path_get_dirname (path);
   base_name = g_path_get_basename (path);
   fd = nuvashalauncher_fs_open_temporary_file_nofollow (
-    directory, &tmp_name, &tmp_path, &parent_fd, error);
+    directory, &tmp_name, NULL, &parent_fd, error);
   if (fd < 0)
     return FALSE;
 
@@ -644,53 +643,6 @@ nuvashalauncher_fs_file_matches_sha1 (const char *path, const char *expected_sha
 {
   g_autoptr (GChecksum) checksum = g_checksum_new (G_CHECKSUM_SHA1);
   return nuvashalauncher_fs_verify_sha1 (path, expected_sha1, -1, checksum, NULL);
-}
-
-void
-nuvashalauncher_fs_replace_contents_async (GFile *file, const char *contents, gsize length,
-                               const char *etag, gboolean make_backup,
-                               GFileCreateFlags flags, GCancellable *cancellable,
-                               GAsyncReadyCallback callback, gpointer user_data)
-{
-  g_file_replace_contents_async (file, contents, length, etag, make_backup,
-                                 flags, cancellable, callback, user_data);
-}
-
-gboolean
-nuvashalauncher_fs_replace_contents_finish (GFile *file, GAsyncResult *result,
-                                char **new_etag, GError **error)
-{
-  return g_file_replace_contents_finish (file, result, new_etag, error);
-}
-
-void
-nuvashalauncher_fs_copy_async (GFile *source, GFile *destination, GFileCopyFlags flags,
-                   int io_priority, GCancellable *cancellable,
-                   GFileProgressCallback progress_callback,
-                   gpointer progress_data, GAsyncReadyCallback callback,
-                   gpointer user_data)
-{
-  g_file_copy_async (source, destination, flags, io_priority, cancellable,
-                     progress_callback, progress_data, callback, user_data);
-}
-
-gboolean
-nuvashalauncher_fs_copy_finish (GFile *file, GAsyncResult *result, GError **error)
-{
-  return g_file_copy_finish (file, result, error);
-}
-
-void
-nuvashalauncher_fs_delete_async (GFile *file, int io_priority, GCancellable *cancellable,
-                     GAsyncReadyCallback callback, gpointer user_data)
-{
-  g_file_delete_async (file, io_priority, cancellable, callback, user_data);
-}
-
-gboolean
-nuvashalauncher_fs_delete_finish (GFile *file, GAsyncResult *result, GError **error)
-{
-  return g_file_delete_finish (file, result, error);
 }
 
 #ifdef HAVE_LINUX_OPENAT2

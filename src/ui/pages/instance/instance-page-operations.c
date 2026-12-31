@@ -133,13 +133,13 @@ on_export_file_chosen (GObject *source, GAsyncResult *result,
         const char *label = self->export_as_zip && self->export_name && *self->export_name
                               ? self->export_name : name;
         self->export_download = nuvashalauncher_downloads_add (
-          NUVASHALAUNCHER_DOWNLOAD_UPDATE, label != NULL ? label : _("Modpack export"));
+          label != NULL ? label : _("Modpack export"));
         nuvashalauncher_download_set_detail (self->export_download, _("Exporting modpack"));
         g_object_add_weak_pointer (G_OBJECT (self->export_download),
                                    (gpointer *) &self->export_download);
         if (self->export_as_zip)
           self->export_operation = nuvashalauncher_cf_modpack_export_async (
-            self->instance, path, self->export_name, self->export_version, NULL,
+            self->instance, path, self->export_name, self->export_version,
             on_export_progress, self, on_cf_export_done, g_object_ref (self));
         else
           self->export_operation = nuvashalauncher_modpack_export_async (
@@ -454,10 +454,6 @@ set_moving (NuvashaLauncherInstancePage *self, gboolean moving)
     gtk_widget_set_sensitive (GTK_WIDGET (self->directory_change), !moving);
 }
 
-static void
-on_change_directory_ready (GObject *source, GAsyncResult *result,
-                            gpointer user_data);
-
 typedef struct
 {
   NuvashaLauncherInstancePage *page;
@@ -710,9 +706,8 @@ on_create_shortcut_done (GObject *source G_GNUC_UNUSED,
 {
   g_autoptr (NuvashaLauncherInstancePage) page = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
   g_autoptr (GError) error = NULL;
-  g_autofree char *created_path = NULL;
 
-  if (nuvashalauncher_desktop_shortcut_create_finish (result, &created_path, &error))
+  if (nuvashalauncher_desktop_shortcut_create_finish (result, &error))
     {
       if (page->toast_overlay != NULL)
         instance_page_show_toast (page, _("Shortcut created"));
@@ -734,7 +729,7 @@ on_create_shortcut_response (GObject *source, GAsyncResult *result, gpointer use
     {
       const char *name = gtk_editable_get_text (GTK_EDITABLE (data->name_entry));
       nuvashalauncher_desktop_shortcut_create_async (
-        data->page->instance, name, NULL, NULL, NULL, NULL,
+        data->page->instance, name, NULL, NULL,
         on_create_shortcut_done, g_object_ref (data->page));
     }
 }

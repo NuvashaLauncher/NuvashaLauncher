@@ -31,37 +31,10 @@
 G_DEFINE_FINAL_TYPE (NuvashaLauncherContentPage, nuvashalauncher_content_page, GTK_TYPE_BOX)
 
 static void
-nuvashalauncher_content_page_size_allocate (GtkWidget *widget, int width, int height, int baseline)
-{
-  GTK_WIDGET_CLASS (nuvashalauncher_content_page_parent_class)->size_allocate (widget, width, height, baseline);
-
-  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (widget);
-  gboolean narrow = width > 0 && width < 720;
-
-  if (self->bar == NULL)
-    return;
-  gtk_orientable_set_orientation (GTK_ORIENTABLE (self->bar),
-                                  narrow ? GTK_ORIENTATION_VERTICAL
-                                         : GTK_ORIENTATION_HORIZONTAL);
-  gtk_widget_set_hexpand (GTK_WIDGET (self->bar_spacer), !narrow);
-  gtk_widget_set_vexpand (GTK_WIDGET (self->bar_spacer), narrow);
-}
-
-void update_batch_next (NuvashaLauncherContentPage *self);
-void plan_stopped (NuvashaLauncherContentPage *self);
-
-static void
-folder_open_request_free (gpointer data)
-{
-  PageWatch *request = data;
-  page_watch_free (request);
-}
-
-static void
 open_finished (GObject *source, GAsyncResult *result,
                gpointer user_data)
 {
-  PageWatch *request = user_data;
+  g_autoptr (PageWatch) request = user_data;
   g_autoptr (GError) error = NULL;
 
   if (!gtk_file_launcher_launch_finish (GTK_FILE_LAUNCHER (source), result, &error) &&
@@ -73,8 +46,6 @@ open_finished (GObject *source, GAsyncResult *result,
       if (request->page != NULL)
         show_error (request->page, message, error);
     }
-
-  folder_open_request_free (request);
 }
 
 void
@@ -340,7 +311,6 @@ nuvashalauncher_content_page_dispose (GObject *object)
   self->installed.search_bar = NULL;
   self->installed.search_entry = NULL;
   self->installed.search_button = NULL;
-  self->browse.list_view = NULL;
   self->browse.results_scroller = NULL;
   self->browse.results_status = NULL;
   self->browse.results_loading = NULL;
@@ -418,7 +388,6 @@ nuvashalauncher_content_page_class_init (NuvashaLauncherContentPageClass *klass)
 
   object_class->dispose = nuvashalauncher_content_page_dispose;
   object_class->finalize = nuvashalauncher_content_page_finalize;
-  widget_class->size_allocate = nuvashalauncher_content_page_size_allocate;
 
   gtk_widget_class_set_template_from_resource (
     widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/content-page.ui");

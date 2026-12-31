@@ -37,12 +37,6 @@ nuvashalauncher_icon_cancel_load (GCancellable **load)
 GtkWidget *nuvashalauncher_icon_widget_new (const char *placeholder_icon_name);
 GtkWidget *nuvashalauncher_icon_widget_new_pack_placeholder (void);
 
-/* Puts @path in @widget, scaled to fit the square and never stretched.
- * TRUE when the file could be decoded and is now shown, FALSE when it
- * could not, in which case @widget keeps the placeholder it already
- * has: an image the toolkit cannot read must not become a blank hole. */
-gboolean nuvashalauncher_icon_widget_set_file (GtkWidget *widget, const char *path);
-
 /* Puts @texture in @widget, sized to fit the square. */
 gboolean nuvashalauncher_icon_widget_set_texture (GtkWidget *widget, GdkTexture *texture);
 
@@ -91,18 +85,6 @@ char *nuvashalauncher_icon_cache_directory (void);
 
 /* Drops the in-memory decoded icon textures (leaving cached files on disk). */
 void nuvashalauncher_icon_texture_cache_clear (void);
-
-typedef struct
-{
-  GtkWidget *icon;
-  NuvashaLauncherTaskScope *operation;
-} NuvashaLauncherIconLoad;
-
-void nuvashalauncher_icon_load_free (NuvashaLauncherIconLoad *load);
-void nuvashalauncher_icon_load_apply (NuvashaLauncherIconLoad *load, GAsyncResult *result);
-void nuvashalauncher_icon_load_ready (GObject *source, GAsyncResult *result,
-                                      gpointer user_data);
-NuvashaLauncherIconLoad *nuvashalauncher_icon_load_start (GtkWidget *icon, const char *url);
 
 G_END_DECLS
 

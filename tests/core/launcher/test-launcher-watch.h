@@ -8,7 +8,6 @@ typedef struct
   guint watchdog;
   gboolean timed_out;
 
-  NuvashaLauncher *launcher;
   NuvashaLauncherLaunchState wanted;
   NuvashaLauncherLaunchState state;
   const char *line;

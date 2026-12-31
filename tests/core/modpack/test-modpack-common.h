@@ -179,34 +179,6 @@ async_wait_run (AsyncWait *wait)
 }
 
 static inline void
-verify_file_done (GObject *source G_GNUC_UNUSED,
-                  GAsyncResult *result,
-                  gpointer user_data)
-{
-  AsyncWait *wait = user_data;
-
-  wait->value = nuvashalauncher_modpack_verify_file_finish (result, &wait->error);
-  nuvashalauncher_task_scope_unref (wait->operation);
-  wait->operation = NULL;
-  g_main_loop_quit (wait->loop);
-}
-
-/* Both hashes of the manifest against the bytes on disk, in place. */
-static inline gboolean
-verify_now (const NuvashaLauncherModpackFile *file, const char *path, GError **error)
-{
-  AsyncWait wait = { 0 };
-
-  wait.operation = nuvashalauncher_modpack_verify_file_async (file, path, verify_file_done,
-                                                 &wait);
-  g_assert_nonnull (wait.operation);
-  async_wait_run (&wait);
-
-  *error = wait.error;
-  return wait.value;
-}
-
-static inline void
 install_done (GObject *source G_GNUC_UNUSED,
               GAsyncResult *result,
               gpointer user_data)

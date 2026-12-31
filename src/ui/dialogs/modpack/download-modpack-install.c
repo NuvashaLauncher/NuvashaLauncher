@@ -56,8 +56,6 @@ modpack_install_unique_instance_name (NuvashaLauncherInstanceManager *manager,
   return g_strdup (base_name);
 }
 
-static void on_pack_downloaded (GObject *, GAsyncResult *, gpointer);
-static GtkWidget *build_optional_page (NuvashaLauncherDownloadModpackDialog *, GPtrArray *);
 static void on_optional_cancel (GtkButton *, gpointer);
 static void on_optional_install (GtkButton *, gpointer);
 
@@ -128,7 +126,7 @@ remove_pack_file (NuvashaLauncherDownloadModpackDialog *self)
 {
   if (!self->imported && self->pack_path != NULL)
     {
-      nuvashalauncher_modpack_remove_archive (self->pack_path, NULL);
+      nuvashalauncher_fs_unlink (self->pack_path, NULL);
       g_clear_pointer (&self->pack_path, g_free);
     }
 }
@@ -164,11 +162,8 @@ on_install_done (GObject *source G_GNUC_UNUSED,
                      g_quark_to_string (error->domain), error->code,
                      local_error ? error->message : nuvashalauncher_error_message (error));
           if (!self->closed)
-            {
-              self->fail_is_install = TRUE;
-              push_failure (self, _("Could not install the modpack"), error,
-                            G_CALLBACK (on_error_retry_install));
-            }
+            push_failure (self, _("Could not install the modpack"), error,
+                          G_CALLBACK (on_error_retry_install));
           else
             nuvashalauncher_ui_show_error (NULL, _("Could not install the modpack"), error);
         }
@@ -260,7 +255,7 @@ start_install (NuvashaLauncherDownloadModpackDialog *self)
     /* The same header entry carries on from the compressed pack into the
        extract: it is one operation with two phases. */
     if (download == NULL)
-      download = nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, name);
+      download = nuvashalauncher_downloads_add (name);
 
     nuvashalauncher_download_set_detail (
       download, self->modpack->files->len > 0 ? _("Downloading files")
@@ -343,7 +338,7 @@ on_optional_cancel (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherDownloadModpackDialog *self = NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
 
-  dialog_details_show_again (self);
+  dialog_return_to_browser (self);
 }
 
 static void
@@ -421,13 +416,10 @@ on_pack_downloaded (GObject *source G_GNUC_UNUSED,
              to say so; the reason goes to the journal and the entry
              leaves the header. */
           if (!self->closed)
-            {
-              self->fail_is_install = FALSE;
-               push_failure (self, _("Pack could not be fetched"), error,
+            push_failure (self, _("Pack could not be fetched"), error,
                           G_CALLBACK (on_error_retry_fetch));
-            }
           else
-             g_warning ("%s", nuvashalauncher_error_message (error));
+            g_warning ("%s", nuvashalauncher_error_message (error));
         }
 
       if (self->pack_download != NULL)
@@ -458,13 +450,10 @@ on_pack_parsed (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (self->modpack == NULL)
     {
       if (!self->closed)
-        {
-          self->fail_is_install = FALSE;
-           push_failure (self, _("Invalid pack"), error,
+        push_failure (self, _("Invalid pack"), error,
                       G_CALLBACK (on_error_retry_fetch));
-        }
       else
-         g_warning ("%s", nuvashalauncher_error_message (error));
+        g_warning ("%s", nuvashalauncher_error_message (error));
 
       if (self->pack_download != NULL)
         nuvashalauncher_download_finish (self->pack_download);
@@ -477,13 +466,10 @@ on_pack_parsed (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (!nuvashalauncher_modpack_resolve (self->modpack, &error))
     {
       if (!self->closed)
-        {
-          self->fail_is_install = FALSE;
-           push_failure (self, _("Could not install the modpack"),
-                       error, G_CALLBACK (on_error_retry_fetch));
-        }
+        push_failure (self, _("Could not install the modpack"),
+                      error, G_CALLBACK (on_error_retry_fetch));
       else
-         g_warning ("%s", nuvashalauncher_error_message (error));
+        g_warning ("%s", nuvashalauncher_error_message (error));
 
       if (self->pack_download != NULL)
         nuvashalauncher_download_finish (self->pack_download);
@@ -549,9 +535,8 @@ dialog_start_features (NuvashaLauncherDownloadModpackDialog *self)
 
   if (file == NULL)
     {
-      self->fail_is_install = FALSE;
-       push_error (self, _("This version has no pack file"),
-                   _("This project has no modpack files that Nuvasha Launcher can install."),
+      push_error (self, _("This version has no pack file"),
+                  _("This project has no modpack files that Nuvasha Launcher can install."),
                   G_CALLBACK (on_error_retry_fetch));
       return FALSE;
     }
@@ -575,7 +560,7 @@ dialog_start_features (NuvashaLauncherDownloadModpackDialog *self)
     if (name == NULL || *name == '\0')
       name = "modpack";
 
-    self->pack_download = nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, name);
+    self->pack_download = nuvashalauncher_downloads_add (name);
   }
 
   nuvashalauncher_download_set_detail (self->pack_download, _("Downloading modpack"));

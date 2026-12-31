@@ -293,7 +293,7 @@ xsts_refusal (gint64 code, NuvashaLauncherAuthError *reason)
 }
 
 NuvashaLauncherXboxToken *
-nuvashalauncher_auth_xbox_token_from_json (const char *json, gssize length,
+nuvashalauncher_auth_xbox_token_from_json (const char *json,
                                GError **error)
 {
   g_autofree char *message = NULL;
@@ -303,7 +303,7 @@ nuvashalauncher_auth_xbox_token_from_json (const char *json, gssize length,
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autoptr (JsonObject) object = open_object (json, length, error);
+  g_autoptr (JsonObject) object = open_object (json, -1, error);
   if (!object)
     return NULL;
 

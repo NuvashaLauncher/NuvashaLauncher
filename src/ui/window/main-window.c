@@ -125,7 +125,7 @@ on_import_zip_detected (GObject      *source G_GNUC_UNUSED,
         base[strlen (base) - 4] = '\0';
 
       job->download = g_object_ref (
-        nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, base));
+        nuvashalauncher_downloads_add (base));
       nuvashalauncher_download_set_detail (job->download, _("Extracting files"));
       nuvashalauncher_modpack_import_prism_zip_async (
         job->manager, job->path, NULL,
@@ -337,7 +337,7 @@ NuvashaLauncher *
 window_launcher (NuvashaLauncherMainWindow *self, const char *instance_id)
 {
   return nuvashalauncher_main_window_model_get_or_create_launcher (
-    self->model, instance_id, NULL);
+    self->model, instance_id);
 }
 
 static void
@@ -346,7 +346,6 @@ nuvashalauncher_main_window_init (NuvashaLauncherMainWindow *self)
   gtk_widget_init_template (GTK_WIDGET (self));
   self->instance_dialogs = g_hash_table_new_full (
     g_str_hash, g_str_equal, g_free, NULL);
-  self->ui.card_rows = g_ptr_array_new ();
   self->window_settings = nuvashalauncher_settings_open_gsettings ();
   g_signal_connect_object (self, "close-request",
                            G_CALLBACK (on_window_close_request), self, 0);
@@ -461,7 +460,6 @@ nuvashalauncher_main_window_dispose (GObject *object)
   if (self->instance_dialogs != NULL)
     g_hash_table_remove_all (self->instance_dialogs);
   gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_MAIN_WINDOW);
-  g_clear_pointer (&self->ui.card_rows, g_ptr_array_unref);
   g_clear_pointer (&self->instance_dialogs, g_hash_table_unref);
   nuvashalauncher_instance_icon_cache_clear ();
 
@@ -500,8 +498,6 @@ nuvashalauncher_main_window_class_init (NuvashaLauncherMainWindowClass *klass)
     widget_class, "toast_overlay", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.toast_overlay));
   gtk_widget_class_bind_template_child_full (
     widget_class, "stack", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.stack));
-  gtk_widget_class_bind_template_child_full (
-    widget_class, "compact_breakpoint", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.compact_breakpoint));
   gtk_widget_class_bind_template_child_full (
     widget_class, "instances", FALSE, G_STRUCT_OFFSET (NuvashaLauncherMainWindow, ui.instances));
 }

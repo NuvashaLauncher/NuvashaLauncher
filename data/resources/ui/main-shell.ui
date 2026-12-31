@@ -6,13 +6,8 @@
     <property name="title">Nuvasha Launcher</property>
     <property name="default-width">1040</property>
     <property name="default-height">680</property>
-    <child>
-      <object class="AdwBreakpoint" id="compact_breakpoint">
-        <condition>max-width: 560sp</condition>
-        <setter object="header" property="show-title">false</setter>
-        <setter object="instances" property="max-columns">1</setter>
-      </object>
-    </child>
+    <property name="width-request">800</property>
+    <property name="height-request">600</property>
     <child>
       <object class="AdwBreakpoint">
         <condition>min-width: 860sp</condition>
@@ -40,7 +35,7 @@
     <property name="content">
       <object class="AdwToastOverlay" id="toast_overlay">
         <property name="child">
-          <object class="AdwToolbarView" id="content_toolbar">
+          <object class="AdwToolbarView">
             <property name="top-bar-style">raised</property>
             <child type="top">
               <object class="AdwHeaderBar" id="header">
@@ -82,7 +77,7 @@
                             <property name="tightening-threshold">1440</property>
                             <property name="child">
                               <object class="GtkGridView" id="instances">
-                                <property name="min-columns">1</property>
+                                <property name="min-columns">2</property>
                                 <property name="max-columns">2</property>
                                 <property name="single-click-activate">true</property>
                                 <property name="focus-on-click">false</property>

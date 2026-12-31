@@ -178,13 +178,6 @@ nuvashalauncher_modpack_cleanup_abandoned_staging_async (gint64              max
 }
 
 gboolean
-nuvashalauncher_modpack_remove_archive (const char *path, GError **error)
-{
-  g_return_val_if_fail (path != NULL, FALSE);
-  return nuvashalauncher_fs_unlink (path, error);
-}
-
-gboolean
 nuvashalauncher_modpack_install_icon (NuvashaLauncherInstanceManager *manager, NuvashaLauncherInstance *instance,
                           const char *source_path, GError **error)
 {
@@ -262,10 +255,9 @@ loader_version_matches (NuvashaLauncherLoader loader,
  * ---------------------------------------------------------- */
 
 static void install_loader_versions (GObject *, GAsyncResult *, gpointer);
-static void install_register (InstallRun *run);
 static void overrides_extracted (GObject *, GAsyncResult *, gpointer);
 
-InstallRun *
+static InstallRun *
 modpack_install_run_ref (InstallRun *run)
 {
   g_atomic_ref_count_inc (&run->refs);

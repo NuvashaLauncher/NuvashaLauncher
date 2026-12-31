@@ -523,7 +523,7 @@ instance_page_start_cf_modpack_update (NuvashaLauncherInstancePage *page,
 
   g_autofree char *name = instance_string (page->instance, "name");
   up->download = g_object_ref (
-    nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, name));
+    nuvashalauncher_downloads_add (name));
   nuvashalauncher_download_set_detail (up->download, _("Downloading modpack"));
   nuvashalauncher_instance_set_updating_modpack (page->instance, TRUE);
 

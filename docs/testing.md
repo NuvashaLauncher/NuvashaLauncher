@@ -12,7 +12,7 @@ Use `meson test -C build --list` to find a test by name. For folder changes, als
 
 ## Check instance cards
 
-Run `meson test -C build test-window test-instance-operations --print-errorlogs`. In both narrow and wide windows, check that one click or Enter opens the focused instance and that Play starts that instance directly. Open the card menu with a right-click and with Shift+F10. Compare the options in Duplicate with those in the instance’s Settings.
+Run `meson test -C build test-window test-instance-operations --print-errorlogs`. Resize the launcher to its 800 × 600 minimum and check that the title stays visible and the grid shows two columns of cards. At both the minimum and the 1040 × 680 default size, check that one click or Enter opens the focused instance and that Play starts it directly. Check that the sidebar stays visible as you switch sections. Open the card menu with a right-click and with Shift+F10. Compare the options in Duplicate with those in the instance’s Settings.
 
 Drag a card to reorder it. Reopen the launcher to check that the order was saved.
 

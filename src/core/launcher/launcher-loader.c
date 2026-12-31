@@ -43,12 +43,8 @@ loader_request_free (LoaderRequest *request)
 }
 
 typedef struct {
-  NuvashaLauncher *launcher;
   NuvashaLauncherVersionDescription *merged;
   char *client_jar;
-  NuvashaLauncherTaskScope *operation;
-  GPtrArray *javas;
-  guint64 generation;
 } ResolveJavaCheck;
 
 static void
@@ -57,12 +53,8 @@ resolve_java_check_free (ResolveJavaCheck *check)
   if (check == NULL)
     return;
 
-  g_clear_object (&check->launcher);
   g_clear_object (&check->merged);
   g_free (check->client_jar);
-  g_clear_pointer (&check->javas, g_ptr_array_unref);
-  if (check->operation != NULL)
-    nuvashalauncher_task_scope_unref (check->operation);
   g_free (check);
 }
 
@@ -90,7 +82,7 @@ begin_description_resolve (NuvashaLauncher                   *self,
       g_clear_object (&self->preparation.download);
     }
   self->preparation.download = g_object_ref (
-    nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_GAME, title));
+    nuvashalauncher_downloads_add (title));
   nuvashalauncher_download_set_detail (self->preparation.download,
                                        _("Preparing files…"));
   nuvashalauncher_download_set_progress (self->preparation.download, 0, 0);
@@ -108,23 +100,6 @@ begin_description_resolve (NuvashaLauncher                   *self,
 }
 
 static void
-finish_resolve_java_check (ResolveJavaCheck *check, GPtrArray *javas)
-{
-  NuvashaLauncher *self = check->launcher;
-  g_autofree char *instance_java = NULL;
-  int required = (check->merged != NULL && check->merged->java_version != NULL)
-                   ? check->merged->java_version->major_version
-                   : 0;
-  const NuvashaLauncherJava *java = choose_java (self, javas, required, &instance_java);
-
-  if (java == NULL)
-    return;
-
-  remember_java (self, java);
-  begin_description_resolve (self, check->merged, check->client_jar);
-}
-
-static void
 on_resolve_java_resolved (NuvashaLauncher *self,
                           GPtrArray       *javas,
                           GError          *error,
@@ -138,7 +113,16 @@ on_resolve_java_resolved (NuvashaLauncher *self,
       return;
     }
 
-  finish_resolve_java_check (check, javas);
+  int required = check->merged->java_version != NULL
+                   ? check->merged->java_version->major_version
+                   : 0;
+  const NuvashaLauncherJava *java = choose_java (self, javas, required);
+
+  if (java == NULL)
+    return;
+
+  remember_java (self, java);
+  begin_description_resolve (self, check->merged, check->client_jar);
 }
 
 static void
@@ -158,10 +142,8 @@ start_description_resolve (NuvashaLauncher                   *self,
    * game files, libraries, or assets so missing-Java launches fail fast. */
   ResolveJavaCheck *check = g_new0 (ResolveJavaCheck, 1);
 
-  check->launcher = g_object_ref (self);
   check->merged = g_object_ref (merged);
   check->client_jar = g_strdup (client_jar);
-  check->generation = self->launch_generation;
 
   launcher_resolve_java_async (self, on_resolve_java_resolved, check,
                                (GDestroyNotify) resolve_java_check_free);
@@ -261,7 +243,6 @@ static void
 finish_java_for_the_install (LoaderRequest *request, GPtrArray *javas)
 {
   NuvashaLauncher *self = request->launcher;
-  g_autofree char *instance_java = NULL;
   const NuvashaLauncherJava *java = NULL;
   int required = 0;
 
@@ -270,7 +251,7 @@ finish_java_for_the_install (LoaderRequest *request, GPtrArray *javas)
   if (request->profile != NULL && request->profile->java_version != NULL)
     required = request->profile->java_version->major_version;
 
-  java = choose_java (self, javas, required, &instance_java);
+  java = choose_java (self, javas, required);
 
   if (java == NULL)
     {

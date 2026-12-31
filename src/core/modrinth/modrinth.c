@@ -972,27 +972,18 @@ merge_requirement (GPtrArray *pending, const NuvashaLauncherCatalogDependency *d
 
 GPtrArray *
 nuvashalauncher_modrinth_resolve_install (NuvashaLauncherCatalogVersion *version,
-                              GHashTable *installed, GPtrArray **conflicts,
                               GError **error)
 {
   g_return_val_if_fail (version != NULL, NULL);
 
   GDestroyNotify free_dep = (GDestroyNotify) nuvashalauncher_catalog_dependency_free;
   g_autoptr (GPtrArray) pending = g_ptr_array_new_with_free_func (free_dep);
-  if (conflicts != NULL)
-    *conflicts = g_ptr_array_new_with_free_func (free_dep);
 
   GPtrArray *deps = version->dependencies;
   for (guint i = 0; deps != NULL && i < deps->len; i++)
     {
       NuvashaLauncherCatalogDependency *dep = g_ptr_array_index (deps, i);
       const char *project = dep->project_id;
-      if (project != NULL && installed != NULL && g_hash_table_contains (installed, project))
-        {
-          if (conflicts != NULL && dep->type == NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE)
-            g_ptr_array_add (*conflicts, nuvashalauncher_catalog_dependency_copy (dep));
-          continue;
-        }
       if (dep->type != NUVASHALAUNCHER_DEPENDENCY_REQUIRED)
         continue;
       if (project == NULL && dep->version_id == NULL)
@@ -1000,8 +991,6 @@ nuvashalauncher_modrinth_resolve_install (NuvashaLauncherCatalogVersion *version
           g_set_error_literal (error, NUVASHALAUNCHER_MODRINTH_ERROR,
                                NUVASHALAUNCHER_MODRINTH_ERROR_PARSE,
                                "this version requires a dependency that names no project");
-          if (conflicts != NULL)
-            g_clear_pointer (conflicts, g_ptr_array_unref);
           return NULL;
         }
       if (project != NULL && *project != '\0' && g_strcmp0 (project, version->project_id) == 0)

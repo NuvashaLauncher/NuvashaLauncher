@@ -76,13 +76,13 @@ parse_mod_loaders (NuvashaLauncherCfModpack *pack, JsonArray *loaders)
 }
 
 NuvashaLauncherCfModpack *
-nuvashalauncher_cf_modpack_parse_manifest (const char *json, gssize length, GError **error)
+nuvashalauncher_cf_modpack_parse_manifest (const char *json, GError **error)
 {
   g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
   g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, json, length, error))
+  if (!json_parser_load_from_data (parser, json, -1, error))
     return NULL;
 
   JsonNode *root = json_parser_get_root (parser);
@@ -211,7 +211,7 @@ nuvashalauncher_modpack_is_curseforge_zip (const char *zip_path)
     return FALSE;
 
   g_autoptr (NuvashaLauncherCfModpack) pack =
-    nuvashalauncher_cf_modpack_parse_manifest (manifest, -1, NULL);
+    nuvashalauncher_cf_modpack_parse_manifest (manifest, NULL);
   return pack != NULL;
 }
 
@@ -234,7 +234,7 @@ nuvashalauncher_cf_modpack_read_zip (const char *zip_path, GError **error)
       return NULL;
     }
 
-  return nuvashalauncher_cf_modpack_parse_manifest (manifest, -1, error);
+  return nuvashalauncher_cf_modpack_parse_manifest (manifest, error);
 }
 
 static gboolean
@@ -990,7 +990,6 @@ nuvashalauncher_cf_modpack_export_async (NuvashaLauncherInstance                
                                          const char                               *dest_zip_path,
                                          const char                               *pack_name,
                                          const char                               *pack_version,
-                                         const char                               *author,
                                          NuvashaLauncherModpackExportProgressFunc  progress,
                                          gpointer                                  progress_data,
                                          GAsyncReadyCallback                       callback,
@@ -1011,7 +1010,6 @@ nuvashalauncher_cf_modpack_export_async (NuvashaLauncherInstance                
                 NULL);
   run->name = g_strdup ((pack_name != NULL && pack_name[0] != '\0') ? pack_name : inst_name);
   run->pack_version = g_strdup (pack_version);
-  run->author = g_strdup (author);
   run->dest_zip_path = g_strdup (dest_zip_path);
   run->progress = progress;
   run->progress_data = progress_data;

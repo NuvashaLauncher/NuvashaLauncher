@@ -319,7 +319,6 @@ typedef struct {
   GPtrArray *releases;
   char *installed_path;
   GError *error;
-  gboolean saw_downloading;
   gboolean saw_extracting;
 } AsyncCall;
 
@@ -353,9 +352,7 @@ on_install_progress (NuvashaLauncherJavaDownloadStage stage,
 {
   ProgressContext *ctx = user_data;
   AsyncCall *call = ctx->call;
-  if (stage == NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_DOWNLOADING)
-    call->saw_downloading = TRUE;
-  else if (stage == NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_EXTRACTING)
+  if (stage == NUVASHALAUNCHER_JAVA_DOWNLOAD_STAGE_EXTRACTING)
     call->saw_extracting = TRUE;
 }
 

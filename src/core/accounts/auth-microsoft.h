@@ -84,7 +84,6 @@ typedef enum {
   NUVASHALAUNCHER_AUTH_ERROR_NO_CLIENT_ID,  /* the constant is empty */
   NUVASHALAUNCHER_AUTH_ERROR_DEVICE_CODE,   /* Microsoft would not give a code */
   NUVASHALAUNCHER_AUTH_ERROR_DECLINED,      /* the user declined sign-in */
-  NUVASHALAUNCHER_AUTH_ERROR_PENDING,       /* the user has not signed in yet */
   NUVASHALAUNCHER_AUTH_ERROR_XBOX,          /* Xbox Live or XSTS refused */
   NUVASHALAUNCHER_AUTH_ERROR_NO_GAME,       /* the account does not own Minecraft: Java */
   NUVASHALAUNCHER_AUTH_ERROR_NO_PROFILE,    /* it owns Minecraft but has no profile */
@@ -211,7 +210,6 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherXboxToken, nuvashalauncher_xbox_to
    added to a family, an account from a country the services do not
    serve. */
 NuvashaLauncherXboxToken *nuvashalauncher_auth_xbox_token_from_json (const char *json,
-                                             gssize      length,
                                              GError    **error);
 
 /* The identity token the services are given: "XBL3.0 x=<hash>;<token>".

@@ -126,7 +126,6 @@ content_page_add_remote_dependency (GPtrArray **destination, const char *value)
 
 typedef struct {
   NuvashaLauncherContentPage *page; /* weakly held */
-  GPtrArray *project_ids;
   NuvashaLauncherTaskScope *operation;
 } ProjectTitlesBatchRequest;
 
@@ -140,7 +139,6 @@ project_titles_batch_free (ProjectTitlesBatchRequest *request)
                                   (gpointer *) &request->page);
   if (request->operation != NULL)
     nuvashalauncher_task_scope_unref (request->operation);
-  g_clear_pointer (&request->project_ids, g_ptr_array_unref);
   g_free (request);
 }
 
@@ -225,7 +223,6 @@ content_page_request_missing_project_titles (NuvashaLauncherContentPage *self,
 
       ProjectTitlesBatchRequest *request = g_new0 (ProjectTitlesBatchRequest, 1);
       request->page = self;
-      request->project_ids = g_ptr_array_ref (chunk);
       g_object_add_weak_pointer (G_OBJECT (self),
                                  (gpointer *) &request->page);
       request->operation = nuvashalauncher_modrinth_projects_by_ids_async (

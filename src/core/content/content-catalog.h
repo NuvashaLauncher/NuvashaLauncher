@@ -98,7 +98,6 @@ typedef struct {
 
 void nuvashalauncher_catalog_file_free (NuvashaLauncherCatalogFile *file);
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCatalogFile, nuvashalauncher_catalog_file_free)
 
 /* What a version depends on, as published by the provider. */
 typedef enum {

@@ -6,7 +6,6 @@
 
 #include "worlds-page-private.h"
 #include "util/task.h"
-#include "dialogs/dialogs.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 #include "minecraft/nbt.h"

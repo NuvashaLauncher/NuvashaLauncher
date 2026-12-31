@@ -120,13 +120,6 @@ void nuvashalauncher_rule_context_set_feature (NuvashaLauncherRuleContext *conte
 gboolean nuvashalauncher_rule_context_get_feature (NuvashaLauncherRuleContext *context,
                                        const char     *name);
 
-/* TRUE when every condition of @rule holds for @context. A rule
- * without conditions always matches. os.version is matched as a
- * regular expression over the whole kernel version; os.versionRange is
- * a Windows version selector and never matches here. */
-gboolean nuvashalauncher_rule_matches (const NuvashaLauncherRule       *rule,
-                           const NuvashaLauncherRuleContext *context);
-
 /* The verdict of a whole rule list, exactly as the format defines it:
  * no rules at all means allowed, otherwise the last rule that matches
  * decides, and when no rule matches the answer is disallowed. */

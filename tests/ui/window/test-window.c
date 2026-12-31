@@ -87,7 +87,7 @@ test_main_window_model_owns_services (void)
   g_assert_null (model->manager);
   g_assert_false (nuvashalauncher_main_window_model_has_active_launch (model));
   g_assert_false (nuvashalauncher_main_window_model_has_background_work (model));
-  g_assert_null (nuvashalauncher_main_window_model_get_or_create_launcher (model, NULL, NULL));
+  g_assert_null (nuvashalauncher_main_window_model_get_or_create_launcher (model, NULL));
 
   g_assert_true (nuvashalauncher_main_window_model_ref (model) == model);
   nuvashalauncher_main_window_model_unref (model);
@@ -101,13 +101,11 @@ test_shared_model_survives_window_destroy (AdwApplication                 *appli
   g_autoptr (NuvashaLauncherMainWindowModel) model = nuvashalauncher_main_window_model_new ();
   NuvashaLauncher *launcher_before = NULL;
   NuvashaLauncher *launcher_after = NULL;
-  gboolean created = FALSE;
 
   nuvashalauncher_main_window_model_set_manager (model, manager);
   launcher_before = nuvashalauncher_main_window_model_get_or_create_launcher (
-    model, instance_id, &created);
+    model, instance_id);
   g_assert_nonnull (launcher_before);
-  g_assert_true (created);
 
   NuvashaLauncherMainWindow *first =
     nuvashalauncher_main_window_new_with_model (application, model);
@@ -116,9 +114,8 @@ test_shared_model_survives_window_destroy (AdwApplication                 *appli
 
   /* The session model and its launcher must outlive the destroyed window. */
   launcher_after = nuvashalauncher_main_window_model_get_or_create_launcher (
-    model, instance_id, &created);
+    model, instance_id);
   g_assert_true (launcher_after == launcher_before);
-  g_assert_false (created);
 
   NuvashaLauncherMainWindow *second =
     nuvashalauncher_main_window_new_with_model (application, model);
@@ -249,11 +246,9 @@ typedef struct {
   guint step;
   guint cycles;
   gboolean reached_dialog;
-  gboolean tested_compact;
-  guint compact_dialogs;
-  gboolean opened_compact_dialog;
-  int compact_content_width;
-  guint compact_tab;
+  guint desktop_dialogs;
+  gboolean opened_desktop_dialog;
+  guint sidebar_tab;
 } Run;
 
 static void on_activate (GApplication *application, gpointer user_data);
@@ -288,7 +283,7 @@ static void
 test_download_popover (NuvashaLauncherMainWindow *window)
 {
   NuvashaLauncherDownload *job =
-    nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_GAME, "Game & assets");
+    nuvashalauncher_downloads_add ("Game & assets");
   refresh_downloads (window);
   gtk_menu_button_popup (window->downloads.button);
   refresh_downloads (window);
@@ -320,16 +315,16 @@ test_download_popover (NuvashaLauncherMainWindow *window)
 }
 
 static gboolean
-advance_compact_dialog (Run *run)
+advance_desktop_dialog (Run *run)
 {
   run->step = 1;
-  gboolean create = run->compact_dialogs != 1;
-  if (!run->opened_compact_dialog)
+  gboolean create = run->desktop_dialogs != 1;
+  if (!run->opened_desktop_dialog)
     {
       g_assert_true (gtk_widget_activate_action (GTK_WIDGET (run->window),
                                                 create ? "win.create-instance" :
                                                          "win.download-modpack", NULL));
-      run->opened_compact_dialog = TRUE;
+      run->opened_desktop_dialog = TRUE;
       return G_SOURCE_CONTINUE;
     }
   GtkWidget *dialog = find_widget_type (GTK_WIDGET (run->window),
@@ -345,12 +340,9 @@ advance_compact_dialog (Run *run)
   if (bounds.origin.y < 0 ||
       bounds.origin.y + bounds.size.height > gtk_widget_get_height (GTK_WIDGET (run->window)))
     return G_SOURCE_CONTINUE;
-  if (run->cycles == 2 &&
-      gtk_widget_get_height (adw_dialog_get_child (ADW_DIALOG (dialog))) < 400)
-    return G_SOURCE_CONTINUE;
   g_assert_true (adw_dialog_close (ADW_DIALOG (dialog)));
-  run->compact_dialogs++;
-  run->opened_compact_dialog = FALSE;
+  run->desktop_dialogs++;
+  run->opened_desktop_dialog = FALSE;
   return G_SOURCE_CONTINUE;
 }
 
@@ -379,11 +371,11 @@ test_card_menu (GtkWidget *grid)
 static gboolean
 activate_instance (Run *run)
 {
-  if (run->cycles == 1 && run->compact_dialogs == 0)
+  if (run->cycles == 1 && run->desktop_dialogs == 0)
     test_download_popover (NUVASHALAUNCHER_MAIN_WINDOW (run->window));
-  if ((run->cycles == 1 && run->compact_dialogs < 2) ||
-      (run->cycles == 2 && run->compact_dialogs < 3))
-    return advance_compact_dialog (run);
+  if ((run->cycles == 1 && run->desktop_dialogs < 2) ||
+      (run->cycles == 2 && run->desktop_dialogs < 3))
+    return advance_desktop_dialog (run);
 
   GtkWidget *widget = find_widget_type (GTK_WIDGET (run->window), GTK_TYPE_GRID_VIEW);
 
@@ -427,42 +419,20 @@ check_instance_dialog (Run *run, GList *windows)
   AdwOverlaySplitView *split = ADW_OVERLAY_SPLIT_VIEW (
     find_widget_type (GTK_WIDGET (run->dialog), ADW_TYPE_OVERLAY_SPLIT_VIEW));
   g_assert_nonnull (split);
-  if (run->cycles == 1 && !run->tested_compact)
-    {
-      GtkWidget *content = adw_overlay_split_view_get_content (split);
-      if (!gtk_widget_get_mapped (content) || gtk_widget_get_width (content) == 0)
-        {
-          run->step = 2;
-          return G_SOURCE_CONTINUE;
-        }
-      g_test_message ("Window width %d, dialog width %d",
-                      gtk_widget_get_width (GTK_WIDGET (run->window)),
-                      gtk_widget_get_width (GTK_WIDGET (run->dialog)));
-      g_assert_true (adw_overlay_split_view_get_collapsed (split));
-      g_assert_false (adw_overlay_split_view_get_show_sidebar (split));
-      GtkWidget *page = adw_dialog_get_child (run->dialog);
-      g_assert_true (gtk_widget_activate_action (page, "instance.toggle-sidebar", NULL));
-      g_assert_true (adw_overlay_split_view_get_show_sidebar (split));
-      run->compact_content_width = gtk_widget_get_width (content);
-      run->tested_compact = TRUE;
-      run->step = 2;
-      return G_SOURCE_CONTINUE;
-    }
-  if (run->cycles == 1 && adw_overlay_split_view_get_show_sidebar (split))
-    {
-      GtkWidget *content = adw_overlay_split_view_get_content (split);
-      g_assert_true (gtk_widget_get_mapped (content));
-      g_assert_cmpint (gtk_widget_get_width (content), ==, run->compact_content_width);
-      g_assert_true (gtk_widget_activate_action (adw_dialog_get_child (run->dialog),
-                                                "instance.toggle-sidebar", NULL));
-      g_assert_false (adw_overlay_split_view_get_show_sidebar (split));
-    }
   if (run->cycles == 1)
     {
       GtkWidget *header = find_widget_type (adw_overlay_split_view_get_content (split),
                                             ADW_TYPE_HEADER_BAR);
       GtkWidget *sidebar = find_widget_type (adw_overlay_split_view_get_sidebar (split),
                                              GTK_TYPE_LIST_BOX);
+      if (!gtk_widget_get_mapped (GTK_WIDGET (split)))
+        {
+          run->step = 2;
+          return G_SOURCE_CONTINUE;
+        }
+
+      g_assert_false (adw_overlay_split_view_get_collapsed (split));
+      g_assert_true (gtk_widget_get_mapped (sidebar));
       g_assert_true (gtk_widget_get_mapped (header));
       graphene_rect_t header_bounds;
       g_assert_true (gtk_widget_compute_bounds (header, GTK_WIDGET (run->window),
@@ -471,7 +441,7 @@ check_instance_dialog (Run *run, GList *windows)
       g_assert_cmpfloat (header_bounds.origin.y + header_bounds.size.height, <=,
                          gtk_widget_get_height (GTK_WIDGET (run->window)));
       g_assert_cmpuint (count_visible_auxiliary_buttons (header), ==, 0);
-      if (run->compact_tab == 6)
+      if (run->sidebar_tab == 6)
         {
           NuvashaLauncherInstancePage *instance_page = NUVASHALAUNCHER_INSTANCE_PAGE (
             find_widget_type (GTK_WIDGET (run->dialog), NUVASHALAUNCHER_TYPE_INSTANCE_PAGE));
@@ -479,14 +449,14 @@ check_instance_dialog (Run *run, GList *windows)
             gtk_list_box_get_row_at_index (instance_page->stats_list, 0));
           g_assert_cmpstr (adw_view_stack_get_visible_child_name (instance_page->stack),
                            ==, "stats");
-          run->compact_tab++;
+          run->sidebar_tab++;
           run->step = 2;
           return G_SOURCE_CONTINUE;
         }
-      if (run->compact_tab < 6)
+      if (run->sidebar_tab < 6)
         {
           GtkListBoxRow *row = gtk_list_box_get_row_at_index (
-            GTK_LIST_BOX (sidebar), ++run->compact_tab);
+            GTK_LIST_BOX (sidebar), ++run->sidebar_tab);
           g_assert_nonnull (row);
           gtk_list_box_select_row (GTK_LIST_BOX (sidebar), row);
           run->step = 2;
@@ -526,12 +496,19 @@ advance (gpointer user_data)
          schedule, which is not the first tick of the loop and is slower
          still under a sanitizer. Wait for it the same way
          the later steps wait for what they need. */
-      if (g_list_length (windows) != 1)
+      if (g_list_length (windows) != 1 || gtk_widget_get_width (GTK_WIDGET (run->window)) == 0)
         {
           run->step = 0;
           return G_SOURCE_CONTINUE;
         }
       NuvashaLauncherMainWindow *mw = NUVASHALAUNCHER_MAIN_WINDOW (run->window);
+      if (run->cycles > 0)
+        {
+          g_assert_cmpint (gtk_widget_get_width (GTK_WIDGET (mw)), >=, 800);
+          g_assert_cmpint (gtk_widget_get_height (GTK_WIDGET (mw)), >=, 600);
+          g_assert_true (adw_header_bar_get_show_title (mw->ui.header));
+          g_assert_cmpuint (gtk_grid_view_get_min_columns (mw->ui.instances), ==, 2);
+        }
       g_assert_true (gtk_grid_view_get_single_click_activate (mw->ui.instances));
       g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (mw->ui.grid_model)), >=, 1);
       g_assert_nonnull (find_widget_type (GTK_WIDGET (run->window),
@@ -744,9 +721,9 @@ on_activate (GApplication *application, gpointer user_data)
   gtk_widget_set_opacity (GTK_WIDGET (run->window), 0.0);
   gtk_widget_set_focusable (GTK_WIDGET (run->window), FALSE);
   if (run->cycles == 1)
-    gtk_window_set_default_size (run->window, 350, 200);
+    gtk_window_set_default_size (run->window, 800, 600);
   else if (run->cycles == 2)
-    gtk_window_set_default_size (run->window, 350, 600);
+    gtk_window_set_default_size (run->window, 1, 1);
   gtk_window_present (run->window);
   g_timeout_add (30, advance, run);
 }
@@ -824,8 +801,7 @@ main (int argc, char **argv)
   g_free (run.instance_id);
 
   g_assert_true (run.reached_dialog);
-  g_assert_true (run.tested_compact);
-  g_assert_cmpuint (run.compact_dialogs, ==, 3);
+  g_assert_cmpuint (run.desktop_dialogs, ==, 3);
   g_assert_cmpuint (breakpoint_warnings, ==, 0);
   g_assert_cmpuint (criticals, ==, 0);
   g_print ("ok - an instance opens a dialog and both close cleanly\n");

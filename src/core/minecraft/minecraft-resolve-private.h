@@ -20,7 +20,6 @@ struct ResolveRequest
 {
   GTask *task;
   NuvashaLauncherTaskScope *scope;
-  NuvashaLauncherVersionManifest *manifest;
   NuvashaLauncherVersionDescription *description;
   char *version_id;
   char *data_dir;

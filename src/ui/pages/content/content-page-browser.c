@@ -779,6 +779,10 @@ finish_categories (PageWatch *request, GAsyncResult *result, gboolean curseforge
     }
 
   self->browse.model->categories_loaded = FALSE;
+  if (nuvashalauncher_error_is_cancelled (error) ||
+      g_error_matches (error, NUVASHALAUNCHER_CURSEFORGE_ERROR,
+                       NUVASHALAUNCHER_CURSEFORGE_ERROR_NO_API_KEY))
+    return;
   const char *message = error != NULL ? nuvashalauncher_error_message (error) : NULL;
   GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
   GtkWidget *label = gtk_label_new (message != NULL ? message : _("Could not load categories"));

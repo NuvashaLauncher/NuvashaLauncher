@@ -83,7 +83,7 @@ nuvashalauncher_curseforge_mc_version_is_legacy (const char *mc_version)
   return minor < 14;
 }
 
-void
+static void
 nuvashalauncher_curseforge_category_free (NuvashaLauncherCurseforgeCategory *cat)
 {
   if (cat == NULL)
@@ -118,7 +118,6 @@ nuvashalauncher_curseforge_project_free (NuvashaLauncherCurseforgeProject *proje
   g_free (project->summary);
   g_free (project->author);
   g_free (project->icon_url);
-  g_free (project->website_url);
   g_free (project->source_url);
   g_free (project->issues_url);
   g_free (project->wiki_url);
@@ -295,7 +294,6 @@ parse_project_object (JsonObject *obj)
   p->icon_url = g_strdup (thumb != NULL ? thumb : nuvashalauncher_json_nonempty_string (logo, "url"));
 
   JsonObject *lo = nuvashalauncher_json_object_get_object (obj, "links");
-  p->website_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "websiteUrl"));
   p->source_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "sourceUrl"));
   p->issues_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "issuesUrl"));
   p->wiki_url = g_strdup (nuvashalauncher_json_nonempty_string (lo, "wikiUrl"));
@@ -516,8 +514,6 @@ nuvashalauncher_curseforge_parse_search (const char *json, gssize length, GError
       if (pn != NULL && JSON_NODE_HOLDS_OBJECT (pn))
         {
           JsonObject *po = json_node_get_object (pn);
-          res->index = (guint) MAX (0, opt_int (po, "index", 0));
-          res->page_size = (guint) MAX (0, opt_int (po, "pageSize", 0));
           guint64 total = (guint64) MAX (0, opt_int (po, "totalCount", 0));
           res->total_count = MIN (total, (guint64) NUVASHALAUNCHER_CURSEFORGE_MAX_RESULTS);
         }

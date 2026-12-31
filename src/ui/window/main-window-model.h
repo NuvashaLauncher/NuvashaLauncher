@@ -39,8 +39,7 @@ void nuvashalauncher_main_window_model_set_launcher_state_callback (
   gpointer                                         user_data);
 NuvashaLauncher *nuvashalauncher_main_window_model_get_or_create_launcher (
   NuvashaLauncherMainWindowModel *model,
-  const char                     *instance_id,
-  gboolean                       *created);
+  const char                     *instance_id);
 void nuvashalauncher_main_window_model_drop_removed_launchers (
   NuvashaLauncherMainWindowModel *model);
 gboolean nuvashalauncher_main_window_model_launch_instance_full (

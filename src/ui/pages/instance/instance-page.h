@@ -42,9 +42,6 @@ NuvashaLauncherInstancePage *nuvashalauncher_instance_page_new (NuvashaLauncherI
                                          NuvashaLauncherSettings        *settings,
                                          NuvashaLauncher *launcher);
 
-void nuvashalauncher_instance_page_add_breakpoint (NuvashaLauncherInstancePage *self,
-                                                  AdwDialog *dialog);
-
 /* Selects one of the instance page's sections by view-stack name
  * (e.g. "settings", "mods", "worlds", "servers", "logs", "stats"). */
 void nuvashalauncher_instance_page_show_page (NuvashaLauncherInstancePage *self,

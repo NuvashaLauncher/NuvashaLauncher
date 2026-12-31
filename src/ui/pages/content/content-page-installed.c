@@ -34,7 +34,7 @@ show_error (NuvashaLauncherContentPage *self, const char *what, GError *error)
  * at two lines by wrapping, and an explicit blank line in the text would
  * slip a third one past that. A terminator only ends a sentence at the
  * end of the text or before a space, so "3.5" and "e.g." do not count. */
-char *
+static char *
 description_line (const char *text, guint max_sentences)
 {
   g_autoptr (GString) out = g_string_new (NULL);
@@ -471,7 +471,7 @@ update_installed_filter (NuvashaLauncherContentPage *self, gboolean query_only)
     gtk_filter_changed (GTK_FILTER (self->installed.filter), change);
 }
 
-void
+static void
 installed_filter_rows (NuvashaLauncherContentPage *self)
 {
   update_installed_filter (self, FALSE);

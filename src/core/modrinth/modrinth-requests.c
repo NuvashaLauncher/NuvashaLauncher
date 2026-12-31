@@ -37,7 +37,6 @@ struct _NuvashaLauncherModrinthClient {
   GObject parent_instance;
 
   char *custom_base_url;
-  NuvashaLauncherDownloadService *download_service; /* borrowed or NULL (uses default) */
   GHashTable *json_flights; /* key -> JsonFlight* */
 };
 
@@ -53,7 +52,6 @@ nuvashalauncher_modrinth_client_dispose (GObject *object)
 
   g_clear_pointer (&self->json_flights, g_hash_table_unref);
   g_clear_pointer (&self->custom_base_url, g_free);
-  self->download_service = NULL;
 
   G_OBJECT_CLASS (nuvashalauncher_modrinth_client_parent_class)->dispose (object);
 }
@@ -72,19 +70,10 @@ nuvashalauncher_modrinth_client_init (NuvashaLauncherModrinthClient *self G_GNUC
 }
 
 NuvashaLauncherModrinthClient *
-nuvashalauncher_modrinth_client_new (NuvashaLauncherDownloadService *download_service)
-{
-  NuvashaLauncherModrinthClient *self =
-    g_object_new (NUVASHALAUNCHER_TYPE_MODRINTH_CLIENT, NULL);
-  self->download_service = download_service;
-  return self;
-}
-
-NuvashaLauncherModrinthClient *
 nuvashalauncher_modrinth_client_get_default (void)
 {
   if (default_modrinth_client == NULL)
-    default_modrinth_client = nuvashalauncher_modrinth_client_new (NULL);
+    default_modrinth_client = g_object_new (NUVASHALAUNCHER_TYPE_MODRINTH_CLIENT, NULL);
   return default_modrinth_client;
 }
 
@@ -106,16 +95,6 @@ nuvashalauncher_modrinth_client_get_base_url (NuvashaLauncherModrinthClient *sel
 
   return self->custom_base_url != NULL
     ? self->custom_base_url : NUVASHALAUNCHER_MODRINTH_URL;
-}
-
-NuvashaLauncherDownloadService *
-nuvashalauncher_modrinth_client_get_download_service (NuvashaLauncherModrinthClient *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_MODRINTH_CLIENT (self),
-                        nuvashalauncher_downloads_get_service ());
-
-  return self->download_service != NULL
-    ? self->download_service : nuvashalauncher_downloads_get_service ();
 }
 
 static void
@@ -311,7 +290,7 @@ nuvashalauncher_modrinth_request_new (GAsyncReadyCallback callback, gpointer use
 
 /* Return an error in this module's domain while preserving the nuvashalauncher_modrinth_failed URL
  * and download error details. */
-void
+static void
 nuvashalauncher_modrinth_fail (GTask *task, GError *error)
 {
   GError *wrapped = NULL;
@@ -365,7 +344,7 @@ nuvashalauncher_modrinth_fail (GTask *task, GError *error)
 }
 
 /* Check whether a download error represents HTTP 404. */
-gboolean
+static gboolean
 nuvashalauncher_modrinth_error_is_not_found (const GError *error)
 {
   return nuvashalauncher_download_error_is_http_not_found (error);
@@ -534,7 +513,7 @@ nuvashalauncher_modrinth_get_with_data_async (const char *url, GAsyncReadyCallba
   g_hash_table_insert (client->json_flights, flight->key, flight);
 
   flight->download_scope = nuvashalauncher_download_json_api_cached_async (
-    nuvashalauncher_modrinth_client_get_download_service (client),
+    nuvashalauncher_downloads_get_service (),
     NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, url, NULL, NULL, NULL, NULL,
     json_flight_done, json_flight_ref (flight));
 

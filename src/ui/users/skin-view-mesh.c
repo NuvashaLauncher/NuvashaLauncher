@@ -189,19 +189,16 @@ nuvashalauncher_skin_view_prepare_texture_pixels (NuvashaLauncherSkinView *self,
 GBytes *
 nuvashalauncher_skin_prepare_classic_upload (GBytes *skin)
 {
-  g_autoptr (GError) error = NULL;
   g_autoptr (GdkTexture) texture = NULL;
   g_autoptr (GBytes) pixels_bytes = NULL;
-  g_autoptr (GBytes) result = NULL;
   g_autofree guchar *pixels = NULL;
-  g_autofree guchar *source = NULL;
   int width, height;
   gsize stride;
   gboolean slim;
 
   g_return_val_if_fail (skin != NULL, NULL);
 
-  texture = gdk_texture_new_from_bytes (skin, &error);
+  texture = gdk_texture_new_from_bytes (skin, NULL);
   if (texture == NULL)
     return g_bytes_ref (skin);
   width = gdk_texture_get_width (texture);
@@ -224,8 +221,7 @@ nuvashalauncher_skin_prepare_classic_upload (GBytes *skin)
   g_clear_object (&texture);
   texture = gdk_memory_texture_new (width, height, GDK_MEMORY_R8G8B8A8,
                                     pixels_bytes, stride);
-  result = gdk_texture_save_to_png_bytes (texture);
-  return g_steal_pointer (&result);
+  return gdk_texture_save_to_png_bytes (texture);
 }
 
 static void

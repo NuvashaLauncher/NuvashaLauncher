@@ -174,8 +174,7 @@ void
 update_batch_next (NuvashaLauncherContentPage *self)
 {
   UpdateItem *item =
-    nuvashalauncher_content_install_model_next_update (self->install_model,
-                                                       NULL, NULL);
+    nuvashalauncher_content_install_model_next_update (self->install_model);
 
   if (item == NULL)
     {
@@ -199,7 +198,7 @@ update_batch_next (NuvashaLauncherContentPage *self)
   g_autoptr (GPtrArray) batch = g_ptr_array_new ();
   g_ptr_array_add (batch, item);
   while ((item = nuvashalauncher_content_install_model_next_update (
-                    self->install_model, NULL, NULL)) != NULL)
+                    self->install_model)) != NULL)
     g_ptr_array_add (batch, item);
 
   nuvashalauncher_content_page_start_update_batch (self, batch);

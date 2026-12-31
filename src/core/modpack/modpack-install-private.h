@@ -62,7 +62,6 @@ gboolean nuvashalauncher_modpack_write_inventory (NuvashaLauncherModpack *pack,
   const char *directory, GCancellable *cancellable, GError **error);
 
 /* modpack-install.c */
-InstallRun *modpack_install_run_ref (InstallRun *run);
 void modpack_install_run_unref (InstallRun *run);
 void modpack_install_next (InstallRun *run);
 void modpack_install_fail (InstallRun *run, GError *error);

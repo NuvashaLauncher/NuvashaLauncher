@@ -5,7 +5,6 @@
 #include "config.h"
 #include "sign-in-dialog.h"
 #include "app/errors.h"
-#include "dialogs.h"
 #include "widgets/ui-feedback.h"
 #include "util/i18n.h"
 
@@ -31,7 +30,6 @@ struct _NuvashaLauncherSignInDialog
   GtkButton *open_button;
   GtkLabel *error_label;
   GtkButton *retry_button;
-  GtkBox *body;
 
   /* Device-code state used while the user signs in in the browser. */
   NuvashaLauncherDeviceCode *code;
@@ -265,7 +263,7 @@ begin_sign_in (NuvashaLauncherSignInDialog *self)
     self->cancellable);
 }
 
-void
+static void
 nuvashalauncher_sign_in_dialog_retry (NuvashaLauncherSignInDialog *self)
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_SIGN_IN_DIALOG (self));
@@ -304,35 +302,10 @@ on_closed (AdwDialog *dialog G_GNUC_UNUSED, gpointer user_data)
   g_cancellable_cancel (self->cancellable);
 }
 
-/* A button with an icon and a word, as used for actions that do
- * one clear thing is written. */
-static void
-sync_sign_in_dialog_height (AdwDialog  *dialog,
-                            GParamSpec *pspec G_GNUC_UNUSED,
-                            gpointer    user_data G_GNUC_UNUSED)
-{
-  gboolean narrow = gtk_widget_has_css_class (GTK_WIDGET (dialog), "narrow");
-  adw_dialog_set_content_height (dialog, narrow ? 420 : 340);
-}
-
 static void
 nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
-  gtk_widget_set_size_request (GTK_WIDGET (self), 320, 120);
-  AdwBreakpoint *compact = adw_breakpoint_new (
-    adw_breakpoint_condition_new_length (ADW_BREAKPOINT_CONDITION_MAX_WIDTH,
-                                         380, ADW_LENGTH_UNIT_PX));
-  adw_breakpoint_add_setters (compact,
-                              G_OBJECT (self->body), "margin-start", 12,
-                              self->body, "margin-end", 12,
-                              self->body, "margin-top", 12,
-                              self->body, "margin-bottom", 12,
-                              NULL);
-  adw_dialog_add_breakpoint (ADW_DIALOG (self), compact);
-  g_signal_connect_object (self, "notify::css-classes",
-                           G_CALLBACK (sync_sign_in_dialog_height), self, 0);
-  sync_sign_in_dialog_height (ADW_DIALOG (self), NULL, NULL);
   self->cancellable = g_cancellable_new ();
 
   gtk_label_set_text (self->instruction_label,
@@ -450,7 +423,6 @@ nuvashalauncher_sign_in_dialog_class_init (NuvashaLauncherSignInDialogClass *kla
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, open_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, error_label);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, retry_button);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSignInDialog, body);
 
   object_class->dispose = nuvashalauncher_sign_in_dialog_dispose;
   object_class->finalize = nuvashalauncher_sign_in_dialog_finalize;

@@ -32,21 +32,15 @@ G_BEGIN_DECLS
 /* The Modrinth API v2. */
 #define NUVASHALAUNCHER_MODRINTH_URL "https://api.modrinth.com/v2"
 
-typedef struct _NuvashaLauncherDownloadService NuvashaLauncherDownloadService;
-
 #define NUVASHALAUNCHER_TYPE_MODRINTH_CLIENT (nuvashalauncher_modrinth_client_get_type ())
 G_DECLARE_FINAL_TYPE (NuvashaLauncherModrinthClient, nuvashalauncher_modrinth_client,
                       NUVASHALAUNCHER, MODRINTH_CLIENT, GObject)
 
-NuvashaLauncherModrinthClient *nuvashalauncher_modrinth_client_new (
-  NuvashaLauncherDownloadService *download_service);
 NuvashaLauncherModrinthClient *nuvashalauncher_modrinth_client_get_default (void);
 
 void        nuvashalauncher_modrinth_client_set_base_url (
   NuvashaLauncherModrinthClient *self, const char *base_url);
 const char *nuvashalauncher_modrinth_client_get_base_url (
-  NuvashaLauncherModrinthClient *self);
-NuvashaLauncherDownloadService *nuvashalauncher_modrinth_client_get_download_service (
   NuvashaLauncherModrinthClient *self);
 
 const char *nuvashalauncher_modrinth_get_base_url (void);
@@ -221,10 +215,6 @@ typedef struct {
   char *header;
 } NuvashaLauncherModrinthCategory;
 
-void nuvashalauncher_modrinth_category_free (NuvashaLauncherModrinthCategory *category);
-
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherModrinthCategory,
-                               nuvashalauncher_modrinth_category_free)
 
 /* What a user reads for @name: "colored-lighting" becomes "Colored
  * Lighting" and "512x+" stays "512x+", because a number with a sign is
@@ -371,19 +361,12 @@ GHashTable *nuvashalauncher_modrinth_projects_by_ids_finish (GAsyncResult  *resu
  * result: the first is inside the file, the second is a choice and the
  * third is a conflict.
  *
- * @installed is a set of project ids (g_str_hash) and may be NULL,
- * which reads as "nothing is installed". @conflicts, when not NULL, is
- * filled with the dependencies @version says it does not run with, and
- * only for the projects that are in @installed.
- *
  * NUVASHALAUNCHER_MODRINTH_ERROR_PARSE when @version requires a dependency that
  * names no project, which is the one dependency that cannot be
  * fetched.
  *
  * (transfer full) the NuvashaLauncherCatalogDependency*. */
 GPtrArray *nuvashalauncher_modrinth_resolve_install (NuvashaLauncherCatalogVersion *version,
-                                         GHashTable        *installed,
-                                         GPtrArray        **conflicts,
                                          GError           **error);
 
 G_END_DECLS

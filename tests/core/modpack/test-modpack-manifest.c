@@ -47,7 +47,6 @@ test_index_is_read (void)
   g_assert_no_error (error);
   g_assert_nonnull (pack);
 
-  g_assert_cmpuint (pack->format_version, ==, 1);
   g_assert_cmpstr (pack->game, ==, "minecraft");
   g_assert_cmpstr (pack->version_id, ==, "1.0.0");
   g_assert_cmpstr (pack->name, ==, "Example Pack");
@@ -318,54 +317,6 @@ test_broken_json_is_refused (void)
   g_print ("ok - bytes that are not JSON are refused\n");
 }
 
-static void
-test_verify_hashes (void)
-{
-  g_autofree char *dir = make_tmp_dir ();
-  g_autofree char *path = g_build_filename (dir, "mod.jar", NULL);
-  g_autoptr (GError) error = NULL;
-  const char payload[] = "the bytes of a mod jar are not these";
-  g_autofree char *sha1 = g_compute_checksum_for_data (
-    G_CHECKSUM_SHA1, (const guchar *) payload, strlen (payload));
-  g_autofree char *sha512 = g_compute_checksum_for_data (
-    G_CHECKSUM_SHA512, (const guchar *) payload, strlen (payload));
-  g_autofree char *other_sha1 = g_compute_checksum_for_data (
-    G_CHECKSUM_SHA1, (const guchar *) "something else", 14);
-  NuvashaLauncherModpackFile file = { 0 };
-
-  g_assert_true (g_file_set_contents (path, payload, -1, &error));
-  g_assert_no_error (error);
-
-  file.path = "mods/mod.jar";
-  file.sha1 = sha1;
-  file.sha512 = sha512;
-
-  /* What the manifest says is what is on disk. */
-  g_assert_true (verify_now (&file, path, &error));
-  g_assert_no_error (error);
-
-  /* A sha1 that does not match. */
-  file.sha1 = other_sha1;
-  g_assert_false (verify_now (&file, path, &error));
-  g_assert_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_HASH);
-  g_assert_nonnull (strstr (error->message, "sha1"));
-  g_clear_error (&error);
-
-  /* A sha512 that does not match. */
-  file.sha1 = sha1;
-  file.sha512 = "000000000000000000000000000000000000000000000000000000000000"
-                "000000000000000000000000000000000000000000000000000000000000"
-                "000000000000000000000000000000000000000000000000000000000000"
-                "000000000000000000000000000000000000000000000000000000000000";
-  g_assert_false (verify_now (&file, path, &error));
-  g_assert_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_HASH);
-  g_assert_nonnull (strstr (error->message, "sha512"));
-  g_clear_error (&error);
-
-  remove_recursive (dir);
-  g_print ("ok - the two hashes of the manifest are both checked\n");
-}
-
 int
 main (int argc, char **argv)
 {
@@ -382,6 +333,5 @@ main (int argc, char **argv)
   g_test_add_func ("/modpack/format", test_format_refusals);
   g_test_add_func ("/modpack/index-paths", test_index_paths_are_refused);
   g_test_add_func ("/modpack/broken-json", test_broken_json_is_refused);
-  g_test_add_func ("/modpack/verify", test_verify_hashes);
   return g_test_run ();
 }

@@ -147,7 +147,7 @@ test_malicious_jar (void)
   async_run_wait (&run);
   async_run_clear (&run);
 
-  g_assert_null (call.success);
+  g_assert_false (call.success);
   g_assert_error (call.error, NUVASHALAUNCHER_RESOLVE_ERROR,
                   NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH);
   {
@@ -164,7 +164,7 @@ test_malicious_jar (void)
   async_run_wait (&run);
   async_run_clear (&run);
 
-  g_assert_null (call.success);
+  g_assert_false (call.success);
   g_assert_error (call.error, NUVASHALAUNCHER_RESOLVE_ERROR,
                   NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH);
   g_assert_false (g_file_test ("/tmp/nuvashalauncher-resolve-escaped.so",
@@ -177,7 +177,7 @@ test_malicious_jar (void)
   async_run_wait (&run);
   async_run_clear (&run);
 
-  g_assert_null (call.success);
+  g_assert_false (call.success);
   g_assert_error (call.error, NUVASHALAUNCHER_RESOLVE_ERROR,
                   NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH);
   g_clear_error (&call.error);
@@ -238,7 +238,7 @@ test_symlinked_directory (void)
 
   /* A directory of the natives that is a link out of it: nothing was
      written through it. */
-  g_assert_null (call.success);
+  g_assert_false (call.success);
   g_assert_nonnull (call.error);
   {
     g_autofree char *planted = g_build_filename (elsewhere, "planted.so", NULL);

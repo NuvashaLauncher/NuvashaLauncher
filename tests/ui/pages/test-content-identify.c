@@ -9,7 +9,7 @@
 #include <libsoup/soup.h>
 #include "modrinth/modrinth.h"
 #include "curseforge/curseforge.h"
-#include <glib/gstdio.h>
+#include "test-common.h"
 
 typedef struct {
   GMainLoop *loop;
@@ -98,7 +98,6 @@ test_empty_folder_finishes_identification (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager = NULL;
   g_autofree char *mods = NULL;
   g_autoptr (NuvashaLauncherContentPage) page = NULL;
-  g_autoptr (GError) error = NULL;
 
   manager = make_manager (&root, &instance_directory, &instance);
   mods = g_build_filename (instance_directory, "mods", NULL);
@@ -118,9 +117,7 @@ test_empty_folder_finishes_identification (void)
   g_clear_object (&page);
   g_clear_object (&instance);
   g_clear_object (&manager);
-  g_remove (mods);
-  g_remove (instance_directory);
-  g_remove (root);
+  test_remove_tree (root);
 }
 
 static void
@@ -151,9 +148,7 @@ test_unreadable_folder_shows_failure_state (void)
   g_clear_object (&page);
   g_clear_object (&instance);
   g_clear_object (&manager);
-  g_remove (mods);
-  g_remove (instance_directory);
-  g_remove (root);
+  test_remove_tree (root);
 }
 
 typedef struct {
@@ -324,6 +319,9 @@ test_identification (guint count, gboolean fallback)
     nuvashalauncher_curseforge_set_api_key (NULL);
   for (guint i = 0; i < count; i++)
     g_free (catalog.hashes[i]);
+  g_clear_object (&instance);
+  g_clear_object (&manager);
+  test_remove_tree (root);
 }
 
 int

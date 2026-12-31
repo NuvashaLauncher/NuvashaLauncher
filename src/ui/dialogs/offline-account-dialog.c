@@ -4,7 +4,6 @@
 
 #include "config.h"
 #include "offline-account-dialog.h"
-#include "dialogs.h"
 #include "util/i18n.h"
 #include "widgets/ui-feedback.h"
 
@@ -16,7 +15,6 @@ struct _NuvashaLauncherOfflineAccountDialog
   GtkLabel *error_label;
   GtkButton *add_button;
   GtkButton *cancel_button;
-  GtkBox *content;
   NuvashaLauncherAccounts *accounts;
 };
 
@@ -125,13 +123,6 @@ static void
 nuvashalauncher_offline_account_dialog_init (NuvashaLauncherOfflineAccountDialog *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
-  /* Keep a nonzero baseline for Adwaita's surface sizing, but let the
-   * header and form determine the actual height. */
-  gtk_widget_set_size_request (GTK_WIDGET (self), 360, 1);
-  adw_dialog_set_follows_content_size (ADW_DIALOG (self), TRUE);
-  nuvashalauncher_dialog_add_content_margin_breakpoint (ADW_DIALOG (self),
-                                                GTK_WIDGET (self->content),
-                                                440, 6);
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->name_row), _("Name"));
   adw_entry_row_set_max_length (self->name_row, 16);
   adw_entry_row_set_activates_default (self->name_row, TRUE);
@@ -176,7 +167,6 @@ nuvashalauncher_offline_account_dialog_class_init (NuvashaLauncherOfflineAccount
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherOfflineAccountDialog, error_label);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherOfflineAccountDialog, add_button);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherOfflineAccountDialog, cancel_button);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherOfflineAccountDialog, content);
   nuvashalauncher_offline_account_dialog_signals[NUVASHALAUNCHER_OFFLINE_ACCOUNT_DIALOG_SIGNAL_ACCOUNT_ADDED] =
     g_signal_new ("account-added", G_TYPE_FROM_CLASS (klass),
                   G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 1,

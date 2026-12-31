@@ -462,8 +462,8 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
   gboolean written = FALSE;
   gboolean ok = TRUE;
   g_autoptr (GError) local_error = NULL;
-  int status = ARCHIVE_EOF;
-  int temporary_fd = -1;
+  int status;
+  int temporary_fd;
 
   in = archive_read_new ();
 
@@ -495,7 +495,6 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
     if (temporary_fd < 0)
       {
         close (fd);
-        fd = -1;
         archive_read_free (in);
         return FALSE;
       }
@@ -510,9 +509,7 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
                      "the patched client jar at \"%s\" cannot be written: %s",
                      path, archive_error_string (out));
         close (fd);
-        fd = -1;
         close (temporary_fd);
-        temporary_fd = -1;
         archive_read_free (in);
         archive_write_free (out);
         nuvashalauncher_fs_unlink (temporary, NULL);
@@ -562,7 +559,6 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
 
   archive_read_close (in);
   close (fd);
-  fd = -1;
   archive_read_free (in);
 
   if (!ok || archive_write_close (out) != ARCHIVE_OK)
@@ -572,7 +568,6 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
                    path, archive_error_string (out));
       archive_write_free (out);
       close (temporary_fd);
-      temporary_fd = -1;
 
       nuvashalauncher_fs_unlink (temporary, NULL);
       return FALSE;
@@ -580,7 +575,6 @@ nuvashalauncher_loader_write_jar_manifest_attribute (const char *path, const cha
 
   archive_write_free (out);
   close (temporary_fd);
-  temporary_fd = -1;
 
   if (!nuvashalauncher_fs_rename (temporary, path, &local_error))
     {

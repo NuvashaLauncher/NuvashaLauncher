@@ -40,7 +40,7 @@ test_cf_manifest_loader_normalization (void)
     "}";
 
   g_autoptr (NuvashaLauncherCfModpack) forge =
-    nuvashalauncher_cf_modpack_parse_manifest (forge_json, -1, &error);
+    nuvashalauncher_cf_modpack_parse_manifest (forge_json, &error);
   g_assert_no_error (error);
   g_assert_nonnull (forge);
   g_assert_cmpstr (forge->name, ==, "Forge Pack");
@@ -79,7 +79,7 @@ test_cf_manifest_loader_normalization (void)
         "{\"manifestType\":\"minecraftModpack\",\"name\":\"Pack\",\"minecraft\":{\"version\":\"%s\","
         "\"modLoaders\":[{\"id\":\"%s\",\"primary\":true}]}}", cases[i].game, cases[i].id);
       g_autoptr (NuvashaLauncherCfModpack) pack =
-        nuvashalauncher_cf_modpack_parse_manifest (json, -1, &error);
+        nuvashalauncher_cf_modpack_parse_manifest (json, &error);
       g_assert_no_error (error);
       g_assert_nonnull (pack);
       g_assert_cmpint (pack->loader, ==, cases[i].loader);
@@ -90,7 +90,7 @@ test_cf_manifest_loader_normalization (void)
   const char *bad_json =
     "{\"manifestType\":\"minecraftModpack\",\"name\":\"NoMC\",\"minecraft\":{\"version\":\"\"}}";
   g_autoptr (NuvashaLauncherCfModpack) p_bad =
-    nuvashalauncher_cf_modpack_parse_manifest (bad_json, -1, &error);
+    nuvashalauncher_cf_modpack_parse_manifest (bad_json, &error);
   g_assert_null (p_bad);
   g_assert_nonnull (error);
   g_clear_error (&error);

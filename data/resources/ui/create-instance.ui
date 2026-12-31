@@ -2,8 +2,6 @@
 <interface>
   <template class="NuvashaLauncherCreateInstanceDialog" parent="AdwDialog">
     <property name="title" translatable="yes">Create Instance</property>
-    <property name="width-request">320</property>
-    <property name="height-request">120</property>
     <property name="content-width">440</property>
     <property name="follows-content-size">True</property>
     <child>
@@ -28,7 +26,7 @@
                 <property name="vscrollbar-policy">automatic</property>
                 <property name="propagate-natural-height">True</property>
                 <property name="child">
-                  <object class="GtkBox" id="content">
+                  <object class="GtkBox">
                     <property name="width-request">416</property>
                     <property name="orientation">vertical</property>
                     <property name="spacing">12</property>
@@ -47,18 +45,6 @@
             </property>
           </object>
         </property>
-      </object>
-    </child>
-    <child>
-      <object class="AdwBreakpoint">
-        <condition>max-width: 420px</condition>
-        <setter object="NuvashaLauncherCreateInstanceDialog" property="follows-content-size">false</setter>
-        <setter object="NuvashaLauncherCreateInstanceDialog" property="content-height">420</setter>
-        <setter object="content" property="width-request">-1</setter>
-        <setter object="content" property="margin-start">6</setter>
-        <setter object="content" property="margin-end">6</setter>
-        <setter object="content" property="margin-top">6</setter>
-        <setter object="content" property="margin-bottom">6</setter>
       </object>
     </child>
   </template>

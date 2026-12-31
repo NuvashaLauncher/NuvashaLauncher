@@ -48,7 +48,6 @@ VersionWait *instance_settings_version_wait_new (NuvashaLauncherInstancePage *se
 void instance_settings_on_manifest_loaded (GObject *source, GAsyncResult *result, gpointer user_data);
 void instance_settings_on_version_selected (GObject *object, GParamSpec *pspec, gpointer user_data);
 void instance_settings_on_loader_changed (NuvashaLauncherLoaderRow *row, gpointer user_data);
-void instance_settings_java_status_refresh (NuvashaLauncherInstancePage *self);
 void instance_settings_on_java_selected (GObject *object, GParamSpec *pspec, gpointer user_data);
 void instance_settings_on_java_downloader_open_clicked (GtkButton *button, gpointer user_data);
 GtkWidget *instance_settings_path_button (const char *path, GtkLabel **label);

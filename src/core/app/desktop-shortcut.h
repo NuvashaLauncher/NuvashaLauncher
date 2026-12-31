@@ -46,13 +46,10 @@ void     nuvashalauncher_desktop_shortcut_create_async (NuvashaLauncherInstance 
                                                         const char              *shortcut_name,
                                                         const char              *target_world,
                                                         const char              *target_server,
-                                                        const char              *offline_username,
-                                                        GCancellable            *cancellable,
                                                         GAsyncReadyCallback      callback,
                                                         gpointer                 user_data);
 
 gboolean nuvashalauncher_desktop_shortcut_create_finish (GAsyncResult  *result,
-                                                         char         **out_path,
                                                          GError       **error);
 
 /* Remove all Nuvasha .desktop shortcuts in the user's application menu that

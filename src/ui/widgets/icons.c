@@ -41,7 +41,13 @@ nuvashalauncher_icon_texture_cache_clear (void)
   nuvashalauncher_app_texture_cache_clear (&icon_texture_cache);
 }
 
-void
+typedef struct
+{
+  GtkWidget *icon;
+  NuvashaLauncherTaskScope *operation;
+} NuvashaLauncherIconLoad;
+
+static void
 nuvashalauncher_icon_load_free (NuvashaLauncherIconLoad *load)
 {
   g_clear_object (&load->icon);
@@ -50,7 +56,7 @@ nuvashalauncher_icon_load_free (NuvashaLauncherIconLoad *load)
   g_free (load);
 }
 
-void
+static void
 nuvashalauncher_icon_load_apply (NuvashaLauncherIconLoad *load, GAsyncResult *result)
 {
   g_autoptr (GError) error = NULL;
@@ -85,7 +91,7 @@ nuvashalauncher_icon_load_apply (NuvashaLauncherIconLoad *load, GAsyncResult *re
   }
 }
 
-void
+static void
 nuvashalauncher_icon_load_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                      gpointer user_data)
 {
@@ -96,12 +102,9 @@ nuvashalauncher_icon_load_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *re
 
 static char *cache_path_for (const char *url, gboolean project_image);
 
-NuvashaLauncherIconLoad *
+static NuvashaLauncherIconLoad *
 nuvashalauncher_icon_load_start (GtkWidget *icon, const char *url)
 {
-  g_object_set_data_full (G_OBJECT (icon), "nuvashalauncher-icon-url", g_strdup (url),
-                          g_free);
-
   if (icon != NULL && GTK_IS_STACK (icon) && url != NULL && *url != '\0')
     {
       g_autofree char *path = cache_path_for (url, FALSE);
@@ -770,8 +773,8 @@ icon_scale_file_internal (const char *path, GdkPixbuf **out_pixbuf)
   g_autofree char *temporary_name = NULL;
   g_autoptr (GError) error = NULL;
   int parent_fd = -1;
-  int fd = -1;
-  gboolean saved = FALSE;
+  int fd;
+  gboolean saved;
 
   if (out_pixbuf != NULL)
     *out_pixbuf = NULL;
@@ -818,7 +821,6 @@ icon_scale_file_internal (const char *path, GdkPixbuf **out_pixbuf)
 
   if (close (fd) != 0)
     saved = FALSE;
-  fd = -1;
 
   if (saved)
     saved = nuvashalauncher_fs_rename_at (parent_fd, temporary_name, name, &error);
@@ -865,40 +867,4 @@ nuvashalauncher_icon_widget_set_texture (GtkWidget *widget, GdkTexture *texture)
   gtk_stack_set_visible_child_name (GTK_STACK (widget), "icon");
 
   return TRUE;
-}
-
-gboolean
-nuvashalauncher_icon_widget_set_file (GtkWidget *widget, const char *path)
-{
-  g_autoptr (GdkPixbuf) pixbuf = NULL;
-  g_autoptr (GdkTexture) texture = NULL;
-
-  if (widget == NULL || !GTK_IS_STACK (widget) || path == NULL)
-    return FALSE;
-
-  {
-    GdkTexture *cached = nuvashalauncher_app_texture_cache_lookup (&icon_texture_cache, path);
-    if (cached != NULL)
-      return nuvashalauncher_icon_widget_set_texture (widget, cached);
-  }
-
-  /* Decode at display size rather than retaining a full-size source texture
-     for a 64-pixel row. Large modpack icons can otherwise consume megabytes
-     each even though the UI never displays those extra pixels. */
-  pixbuf = decode_image_file_at_scale (path, ICON_DECODE_PIXEL_SIZE,
-                                       ICON_DECODE_PIXEL_SIZE);
-  if (pixbuf != NULL)
-    {
-      texture = nuvashalauncher_texture_from_pixbuf (pixbuf);
-    }
-
-  if (texture == NULL)
-    {
-      g_debug ("the icon \"%s\" could not be decoded", path);
-      return FALSE;
-    }
-
-  nuvashalauncher_app_texture_cache_insert (&icon_texture_cache, path, texture);
-
-  return nuvashalauncher_icon_widget_set_texture (widget, texture);
 }

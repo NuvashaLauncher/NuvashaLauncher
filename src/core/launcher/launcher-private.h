@@ -143,8 +143,7 @@ void on_manifest_ready (GObject *source, GAsyncResult *result,
                         gpointer user_data);
 void launch_finished_with_error (NuvashaLauncher *self, GError *error);
 void launcher_auth_failed_for (NuvashaLauncher *self, const char *account_id, const GError *error);
-const NuvashaLauncherJava *choose_java (NuvashaLauncher *self, GPtrArray *javas, int required,
-                            char **instance_java);
+const NuvashaLauncherJava *choose_java (NuvashaLauncher *self, GPtrArray *javas, int required);
 void remember_java (NuvashaLauncher *self, const NuvashaLauncherJava *java);
 void on_resolved (GObject *source, GAsyncResult *result, gpointer user_data);
 void on_resolve_progress (const NuvashaLauncherResolveProgress *progress,

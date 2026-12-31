@@ -301,7 +301,7 @@ cache_mkdir_ready (GObject *source G_GNUC_UNUSED,
     }
 
   g_autoptr (GFile) file = g_file_new_for_path (request->cache_path);
-  nuvashalauncher_fs_replace_contents_async (
+  g_file_replace_contents_async (
     file, request->pending_cache_data, request->pending_cache_len,
     NULL, FALSE, G_FILE_CREATE_REPLACE_DESTINATION,
     g_task_get_cancellable (request->task),
@@ -315,7 +315,7 @@ nuvashalauncher_download_cache_write_done (GObject *source,
   DownloadRequest *request = user_data;
   g_autoptr (GError) error = NULL;
 
-  nuvashalauncher_fs_replace_contents_finish (G_FILE (source), result, NULL, &error);
+  g_file_replace_contents_finish (G_FILE (source), result, NULL, &error);
   if (g_cancellable_is_cancelled (g_task_get_cancellable (request->task)))
     {
       nuvashalauncher_download_request_fail (request, nuvashalauncher_download_cancelled_error ());
@@ -385,7 +385,7 @@ nuvashalauncher_download_cache_write_encoded (DownloadRequest *request,
   request->pending_cache_len = encoded_length;
   g_debug ("writing API cache entry (%zu bytes)",
            request->pending_cache_len);
-  nuvashalauncher_fs_replace_contents_async (file, request->pending_cache_data,
+  g_file_replace_contents_async (file, request->pending_cache_data,
                                   request->pending_cache_len,
                                   NULL, FALSE,
                                   G_FILE_CREATE_REPLACE_DESTINATION,

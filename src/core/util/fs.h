@@ -59,26 +59,6 @@ gboolean nuvashalauncher_fs_try_clone_fd (int src_fd, int dst_fd);
 gboolean nuvashalauncher_fs_try_clone_path (const char *source_path,
                                             const char *target_path,
                                             gboolean    exclusive);
-void nuvashalauncher_fs_replace_contents_async (GFile *file, const char *contents,
-                                    gsize length, const char *etag,
-                                    gboolean make_backup, GFileCreateFlags flags,
-                                    GCancellable *cancellable,
-                                    GAsyncReadyCallback callback,
-                                    gpointer user_data);
-gboolean nuvashalauncher_fs_replace_contents_finish (GFile *file, GAsyncResult *result,
-                                          char **new_etag, GError **error);
-void nuvashalauncher_fs_copy_async (GFile *source, GFile *destination, GFileCopyFlags flags,
-                        int io_priority, GCancellable *cancellable,
-                        GFileProgressCallback progress_callback,
-                        gpointer progress_data, GAsyncReadyCallback callback,
-                        gpointer user_data);
-gboolean nuvashalauncher_fs_copy_finish (GFile *file, GAsyncResult *result,
-                             GError **error);
-void nuvashalauncher_fs_delete_async (GFile *file, int io_priority,
-                          GCancellable *cancellable,
-                          GAsyncReadyCallback callback, gpointer user_data);
-gboolean nuvashalauncher_fs_delete_finish (GFile *file, GAsyncResult *result,
-                               GError **error);
 
 /* TRUE when every existing component of an absolute directory path can be
  * opened without following a symlink. Missing trailing components are
@@ -116,7 +96,7 @@ gboolean nuvashalauncher_fs_merge_owned_files (GFile *source, GFile *destination
                                               GPtrArray *owned_paths, GError **error);
 
 gboolean nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination,
-                                      GCancellable *cancellable, GError **error);
+                                      GError **error);
 
 NuvashaLauncherTaskScope *nuvashalauncher_fs_copy_tree_async (GFile *source, GFile *destination,
                                       GAsyncReadyCallback callback,
@@ -125,7 +105,6 @@ NuvashaLauncherTaskScope *nuvashalauncher_fs_copy_tree_filtered_async (
                                       GFile *source, GFile *destination,
                                       NuvashaLauncherFsCopyFilter filter,
                                       gpointer filter_data,
-                                      GDestroyNotify filter_destroy,
                                       GAsyncReadyCallback callback,
                                       gpointer user_data);
 gboolean nuvashalauncher_fs_copy_tree_finish (GAsyncResult *result, GError **error);

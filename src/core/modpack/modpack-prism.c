@@ -946,7 +946,7 @@ nuvashalauncher_modpack_import_prism_zip_finish (NuvashaLauncherInstanceManager 
 
   g_autoptr (GFile) src_file = g_file_new_for_path (r->staging_dir);
   g_autoptr (GFile) dst_file = g_file_new_for_path (dest_dir);
-  if (!nuvashalauncher_fs_copy_tree (src_file, dst_file, NULL, error))
+  if (!nuvashalauncher_fs_copy_tree (src_file, dst_file, error))
     {
       cleanup_failed_prism_instance (manager, instance, dest_dir);
       return NULL;

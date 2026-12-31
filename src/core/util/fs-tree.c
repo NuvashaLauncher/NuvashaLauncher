@@ -256,7 +256,6 @@ typedef struct {
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherFsCopyFilter filter;
   gpointer filter_data;
-  GDestroyNotify filter_destroy;
 } CopyTreeData;
 
 static void
@@ -264,8 +263,6 @@ copy_tree_data_free (CopyTreeData *data)
 {
   if (data->scope != NULL)
     nuvashalauncher_task_scope_unref (data->scope);
-  if (data->filter_destroy != NULL && data->filter_data != NULL)
-    data->filter_destroy (data->filter_data);
   g_clear_object (&data->source);
   g_clear_object (&data->destination);
   g_free (data);
@@ -449,13 +446,13 @@ nuvashalauncher_fs_merge_owned_files (GFile *source, GFile *destination,
 }
 
 gboolean
-nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination, GCancellable *cancellable,
+nuvashalauncher_fs_copy_tree (GFile *source, GFile *destination,
                               GError **error)
 {
   g_return_val_if_fail (G_IS_FILE (source), FALSE);
   g_return_val_if_fail (G_IS_FILE (destination), FALSE);
 
-  return copy_tree_depth (source, destination, NULL, 0, NULL, NULL, NULL, cancellable, error);
+  return copy_tree_depth (source, destination, NULL, 0, NULL, NULL, NULL, NULL, error);
 }
 
 static void
@@ -478,7 +475,6 @@ NuvashaLauncherTaskScope *
 nuvashalauncher_fs_copy_tree_filtered_async (GFile *source, GFile *destination,
                                              NuvashaLauncherFsCopyFilter filter,
                                              gpointer filter_data,
-                                             GDestroyNotify filter_destroy,
                                              GAsyncReadyCallback callback,
                                              gpointer user_data)
 {
@@ -495,7 +491,6 @@ nuvashalauncher_fs_copy_tree_filtered_async (GFile *source, GFile *destination,
   data->scope = nuvashalauncher_task_scope_ref (scope);
   data->filter = filter;
   data->filter_data = filter_data;
-  data->filter_destroy = filter_destroy;
   g_task_set_task_data (task, data, (GDestroyNotify) copy_tree_data_free);
   nuvashalauncher_task_run_in_thread (task, copy_tree_thread);
   return g_steal_pointer (&scope);
@@ -506,7 +501,7 @@ nuvashalauncher_fs_copy_tree_async (GFile *source, GFile *destination,
                         GAsyncReadyCallback callback, gpointer user_data)
 {
   return nuvashalauncher_fs_copy_tree_filtered_async (
-    source, destination, NULL, NULL, NULL, callback, user_data);
+    source, destination, NULL, NULL, callback, user_data);
 }
 
 gboolean

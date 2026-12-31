@@ -36,8 +36,6 @@ NuvashaLauncherTaskScope *nuvashalauncher_modrinth_request_new (
   NuvashaLauncherModrinthAnswerFunc answer,
   NuvashaLauncherNotFoundRule not_found, void *data,
   GDestroyNotify free_data);
-void nuvashalauncher_modrinth_fail (GTask *task, GError *error);
-gboolean nuvashalauncher_modrinth_error_is_not_found (const GError *error);
 NuvashaLauncherTaskScope *nuvashalauncher_modrinth_get_async (
   const char *url, GAsyncReadyCallback callback, gpointer user_data,
   NuvashaLauncherModrinthAnswerFunc answer,

@@ -16,7 +16,6 @@
 #include <glib/gstdio.h>
 #include <string.h>
 
-static void install_file_op_free (InstallFileOp *op);
 static void install_file_done (GObject *, GAsyncResult *, gpointer);
 static void install_index_written (GObject *, GAsyncResult *, gpointer);
 

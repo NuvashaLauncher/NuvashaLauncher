@@ -70,7 +70,6 @@ G_BEGIN_DECLS
 #define NUVASHALAUNCHER_LAUNCH_ERROR (nuvashalauncher_launch_error_quark ())
 
 typedef enum {
-  NUVASHALAUNCHER_LAUNCH_ERROR_NO_JAVA,       /* nothing usable for this version */
   NUVASHALAUNCHER_LAUNCH_ERROR_NO_MAIN_CLASS, /* the document says no main class */
   NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS,     /* the command line cannot be built */
   NUVASHALAUNCHER_LAUNCH_ERROR_ALREADY_RUNNING /* the game is already up */

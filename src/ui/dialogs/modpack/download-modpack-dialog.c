@@ -4,15 +4,12 @@
 
 /* NuvashaLauncherDownloadModpackDialog: browse Modrinth and install a modpack.
  *
- * The browser is a split view: the list of packs on the left, the pack
- * that is opened on the right, and the list alone until one is. The
- * pages for installation, errors, and optional files cover the dialog.
+ * The navigation stack holds the browser and installation steps.
  * Minecraft and loader versions come from the pack metadata. */
 
 #include "config.h"
 #include "download-modpack-dialog-private.h"
 
-#include "dialogs/dialogs.h"
 #include "download/downloads.h"
 #include "download/download.h"
 #include "widgets/ui-feedback.h"
@@ -34,7 +31,7 @@ G_DEFINE_FINAL_TYPE (NuvashaLauncherDownloadModpackDialog, nuvashalauncher_downl
 static void build_import_page (NuvashaLauncherDownloadModpackDialog *self);
 
 /* Store a weak pointer to @widget in @field. */
-void
+static void
 details_watch (gpointer field, GtkWidget *widget)
 {
   GtkWidget **target = field;
@@ -190,8 +187,6 @@ nuvashalauncher_download_modpack_dialog_init (NuvashaLauncherDownloadModpackDial
                                           NULL);
 
   g_signal_connect_object (self, "closed", G_CALLBACK (on_dialog_closed), self, 0);
-
-  nuvashalauncher_dialog_set_standard_size (ADW_DIALOG (self));
 }
 
 NuvashaLauncherDownloadModpackDialog *
@@ -251,7 +246,7 @@ nuvashalauncher_download_modpack_dialog_new_for_file (NuvashaLauncherInstanceMan
   {
     g_autofree char *name = g_path_get_basename (path);
 
-    self->pack_download = nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, name);
+    self->pack_download = nuvashalauncher_downloads_add (name);
   }
   nuvashalauncher_download_set_detail (self->pack_download, _("Reading modpack"));
   g_object_add_weak_pointer (G_OBJECT (self->pack_download),
@@ -287,7 +282,7 @@ nuvashalauncher_download_modpack_dialog_import_file (NuvashaLauncherInstanceMana
  * The other pages
  * ---------------------------------------------------------- */
 
-GtkWidget *
+static GtkWidget *
 build_error_page (NuvashaLauncherDownloadModpackDialog *self,
                   const char *what,
                   const char *message,
@@ -351,12 +346,8 @@ push_error (NuvashaLauncherDownloadModpackDialog *self,
   g_object_unref (page);
 }
 
-/* Handler buttons patched around the pages. */
-
-/* The pack is shown in the half beside the browser rather than as a page,
-   so going back to it means taking the page on top off. */
 void
-dialog_details_show_again (NuvashaLauncherDownloadModpackDialog *self)
+dialog_return_to_browser (NuvashaLauncherDownloadModpackDialog *self)
 {
   adw_navigation_view_pop_to_tag (ADW_NAVIGATION_VIEW (self->nav), "browse");
 }
@@ -366,15 +357,13 @@ on_error_back (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherDownloadModpackDialog *self = NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
 
-  dialog_details_show_again (self);
+  dialog_return_to_browser (self);
 }
 
 void
 on_error_retry_fetch (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherDownloadModpackDialog *self = NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
-
-  self->fail_is_install = FALSE;
 
   /* Back onto the installing page the failed download left below the
    * error, or onto the details page when there was never one. */

@@ -10,7 +10,6 @@ struct _NuvashaLauncherDownload
 {
   GObject parent_instance;
 
-  NuvashaLauncherDownloadKind kind;
   NuvashaLauncherDownloadUnit unit;
   char *title;
   char *detail;
@@ -49,16 +48,10 @@ G_DEFINE_FINAL_TYPE (NuvashaLauncherDownloads, nuvashalauncher_downloads, G_TYPE
 static NuvashaLauncherDownloads *default_downloads = NULL;
 
 NuvashaLauncherDownloads *
-nuvashalauncher_downloads_new (void)
-{
-  return g_object_new (NUVASHALAUNCHER_TYPE_DOWNLOADS, NULL);
-}
-
-NuvashaLauncherDownloads *
 nuvashalauncher_downloads_get_default (void)
 {
   if (default_downloads == NULL)
-    default_downloads = nuvashalauncher_downloads_new ();
+    default_downloads = g_object_new (NUVASHALAUNCHER_TYPE_DOWNLOADS, NULL);
 
   return default_downloads;
 }
@@ -158,14 +151,6 @@ nuvashalauncher_download_get_detail (NuvashaLauncherDownload *self)
   g_return_val_if_fail (NUVASHALAUNCHER_IS_DOWNLOAD (self), NULL);
 
   return self->detail;
-}
-
-NuvashaLauncherDownloadKind
-nuvashalauncher_download_get_kind (NuvashaLauncherDownload *self)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_DOWNLOAD (self), NUVASHALAUNCHER_DOWNLOAD_MOD);
-
-  return self->kind;
 }
 
 NuvashaLauncherDownloadUnit
@@ -302,12 +287,11 @@ nuvashalauncher_download_cancel (NuvashaLauncherDownload *self)
  * ---------------------------------------------------------- */
 
 NuvashaLauncherDownload *
-nuvashalauncher_downloads_add (NuvashaLauncherDownloadKind kind, const char *title)
+nuvashalauncher_downloads_add (const char *title)
 {
   NuvashaLauncherDownloads *self = nuvashalauncher_downloads_get_default ();
   NuvashaLauncherDownload *download = g_object_new (NUVASHALAUNCHER_TYPE_DOWNLOAD, NULL);
 
-  download->kind = kind;
   download->title = g_strdup (title != NULL ? title : _("Download"));
   download->cancellable = g_cancellable_new ();
 

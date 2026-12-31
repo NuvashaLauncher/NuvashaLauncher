@@ -350,7 +350,7 @@ cli_export_instance (const char *key, const char *output_path, const char *forma
   cli_progress_init (&progress);
   cli_progress_update (&progress, "Exporting instance", -1.0);
   NuvashaLauncherTaskScope *scope = as_zip
-    ? nuvashalauncher_cf_modpack_export_async (instance, resolved_path, NULL, NULL, NULL,
+    ? nuvashalauncher_cf_modpack_export_async (instance, resolved_path, NULL, NULL,
                                               NULL, NULL, finish_export, &data)
     : nuvashalauncher_modpack_export_async (instance, resolved_path, NULL, NULL, NULL,
                                            FALSE, on_export_progress, &progress,

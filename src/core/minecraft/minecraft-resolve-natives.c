@@ -527,10 +527,9 @@ write_natives_stamp (const char *directory, const char *stamp_key,
     return;
 
   g_autofree char *tmp_name = NULL;
-  g_autofree char *tmp_path = NULL;
   int parent_fd = -1;
   int fd = nuvashalauncher_fs_open_temporary_file_nofollow (
-    directory, &tmp_name, &tmp_path, &parent_fd, NULL);
+    directory, &tmp_name, NULL, &parent_fd, NULL);
   if (fd < 0)
     return;
 

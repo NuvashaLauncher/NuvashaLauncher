@@ -17,7 +17,6 @@
 #include "accounts/auth-microsoft.h"
 
 #include <glib.h>
-#include <glib/gstdio.h>
 #include <libsoup/soup.h>
 #include <stdlib.h>
 #include <string.h>
@@ -409,7 +408,7 @@ test_xbox_token (void)
   g_autoptr (NuvashaLauncherXboxToken) from_xsts = NULL;
   g_autofree char *identity = NULL;
 
-  from_user = nuvashalauncher_auth_xbox_token_from_json (user, -1, &error);
+  from_user = nuvashalauncher_auth_xbox_token_from_json (user, &error);
   g_assert_no_error (error);
   g_assert_nonnull (from_user);
   g_assert_cmpstr (from_user->token, ==,
@@ -417,7 +416,7 @@ test_xbox_token (void)
   g_assert_cmpstr (from_user->user_hash, ==,
                    "8535f6e5f7c14b9dbd6d1c48a4c1b8a3");
 
-  from_xsts = nuvashalauncher_auth_xbox_token_from_json (xsts, -1, &error);
+  from_xsts = nuvashalauncher_auth_xbox_token_from_json (xsts, &error);
   g_assert_no_error (error);
   g_assert_nonnull (from_xsts);
   g_assert_cmpstr (from_xsts->token, ==,
@@ -446,28 +445,28 @@ test_xsts_refusals (void)
 
   /* A Microsoft account that has never been an Xbox one: what a user can
      do about it is sign in to xbox.com once. */
-  g_assert_null (nuvashalauncher_auth_xbox_token_from_json (no_profile, -1, &error));
+  g_assert_null (nuvashalauncher_auth_xbox_token_from_json (no_profile, &error));
   g_assert_error (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_PROFILE);
   g_assert_nonnull (strstr (error->message, "xbox.com"));
   g_assert_nonnull (strstr (error->message, "2148916233"));
   g_clear_error (&error);
 
   /* A child account has to be added to a family before it can play. */
-  g_assert_null (nuvashalauncher_auth_xbox_token_from_json (child, -1, &error));
+  g_assert_null (nuvashalauncher_auth_xbox_token_from_json (child, &error));
   g_assert_error (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_FAMILY);
   g_assert_nonnull (strstr (error->message, "family"));
   g_assert_nonnull (strstr (error->message, "2148916238"));
   g_clear_error (&error);
 
   /* An account from a country the services do not serve says so. */
-  g_assert_null (nuvashalauncher_auth_xbox_token_from_json (country, -1, &error));
+  g_assert_null (nuvashalauncher_auth_xbox_token_from_json (country, &error));
   g_assert_error (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_COUNTRY);
   g_assert_nonnull (strstr (error->message, "country"));
   g_clear_error (&error);
 
   /* A number Nuvasha Launcher does not know is still said as a number, with what the
      service said about it: a launcher must not invent a reason. */
-  g_assert_null (nuvashalauncher_auth_xbox_token_from_json (unknown, -1, &error));
+  g_assert_null (nuvashalauncher_auth_xbox_token_from_json (unknown, &error));
   g_assert_error (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX_AGE);
   g_assert_nonnull (strstr (error->message, "2148916222"));
   g_assert_nonnull (strstr (error->message, "South Korea"));
@@ -478,7 +477,7 @@ test_xsts_refusals (void)
   {
     g_autofree char *nothing = g_strdup ("{\"Token\":\"\"}");
 
-    g_assert_null (nuvashalauncher_auth_xbox_token_from_json (nothing, -1, &error));
+    g_assert_null (nuvashalauncher_auth_xbox_token_from_json (nothing, &error));
     g_assert_error (error, NUVASHALAUNCHER_AUTH_ERROR, NUVASHALAUNCHER_AUTH_ERROR_XBOX);
     g_clear_error (&error);
   }
@@ -687,8 +686,6 @@ test_successful_sign_in_refresh_and_persistence (void)
   g_autoptr (NuvashaLauncherAccount) account = NULL;
   g_autoptr (NuvashaLauncherAccounts) accounts = NULL;
   g_autoptr (NuvashaLauncherAccounts) reopened = NULL;
-  g_autofree char *directory = NULL;
-  g_autofree char *path = NULL;
   g_autoptr (GError) error = NULL;
 
   NuvashaLauncherAuthOptions options = {
@@ -729,9 +726,6 @@ test_successful_sign_in_refresh_and_persistence (void)
   g_assert_cmpstr (wait.account->uuid, ==, account->uuid);
   g_clear_pointer (&wait.account, nuvashalauncher_account_free);
 
-  directory = g_dir_make_tmp ("nuvashalauncher-auth-XXXXXX", &error);
-  g_assert_no_error (error);
-  path = g_build_filename (directory, "accounts.json", NULL);
   accounts = nuvashalauncher_accounts_new ();
   nuvashalauncher_accounts_load_sync (accounts, NULL);
   g_assert_true (nuvashalauncher_accounts_add (accounts, account, &error));
@@ -750,7 +744,6 @@ test_successful_sign_in_refresh_and_persistence (void)
   g_assert_true (nuvashalauncher_accounts_remove (
     accounts, account->id, &error));
   g_assert_no_error (error);
-  g_assert_cmpint (g_rmdir (directory), ==, 0);
 
   g_print ("ok - successful sign-in, refresh and persistence preserve identity\n");
 }

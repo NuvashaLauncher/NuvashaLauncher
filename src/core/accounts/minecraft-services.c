@@ -26,7 +26,7 @@ nuvashalauncher_minecraft_services_session (void)
   static SoupSession *session;
 
   if (session == NULL)
-    session = nuvashalauncher_http_session_new (0, 0, 0);
+    session = nuvashalauncher_http_session_new (0, 0);
   return g_object_ref (session);
 }
 

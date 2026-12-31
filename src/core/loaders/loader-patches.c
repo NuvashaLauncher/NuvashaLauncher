@@ -15,7 +15,7 @@
 
 #define MAVEN_CENTRAL_URL "https://repo1.maven.org/maven2"
 
-void
+static void
 nuvashalauncher_patch_info_free (NuvashaLauncherPatchInfo *info)
 {
   if (info == NULL)
@@ -213,7 +213,7 @@ normalize_java_version (JsonObject *src, JsonObject *normalized)
   json_object_set_object_member (normalized, "javaVersion", jv);
 }
 
-NuvashaLauncherVersionDescription *
+static NuvashaLauncherVersionDescription *
 nuvashalauncher_loader_patch_parse_json (const char *json,
                                          gssize      length,
                                          const char *instance_dir,

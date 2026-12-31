@@ -427,7 +427,7 @@ build_site (const char *root, const char *out, gsize *count, GError **error)
     {
       g_autoptr (GFile) source = g_file_new_build_filename (root, assets[i].source, NULL);
       g_autoptr (GFile) target = g_file_new_build_filename (out, assets[i].target, NULL);
-      if (!nuvashalauncher_fs_copy_tree (source, target, NULL, error))
+      if (!nuvashalauncher_fs_copy_tree (source, target, error))
         return FALSE;
     }
 

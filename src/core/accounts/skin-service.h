@@ -10,17 +10,6 @@
 
 G_BEGIN_DECLS
 
-#define NUVASHALAUNCHER_TYPE_SKIN_ACTIVITY_TRACKER \
-  (nuvashalauncher_skin_activity_tracker_get_type ())
-G_DECLARE_FINAL_TYPE (NuvashaLauncherSkinActivityTracker,
-                      nuvashalauncher_skin_activity_tracker,
-                      NUVASHALAUNCHER, SKIN_ACTIVITY_TRACKER, GObject)
-
-NuvashaLauncherSkinActivityTracker *nuvashalauncher_skin_activity_tracker_new (void);
-NuvashaLauncherSkinActivityTracker *nuvashalauncher_skin_activity_tracker_get_default (void);
-gboolean nuvashalauncher_skin_activity_tracker_get_active (
-  NuvashaLauncherSkinActivityTracker *self);
-
 #define NUVASHALAUNCHER_TYPE_SKIN_SERVICE (nuvashalauncher_skin_service_get_type ())
 G_DECLARE_FINAL_TYPE (NuvashaLauncherSkinService, nuvashalauncher_skin_service,
                       NUVASHALAUNCHER, SKIN_SERVICE, GObject)
@@ -29,10 +18,6 @@ typedef GBytes *(*NuvashaLauncherSkinClassicPreparer) (GBytes *skin);
 
 NuvashaLauncherSkinService *nuvashalauncher_skin_service_new (
   const NuvashaLauncherAccount *account);
-
-NuvashaLauncherSkinService *nuvashalauncher_skin_service_new_with_tracker (
-  const NuvashaLauncherAccount       *account,
-  NuvashaLauncherSkinActivityTracker *tracker);
 
 gboolean nuvashalauncher_skin_service_get_busy (NuvashaLauncherSkinService *self);
 

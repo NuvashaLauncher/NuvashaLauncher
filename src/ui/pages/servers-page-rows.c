@@ -351,7 +351,7 @@ on_server_shortcut_done (GObject *source G_GNUC_UNUSED,
   g_autoptr (NuvashaLauncherServersPage) page = NUVASHALAUNCHER_SERVERS_PAGE (user_data);
   g_autoptr (GError) error = NULL;
 
-  if (nuvashalauncher_desktop_shortcut_create_finish (result, NULL, &error))
+  if (nuvashalauncher_desktop_shortcut_create_finish (result, &error))
     {
       if (page->toasts != NULL)
         nuvashalauncher_ui_show_toast (GTK_WIDGET (page),
@@ -381,7 +381,7 @@ on_server_row_shortcut (GSimpleAction *action G_GNUC_UNUSED,
                                             (s->name != NULL && s->name[0] != '\0') ? s->name : s->ip,
                                             inst_name != NULL ? inst_name : "Minecraft");
   nuvashalauncher_desktop_shortcut_create_async (
-    rw->page->instance, label, NULL, s->ip, NULL, NULL,
+    rw->page->instance, label, NULL, s->ip,
     on_server_shortcut_done, g_object_ref (rw->page));
 }
 

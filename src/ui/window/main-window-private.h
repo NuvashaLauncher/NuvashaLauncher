@@ -30,11 +30,8 @@ struct _NuvashaLauncherMainWindow
     GtkMenuButton *app_menu_button;
     GtkMenuButton *users_button;
     AdwToastOverlay *toast_overlay;
-    AdwBreakpoint *compact_breakpoint;
     GtkGridView *instances;
     GtkNoSelection *grid_model;
-    GPtrArray *card_rows;
-    gboolean compact_grid;
   } ui;
 
   /* Active downloads shown next to the "+" menu. */
@@ -56,7 +53,6 @@ void on_downloads_popover_closed (GtkWidget *popover, gpointer user_data);
 void nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self);
 NuvashaLauncher *window_launcher (NuvashaLauncherMainWindow *self, const char *instance_id);
 void update_visible_page (NuvashaLauncherMainWindow *self);
-void sync_compact_cards (NuvashaLauncherMainWindow *self);
 void window_toggle_instance_launch (NuvashaLauncherMainWindow *self,
                                     NuvashaLauncherInstance   *instance);
 void window_open_instance_logs (NuvashaLauncherMainWindow *self,

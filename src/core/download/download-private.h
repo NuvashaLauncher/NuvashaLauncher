@@ -93,9 +93,7 @@ typedef struct _DownloadRequest
   guint attempts;        /* attempts used, MAX_ATTEMPTS at most */
   gboolean hash_retried; /* a wrong hash is retried only once */
   gboolean api_cache_mkdir_tried;
-  gboolean global_cache_mkdir_tried;
   gboolean holds_slot;
-  gint64 cache_mtime;
   guint priority;
   guint retry_source;    /* pending retry timeout, 0 while there is none */
   guint retry_cancel_source; /* cancellation watch for a pending retry */
@@ -156,7 +154,6 @@ void nuvashalauncher_download_cache_write_encoded (DownloadRequest *request,
 void nuvashalauncher_download_destroy_source (DownloadRequest *request, guint *source_id);
 void nuvashalauncher_download_close_sink (DownloadRequest *request);
 void nuvashalauncher_download_discard_temporary (DownloadRequest *request);
-gboolean nuvashalauncher_download_open_temporary (DownloadRequest *request, GError **error);
 
 void start_attempt (DownloadRequest *request);
 GInputStream *download_finish_response (DownloadRequest *request,

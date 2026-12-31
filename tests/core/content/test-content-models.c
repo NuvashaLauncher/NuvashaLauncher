@@ -93,13 +93,9 @@ test_install_model (void)
   nuvashalauncher_content_install_model_start_updates (model, updates);
   g_assert_true (model->updating);
 
-  guint idx = 99;
-  guint total = 0;
   g_assert_cmpstr (
-    nuvashalauncher_content_install_model_next_update (model, &idx, &total), ==, "update-a");
-  g_assert_cmpuint (idx, ==, 0);
-  g_assert_cmpuint (total, ==, 1);
-  g_assert_null (nuvashalauncher_content_install_model_next_update (model, &idx, &total));
+    nuvashalauncher_content_install_model_next_update (model), ==, "update-a");
+  g_assert_null (nuvashalauncher_content_install_model_next_update (model));
   g_assert_cmpuint (nuvashalauncher_content_install_model_finish_updates (model), ==, 1);
   g_assert_false (model->updating);
   g_assert_cmpuint (freed, ==, 1);

@@ -63,16 +63,10 @@ nuvashalauncher_curseforge_client_init (NuvashaLauncherCurseforgeClient *self G_
 }
 
 NuvashaLauncherCurseforgeClient *
-nuvashalauncher_curseforge_client_new (void)
-{
-  return g_object_new (NUVASHALAUNCHER_TYPE_CURSEFORGE_CLIENT, NULL);
-}
-
-NuvashaLauncherCurseforgeClient *
 nuvashalauncher_curseforge_client_get_default (void)
 {
   if (default_cf_client == NULL)
-    default_cf_client = nuvashalauncher_curseforge_client_new ();
+    default_cf_client = g_object_new (NUVASHALAUNCHER_TYPE_CURSEFORGE_CLIENT, NULL);
   return default_cf_client;
 }
 
@@ -86,7 +80,7 @@ nuvashalauncher_curseforge_client_clear_cache (NuvashaLauncherCurseforgeClient *
   nuvashalauncher_fs_remove_tree (api_dir);
 }
 
-void
+static void
 nuvashalauncher_curseforge_client_set_api_key (NuvashaLauncherCurseforgeClient *self,
                                                const char                      *api_key)
 {
@@ -121,7 +115,7 @@ nuvashalauncher_curseforge_client_get_api_key (NuvashaLauncherCurseforgeClient *
   return NULL;
 }
 
-gboolean
+static gboolean
 nuvashalauncher_curseforge_client_has_api_key (NuvashaLauncherCurseforgeClient *self)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_CURSEFORGE_CLIENT (self), FALSE);
@@ -139,7 +133,7 @@ nuvashalauncher_curseforge_client_set_base_url (NuvashaLauncherCurseforgeClient 
   self->custom_base_url = (base_url != NULL && base_url[0] != '\0') ? g_strdup (base_url) : NULL;
 }
 
-const char *
+static const char *
 nuvashalauncher_curseforge_client_get_base_url (NuvashaLauncherCurseforgeClient *self)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_CURSEFORGE_CLIENT (self), NUVASHALAUNCHER_CURSEFORGE_URL);
@@ -161,7 +155,7 @@ nuvashalauncher_curseforge_has_api_key (void)
     nuvashalauncher_curseforge_client_get_default ());
 }
 
-const char *
+static const char *
 nuvashalauncher_curseforge_get_base_url (void)
 {
   return nuvashalauncher_curseforge_client_get_base_url (
@@ -564,8 +558,6 @@ nuvashalauncher_curseforge_search_async (const NuvashaLauncherCurseforgeSearchQu
         g_new0 (NuvashaLauncherCurseforgeSearchResult, 1);
       empty->projects = g_ptr_array_new_with_free_func (
         (GDestroyNotify) nuvashalauncher_curseforge_project_free);
-      empty->index = index;
-      empty->page_size = page_size;
       nuvashalauncher_task_scope_return_pointer_deferred (
         scope, empty, (GDestroyNotify) nuvashalauncher_curseforge_search_result_free);
       return scope;

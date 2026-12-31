@@ -37,7 +37,6 @@ typedef struct _AuthRequest {
   char *refresh_token;
   guint interval;
   gint64 deadline;
-  gint64 now;
   char *microsoft_refresh_token;
   char *xbl_token;
   char *xbl_user_hash;

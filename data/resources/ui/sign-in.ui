@@ -3,6 +3,7 @@
   <template class="NuvashaLauncherSignInDialog" parent="AdwDialog">
     <property name="title" translatable="yes">Sign in</property>
     <property name="content-width">440</property>
+    <property name="content-height">340</property>
     <child>
       <object class="AdwToolbarView" id="toolbar">
         <child type="top">
@@ -17,7 +18,7 @@
             <property name="propagate-natural-height">True</property>
             <property name="vexpand">True</property>
             <property name="child">
-              <object class="GtkBox" id="body">
+              <object class="GtkBox">
                 <property name="css-classes">nuvashalauncher-dialog-content</property>
                 <property name="orientation">vertical</property>
                 <property name="spacing">10</property>

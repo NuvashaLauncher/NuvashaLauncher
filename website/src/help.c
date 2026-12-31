@@ -415,7 +415,7 @@ write_redirects (const char *root, const char *out, GError **error)
 
   g_autoptr (GFile) src = g_file_new_build_filename (root, "website", "resources", "help-redirect.js", NULL);
   g_autoptr (GFile) dst = g_file_new_build_filename (out, "help-redirect.js", NULL);
-  if (!nuvashalauncher_fs_copy_tree (src, dst, NULL, error))
+  if (!nuvashalauncher_fs_copy_tree (src, dst, error))
     return FALSE;
 
   static const struct { const char *old_name, *url; } guide_r[] = {

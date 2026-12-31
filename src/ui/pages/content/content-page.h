@@ -43,8 +43,6 @@ void nuvashalauncher_content_page_attach_header (NuvashaLauncherContentPage *sel
                                                  AdwHeaderBar *header);
 void nuvashalauncher_content_page_detach_header (NuvashaLauncherContentPage *self,
                                                  AdwHeaderBar *header);
-void nuvashalauncher_content_page_set_compact_header (NuvashaLauncherContentPage *self,
-                                                      gboolean                    compact);
 void nuvashalauncher_content_page_set_installed_search_visible (
   NuvashaLauncherContentPage *self, gboolean visible);
 gboolean nuvashalauncher_content_page_is_browsing (NuvashaLauncherContentPage *self);

@@ -90,8 +90,7 @@ put_model (NuvashaLauncherJavaRow *self, GPtrArray *names, guint position,
           g_object_set_data_full (item, "java-path", g_filename_display_name (path), g_free);
         }
     }
-  g_clear_pointer (&self->names, g_ptr_array_unref);
-  self->names = names;
+  g_ptr_array_unref (names);
 
   self->rebuilding = TRUE;
   adw_combo_row_set_model (ADW_COMBO_ROW (self), G_LIST_MODEL (list));
@@ -468,7 +467,6 @@ nuvashalauncher_java_row_finalize (GObject *object)
   NuvashaLauncherJavaRow *self = NUVASHALAUNCHER_JAVA_ROW (object);
 
   g_clear_pointer (&self->ids, g_ptr_array_unref);
-  g_clear_pointer (&self->names, g_ptr_array_unref);
   g_clear_pointer (&self->javas, g_ptr_array_unref);
   nuvashalauncher_java_free (self->probed);
   g_free (self->wanted);
@@ -498,7 +496,6 @@ nuvashalauncher_java_row_init (NuvashaLauncherJavaRow *self)
   self->ready = FALSE;
   self->javas = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_java_free);
   self->ids = g_ptr_array_new_with_free_func (g_free);
-  self->names = g_ptr_array_new_with_free_func (g_free);
   self->required_major = 0;
   self->automatic_selection = FALSE;
   self->add_index = GTK_INVALID_LIST_POSITION;

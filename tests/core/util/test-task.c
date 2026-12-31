@@ -559,7 +559,6 @@ test_scope_follows_a_cancellable_it_does_not_own (void)
 typedef struct
 {
   NuvashaLauncherTaskScope *scope;
-  gboolean answered;
 } BorrowedState;
 
 static void

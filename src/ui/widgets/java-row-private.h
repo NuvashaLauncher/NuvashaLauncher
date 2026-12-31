@@ -21,7 +21,6 @@ struct _NuvashaLauncherJavaRow
    * the remaining entries are detected/custom runtimes and a trailing entry
    * that asks for another runtime instead of naming one. */
   GPtrArray *ids;   /* strdupped paths; the automatic entry has a NULL id */
-  GPtrArray *names; /* the titles shown in the model */
 
   guint add_index;
   guint restore;

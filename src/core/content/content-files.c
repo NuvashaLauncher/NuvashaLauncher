@@ -137,13 +137,6 @@ nuvashalauncher_content_set_disabled (const char *path, gboolean disabled, GErro
 }
 
 gboolean
-nuvashalauncher_content_remove_file (const char *path, GError **error)
-{
-  g_return_val_if_fail (path != NULL, FALSE);
-  return nuvashalauncher_fs_unlink (path, error);
-}
-
-gboolean
 nuvashalauncher_content_ensure_folder (const char *path, GError **error)
 {
   g_return_val_if_fail (path != NULL, FALSE);
@@ -193,7 +186,7 @@ nuvashalauncher_content_delete_async (GFile *file, int io_priority,
       return;
     }
 
-  nuvashalauncher_fs_delete_async (file, io_priority, cancellable, callback, user_data);
+  g_file_delete_async (file, io_priority, cancellable, callback, user_data);
 }
 
 gboolean
@@ -203,7 +196,7 @@ nuvashalauncher_content_delete_finish (GFile *file, GAsyncResult *result, GError
       g_task_get_source_tag (G_TASK (result)) == (gpointer) delete_dir_tag)
     return g_task_propagate_boolean (G_TASK (result), error);
 
-  return nuvashalauncher_fs_delete_finish (file, result, error);
+  return g_file_delete_finish (file, result, error);
 }
 
 /* TRUE when @name is a file of this content, suffix or not: the loaders
@@ -225,7 +218,6 @@ typedef struct
   NuvashaLauncherTaskScope *scope;
   GFile *folder;
   GFileEnumerator *enumerator; /* while the batches are read */
-  char *instance_directory;
   NuvashaLauncherContentType type;
   char *extension;
   GPtrArray *files; /* NuvashaLauncherContentFile* */
@@ -489,7 +481,6 @@ scan_free (ScanRun *run)
   g_clear_pointer (&run->files, g_ptr_array_unref);
   g_clear_pointer (&run->index_by_name, g_hash_table_unref);
   g_clear_pointer (&run->index_entries, g_ptr_array_unref);
-  g_free (run->instance_directory);
   g_free (run->extension);
   g_free (run);
 }
@@ -862,7 +853,6 @@ nuvashalauncher_content_scan_async (const char *instance_directory, NuvashaLaunc
   run->scope = nuvashalauncher_task_scope_ref (scope);
   nuvashalauncher_task_scope_set_check_cancellable (run->scope, FALSE);
   run->folder = g_file_new_for_path (folder);
-  run->instance_directory = g_strdup (instance_directory);
   run->type = type;
   run->extension = g_strdup (nuvashalauncher_content_type_extension (type));
   run->files =

@@ -14,7 +14,7 @@
  * The categories a search can be narrowed by
  * ---------------------------------------------------------- */
 
-void
+static void
 nuvashalauncher_modrinth_category_free (NuvashaLauncherModrinthCategory *category)
 {
   if (category == NULL)

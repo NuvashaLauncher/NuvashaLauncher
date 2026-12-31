@@ -10,12 +10,9 @@
 
 G_BEGIN_DECLS
 
-const char  *nuvashalauncher_http_user_agent  (void);
-/* Zero selects the default timeout or session connection limit. With a
- * positive connection limit, zero per host uses that same limit. */
+/* Zero selects the default timeout or session connection limit. */
 SoupSession *nuvashalauncher_http_session_new (guint timeout_seconds,
-                                               gint  max_conns,
-                                               gint  max_conns_per_host);
+                                               gint  max_conns);
 gint64       nuvashalauncher_http_parse_retry_after_ms (SoupMessage *message);
 
 G_END_DECLS

@@ -36,13 +36,11 @@ void nuvashalauncher_content_page_update_failed (NuvashaLauncherContentPage *sel
 PageWatch *page_watch_new (NuvashaLauncherContentPage *self);
 void page_watch_free (PageWatch *watch);
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (PageWatch, page_watch_free)
-void installed_filter_rows (NuvashaLauncherContentPage *self);
 void persist_identified_file (NuvashaLauncherContentPage *self,
                               NuvashaLauncherContentFile *file);
 void queue_persist_identified_file (NuvashaLauncherContentPage *self,
                                     NuvashaLauncherContentFile *file);
 void flush_dirty_index_files (NuvashaLauncherContentPage *self);
-char *description_line (const char *text, guint max_sentences);
 void reload_installed (NuvashaLauncherContentPage *self);
 void rescan_installed (NuvashaLauncherContentPage *self);
 gboolean content_page_can_edit (NuvashaLauncherContentPage *self);
@@ -71,7 +69,6 @@ struct _NuvashaLauncherContentPage
   GtkBox *bar_spacer; /* expands between actions and switcher */
   GtkBox *switcher;
   AdwHeaderBar *header_bar;
-  gboolean compact_header;
   GtkStack *search_stack;
   GtkToggleButton *switcher_installed; /* the Installed button of the pair */
   GtkToggleButton *switcher_browse;    /* the Browse button of the pair */
@@ -107,7 +104,6 @@ struct _NuvashaLauncherContentPage
   NuvashaLauncherContentInstallModel *install_model;
 
   struct {
-    GtkListView *list_view;
     GListStore *store;
     GtkScrolledWindow *results_scroller;
     AdwStatusPage *results_status;
@@ -122,7 +118,6 @@ struct _NuvashaLauncherContentPage
     NuvashaLauncherContentBrowserModel *model;
     GtkActionBar *selection_bar;
     GtkLabel *selection_label;
-    GtkButton *selection_button;
     GHashTable *selected_projects;
     GPtrArray *loaders;
     char *sort;
@@ -148,8 +143,6 @@ void nuvashalauncher_content_page_refresh_file (
 
 /* Internal page-construction callbacks shared with the UI module. */
 void nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self);
-void nuvashalauncher_content_page_set_installed_search_visible (
-  NuvashaLauncherContentPage *self, gboolean visible);
 void nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_build_actions (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_build_bar (NuvashaLauncherContentPage *self);
@@ -183,7 +176,6 @@ gboolean nuvashalauncher_content_page_on_content_search_key (GtkEventControllerK
                                                  guint keyval, guint keycode,
                                                  GdkModifierType state,
                                                  gpointer user_data);
-void nuvashalauncher_content_page_reset_for_tab_switch (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_run_search (NuvashaLauncherContentPage *self, gboolean append);
 void nuvashalauncher_content_page_on_stack_switched (GObject *stack, GParamSpec *pspec,
                                          gpointer user_data);
@@ -201,14 +193,10 @@ void start_plan_direct (NuvashaLauncherContentPage *self,
 GPtrArray *content_versions_finish (GAsyncResult *result, gboolean use_curseforge, GError **error);
 NuvashaLauncherContentFile *installed_project_file (NuvashaLauncherContentPage *self,
                                        const char *project_id);
-void remove_duplicate_project_files (NuvashaLauncherContentPage *self,
-                                     const char *project_id,
-                                     const char *keep_path);
 void show_error (NuvashaLauncherContentPage *self, const char *what, GError *error);
 char *content_page_base_directory (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *self,
                                                   NuvashaLauncherCatalogProject *project);
-const char *version_name_of (NuvashaLauncherCatalogVersion *version);
 gboolean nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
                                                    NuvashaLauncherContentFile *file);
 gboolean content_is_curseforge_project_id (const char *project_id);
@@ -224,7 +212,5 @@ void content_page_request_missing_project_titles (NuvashaLauncherContentPage *se
                                                   GPtrArray                  *project_ids);
 void content_page_request_missing_cf_project_titles (NuvashaLauncherContentPage *self,
                                                      GPtrArray                  *mod_ids);
-void queue_persist_identified_file (NuvashaLauncherContentPage *self,
-                                    NuvashaLauncherContentFile *file);
 
 #endif /* NUVASHALAUNCHER_CONTENT_PAGE_PRIVATE_H */

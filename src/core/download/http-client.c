@@ -13,7 +13,7 @@
 #define NUVASHALAUNCHER_VERSION "dev"
 #endif
 
-const char *
+static const char *
 nuvashalauncher_http_user_agent (void)
 {
   return "NuvashaLauncher/" NUVASHALAUNCHER_VERSION
@@ -22,21 +22,17 @@ nuvashalauncher_http_user_agent (void)
 
 SoupSession *
 nuvashalauncher_http_session_new (guint timeout_seconds,
-                                  gint  max_conns,
-                                  gint  max_conns_per_host)
+                                  gint  max_conns)
 {
   guint effective_timeout = timeout_seconds > 0 ? timeout_seconds : DEFAULT_HTTP_TIMEOUT_SECONDS;
 
   if (max_conns > 0)
-    {
-      gint per_host = max_conns_per_host > 0 ? max_conns_per_host : max_conns;
-      return soup_session_new_with_options (
-        "user-agent", nuvashalauncher_http_user_agent (),
-        "timeout", effective_timeout,
-        "max-conns", max_conns,
-        "max-conns-per-host", per_host,
-        NULL);
-    }
+    return soup_session_new_with_options (
+      "user-agent", nuvashalauncher_http_user_agent (),
+      "timeout", effective_timeout,
+      "max-conns", max_conns,
+      "max-conns-per-host", max_conns,
+      NULL);
 
   return soup_session_new_with_options (
     "user-agent", nuvashalauncher_http_user_agent (),

@@ -53,10 +53,6 @@
   border-radius: 12px;
 }
 
-.nuvashalauncher-instance-card.compact {
-  padding: 10px 12px;
-}
-
 .nuvashalauncher-instance-card.running {
   outline: 2px solid color-mix(in srgb, var(--accent-bg-color) 65%, transparent);
   outline-offset: -2px;
@@ -70,20 +66,28 @@
 }
 
 .nuvashalauncher-loader-pill.loader-fabric {
-  background-color: color-mix(in srgb, var(--success-bg-color) 18%, transparent);
-  color: var(--success-color);
+  background-color: color-mix(in srgb, var(--accent-green) 20%, transparent);
+  color: oklab(from var(--accent-green) var(--standalone-color-oklab));
 }
 
-.nuvashalauncher-loader-pill.loader-forge,
+.nuvashalauncher-loader-pill.loader-forge {
+  background-color: color-mix(in srgb, var(--accent-yellow) 20%, transparent);
+  color: oklab(from var(--accent-yellow) var(--standalone-color-oklab));
+}
+
 .nuvashalauncher-loader-pill.loader-neoforge {
-  background-color: color-mix(in srgb, var(--warning-bg-color) 20%, transparent);
-  color: var(--warning-color);
+  background-color: color-mix(in srgb, var(--accent-orange) 20%, transparent);
+  color: oklab(from var(--accent-orange) var(--standalone-color-oklab));
 }
 
-.nuvashalauncher-loader-pill.loader-quilt,
+.nuvashalauncher-loader-pill.loader-quilt {
+  background-color: color-mix(in srgb, var(--accent-purple) 20%, transparent);
+  color: oklab(from var(--accent-purple) var(--standalone-color-oklab));
+}
+
 .nuvashalauncher-loader-pill.loader-custom {
-  background-color: color-mix(in srgb, var(--accent-bg-color) 18%, transparent);
-  color: var(--accent-color);
+  background-color: color-mix(in srgb, var(--accent-teal) 20%, transparent);
+  color: oklab(from var(--accent-teal) var(--standalone-color-oklab));
 }
 
 .nuvashalauncher-card-footer {

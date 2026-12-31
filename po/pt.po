@@ -282,10 +282,6 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: data/resources/ui/instance-page.ui:96 data/resources/ui/instance-page.ui:98
-msgid "Show Sidebar"
-msgstr ""
-
 #: data/resources/ui/instance-settings-page.ui:33
 #: data/resources/ui/preferences-dialog.ui:93
 msgid "Maximum RAM (MiB)"

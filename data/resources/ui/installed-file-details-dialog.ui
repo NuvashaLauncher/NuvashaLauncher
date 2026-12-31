@@ -4,7 +4,7 @@
   <requires lib="Adw" version="1.0"/>
   <object class="AdwPreferencesDialog" id="dialog">
     <child>
-      <object class="AdwPreferencesPage" id="pref_page">
+      <object class="AdwPreferencesPage">
         <child>
           <object class="AdwPreferencesGroup" id="actions_group">
             <property name="title" translatable="yes">Actions</property>
@@ -54,7 +54,7 @@
           </object>
         </child>
         <child>
-          <object class="AdwPreferencesGroup" id="danger_group">
+          <object class="AdwPreferencesGroup">
             <child>
               <object class="AdwButtonRow" id="delete_row">
                 <property name="title" translatable="yes">Delete</property>

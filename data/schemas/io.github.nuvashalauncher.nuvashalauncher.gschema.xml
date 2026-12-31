@@ -81,11 +81,11 @@
       <summary>Run Minecraft with MangoHud overlay by default</summary>
     </key>
     <key name="window-width" type="i">
-      <default>960</default>
+      <default>0</default>
       <summary>Saved main window width in pixels</summary>
     </key>
     <key name="window-height" type="i">
-      <default>720</default>
+      <default>0</default>
       <summary>Saved main window height in pixels</summary>
     </key>
     <key name="window-maximized" type="b">

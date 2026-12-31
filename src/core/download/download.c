@@ -81,14 +81,14 @@ nuvashalauncher_download_service_active (const NuvashaLauncherDownloadService *s
                                 service->bulk_running;
 }
 
-guint
+static guint
 nuvashalauncher_download_service_queued_interactive (const NuvashaLauncherDownloadService *service)
 {
   return service == NULL ? 0 :
     g_queue_get_length ((GQueue *) &service->interactive_waiting);
 }
 
-guint
+static guint
 nuvashalauncher_download_service_queued_bulk (const NuvashaLauncherDownloadService *service)
 {
   return service == NULL ? 0 :
@@ -276,7 +276,7 @@ get_session (NuvashaLauncherDownloadService *service)
   if (service->session == NULL)
     /* Set connection limits when constructing the session so they match
        the transfer scheduler. */
-    service->session = nuvashalauncher_http_session_new (DOWNLOAD_TIMEOUT_SECONDS, MAX_CONCURRENT, 0);
+    service->session = nuvashalauncher_http_session_new (DOWNLOAD_TIMEOUT_SECONDS, MAX_CONCURRENT);
 
   return service->session;
 }
@@ -829,15 +829,9 @@ nuvashalauncher_download_file_finish (GAsyncResult *result, GError **error)
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
-typedef enum {
-  JSON_UNCACHED,
-  JSON_CACHED,
-  JSON_METADATA
-} JsonCacheMode;
-
 static NuvashaLauncherTaskScope *
 download_json (NuvashaLauncherDownloadService *service, const char *url,
-               JsonCacheMode mode, NuvashaLauncherCacheProvider provider,
+               gboolean api_cache_always, NuvashaLauncherCacheProvider provider,
                const char *body, const char *user_agent,
                const char *auth_header_name, const char *auth_header_value,
                GAsyncReadyCallback callback, gpointer user_data)
@@ -861,23 +855,12 @@ download_json (NuvashaLauncherDownloadService *service, const char *url,
   request->user_agent = g_strdup (user_agent);
   request->auth_header_name = g_strdup (auth_header_name);
   request->auth_header_value = g_strdup (auth_header_value);
-  request->api_cache_always = mode == JSON_METADATA;
-  if (mode == JSON_UNCACHED)
-    request->user_data = user_data;
+  request->api_cache_always = api_cache_always;
   request->priority = DOWNLOAD_PRIORITY_INTERACTIVE;
-  request->begin = mode == JSON_UNCACHED ? start_attempt : json_cache_start;
+  request->begin = json_cache_start;
   nuvashalauncher_download_start_transfer (request);
 
   return g_steal_pointer (&scope);
-}
-
-NuvashaLauncherTaskScope *
-nuvashalauncher_download_json_async (NuvashaLauncherDownloadService *service, const char *url,
-                         GAsyncReadyCallback callback,
-                         gpointer user_data)
-{
-  return download_json (service, url, JSON_UNCACHED, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
-                        NULL, NULL, NULL, NULL, callback, user_data);
 }
 
 void
@@ -899,21 +882,12 @@ nuvashalauncher_download_json_finish (GAsyncResult *result, GError **error)
 }
 
 NuvashaLauncherTaskScope *
-nuvashalauncher_download_json_cached_async (NuvashaLauncherDownloadService *service, const char *url,
-                                GAsyncReadyCallback callback,
-                                gpointer user_data)
-{
-  return download_json (service, url, JSON_CACHED, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
-                        NULL, NULL, NULL, NULL, callback, user_data);
-}
-
-NuvashaLauncherTaskScope *
 nuvashalauncher_download_json_metadata_cached_async (NuvashaLauncherDownloadService *service,
                                          const char *url,
                                          GAsyncReadyCallback callback,
                                          gpointer user_data)
 {
-  return download_json (service, url, JSON_METADATA, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
+  return download_json (service, url, TRUE, NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
                         NULL, NULL, NULL, NULL, callback, user_data);
 }
 
@@ -928,6 +902,6 @@ nuvashalauncher_download_json_api_cached_async (NuvashaLauncherDownloadService *
                                                 GAsyncReadyCallback             callback,
                                                 gpointer                        user_data)
 {
-  return download_json (service, url, JSON_CACHED, provider, body, user_agent,
+  return download_json (service, url, FALSE, provider, body, user_agent,
                         auth_header_name, auth_header_value, callback, user_data);
 }

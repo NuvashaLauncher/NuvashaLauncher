@@ -44,8 +44,6 @@ void nuvashalauncher_download_service_set_redirect_validator (
  * unaffected; their callers still own their individual cancellables. */
 void nuvashalauncher_download_service_cancel_queued (NuvashaLauncherDownloadService *service);
 guint nuvashalauncher_download_service_active (const NuvashaLauncherDownloadService *service);
-guint nuvashalauncher_download_service_queued_interactive (const NuvashaLauncherDownloadService *service);
-guint nuvashalauncher_download_service_queued_bulk (const NuvashaLauncherDownloadService *service);
 
 #define NUVASHALAUNCHER_DOWNLOAD_ERROR (nuvashalauncher_download_error_quark ())
 
@@ -135,17 +133,6 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_file_dual_hash_async (Nuvasha
 gboolean nuvashalauncher_download_file_finish (GAsyncResult *result,
                                    GError     **error);
 
-/* Fetches @url and parses the response body as JSON, with the same
- * retry and rate limit rules as a file download.
- *
- * The returned parser is owned by the caller; a body that does not
- * parse comes back as a JSON_PARSER_ERROR from json-glib and is not
- * retried. */
-NuvashaLauncherTaskScope *nuvashalauncher_download_json_async (NuvashaLauncherDownloadService *service,
-                                       const char *url,
-                                       GAsyncReadyCallback callback,
-                                       gpointer user_data);
-
 /* (transfer full). NULL on error. */
 JsonParser *nuvashalauncher_download_json_finish (GAsyncResult *result,
                                       GError     **error);
@@ -164,11 +151,6 @@ NuvashaLauncherTaskScope *nuvashalauncher_download_hash_file_async (GFile *file,
 char *nuvashalauncher_download_hash_file_finish (GAsyncResult *result,
                                      GError     **error);
 
-NuvashaLauncherTaskScope *nuvashalauncher_download_json_cached_async (NuvashaLauncherDownloadService *service,
-                                               const char *url,
-                                              GAsyncReadyCallback callback,
-                                              gpointer user_data);
-
 void nuvashalauncher_download_discard_cached_json_for_provider (
   NuvashaLauncherCacheProvider provider,
   const char                  *url,
@@ -179,8 +161,7 @@ void nuvashalauncher_download_discard_cached_json_for_provider (
 /* Reads an existing metadata cache entry without issuing a request. */
 JsonParser *nuvashalauncher_download_read_cached_json (const char *url);
 
-/* Like nuvashalauncher_download_json_cached_async(), but always caches
- * regardless of the API response cache toggle. */
+/* Always caches regardless of the API response cache toggle. */
 NuvashaLauncherTaskScope *nuvashalauncher_download_json_metadata_cached_async (NuvashaLauncherDownloadService *service,
                                                         const char *url,
                                                         GAsyncReadyCallback callback,

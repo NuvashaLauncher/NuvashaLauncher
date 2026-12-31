@@ -12,7 +12,12 @@
         <property name="orientation">vertical</property>
         <property name="spacing">10</property>
         <property name="width-request">220</property>
-        <child><object class="NuvashaLauncherSkinView" id="preview"/></child>
+        <child>
+          <object class="NuvashaLauncherSkinView" id="preview">
+            <property name="vexpand">true</property>
+            <property name="height-request">300</property>
+          </object>
+        </child>
         <child><object class="GtkDropDown" id="capes"/></child>
         <child><object class="GtkCheckButton" id="classic-model"><property name="label" translatable="yes">Classic model</property></object></child>
         <child><object class="GtkCheckButton" id="slim-model"><property name="label" translatable="yes">Slim model</property></object></child>

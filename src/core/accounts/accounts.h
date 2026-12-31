@@ -139,14 +139,6 @@ gboolean nuvashalauncher_accounts_load_finish (NuvashaLauncherAccounts  *self,
 /* TRUE while any async Secret Service write is queued or in flight. */
 gboolean nuvashalauncher_accounts_has_pending_writes (NuvashaLauncherAccounts *self);
 
-void     nuvashalauncher_accounts_flush_async (NuvashaLauncherAccounts *self,
-                                               GCancellable            *cancellable,
-                                               GAsyncReadyCallback      callback,
-                                               gpointer                 user_data);
-gboolean nuvashalauncher_accounts_flush_finish (NuvashaLauncherAccounts  *self,
-                                                GAsyncResult             *result,
-                                                GError                  **error);
-
 /* Convenience GMainLoop wrappers around the async APIs for CLI commands and tests. */
 gboolean nuvashalauncher_accounts_load_sync  (NuvashaLauncherAccounts  *self,
                                               GError                  **error);

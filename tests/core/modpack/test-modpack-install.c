@@ -1,5 +1,6 @@
 #include "test-modpack-common.h"
 #include "download/download.h"
+#include "util/fs.h"
 #include <libsoup/soup.h>
 
 static NuvashaLauncherModpack *
@@ -487,8 +488,7 @@ test_install_icon_and_remove_archive (void)
   g_assert_true (nuvashalauncher_modpack_install_icon (manager, instance, src_icon, &error));
   g_assert_no_error (error);
 
-  /* Test nuvashalauncher_modpack_remove_archive */
-  g_assert_true (nuvashalauncher_modpack_remove_archive (zip_path, &error));
+  g_assert_true (nuvashalauncher_fs_unlink (zip_path, &error));
   g_assert_no_error (error);
   g_assert_false (g_file_test (zip_path, G_FILE_TEST_EXISTS));
 

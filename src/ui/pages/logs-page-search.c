@@ -42,7 +42,7 @@ clear_match_tags (NuvashaLauncherLogsPage *self)
   gtk_text_buffer_remove_tag (self->buffer, self->active_match_tag, &start, &end);
 }
 
-void
+static void
 logs_page_update_match_controls (NuvashaLauncherLogsPage *self)
 {
   g_autofree char *count = NULL;

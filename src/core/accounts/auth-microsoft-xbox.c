@@ -70,7 +70,7 @@ auth_xbox_xbl_answered (AuthRequest *self)
       return;
     }
 
-  token = nuvashalauncher_auth_xbox_token_from_json (self->body, -1, &error);
+  token = nuvashalauncher_auth_xbox_token_from_json (self->body, &error);
 
   if (token == NULL)
     {
@@ -133,7 +133,7 @@ auth_xbox_xsts_answered (AuthRequest *self)
   g_autoptr (NuvashaLauncherXboxToken) token = NULL;
   g_autoptr (GError) error = NULL;
 
-  token = nuvashalauncher_auth_xbox_token_from_json (self->body, -1, &error);
+  token = nuvashalauncher_auth_xbox_token_from_json (self->body, &error);
 
   if (token == NULL)
     {

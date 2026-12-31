@@ -51,7 +51,6 @@ NuvashaLauncherSignInDialog *nuvashalauncher_sign_in_dialog_new (void);
 
 /* Asks for a new code and starts over, which is what the Try again button
    does after a refusal the user can fix. */
-void nuvashalauncher_sign_in_dialog_retry (NuvashaLauncherSignInDialog *self);
 
 G_END_DECLS
 

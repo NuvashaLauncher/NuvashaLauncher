@@ -351,7 +351,7 @@ on_download_clicked (GtkButton *button, gpointer user_data)
   job->release = nuvashalauncher_java_release_copy (release);
   job->dir_name = g_steal_pointer (&dir_name);
   job->download = g_object_ref (
-    nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_JAVA, title));
+    nuvashalauncher_downloads_add (title));
   nuvashalauncher_downloads_mark_active_key (
     "java", job->dir_name, nuvashalauncher_download_get_cancellable (job->download));
   nuvashalauncher_download_set_detail (job->download, _("Downloading…"));

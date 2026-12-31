@@ -56,9 +56,7 @@ nuvashalauncher_content_install_model_start_updates (
 
 gpointer
 nuvashalauncher_content_install_model_next_update (
-  NuvashaLauncherContentInstallModel *model,
-  guint                              *out_index,
-  guint                              *out_total)
+  NuvashaLauncherContentInstallModel *model)
 {
   gpointer item;
 
@@ -66,11 +64,6 @@ nuvashalauncher_content_install_model_next_update (
 
   if (model->updates == NULL || model->update_index >= model->updates->len)
     return NULL;
-
-  if (out_index != NULL)
-    *out_index = model->update_index;
-  if (out_total != NULL)
-    *out_total = model->updates->len;
 
   item = g_ptr_array_index (model->updates, model->update_index);
   model->update_index++;

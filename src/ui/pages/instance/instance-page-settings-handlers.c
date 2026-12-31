@@ -288,11 +288,6 @@ instance_settings_version_wait_new (NuvashaLauncherInstancePage *self, guint gen
   return wait;
 }
 
-void
-instance_settings_on_manifest_loaded (GObject *source G_GNUC_UNUSED,
-                    GAsyncResult *result,
-                    gpointer user_data);
-
 /* Store a selected version only after the version list has loaded. */
 void
 instance_settings_on_version_selected (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
@@ -413,7 +408,7 @@ instance_settings_on_loader_changed (NuvashaLauncherLoaderRow *row, gpointer use
  * The Java row
  * ---------------------------------------------------------- */
 
-void
+static void
 instance_settings_java_status_refresh (NuvashaLauncherInstancePage *self)
 {
   NuvashaLauncherJavaRow *row = NUVASHALAUNCHER_JAVA_ROW (self->java_row);
@@ -434,9 +429,9 @@ instance_settings_java_status_refresh (NuvashaLauncherInstancePage *self)
   nuvashalauncher_java_row_set_required_major (row, self->required_java);
   if (self->permgen_row != NULL)
     gtk_widget_set_visible (self->permgen_row,
-                            self->required_java <= 0 || self->required_java < 8);
+                            self->required_java < 8);
 
-  if (message == NULL && self->required_java > 0)
+  if (self->required_java > 0)
     {
       effective = nuvashalauncher_java_select (detected, current, self->required_java);
 

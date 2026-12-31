@@ -71,9 +71,6 @@ struct _NuvashaLauncherDownloadModpackDialog
      the same entry for both phases, the compressed pack and the extract. */
   NuvashaLauncherDownload *pack_download;
 
-  /* Operation being retried after an error. */
-  gboolean fail_is_install;
-
   /* Set when closed. Installation continues, but pack downloads are
    * cancelled and callbacks must not access widgets. */
   gboolean closed;
@@ -100,14 +97,12 @@ struct _NuvashaLauncherDownloadModpackDialog
 
   GtkActionBar *selection_bar;
   GtkLabel *selection_label;
-  GtkButton *selection_button;
   GHashTable *selected_projects;
   AdwDialog *version_picker;
 };
 
 
 void operation_done (gpointer user_data);
-void details_watch (gpointer field, GtkWidget *widget);
 void modpack_load_categories (NuvashaLauncherDownloadModpackDialog *self);
 void build_browse_page (NuvashaLauncherDownloadModpackDialog *, gboolean start_search);
 void modpack_dialog_install_batch (NuvashaLauncherDownloadModpackDialog *self,
@@ -115,12 +110,10 @@ void modpack_dialog_install_batch (NuvashaLauncherDownloadModpackDialog *self,
 void modpack_dialog_clear_selection (NuvashaLauncherDownloadModpackDialog *self);
 void modpack_choose_version (NuvashaLauncherDownloadModpackDialog *,
                              NuvashaLauncherCatalogProject *);
-GtkWidget *build_error_page (NuvashaLauncherDownloadModpackDialog *, const char *,
-                             const char *, GCallback, GCallback);
 void push_failure (NuvashaLauncherDownloadModpackDialog *, const char *, const GError *, GCallback);
 void push_error (NuvashaLauncherDownloadModpackDialog *, const char *, const char *,
                  GCallback);
-void dialog_details_show_again (NuvashaLauncherDownloadModpackDialog *);
+void dialog_return_to_browser (NuvashaLauncherDownloadModpackDialog *);
 void on_pack_parsed (GObject *, GAsyncResult *, gpointer);
 
 typedef void (*ModpackInstallFinishedFunc) (gboolean success, gpointer user_data);

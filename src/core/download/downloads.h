@@ -22,17 +22,6 @@
 
 G_BEGIN_DECLS
 
-typedef enum {
-  NUVASHALAUNCHER_DOWNLOAD_MODPACK,
-  NUVASHALAUNCHER_DOWNLOAD_MOD,
-  NUVASHALAUNCHER_DOWNLOAD_RESOURCE_PACK,
-  NUVASHALAUNCHER_DOWNLOAD_SHADER,
-  NUVASHALAUNCHER_DOWNLOAD_DATAPACK,
-  NUVASHALAUNCHER_DOWNLOAD_UPDATE,
-  NUVASHALAUNCHER_DOWNLOAD_JAVA,
-  NUVASHALAUNCHER_DOWNLOAD_GAME
-} NuvashaLauncherDownloadKind;
-
 /* Progress units: files for installs, bytes for transfers. */
 typedef enum {
   NUVASHALAUNCHER_DOWNLOAD_UNIT_COUNT,
@@ -47,8 +36,7 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherDownload, nuvashalauncher_download, NUVASHA
 
 G_DECLARE_FINAL_TYPE (NuvashaLauncherDownloads, nuvashalauncher_downloads, NUVASHALAUNCHER, DOWNLOADS, GObject)
 
-/* Process-wide download manager and isolated instances for contexts/tests. */
-NuvashaLauncherDownloads *nuvashalauncher_downloads_new (void);
+/* Process-wide download manager. */
 NuvashaLauncherDownloads *nuvashalauncher_downloads_get_default (void);
 NuvashaLauncherDownloadService *nuvashalauncher_downloads_get_own_service (NuvashaLauncherDownloads *self);
 NuvashaLauncherDownloadService *nuvashalauncher_downloads_get_service (void);
@@ -66,7 +54,7 @@ void     nuvashalauncher_downloads_unmark_active_key (const char *ns, const char
 
 /* Starts an entry and returns it. The manager owns it while it is
  * running: @title is copied. (transfer none) */
-NuvashaLauncherDownload *nuvashalauncher_downloads_add (NuvashaLauncherDownloadKind kind, const char *title);
+NuvashaLauncherDownload *nuvashalauncher_downloads_add (const char *title);
 
 /* The detail line under the title, e.g. "12 of 40 files". */
 void nuvashalauncher_download_set_detail (NuvashaLauncherDownload *self, const char *detail);
@@ -100,7 +88,6 @@ GPtrArray *nuvashalauncher_downloads_get_all (void);
 
 const char *nuvashalauncher_download_get_title (NuvashaLauncherDownload *self);
 const char *nuvashalauncher_download_get_detail (NuvashaLauncherDownload *self);
-NuvashaLauncherDownloadKind nuvashalauncher_download_get_kind (NuvashaLauncherDownload *self);
 NuvashaLauncherDownloadUnit nuvashalauncher_download_get_unit (NuvashaLauncherDownload *self);
 guint64 nuvashalauncher_download_get_done (NuvashaLauncherDownload *self);
 guint64 nuvashalauncher_download_get_total (NuvashaLauncherDownload *self);

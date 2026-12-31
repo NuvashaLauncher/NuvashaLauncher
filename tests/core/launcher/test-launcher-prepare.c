@@ -25,11 +25,10 @@ test_choose_java_compatible_and_headless (void)
   g_autoptr (NuvashaLauncherInstance) instance = create_launch_instance (root, "java-inst", NUVASHALAUNCHER_LOADER_VANILLA);
   g_autoptr (NuvashaLauncher) launcher = nuvashalauncher_launcher_new (instance, NULL, NULL);
   g_autoptr (GPtrArray) javas = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_java_free);
-  g_autofree char *inst_java = NULL;
   const NuvashaLauncherJava *chosen = NULL;
 
   /* No Javas available */
-  chosen = choose_java (launcher, javas, 17, &inst_java);
+  chosen = choose_java (launcher, javas, 17);
   g_assert_null (chosen);
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_FAILED);
 
@@ -40,7 +39,7 @@ test_choose_java_compatible_and_headless (void)
   headless->headless = TRUE;
   g_ptr_array_add (javas, headless);
 
-  chosen = choose_java (launcher, javas, 17, &inst_java);
+  chosen = choose_java (launcher, javas, 17);
   g_assert_null (chosen);
   g_assert_cmpint (nuvashalauncher_launcher_get_state (launcher), ==, NUVASHALAUNCHER_LAUNCH_FAILED);
 
@@ -54,7 +53,7 @@ test_choose_java_compatible_and_headless (void)
   desktop->headless = FALSE;
   g_ptr_array_add (javas, desktop);
 
-  chosen = choose_java (launcher, javas, 17, &inst_java);
+  chosen = choose_java (launcher, javas, 17);
   g_assert_nonnull (chosen);
   g_assert_cmpstr (chosen->executable, ==, "/usr/bin/fake-desktop-java");
 

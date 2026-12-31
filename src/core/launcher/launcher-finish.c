@@ -19,7 +19,6 @@ game_crashed (NuvashaLauncher *self, const char *reason)
 
 static void finish_after_natives_removed (GObject *source, GAsyncResult *result,
                                           gpointer user_data);
-static void finish_launch_after_natives (NuvashaLauncher *self);
 
 typedef struct {
   NuvashaLauncher *launcher;

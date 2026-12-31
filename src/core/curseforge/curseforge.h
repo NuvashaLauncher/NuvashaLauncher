@@ -42,26 +42,17 @@ GQuark nuvashalauncher_curseforge_error_quark (void);
 G_DECLARE_FINAL_TYPE (NuvashaLauncherCurseforgeClient, nuvashalauncher_curseforge_client,
                       NUVASHALAUNCHER, CURSEFORGE_CLIENT, GObject)
 
-NuvashaLauncherCurseforgeClient *nuvashalauncher_curseforge_client_new (void);
 NuvashaLauncherCurseforgeClient *nuvashalauncher_curseforge_client_get_default (void);
 
-void        nuvashalauncher_curseforge_client_set_api_key (
-  NuvashaLauncherCurseforgeClient *self, const char *api_key);
 const char *nuvashalauncher_curseforge_client_get_api_key (
-  NuvashaLauncherCurseforgeClient *self);
-gboolean    nuvashalauncher_curseforge_client_has_api_key (
   NuvashaLauncherCurseforgeClient *self);
 void        nuvashalauncher_curseforge_client_set_base_url (
   NuvashaLauncherCurseforgeClient *self, const char *base_url);
-const char *nuvashalauncher_curseforge_client_get_base_url (
-  NuvashaLauncherCurseforgeClient *self);
 void        nuvashalauncher_curseforge_client_clear_cache (
   NuvashaLauncherCurseforgeClient *self);
 
 void        nuvashalauncher_curseforge_set_api_key (const char *api_key);
 gboolean    nuvashalauncher_curseforge_has_api_key (void);
-
-const char *nuvashalauncher_curseforge_get_base_url (void);
 
 /* ---------------------------------------------------------- *
  * Type & loader mapping
@@ -95,9 +86,6 @@ typedef struct {
   char *name;
   char *slug;
 } NuvashaLauncherCurseforgeCategory;
-
-void nuvashalauncher_curseforge_category_free (NuvashaLauncherCurseforgeCategory *cat);
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCurseforgeCategory, nuvashalauncher_curseforge_category_free)
 
 typedef struct {
   guint mod_id;
@@ -133,7 +121,6 @@ typedef struct {
   char *summary;
   char *author;
   char *icon_url;
-  char *website_url;
   char *source_url;
   char *issues_url;
   char *wiki_url;
@@ -142,7 +129,6 @@ typedef struct {
 } NuvashaLauncherCurseforgeProject;
 
 void nuvashalauncher_curseforge_project_free (NuvashaLauncherCurseforgeProject *project);
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCurseforgeProject, nuvashalauncher_curseforge_project_free)
 
 /* Converts a CurseForge project into NuvashaLauncherCatalogProject shape so
  * the shared browser model and UI rows can display it directly. */
@@ -157,8 +143,6 @@ NuvashaLauncherCatalogVersion *nuvashalauncher_curseforge_file_to_modrinth_versi
 typedef struct {
   GPtrArray *projects; /* NuvashaLauncherCurseforgeProject* */
   guint64 total_count;
-  guint index;
-  guint page_size;
 } NuvashaLauncherCurseforgeSearchResult;
 
 void nuvashalauncher_curseforge_search_result_free (NuvashaLauncherCurseforgeSearchResult *res);
@@ -171,7 +155,6 @@ typedef struct {
 } NuvashaLauncherCurseforgeFingerprintMatch;
 
 void nuvashalauncher_curseforge_fingerprint_match_free (NuvashaLauncherCurseforgeFingerprintMatch *m);
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCurseforgeFingerprintMatch, nuvashalauncher_curseforge_fingerprint_match_free)
 
 /* ---------------------------------------------------------- *
  * Fixture-testable JSON parsers & HTML sanitization

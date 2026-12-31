@@ -23,7 +23,6 @@
 #define CHUNK_SIZE (256 * 1024)
 
 static void read_chunk_ready (GObject *, GAsyncResult *, gpointer);
-static void start_write_chunk (DownloadRequest *, GBytes *);
 static void write_chunk_ready (GObject *, GAsyncResult *, gpointer);
 static void source_closed_ready (GObject *, GAsyncResult *, gpointer);
 static void attempt_next (DownloadRequest *);
@@ -943,6 +942,8 @@ prepare_download_message (DownloadRequest *request)
   return TRUE;
 }
 
+static gboolean download_open_temporary (DownloadRequest *request, GError **error);
+
 void
 start_attempt (DownloadRequest *request)
 {
@@ -1010,7 +1011,7 @@ start_attempt (DownloadRequest *request)
       return;
     }
 
-  if (!nuvashalauncher_download_open_temporary (request, &error))
+  if (!download_open_temporary (request, &error))
     {
       nuvashalauncher_download_request_fail (request, g_steal_pointer (&error));
       return;
@@ -1061,8 +1062,8 @@ nuvashalauncher_download_discard_temporary (DownloadRequest *request)
   nuvashalauncher_download_close_sink (request);
 }
 
-gboolean
-nuvashalauncher_download_open_temporary (DownloadRequest *request, GError **error)
+static gboolean
+download_open_temporary (DownloadRequest *request, GError **error)
 {
   g_autofree char *directory = g_path_get_dirname (request->dest_path);
 

@@ -354,8 +354,7 @@ start_modpack_update (NuvashaLauncherInstancePage *page,
   update->directory = g_steal_pointer (&directory);
   update->workspace = g_steal_pointer (&workspace);
   update->archive = g_build_filename (update->workspace, "pack.mrpack", NULL);
-  update->download = g_object_ref (nuvashalauncher_downloads_add (
-    NUVASHALAUNCHER_DOWNLOAD_MODPACK, version->name));
+  update->download = g_object_ref (nuvashalauncher_downloads_add (version->name));
   nuvashalauncher_instance_set_updating_modpack (page->instance, TRUE);
 
   update->publication = nuvashalauncher_catalog_version_copy (version);

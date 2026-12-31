@@ -37,15 +37,14 @@ test_add_and_finish (void)
   g_assert_cmpuint (nuvashalauncher_downloads_count (), ==, 0);
   changed = 0;
 
-  one = nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, "A pack");
+  one = nuvashalauncher_downloads_add ("A pack");
   g_assert_nonnull (one);
   g_assert_cmpuint (nuvashalauncher_downloads_count (), ==, 1);
   g_assert_cmpuint (changed, ==, 1);
   g_assert_cmpstr (nuvashalauncher_download_get_title (one), ==, "A pack");
-  g_assert_cmpint (nuvashalauncher_download_get_kind (one), ==, NUVASHALAUNCHER_DOWNLOAD_MODPACK);
   g_assert_nonnull (nuvashalauncher_download_get_cancellable (one));
 
-  two = nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MOD, "A mod");
+  two = nuvashalauncher_downloads_add ("A mod");
   g_assert_cmpuint (nuvashalauncher_downloads_count (), ==, 2);
 
   nuvashalauncher_download_finish (one);
@@ -60,7 +59,7 @@ test_add_and_finish (void)
 static void
 test_progress_and_detail (void)
 {
-  NuvashaLauncherDownload *download = nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_SHADER, "Shaders");
+  NuvashaLauncherDownload *download = nuvashalauncher_downloads_add ("Shaders");
   guint changes = 0;
 
   changed = 0;
@@ -100,7 +99,7 @@ test_progress_and_detail (void)
 static void
 test_cancel (void)
 {
-  NuvashaLauncherDownload *download = nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_RESOURCE_PACK, "Pack");
+  NuvashaLauncherDownload *download = nuvashalauncher_downloads_add ("Pack");
   GCancellable *cancellable = nuvashalauncher_download_get_cancellable (download);
 
   g_assert_false (g_cancellable_is_cancelled (cancellable));
@@ -116,8 +115,8 @@ static void
 test_all_lists_every_entry (void)
 {
   GPtrArray *all;
-  NuvashaLauncherDownload *one = nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_UPDATE, "One");
-  NuvashaLauncherDownload *two = nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_UPDATE, "Two");
+  NuvashaLauncherDownload *one = nuvashalauncher_downloads_add ("One");
+  NuvashaLauncherDownload *two = nuvashalauncher_downloads_add ("Two");
 
   all = nuvashalauncher_downloads_get_all ();
   g_assert_cmpuint (all->len, ==, 2);

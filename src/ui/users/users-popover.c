@@ -469,15 +469,8 @@ nuvashalauncher_users_popover_dispose (GObject *object)
   G_OBJECT_CLASS (nuvashalauncher_users_popover_parent_class)->dispose (object);
 }
 
-static void
-nuvashalauncher_users_popover_finalize (GObject *object)
-{
-  G_OBJECT_CLASS (nuvashalauncher_users_popover_parent_class)->finalize (object);
-}
-
 enum {
-  PROP_ACCOUNTS = 1,
-  PROP_LAST
+  PROP_ACCOUNTS = 1
 };
 
 static void
@@ -531,7 +524,6 @@ nuvashalauncher_users_popover_class_init (NuvashaLauncherUsersPopoverClass *klas
 
   object_class->constructed = nuvashalauncher_users_popover_constructed;
   object_class->dispose = nuvashalauncher_users_popover_dispose;
-  object_class->finalize = nuvashalauncher_users_popover_finalize;
   object_class->get_property = nuvashalauncher_users_popover_get_property;
   object_class->set_property = nuvashalauncher_users_popover_set_property;
 

@@ -431,7 +431,6 @@ typedef struct {
   char *shortcut_name;
   char *target_world;
   char *target_server;
-  char *offline_username;
   char *desktop_file_id;
   char *instance_id;
   GDBusConnection *bus;
@@ -453,7 +452,6 @@ shortcut_async_op_free (gpointer data)
   g_free (op->shortcut_name);
   g_free (op->target_world);
   g_free (op->target_server);
-  g_free (op->offline_username);
   g_free (op->desktop_file_id);
   g_free (op->instance_id);
   g_free (op);
@@ -467,12 +465,11 @@ native_shortcut_thread (GTask        *task,
 {
   ShortcutAsyncOp *op = task_data;
   g_autoptr (GError) error = NULL;
-  char *out_path = NULL;
 
   if (nuvashalauncher_desktop_shortcut_create (
         op->instance, op->shortcut_name, op->target_world,
-        op->target_server, op->offline_username, &out_path, &error))
-    g_task_return_pointer (task, out_path, g_free);
+        op->target_server, NULL, NULL, &error))
+    g_task_return_boolean (task, TRUE);
   else
     g_task_return_error (task, g_steal_pointer (&error));
 }
@@ -503,7 +500,7 @@ on_portal_install_done (GObject      *source,
     return;
 
   portal_shortcuts_record (op->instance_id, op->desktop_file_id);
-  g_task_return_pointer (op->task, g_strdup (op->desktop_file_id), g_free);
+  g_task_return_boolean (op->task, TRUE);
   shortcut_async_op_free (op);
 }
 
@@ -557,7 +554,7 @@ on_portal_prepare_response (GDBusConnection *bus,
   g_autofree char *desktop_entry = desktop_shortcut_format_internal (
     op->instance,
     (chosen_name != NULL && *chosen_name != '\0') ? chosen_name : op->shortcut_name,
-    op->target_world, op->target_server, op->offline_username, TRUE);
+    op->target_world, op->target_server, NULL, TRUE);
 
   GVariantBuilder opts;
   g_variant_builder_init (&opts, G_VARIANT_TYPE_VARDICT);
@@ -659,8 +656,6 @@ nuvashalauncher_desktop_shortcut_create_async (NuvashaLauncherInstance *instance
                                                const char              *shortcut_name,
                                                const char              *target_world,
                                                const char              *target_server,
-                                               const char              *offline_username,
-                                               GCancellable            *cancellable,
                                                GAsyncReadyCallback      callback,
                                                gpointer                 user_data)
 {
@@ -671,13 +666,12 @@ nuvashalauncher_desktop_shortcut_create_async (NuvashaLauncherInstance *instance
   op->shortcut_name = g_strdup (shortcut_name);
   op->target_world = g_strdup (target_world);
   op->target_server = g_strdup (target_server);
-  op->offline_username = g_strdup (offline_username);
   op->instance_id = g_strdup (nuvashalauncher_instance_get_id (instance));
 
   if (!is_running_in_flatpak ())
     {
       nuvashalauncher_task_scope_run_worker (
-        nuvashalauncher_task_scope_new (NULL, cancellable, callback, user_data),
+        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data),
         native_shortcut_thread, op, shortcut_async_op_free);
       return;
     }
@@ -688,29 +682,21 @@ nuvashalauncher_desktop_shortcut_create_async (NuvashaLauncherInstance *instance
     ? shortcut_name
     : (inst_name != NULL && inst_name[0] != '\0' ? inst_name : "instance");
   g_autofree char *raw_filename = make_shortcut_filename (
-    file_base, op->instance_id, target_world, target_server, offline_username);
+    file_base, op->instance_id, target_world, target_server, NULL);
   op->desktop_file_id = g_strdup_printf (NUVASHALAUNCHER_APP_ID ".%s", raw_filename);
-  op->task = nuvashalauncher_task_new (NULL, cancellable, callback, user_data);
+  op->task = nuvashalauncher_task_new (NULL, NULL, callback, user_data);
   nuvashalauncher_task_scope_attach_task (op->task);
 
-  g_bus_get (G_BUS_TYPE_SESSION, cancellable, on_portal_bus_ready, op);
+  g_bus_get (G_BUS_TYPE_SESSION, NULL, on_portal_bus_ready, op);
 }
 
 gboolean
 nuvashalauncher_desktop_shortcut_create_finish (GAsyncResult  *result,
-                                                char         **out_path,
                                                 GError       **error)
 {
   g_return_val_if_fail (G_IS_TASK (result), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  g_autofree char *path = g_task_propagate_pointer (G_TASK (result), error);
-  if (path == NULL)
-    return FALSE;
-
-  if (out_path != NULL)
-    *out_path = g_steal_pointer (&path);
-  return TRUE;
+  return g_task_propagate_boolean (G_TASK (result), error);
 }
 
 guint

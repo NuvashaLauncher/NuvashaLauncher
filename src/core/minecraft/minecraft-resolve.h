@@ -108,7 +108,6 @@ typedef struct {
 
 void nuvashalauncher_resolve_file_free (NuvashaLauncherResolveFile *file);
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherResolveFile, nuvashalauncher_resolve_file_free)
 
 /* Every jar this version needs on this machine, in the order of the
  * document: the artifact of each applicable library, followed by its
@@ -221,48 +220,22 @@ typedef struct {
 typedef void (*NuvashaLauncherResolveProgressFunc) (const NuvashaLauncherResolveProgress *progress,
                                         gpointer                 user_data);
 
-/* Fetches @version_id from @manifest and puts everything it needs on
- * disk: the client jar, the libraries, the natives unpacked into
- * @natives_dir, the asset index with every object, and the logging
- * configuration. A file that is already there with the published sha1 is
- * used as it is, so a second run asks the network for nothing.
- *
- * @data_dir is where the versions, libraries, assets and logging files
- * live; NULL means g_get_user_data_dir()/nuvashalauncher/minecraft. @natives_dir is where the
- * natives are unpacked; NULL means <data_dir>/natives.
- * @asset_base_url is where the asset objects come from; NULL means
- * NUVASHALAUNCHER_RESOLVE_ASSET_BASE_URL.
- *
- * The placeholders this module knows the value of are substituted in
- * both argument lists; the ones that depend on an account or on a window
- * are left as the document wrote them.
- *
- * Errors come from the download module while fetching, from NUVASHALAUNCHER_MC_ERROR
- * while parsing a document and from NUVASHALAUNCHER_RESOLVE_ERROR for everything
- * this module adds itself. */
-NuvashaLauncherTaskScope *nuvashalauncher_resolve_version_async (NuvashaLauncherVersionManifest *manifest,
-                                         const char *version_id,
-                                         const char *data_dir,
-                                         const char *natives_dir,
-                                         const char *asset_base_url,
-                                         NuvashaLauncherResolveProgressFunc progress,
-                                         gpointer progress_data,
-                                         GAsyncReadyCallback callback,
-                                         gpointer user_data);
-
 /* (transfer full) */
 NuvashaLauncherResolvedVersion *nuvashalauncher_resolve_version_finish (GAsyncResult  *result,
                                                 GError       **error);
 
-/* The same work for a document that is not in @manifest: the loader
- * profile of an instance, already merged over the Minecraft version it
- * inherits from, which is what nuvashalauncher_loaders_profile_finish() hands back.
+/* Resolves a version document (vanilla or merged loader profile) and puts
+ * everything it needs on disk: the client jar, libraries, natives unpacked
+ * into @natives_dir, asset index and objects, and logging configuration.
  *
- * @version_id is the id of the merged document, which is what the client
- * jar and the asset index file are named after; @data_dir, @natives_dir
- * and @asset_base_url mean here what they mean in
- * nuvashalauncher_resolve_version_async(). @description is not modified.
- * @java_arch overrides the host architecture used for library and native rules.
+ * @version_id is the id of the document, which is what the client jar and
+ * asset index file are named after; @data_dir is where the versions,
+ * libraries, assets and logging files live (NULL means
+ * g_get_user_data_dir()/nuvashalauncher/minecraft); @natives_dir is where
+ * natives are unpacked (NULL means <data_dir>/natives); @asset_base_url is
+ * where asset objects come from (NULL means NUVASHALAUNCHER_RESOLVE_ASSET_BASE_URL).
+ * @description is not modified. @java_arch overrides the host architecture
+ * used for library and native rules.
  *
  * @client_jar, when it is not NULL, is a jar on disk that runs instead
  * of the one the document names, which is what a loader that patches the

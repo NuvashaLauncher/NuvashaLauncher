@@ -18,9 +18,7 @@
 
 static void sent (SoupSession *session, GAsyncResult *result, gpointer user_data);
 static void auth_read_ready (GObject *source, GAsyncResult *result, gpointer user_data);
-static void dispatch_step (AuthRequest *self);
 static void device_code_answered (AuthRequest *self);
-static void ask_for_token (AuthRequest *self);
 static void token_answered (AuthRequest *self);
 
 GQuark
@@ -69,7 +67,7 @@ auth_session (void)
 
   if (session == NULL)
     session = nuvashalauncher_http_session_new (
-      NUVASHALAUNCHER_AUTH_TIMEOUT_SECONDS, 0, 0);
+      NUVASHALAUNCHER_AUTH_TIMEOUT_SECONDS, 0);
 
   return session;
 }
@@ -117,7 +115,6 @@ request_new (NuvashaLauncherTaskScope         *scope,
      task. The caller keeps the operation alive until its callback. */
   self->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
   self->scope = scope;
-  self->now = g_get_real_time () / G_USEC_PER_SEC;
   if (options != NULL)
     {
       self->transport = options->transport;

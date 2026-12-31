@@ -21,7 +21,7 @@ copy_finished (GObject *source, GAsyncResult *result, gpointer user_data)
   NuvashaLauncherContentPage *self = import->page;
   g_autoptr (GError) error = NULL;
 
-  if (nuvashalauncher_fs_copy_finish (G_FILE (source), result, &error) &&
+  if (g_file_copy_finish (G_FILE (source), result, &error) &&
       content_page_can_edit (self) &&
       nuvashalauncher_fs_rename_new (import->temporary, import->destination, &error))
     rescan_installed (self);
@@ -84,7 +84,7 @@ file_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
   import->destination = g_build_filename (self->folder, name, NULL);
   g_autoptr (GFile) target = g_file_new_for_path (temporary);
   nuvashalauncher_instance_track_file_change (self->instance, TRUE);
-  nuvashalauncher_fs_copy_async (file, target, G_FILE_COPY_OVERWRITE, G_PRIORITY_DEFAULT,
+  g_file_copy_async (file, target, G_FILE_COPY_OVERWRITE, G_PRIORITY_DEFAULT,
                                  NULL, NULL, NULL, copy_finished, import);
 }
 

@@ -93,7 +93,6 @@ typedef struct {
 
 void nuvashalauncher_loader_version_free (NuvashaLauncherLoaderVersion *version);
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherLoaderVersion, nuvashalauncher_loader_version_free)
 
 /* The loaders nuvashalauncher installs and runs a game with, in the order a user
  * reads them: Vanilla, Fabric, Quilt, Forge, NeoForge. A loader is in
@@ -114,8 +113,6 @@ const char *nuvashalauncher_loader_display_name (NuvashaLauncherLoader loader);
  * Forge do, Fabric and Quilt do not. This is what tells the launcher
  * which of the two ways of running a loader an instance needs. */
 gboolean nuvashalauncher_loader_publishes_an_installer (NuvashaLauncherLoader loader);
-gboolean nuvashalauncher_loader_is_neoforge_1201 (NuvashaLauncherLoader loader,
-                                                  const char           *game_version);
 gboolean nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (const char *loader_name,
                                                                 const char *game_version);
 

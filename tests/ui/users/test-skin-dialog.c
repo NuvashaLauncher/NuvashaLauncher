@@ -116,7 +116,6 @@ check_skin_dialog (const char *remote_skin, int width, int height)
   g_autoptr (GError) error = NULL;
   AdwDialog *dialog = NULL;
   g_autoptr (GtkImage) image = NULL;
-  g_autofree char *root = g_dir_make_tmp ("nuvashalauncher-skin-dialog-XXXXXX", NULL);
   g_autoptr (GtkWindow) window = NULL;
   GtkButton *button;
 
@@ -169,11 +168,9 @@ check_skin_dialog (const char *remote_skin, int width, int height)
   while (!header_inside && g_get_monotonic_time () < deadline);
 
   g_assert_true (header_inside);
-  GtkWidget *body = adw_toolbar_view_get_content (ADW_TOOLBAR_VIEW (content));
-  GtkWidget *viewport = gtk_scrolled_window_get_child (GTK_SCROLLED_WINDOW (body));
-  GtkWidget *skin_layout = gtk_viewport_get_child (GTK_VIEWPORT (viewport));
+  GtkWidget *skin_layout = adw_toolbar_view_get_content (ADW_TOOLBAR_VIEW (content));
   g_assert_cmpint (gtk_orientable_get_orientation (GTK_ORIENTABLE (skin_layout)), ==,
-                   width <= 450 ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL);
+                   GTK_ORIENTATION_HORIZONTAL);
   int minimum_width = 0;
   gtk_widget_measure (skin_layout, GTK_ORIENTATION_HORIZONTAL, -1, &minimum_width,
                       NULL, NULL, NULL);
@@ -216,13 +213,13 @@ check_skin_dialog (const char *remote_skin, int width, int height)
 static void
 test_skin_dialog_close (gconstpointer remote_skin)
 {
-  check_skin_dialog (remote_skin, 350, 200);
+  check_skin_dialog (remote_skin, 800, 600);
 }
 
 static void
 test_skin_dialog_side_by_side (void)
 {
-  check_skin_dialog ("https://textures.minecraft.net/texture/active", 460, 570);
+  check_skin_dialog ("https://textures.minecraft.net/texture/active", 1040, 680);
 }
 
 static GtkWidget *

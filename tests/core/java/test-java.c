@@ -476,7 +476,6 @@ test_detect_list_jre_layout_and_dedup (void)
     g_build_filename (jre_home_lib, "amd64", NULL);
   g_autofree char *jre_libawt =
     g_build_filename (jre_libawt_dir, "libawt_xawt.so", NULL);
-  g_autofree char *plain_javasrc = NULL;
   g_assert_cmpint (g_mkdir_with_parents (real_home_bin, 0755), ==, 0);
   g_assert_cmpint (g_mkdir_with_parents (real_home_lib, 0755), ==, 0);
   g_assert_cmpint (g_mkdir_with_parents (plain_bin, 0755), ==, 0);

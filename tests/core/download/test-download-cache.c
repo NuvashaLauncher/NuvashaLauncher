@@ -18,23 +18,21 @@ json_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 }
 
 static void
-call_json (AsyncRun *run, AsyncCall *call, const char *url)
-{
-  call->run = run;
-  run->pending++;
-  call->operation = nuvashalauncher_download_json_async (
-    nuvashalauncher_downloads_get_service (), url, json_finished, call);
-  nuvashalauncher_task_scope_follow_cancellable (call->operation, run->cancellable);
-}
-
-static void
 call_cached_json (AsyncRun *run, AsyncCall *call, const char *url)
 {
   call->run = run;
   run->pending++;
-  call->operation = nuvashalauncher_download_json_cached_async (
-    nuvashalauncher_downloads_get_service (), url, json_finished, call);
+  call->operation = nuvashalauncher_download_json_api_cached_async (
+    nuvashalauncher_downloads_get_service (),
+    NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
+    url, NULL, NULL, NULL, NULL, json_finished, call);
   nuvashalauncher_task_scope_follow_cancellable (call->operation, run->cancellable);
+}
+
+static void
+call_json (AsyncRun *run, AsyncCall *call, const char *url)
+{
+  call_cached_json (run, call, url);
 }
 
 static void

@@ -61,7 +61,6 @@ typedef struct {
   NuvashaLauncherCatalogProject *project; /* borrowed from batch->pending_projects */
 } BatchProjectOp;
 
-static void batch_plan_resolve_projects (BatchPlanRun *batch);
 static void batch_plan_resolve_dependencies (BatchPlanRun *batch);
 static void show_batch_plan (NuvashaLauncherContentPage *self, BatchPlanRun *batch);
 
@@ -115,7 +114,7 @@ batch_queue_dependencies (BatchPlanRun *batch, NuvashaLauncherCatalogVersion *ve
                           gboolean use_curseforge)
 {
   g_autoptr (GPtrArray) pending =
-    nuvashalauncher_modrinth_resolve_install (version, NULL, NULL, NULL);
+    nuvashalauncher_modrinth_resolve_install (version, NULL);
   for (guint i = 0; pending != NULL && i < pending->len; i++)
     {
       NuvashaLauncherCatalogDependency *dep = g_ptr_array_index (pending, i);
@@ -553,7 +552,7 @@ nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *sel
         g_ptr_array_add (batch->files, own);
 
       g_autoptr (GPtrArray) pending =
-        nuvashalauncher_modrinth_resolve_install (item->version, NULL, NULL, NULL);
+        nuvashalauncher_modrinth_resolve_install (item->version, NULL);
       if (pending != NULL)
         {
           for (guint j = 0; j < pending->len; j++)

@@ -446,6 +446,10 @@ typedef struct
   guint last_done;
   guint last_total;
   char *last_stage;
+  char *version_id;
+  char *data_dir;
+  char *natives_dir;
+  char *asset_base_url;
   NuvashaLauncherTaskScope *operation;
 } ResolveCall;
 
@@ -675,17 +679,50 @@ fetch_manifest (AsyncRun *run, ResolveCall *call, const char *url)
 }
 
 static inline void
+resolve_version_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
+                        gpointer user_data)
+{
+  ResolveCall *call = user_data;
+  g_autoptr (NuvashaLauncherVersionDescription) desc =
+    nuvashalauncher_version_load_finish (result, &call->error);
+
+  g_clear_pointer (&call->operation, nuvashalauncher_task_scope_unref);
+
+  if (desc == NULL)
+    {
+      g_clear_pointer (&call->version_id, g_free);
+      g_clear_pointer (&call->data_dir, g_free);
+      g_clear_pointer (&call->natives_dir, g_free);
+      g_clear_pointer (&call->asset_base_url, g_free);
+      if (--call->run->pending == 0)
+        g_main_loop_quit (call->run->loop);
+      return;
+    }
+
+  call->operation = nuvashalauncher_resolve_description_async (
+    desc, call->version_id, NULL, call->data_dir, call->natives_dir,
+    call->asset_base_url, NULL, resolve_progress, call,
+    resolve_finished, call);
+  g_clear_pointer (&call->version_id, g_free);
+  g_clear_pointer (&call->data_dir, g_free);
+  g_clear_pointer (&call->natives_dir, g_free);
+  g_clear_pointer (&call->asset_base_url, g_free);
+}
+
+static inline void
 start_resolve (AsyncRun *run, ResolveCall *call, NuvashaLauncherVersionManifest *manifest,
                const char *version_id, const char *data_dir,
                const char *natives_dir, const char *asset_base_url)
 {
   call->run = run;
+  call->version_id = g_strdup (version_id);
+  call->data_dir = g_strdup (data_dir);
+  call->natives_dir = g_strdup (natives_dir);
+  call->asset_base_url = g_strdup (asset_base_url);
   run->pending++;
 
-  call->operation = nuvashalauncher_resolve_version_async (manifest, version_id, data_dir,
-                                               natives_dir, asset_base_url,
-                                               resolve_progress, call,
-                                               resolve_finished, call);
+  call->operation = nuvashalauncher_version_load_async (
+    manifest, version_id, resolve_version_loaded, call);
 }
 
 static inline char *

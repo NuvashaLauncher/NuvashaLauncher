@@ -60,7 +60,6 @@ face_texture (GdkTexture *skin)
 
 typedef struct
 {
-  NuvashaLauncherUsersPopover *owner;
   GtkImage *image;
   GHashTable *cache;
   char *url;

@@ -197,11 +197,11 @@ msgstr "Mods"
 #: data/resources/ui/duplicate-instance.ui:35
 #: data/resources/ui/server-dialog.ui:44
 msgid "Resource packs"
-msgstr "Paquetes de recursos"
+msgstr "Texturas"
 
 #: data/resources/ui/duplicate-instance.ui:41
 msgid "Shader packs"
-msgstr "Paquetes de shaders"
+msgstr "Shaders"
 
 #: data/resources/ui/duplicate-instance.ui:47
 msgid "Configs and game settings"
@@ -321,10 +321,6 @@ msgstr "Cerrar"
 #: src/ui/widgets/reorder-list.c:61
 msgid "Search"
 msgstr "Buscar"
-
-#: data/resources/ui/instance-page.ui:96 data/resources/ui/instance-page.ui:98
-msgid "Show Sidebar"
-msgstr "Mostrar barra lateral"
 
 #: data/resources/ui/instance-settings-page.ui:33
 #: data/resources/ui/preferences-dialog.ui:93
@@ -1829,8 +1825,8 @@ msgstr[1] "%u mods seleccionados"
 #, c-format
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
-msgstr[0] "%u paquete de recursos seleccionado"
-msgstr[1] "%u paquetes de recursos seleccionados"
+msgstr[0] "%u pack de texturas seleccionado"
+msgstr[1] "%u packs de texturas seleccionados"
 
 #: src/ui/pages/content/content-page-browser.c:84
 #, c-format
@@ -1877,8 +1873,8 @@ msgstr[1] "Se están instalando %u mods"
 #, c-format
 msgid "%u resource pack is being installed"
 msgid_plural "%u resource packs are being installed"
-msgstr[0] "Se está instalando %u paquete de recursos"
-msgstr[1] "Se están instalando %u paquetes de recursos"
+msgstr[0] "Se está instalando %u pack de texturas"
+msgstr[1] "Se están instalando %u packs de texturas"
 
 #: src/ui/pages/content/content-page-install-batch.c:381
 #, c-format
@@ -1910,8 +1906,8 @@ msgstr[1] "¿Instalar los siguientes mods?"
 #: src/ui/pages/content/content-page-install-batch.c:437
 msgid "Install the following resource pack?"
 msgid_plural "Install the following resource packs?"
-msgstr[0] "¿Instalar el siguiente paquete de recursos?"
-msgstr[1] "¿Instalar los siguientes paquetes de recursos?"
+msgstr[0] "¿Instalar el siguiente pack de texturas?"
+msgstr[1] "¿Instalar los siguientes packs de texturas?"
 
 #: src/ui/pages/content/content-page-install-batch.c:439
 msgid "Install the following shader?"
@@ -2079,14 +2075,14 @@ msgstr[1] "¿Actualizar los siguientes mods?"
 #: src/ui/pages/content/content-page-updates.c:266
 msgid "Update the following resource pack?"
 msgid_plural "Update the following resource packs?"
-msgstr[0] "¿Actualizar el siguiente paquete de recursos?"
-msgstr[1] "¿Actualizar los siguientes paquetes de recursos?"
+msgstr[0] "¿Actualizar el siguiente pack de texturas?"
+msgstr[1] "¿Actualizar los siguientes packs de texturas?"
 
 #: src/ui/pages/content/content-page-updates.c:268
 msgid "Update the following shader pack?"
 msgid_plural "Update the following shader packs?"
-msgstr[0] "¿Actualizar el siguiente paquete de shaders?"
-msgstr[1] "¿Actualizar los siguientes paquetes de shaders?"
+msgstr[0] "¿Actualizar el siguiente shader?"
+msgstr[1] "¿Actualizar los siguientes shaders?"
 
 #: src/ui/pages/content/content-page-updates.c:270
 msgid "Update the following datapack?"
@@ -2438,12 +2434,12 @@ msgstr "Calculando…"
 #: src/ui/pages/instance/instance-page.c:488
 #: src/ui/pages/instance/instance-page.c:602
 msgid "Resource Packs"
-msgstr "Paquetes de recursos"
+msgstr "Texturas"
 
 #: src/ui/pages/instance/instance-page.c:495
 #: src/ui/pages/instance/instance-page.c:603
 msgid "Shader Packs"
-msgstr "Paquetes de shaders"
+msgstr "Shaders"
 
 #: src/ui/pages/instance/instance-page.c:514
 #: src/ui/pages/instance/instance-page.c:606
@@ -2889,7 +2885,7 @@ msgid ""
 "Mod loaders are developed independently by the Fabric, Quilt, Forge, and "
 "NeoForge projects."
 msgstr ""
-"Los modpacks, mods, paquetes de recursos y shaders están alojados en "
+"Los modpacks, mods, packs de texturas y shaders están alojados en "
 "Modrinth y CurseForge y son creados por sus respectivos autores.\n"
 "\n"
 "Los cargadores de mods son desarrollados independientemente por los "

@@ -52,7 +52,6 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCfModpack, nuvashalauncher_cf_modp
 gboolean nuvashalauncher_modpack_is_curseforge_zip (const char *zip_path);
 
 NuvashaLauncherCfModpack *nuvashalauncher_cf_modpack_parse_manifest (const char *json,
-                                                                     gssize      length,
                                                                      GError    **error);
 
 NuvashaLauncherCfModpack *nuvashalauncher_cf_modpack_read_zip (const char *zip_path,
@@ -90,7 +89,6 @@ NuvashaLauncherTaskScope *nuvashalauncher_cf_modpack_export_async (
   const char                               *dest_zip_path,
   const char                               *pack_name,
   const char                               *pack_version,
-  const char                               *author,
   NuvashaLauncherModpackExportProgressFunc  progress,
   gpointer                                  progress_data,
   GAsyncReadyCallback                       callback,

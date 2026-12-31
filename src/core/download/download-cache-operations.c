@@ -346,7 +346,6 @@ cache_parse_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  request->cache_mtime = state->mtime;
   g_clear_pointer (&request->cache_etag, g_free);
   request->cache_etag = g_steal_pointer (&state->etag);
 

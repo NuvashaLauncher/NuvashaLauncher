@@ -230,7 +230,6 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
   self->browse.results_loading =
     ADW_SPINNER (gtk_builder_get_object (builder, "browse_loading"));
 
-  self->browse.list_view = list_view;
   self->browse.results_scroller = scroller;
   gtk_scrolled_window_set_child (scroller, GTK_WIDGET (list_view));
 
@@ -238,9 +237,9 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
     GTK_ACTION_BAR (gtk_builder_get_object (builder, "selection_bar"));
   self->browse.selection_label =
     GTK_LABEL (gtk_builder_get_object (builder, "selection_label"));
-  self->browse.selection_button =
+  GtkButton *selection_button =
     GTK_BUTTON (gtk_builder_get_object (builder, "selection_button"));
-  g_signal_connect_object (self->browse.selection_button, "clicked",
+  g_signal_connect_object (selection_button, "clicked",
                            G_CALLBACK (nuvashalauncher_content_page_on_batch_install_clicked),
                            self, 0);
 
@@ -363,63 +362,7 @@ nuvashalauncher_content_page_sync_toolbar (NuvashaLauncherContentPage *self)
 
   gtk_widget_set_visible (GTK_WIDGET (self->installed.search_button),
                           !browsing && self->header_bar == NULL);
-  gtk_widget_set_visible (GTK_WIDGET (self->bar_spacer),
-                          !search_visible && !(self->header_bar != NULL && self->compact_header));
-}
-
-static void
-sync_switcher_placement (NuvashaLauncherContentPage *self)
-{
-  if (self->switcher == NULL || self->bar == NULL)
-    return;
-
-  GtkWidget *switcher = GTK_WIDGET (self->switcher);
-  GtkWidget *parent = gtk_widget_get_parent (switcher);
-  gboolean in_bar = (parent == GTK_WIDGET (self->bar));
-
-  if (self->header_bar != NULL && !self->compact_header)
-    {
-      if (in_bar)
-        {
-          g_object_ref (switcher);
-          gtk_box_remove (self->bar, switcher);
-          gtk_widget_set_hexpand (switcher, FALSE);
-          gtk_widget_set_halign (switcher, GTK_ALIGN_FILL);
-          adw_header_bar_pack_end (self->header_bar, switcher);
-          g_object_unref (switcher);
-        }
-      gtk_widget_set_visible (GTK_WIDGET (self->bar), FALSE);
-      return;
-    }
-
-  if (!in_bar && self->header_bar != NULL)
-    {
-      g_object_ref (switcher);
-      adw_header_bar_remove (self->header_bar, switcher);
-      gtk_box_append (self->bar, switcher);
-      g_object_unref (switcher);
-    }
-
-  gtk_widget_set_hexpand (switcher, self->header_bar != NULL);
-  gtk_widget_set_halign (switcher, self->header_bar != NULL ? GTK_ALIGN_CENTER : GTK_ALIGN_FILL);
-  gtk_widget_set_visible (GTK_WIDGET (self->bar), TRUE);
-}
-
-void
-nuvashalauncher_content_page_set_compact_header (NuvashaLauncherContentPage *self,
-                                                 gboolean                    compact)
-{
-  g_return_if_fail (NUVASHALAUNCHER_IS_CONTENT_PAGE (self));
-
-  if (self->compact_header == compact)
-    return;
-
-  self->compact_header = compact;
-  if (self->stack == NULL)
-    return;
-
-  sync_switcher_placement (self);
-  nuvashalauncher_content_page_sync_toolbar (self);
+  gtk_widget_set_visible (GTK_WIDGET (self->bar_spacer), !search_visible);
 }
 
 void
@@ -434,7 +377,6 @@ nuvashalauncher_content_page_attach_header (NuvashaLauncherContentPage *self,
 
   if (self->header_bar == header)
     {
-      sync_switcher_placement (self);
       nuvashalauncher_content_page_sync_toolbar (self);
       return;
     }
@@ -455,7 +397,11 @@ nuvashalauncher_content_page_attach_header (NuvashaLauncherContentPage *self,
   gtk_box_remove (self->bar, GTK_WIDGET (self->search_stack));
   adw_header_bar_set_title_widget (header, GTK_WIDGET (self->search_stack));
 
-  sync_switcher_placement (self);
+  g_object_ref (self->switcher);
+  gtk_box_remove (self->bar, GTK_WIDGET (self->switcher));
+  adw_header_bar_pack_end (header, GTK_WIDGET (self->switcher));
+  g_object_unref (self->switcher);
+  gtk_widget_set_visible (GTK_WIDGET (self->bar), FALSE);
   nuvashalauncher_content_page_sync_toolbar (self);
 }
 
@@ -486,6 +432,6 @@ nuvashalauncher_content_page_detach_header (NuvashaLauncherContentPage *self,
   gtk_box_insert_child_after (self->bar, GTK_WIDGET (self->search_stack),
                               GTK_WIDGET (self->installed.search_button));
 
-  sync_switcher_placement (self);
+  gtk_widget_set_visible (GTK_WIDGET (self->bar), TRUE);
   nuvashalauncher_content_page_sync_toolbar (self);
 }

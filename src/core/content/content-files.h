@@ -80,7 +80,6 @@ char *nuvashalauncher_content_disabled_name (const char *filename, gboolean enab
 char *nuvashalauncher_content_set_disabled (const char  *path,
                                             gboolean     disabled,
                                             GError     **error);
-gboolean nuvashalauncher_content_remove_file (const char *path, GError **error);
 gboolean nuvashalauncher_content_ensure_folder (const char *path, GError **error);
 void nuvashalauncher_content_delete_async (GFile               *file,
                                            int                  io_priority,

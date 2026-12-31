@@ -396,7 +396,7 @@ nuvashalauncher_accounts_has_pending_writes (NuvashaLauncherAccounts *self)
   return self->write_in_flight || !g_queue_is_empty (&self->write_queue);
 }
 
-void
+static void
 nuvashalauncher_accounts_flush_async (NuvashaLauncherAccounts *self,
                                       GCancellable            *cancellable,
                                       GAsyncReadyCallback      callback,
@@ -437,7 +437,7 @@ nuvashalauncher_accounts_flush_async (NuvashaLauncherAccounts *self,
   g_ptr_array_add (self->flush_tasks, waiter);
 }
 
-gboolean
+static gboolean
 nuvashalauncher_accounts_flush_finish (NuvashaLauncherAccounts  *self,
                                        GAsyncResult             *result,
                                        GError                  **error)

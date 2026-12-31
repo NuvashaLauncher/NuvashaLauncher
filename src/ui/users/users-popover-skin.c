@@ -300,16 +300,6 @@ nuvashalauncher_skin_content_init (NuvashaLauncherSkinContent *self)
   gtk_widget_init_template (GTK_WIDGET (self));
 }
 
-static void
-sync_skin_dialog_layout (AdwDialog *dialog, GParamSpec *pspec G_GNUC_UNUSED,
-                         NuvashaLauncherSkinContent *content)
-{
-  gboolean narrow = gtk_widget_has_css_class (GTK_WIDGET (dialog), "narrow");
-  gtk_orientable_set_orientation (GTK_ORIENTABLE (content),
-                                   narrow ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL);
-  gtk_widget_set_size_request (GTK_WIDGET (content->preview), 220, narrow ? 160 : 300);
-}
-
 AdwDialog *
 nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
                                      GtkImage                    *image,
@@ -320,7 +310,6 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
   NuvashaLauncherSkinContent *content =
     g_object_new (NUVASHALAUNCHER_TYPE_SKIN_CONTENT, NULL);
-  GtkBox *root = GTK_BOX (content);
   GtkBox *left = content->left;
   GtkBox *right = content->right;
   GtkScrolledWindow *scroller = content->scroller;
@@ -340,11 +329,6 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   GtkButton *open_skins = content->open_skins;
   GtkButton *remove = content->remove;
   gtk_drop_down_set_model (capes, G_LIST_MODEL (cape_list));
-  AdwBreakpointCondition *narrow_condition =
-    adw_breakpoint_condition_new_length (ADW_BREAKPOINT_CONDITION_MAX_WIDTH,
-                                         700, ADW_LENGTH_UNIT_PX);
-  g_autoptr (AdwBreakpoint) narrow_breakpoint =
-    adw_breakpoint_new (narrow_condition);
   NuvashaLauncherSkinMenu *data =
     g_object_new (NUVASHALAUNCHER_TYPE_SKIN_MENU, NULL);
 
@@ -453,14 +437,6 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   g_signal_connect_object (dialog, "closed",
                            G_CALLBACK (on_skin_dialog_closed), data, 0);
 
-  gtk_widget_set_size_request (GTK_WIDGET (left), 220, -1);
-  gtk_widget_set_hexpand (GTK_WIDGET (right), TRUE);
-  gtk_widget_set_vexpand (GTK_WIDGET (right), TRUE);
-  gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
-  gtk_widget_set_hexpand (GTK_WIDGET (scroller), TRUE);
-  gtk_widget_set_halign (GTK_WIDGET (preview), GTK_ALIGN_FILL);
-  gtk_widget_set_vexpand (GTK_WIDGET (preview), TRUE);
-  gtk_widget_set_size_request (GTK_WIDGET (preview), 220, 300);
   gtk_check_button_set_group (slim_model, default_model);
   data->applying_profile = TRUE;
   {
@@ -489,27 +465,14 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   gtk_accessible_update_property (GTK_ACCESSIBLE (remove),
                                   GTK_ACCESSIBLE_PROPERTY_LABEL,
                                   _("Delete"), -1);
-  adw_breakpoint_add_setters (narrow_breakpoint,
-                              G_OBJECT (root), "spacing", 10,
-                              root, "margin-start", 12,
-                              root, "margin-end", 12,
-                              NULL);
   adw_dialog_set_title (dialog, _("Skin"));
   adw_dialog_set_content_width (dialog, 860);
   adw_dialog_set_content_height (dialog, 520);
-  gtk_widget_set_size_request (GTK_WIDGET (dialog), 320, 120);
-  adw_dialog_add_breakpoint (dialog, g_steal_pointer (&narrow_breakpoint));
   adw_header_bar_set_show_title (header, FALSE);
   adw_header_bar_set_show_back_button (header, FALSE);
   adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (header));
-  GtkScrolledWindow *body = GTK_SCROLLED_WINDOW (gtk_scrolled_window_new ());
-  gtk_scrolled_window_set_policy (body, GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_min_content_height (scroller, 96);
-  gtk_scrolled_window_set_child (body, GTK_WIDGET (root));
-  adw_toolbar_view_set_content (toolbar, GTK_WIDGET (body));
+  adw_toolbar_view_set_content (toolbar, GTK_WIDGET (content));
   adw_dialog_set_child (dialog, GTK_WIDGET (toolbar));
-  g_signal_connect_object (dialog, "notify::css-classes",
-                           G_CALLBACK (sync_skin_dialog_layout), content, 0);
   append_local_skins (G_OBJECT (data->skins), data->cancellable,
                       data->skin_urls, data->deleted_skin_ids,
                       skin_menu_on_local_skin_found, g_object_ref (data),

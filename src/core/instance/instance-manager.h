@@ -28,7 +28,6 @@ typedef enum {
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,        /* unknown instance */
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,     /* unusable directory */
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE, /* directory used by another instance */
-  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_CORRUPT,          /* metadata unreadable */
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO                /* file could not be read or written */
 } NuvashaLauncherInstanceManagerError;
 

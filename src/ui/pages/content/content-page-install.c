@@ -7,6 +7,7 @@
 #include "content/content-index.h"
 #include "download/download.h"
 #include "download/downloads.h"
+#include "util/fs.h"
 #include "util/i18n.h"
 #include "modrinth/modrinth.h"
 #include "util/task.h"
@@ -115,7 +116,7 @@ installed_project_file (NuvashaLauncherContentPage *self, const char *project_id
   return NULL;
 }
 
-void
+static void
 remove_duplicate_project_files (NuvashaLauncherContentPage *self, const char *project_id,
                                 const char *keep_path)
 {
@@ -131,7 +132,7 @@ remove_duplicate_project_files (NuvashaLauncherContentPage *self, const char *pr
           g_strcmp0 (installed->path, keep_path) == 0)
         continue;
 
-       if (!nuvashalauncher_content_remove_file (installed->path, &error) &&
+       if (!nuvashalauncher_fs_unlink (installed->path, &error) &&
           !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
          {
            g_autofree char *message = g_strdup_printf (
@@ -385,7 +386,7 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   /* The new version is in place, so the file it replaces can go. */
   if (file != NULL && file->replaces != NULL)
     {
-       if (!nuvashalauncher_content_remove_file (file->replaces, NULL) && run->page != NULL)
+       if (!nuvashalauncher_fs_unlink (file->replaces, NULL) && run->page != NULL)
          {
            g_autofree char *message = g_strdup_printf (
              _("The replaced file “%s” could not be removed"),
@@ -544,26 +545,6 @@ fetch_start_all (FetchRun *run)
     }
 }
 
-static NuvashaLauncherDownloadKind
-content_download_kind (NuvashaLauncherContentType type)
-{
-  switch (type)
-    {
-    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-      return NUVASHALAUNCHER_DOWNLOAD_RESOURCE_PACK;
-
-    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-      return NUVASHALAUNCHER_DOWNLOAD_SHADER;
-
-    case NUVASHALAUNCHER_CONTENT_DATAPACK:
-      return NUVASHALAUNCHER_DOWNLOAD_DATAPACK;
-
-    case NUVASHALAUNCHER_CONTENT_MOD:
-    default:
-      return NUVASHALAUNCHER_DOWNLOAD_MOD;
-    }
-}
-
 void
 content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self,
                            GPtrArray *files,
@@ -602,7 +583,7 @@ content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self,
        reference when the run ends, while fetch_free() still releases the
        reference held by the run below. */
     run->download = g_object_ref (
-        nuvashalauncher_downloads_add (content_download_kind (self->type), title));
+        nuvashalauncher_downloads_add (title));
      nuvashalauncher_download_set_detail (run->download, _("Installing"));
     nuvashalauncher_download_set_progress (run->download, 0, count);
   }

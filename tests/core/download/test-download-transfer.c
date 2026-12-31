@@ -241,8 +241,10 @@ test_malformed_json_is_not_retried (void)
   async_run_init (&run);
   call.run = &run;
   run.pending++;
-  call.operation = nuvashalauncher_download_json_async (
-    nuvashalauncher_downloads_get_service (), url, bad_json_finished, &call);
+  call.operation = nuvashalauncher_download_json_api_cached_async (
+    nuvashalauncher_downloads_get_service (),
+    NUVASHALAUNCHER_CACHE_PROVIDER_DEFAULT,
+    url, NULL, NULL, NULL, NULL, bad_json_finished, &call);
   async_run_wait (&run);
 
   g_assert_nonnull (call.error);

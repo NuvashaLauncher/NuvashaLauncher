@@ -355,7 +355,7 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
   data->copy_scope = nuvashalauncher_fs_copy_tree_filtered_async (
     source_file, copy_file,
     duplicate_copy_filter,
-    GUINT_TO_POINTER ((guint) flags), NULL,
+    GUINT_TO_POINTER ((guint) flags),
     duplicate_copy_ready, data);
   nuvashalauncher_task_scope_follow_cancellable (
     data->copy_scope, nuvashalauncher_task_scope_get_cancellable (task_scope));

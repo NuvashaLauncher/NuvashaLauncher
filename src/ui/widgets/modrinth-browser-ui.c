@@ -185,7 +185,7 @@ nuvashalauncher_modrinth_row_item_new (NuvashaLauncherCatalogProject *project,
   return item;
 }
 
-void
+static void
 nuvashalauncher_modrinth_row_item_set_selected (NuvashaLauncherModrinthRowItem *self,
                                                 gboolean                        selected)
 {
@@ -197,7 +197,7 @@ nuvashalauncher_modrinth_row_item_set_selected (NuvashaLauncherModrinthRowItem *
   g_signal_emit (self, row_item_signals[ROW_ITEM_SIGNAL_CHANGED], 0);
 }
 
-char *
+static char *
 nuvashalauncher_modrinth_format_one_line (const char *text)
 {
   g_autoptr (GString) out = g_string_new (NULL);

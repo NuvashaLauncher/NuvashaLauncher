@@ -246,7 +246,7 @@ plan_take (PlanRun *plan, NuvashaLauncherCatalogVersion *version)
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) pending = NULL;
 
-  pending = nuvashalauncher_modrinth_resolve_install (version, NULL, NULL, &error);
+  pending = nuvashalauncher_modrinth_resolve_install (version, &error);
 
   if (pending == NULL)
     {

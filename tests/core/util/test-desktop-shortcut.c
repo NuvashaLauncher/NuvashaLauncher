@@ -162,6 +162,33 @@ test_create_and_deduplication (void)
 }
 
 static void
+on_shortcut_created (GObject      *source G_GNUC_UNUSED,
+                     GAsyncResult *result,
+                     gpointer      user_data)
+{
+  g_autoptr (GError) error = NULL;
+  gboolean created = nuvashalauncher_desktop_shortcut_create_finish (result, &error);
+
+  g_assert_no_error (error);
+  g_assert_true (created);
+  g_main_loop_quit (user_data);
+}
+
+static void
+test_create_async (void)
+{
+  g_autoptr (NuvashaLauncherInstance) instance =
+    make_test_instance ("33333333-4444-5555-6666-777777777777", "Async Pack", NULL);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+
+  nuvashalauncher_desktop_shortcut_create_async (instance, NULL, NULL, NULL,
+                                                 on_shortcut_created, loop);
+  g_main_loop_run (loop);
+  g_assert_cmpuint (nuvashalauncher_desktop_shortcut_remove_for_instance (
+                      nuvashalauncher_instance_get_id (instance)), ==, 1);
+}
+
+static void
 test_format_for_portal (void)
 {
   g_autoptr (NuvashaLauncherInstance) inst =
@@ -201,6 +228,7 @@ main (int argc, char **argv)
                    test_format_targets_precedence_and_escaping);
   g_test_add_func ("/desktop-shortcut/create-and-deduplicate",
                    test_create_and_deduplication);
+  g_test_add_func ("/desktop-shortcut/create-async", test_create_async);
   g_test_add_func ("/desktop-shortcut/format-for-portal",
                    test_format_for_portal);
 

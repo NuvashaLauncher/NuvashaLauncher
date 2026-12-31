@@ -86,11 +86,10 @@ on_cli_batch_done (GObject *source, GAsyncResult *res, gpointer user_data)
   CliBatchItem *item = user_data;
   GSubprocess *proc = G_SUBPROCESS (source);
   g_autoptr (GError) error = NULL;
-  g_autofree char *stderr_buf = NULL;
 
   g_assert_true (g_subprocess_communicate_utf8_finish (proc, res,
                                                       &item->stdout_buf,
-                                                      &stderr_buf, &error));
+                                                      NULL, &error));
   g_assert_no_error (error);
   item->exited = g_subprocess_get_if_exited (proc);
   item->exit_status = item->exited ? g_subprocess_get_exit_status (proc) : -1;

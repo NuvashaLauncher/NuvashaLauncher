@@ -538,8 +538,6 @@ apply_profile_json (NuvashaLauncherSkinMenu *menu, const char *json)
   JsonArray *capes = nuvashalauncher_json_object_get_array (root, "capes");
   if (capes != NULL)
     apply_profile_capes (menu, capes);
-  g_object_set_data (G_OBJECT (menu->dialog), "nuvashalauncher-capes-loaded",
-                     GINT_TO_POINTER (1));
 }
 
 static void
@@ -570,8 +568,6 @@ on_capes_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   if (menu->closed)
     return;
   menu->applying_profile = FALSE;
-  g_object_set_data (G_OBJECT (menu->dialog), "nuvashalauncher-capes-loaded",
-                     GINT_TO_POINTER (1));
 }
 
 void

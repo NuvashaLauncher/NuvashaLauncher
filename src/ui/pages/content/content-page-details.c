@@ -11,7 +11,7 @@
 #include "widgets/ui-feedback.h"
 
 /* Return the best available display name for a version. */
-const char *
+static const char *
 version_name_of (NuvashaLauncherCatalogVersion *version)
 {
   if (version->name != NULL && *version->name != '\0')

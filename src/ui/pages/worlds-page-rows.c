@@ -332,7 +332,7 @@ on_world_shortcut_done (GObject *source G_GNUC_UNUSED,
   g_autoptr (NuvashaLauncherWorldsPage) page = NUVASHALAUNCHER_WORLDS_PAGE (user_data);
   g_autoptr (GError) error = NULL;
 
-  if (nuvashalauncher_desktop_shortcut_create_finish (result, NULL, &error))
+  if (nuvashalauncher_desktop_shortcut_create_finish (result, &error))
     {
       if (page->toasts != NULL)
         worlds_page_show_toast (page, _("Shortcut created"));
@@ -360,7 +360,7 @@ on_row_shortcut (GSimpleAction *action G_GNUC_UNUSED,
                                             (w->name != NULL && w->name[0] != '\0') ? w->name : w->folder_name,
                                             inst_name != NULL ? inst_name : "Minecraft");
   nuvashalauncher_desktop_shortcut_create_async (
-    rw->page->instance, label, w->folder_name, NULL, NULL, NULL,
+    rw->page->instance, label, w->folder_name, NULL,
     on_world_shortcut_done, g_object_ref (rw->page));
 }
 

@@ -30,9 +30,7 @@ void nuvashalauncher_content_install_model_start_updates (
   NuvashaLauncherContentInstallModel *model,
   GPtrArray                          *items);
 gpointer nuvashalauncher_content_install_model_next_update (
-  NuvashaLauncherContentInstallModel *model,
-  guint                              *out_index,
-  guint                              *out_total);
+  NuvashaLauncherContentInstallModel *model);
 guint nuvashalauncher_content_install_model_finish_updates (
   NuvashaLauncherContentInstallModel *model);
 

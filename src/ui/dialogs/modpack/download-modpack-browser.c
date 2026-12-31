@@ -170,8 +170,18 @@ prepare_categories (NuvashaLauncherDownloadModpackDialog *self, GPtrArray *categ
   if (categories == NULL)
     {
       self->categories_loaded = FALSE;
-      if (!nuvashalauncher_error_is_cancelled (error))
-        show_modpack_categories_error (self, error);
+      if (!nuvashalauncher_error_is_cancelled (error) &&
+          !g_error_matches (error, NUVASHALAUNCHER_CURSEFORGE_ERROR,
+                            NUVASHALAUNCHER_CURSEFORGE_ERROR_NO_API_KEY))
+        {
+          show_modpack_categories_error (self, error);
+        }
+      else
+        {
+          GtkWidget *child;
+          while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->filter_categories_box))))
+            gtk_box_remove (self->filter_categories_box, child);
+        }
       return FALSE;
     }
 
@@ -957,7 +967,6 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self, gboolean start_se
 
     self->selection_bar = selection_bar;
     self->selection_label = selection_label;
-    self->selection_button = selection_button;
 
     g_signal_connect_object (selection_button, "clicked",
                              G_CALLBACK (on_modpack_batch_install_clicked),

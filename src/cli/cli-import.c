@@ -227,7 +227,6 @@ typedef struct {
   NuvashaLauncherTaskScope *scope;
 } CfDlItem;
 
-static void cf_parallel_cancel_all (CfParallelDl *ctx);
 static void cf_parallel_pump (CfParallelDl *ctx);
 
 static void

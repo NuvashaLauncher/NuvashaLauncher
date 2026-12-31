@@ -695,8 +695,8 @@ load_work_result_free (gpointer ptr)
   g_free (res);
 }
 
-static gboolean
-perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
+static void
+perform_load_from_disk (LoadWorkResult *res)
 {
   g_autoptr (GPtrArray) candidate_dirs = g_ptr_array_new_with_free_func (g_free);
   g_autoptr (GHashTable) seen_dirs =
@@ -798,7 +798,6 @@ perform_load_from_disk (LoadWorkResult *res, GError **error G_GNUC_UNUSED)
     }
 
   g_ptr_array_sort (res->instances, compare_instances_stable);
-  return TRUE;
 }
 
 void
@@ -897,13 +896,7 @@ nuvashalauncher_instance_manager_load (NuvashaLauncherInstanceManager *self, GEr
   res->metadata_path = g_strdup (self->metadata_path);
   res->instances_dir = g_strdup (self->instances_dir);
 
-  g_autoptr (GError) local_error = NULL;
-  if (!perform_load_from_disk (res, &local_error))
-    {
-      load_work_result_free (res);
-      g_propagate_error (error, g_steal_pointer (&local_error));
-      return FALSE;
-    }
+  perform_load_from_disk (res);
 
   apply_loaded_result (self, res);
   load_work_result_free (res);
@@ -917,14 +910,8 @@ load_worker_thread (GTask        *task,
                     GCancellable *cancellable G_GNUC_UNUSED)
 {
   LoadWorkResult *res = task_data;
-  GError *error = NULL;
 
-  if (!perform_load_from_disk (res, &error))
-    {
-      g_task_return_error (task, error);
-      return;
-    }
-
+  perform_load_from_disk (res);
   g_task_return_boolean (task, TRUE);
 }
 

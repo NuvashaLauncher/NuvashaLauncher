@@ -51,7 +51,7 @@ direct_modpack_job_finish (DirectModpackJob *job, gboolean success)
 
   if (job->pack_path != NULL)
     {
-      nuvashalauncher_modpack_remove_archive (job->pack_path, NULL);
+      nuvashalauncher_fs_unlink (job->pack_path, NULL);
       g_clear_pointer (&job->pack_path, g_free);
     }
 
@@ -266,7 +266,7 @@ cf_pack_finalize_thread (GTask *task, gpointer source G_GNUC_UNUSED,
   {
     g_autoptr (GFile) src = g_file_new_for_path (st->staging_dir);
     g_autoptr (GFile) dst = g_file_new_for_path (w->dest_dir);
-    nuvashalauncher_fs_copy_tree (src, dst, NULL, &error);
+    nuvashalauncher_fs_copy_tree (src, dst, &error);
   }
   nuvashalauncher_fs_remove_tree (st->staging_dir);
   if (error != NULL)
@@ -770,7 +770,7 @@ start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manag
   DirectModpackJob *job = g_new0 (DirectModpackJob, 1);
   job->manager = manager != NULL ? g_object_ref (manager) : NULL;
   job->download = g_object_ref (
-    nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, name));
+    nuvashalauncher_downloads_add (name));
   nuvashalauncher_downloads_mark_active_key (
     "modpack", version->version_id, nuvashalauncher_download_get_cancellable (job->download));
   nuvashalauncher_download_set_detail (job->download, _("Downloading modpack"));
@@ -823,7 +823,7 @@ nuvashalauncher_download_modpack_import_curseforge_zip (NuvashaLauncherInstanceM
   DirectModpackJob *job = g_new0 (DirectModpackJob, 1);
   job->manager = g_object_ref (manager);
   job->download = g_object_ref (
-    nuvashalauncher_downloads_add (NUVASHALAUNCHER_DOWNLOAD_MODPACK, base));
+    nuvashalauncher_downloads_add (base));
 
   start_cf_pack_extract (job, zip_path);
 }

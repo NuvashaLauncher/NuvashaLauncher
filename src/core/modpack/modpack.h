@@ -97,7 +97,6 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherModpackDependency,
 /* Parsed index data plus resolved dependency information. */
 typedef struct
 {
-  guint format_version;
   char *game;              /* always "minecraft" to be one nuvashalauncher installs */
   char *version_id;
   char *name;
@@ -148,14 +147,6 @@ gboolean nuvashalauncher_modpack_resolve (NuvashaLauncherModpack *modpack, GErro
  * NuvashaLauncherModpackFile* the pack owns, never NULL. */
 GPtrArray *nuvashalauncher_modpack_required_client_files (NuvashaLauncherModpack *modpack);
 GPtrArray *nuvashalauncher_modpack_optional_client_files (NuvashaLauncherModpack *modpack);
-
-/* Both hashes of the manifest, out of the bytes on the disk. */
-NuvashaLauncherTaskScope *nuvashalauncher_modpack_verify_file_async (const NuvashaLauncherModpackFile *file,
-                                            const char *path,
-                                            GAsyncReadyCallback callback,
-                                            gpointer user_data);
-
-gboolean nuvashalauncher_modpack_verify_file_finish (GAsyncResult *result, GError **error);
 
 /* The check every path the pack writes is run through. */
 gboolean nuvashalauncher_modpack_path_is_safe (const char *path);
@@ -258,7 +249,6 @@ NuvashaLauncherTaskScope *nuvashalauncher_modpack_cleanup_abandoned_staging_asyn
   gint64              max_age_seconds,
   GAsyncReadyCallback callback,
   gpointer            user_data);
-gboolean nuvashalauncher_modpack_remove_archive (const char *path, GError **error);
 gboolean nuvashalauncher_modpack_install_icon (NuvashaLauncherInstanceManager *manager,
                                    NuvashaLauncherInstance *instance,
                                    const char *source_path, GError **error);

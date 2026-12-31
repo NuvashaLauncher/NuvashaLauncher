@@ -114,12 +114,12 @@ msgstr "Busca mods, shaders y paquetes compatibles con tu instancia."
 #. (itstool) path: page/title
 #: ../help/C/content.page:6
 msgid "Install mods, shaders and resource packs"
-msgstr "Instalar mods, shaders y paquetes de recursos"
+msgstr "Instalar mods, shaders y packs de texturas"
 
 #. (itstool) path: page/p
 #: ../help/C/content.page:7
 msgid "In <gui>Mods</gui>, <gui>Shader Packs</gui> or <gui>Resource Packs</gui>, use <gui>Browse</gui> for Modrinth or CurseForge. If you see <gui>No mod loader</gui>, select <gui>Choose</gui>. A release must support your Minecraft version and, for mods, your loader."
-msgstr "Desde <gui>Mods</gui>, <gui>Paquetes de shaders</gui> o <gui>Paquetes de recursos</gui>, pulsa <gui>Explorar</gui> para buscar en Modrinth o CurseForge. Si aparece <gui>Sin cargador de mods</gui>, pulsa <gui>Elegir</gui>. Elige una versión compatible con tu versión de Minecraft y, si instalas un mod, también con tu cargador."
+msgstr "Desde <gui>Mods</gui>, <gui>Shaders</gui> o <gui>Texturas</gui>, pulsa <gui>Explorar</gui> para buscar en Modrinth o CurseForge. Si aparece <gui>Sin cargador de mods</gui>, pulsa <gui>Elegir</gui>. Elige una versión compatible con tu versión de Minecraft y, si instalas un mod, también con tu cargador."
 
 #. (itstool) path: page/p
 #: ../help/C/content.page:8
@@ -594,7 +594,7 @@ msgstr "Elige una instancia con la versión de Minecraft y los mods que pide el 
 #. (itstool) path: page/p
 #: ../help/C/servers.page:8
 msgid "If the server requires a resource pack you previously refused, choose <gui>Edit</gui> from its menu. Set <gui>Resource packs</gui> to <gui>Ask to download</gui> or <gui>Always download</gui> for that server."
-msgstr "Si el servidor necesita un paquete de recursos que rechazaste anteriormente, abre su menú, elige <gui>Editar</gui> y cambia <gui>Paquetes de recursos</gui> a <gui>Preguntar antes de descargar</gui> o <gui>Descargar siempre</gui>."
+msgstr "Si el servidor necesita un pack de texturas que rechazaste anteriormente, abre su menú, elige <gui>Editar</gui> y cambia <gui>Texturas</gui> a <gui>Preguntar antes de descargar</gui> o <gui>Descargar siempre</gui>."
 
 #. (itstool) path: page/p
 #: ../help/C/servers.page:9

@@ -252,13 +252,23 @@ loader_maven (NuvashaLauncherLoader loader)
     }
 }
 
+#define NEOFORGE_LEGACY_GAME_VERSION "1.20.1"
+
+static gboolean
+loader_is_neoforge_1201 (NuvashaLauncherLoader loader,
+                         const char           *game_version)
+{
+  return loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
+         g_strcmp0 (game_version, NEOFORGE_LEGACY_GAME_VERSION) == 0;
+}
+
 const char *
 loader_maven_coordinate (NuvashaLauncherLoader loader, const char *game_version)
 {
   switch (loader)
     {
     case NUVASHALAUNCHER_LOADER_NEOFORGE:
-      return nuvashalauncher_loader_is_neoforge_1201 (loader, game_version)
+      return loader_is_neoforge_1201 (loader, game_version)
         ? "net/neoforged/forge" : "net/neoforged/neoforge";
     case NUVASHALAUNCHER_LOADER_FORGE:
       return "net/minecraftforge/forge";
@@ -280,16 +290,6 @@ loader_version_separator (NuvashaLauncherLoader loader)
   return loader == NUVASHALAUNCHER_LOADER_FORGE ? '-' : '.';
 }
 
-#define NEOFORGE_LEGACY_GAME_VERSION "1.20.1"
-
-gboolean
-nuvashalauncher_loader_is_neoforge_1201 (NuvashaLauncherLoader loader,
-                                         const char           *game_version)
-{
-  return loader == NUVASHALAUNCHER_LOADER_NEOFORGE &&
-         g_strcmp0 (game_version, NEOFORGE_LEGACY_GAME_VERSION) == 0;
-}
-
 gboolean
 nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (const char *loader_name,
                                                        const char *game_version)
@@ -297,7 +297,7 @@ nuvashalauncher_loader_modrinth_name_is_neoforge_1201 (const char *loader_name,
   NuvashaLauncherLoader loader;
 
   return nuvashalauncher_loader_from_string (loader_name, &loader) &&
-         nuvashalauncher_loader_is_neoforge_1201 (loader, game_version);
+         loader_is_neoforge_1201 (loader, game_version);
 }
 
 /* The prefix NeoForge writes in front of its own numbers for a Minecraft

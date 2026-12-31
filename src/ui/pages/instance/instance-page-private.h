@@ -35,9 +35,6 @@ struct _NuvashaLauncherInstancePage
   GtkLabel *icon_path_label; /* the icon path inside the chooser button */
   AdwViewStack *stack; /* the view stack holding the pages of the instance */
   AdwNavigationView *navigation;
-  AdwOverlaySplitView *split_view;
-  GtkButton *show_sidebar_button;
-  GtkButton *hide_sidebar_button;
   AdwHeaderBar *content_header;
   AdwDialog *modpack_picker;
   GtkToggleButton *sidebar_search_button;

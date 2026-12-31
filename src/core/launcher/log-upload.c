@@ -105,7 +105,7 @@ nuvashalauncher_log_upload_async (const char *service, const char *raw_content,
 {
   g_autofree char *content = upload_content (service, raw_content);
   g_autoptr (SoupSession) session =
-    nuvashalauncher_http_session_new (0, LOG_UPLOAD_MAX_CONNECTIONS, 0);
+    nuvashalauncher_http_session_new (0, LOG_UPLOAD_MAX_CONNECTIONS);
   g_autoptr (SoupMessage) message = NULL;
 
   if (g_strcmp0 (service, "0x0st") == 0)

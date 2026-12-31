@@ -8,24 +8,6 @@
 #include "users/users-popover.h"
 #include "widgets/ui-feedback.h"
 
-static void
-on_compact_breakpoint_apply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-
-  self->ui.compact_grid = TRUE;
-  sync_compact_cards (self);
-}
-
-static void
-on_compact_breakpoint_unapply (AdwBreakpoint *bp G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-
-  self->ui.compact_grid = FALSE;
-  sync_compact_cards (self);
-}
-
 static GtkWidget *
 build_downloads_button (NuvashaLauncherMainWindow *self)
 {
@@ -118,11 +100,6 @@ nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self)
 
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (app_menu_button), _("Main menu"));
   gtk_menu_button_set_menu_model (app_menu_button, G_MENU_MODEL (app_menu));
-
-  g_signal_connect_object (self->ui.compact_breakpoint, "apply",
-                           G_CALLBACK (on_compact_breakpoint_apply), self, 0);
-  g_signal_connect_object (self->ui.compact_breakpoint, "unapply",
-                           G_CALLBACK (on_compact_breakpoint_unapply), self, 0);
 
   adw_view_stack_add_named (self->ui.stack, nuvashalauncher_ui_loading_child (), "loading");
   adw_view_stack_add_named (self->ui.stack, build_empty_state_page (), "empty");

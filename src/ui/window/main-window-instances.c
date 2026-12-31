@@ -97,7 +97,6 @@ open_instance_dialog_page (NuvashaLauncherMainWindow *self,
   adw_dialog_set_title (dialog, name != NULL ? name : "");
   adw_dialog_set_content_width (dialog, 900);
   adw_dialog_set_content_height (dialog, 620);
-  nuvashalauncher_instance_page_add_breakpoint (page, dialog);
   adw_dialog_set_child (dialog, GTK_WIDGET (page));
 
   g_object_set_data_full (G_OBJECT (dialog), "nuvashalauncher-instance-id",

@@ -21,7 +21,7 @@ mc_rule_autoptr_free (NuvashaLauncherRule *rule)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherRule, mc_rule_autoptr_free)
 
-NuvashaLauncherRule *
+static NuvashaLauncherRule *
 nuvashalauncher_mc_parse_rule (JsonObject *object, GError **error)
 {
   g_autoptr (NuvashaLauncherRule) rule = g_new0 (NuvashaLauncherRule, 1);
@@ -98,7 +98,7 @@ nuvashalauncher_mc_parse_rule (JsonObject *object, GError **error)
 }
 
 /* NULL only on error, with @error set. */
-GPtrArray *
+static GPtrArray *
 nuvashalauncher_mc_parse_rules (JsonNode *node, GError **error)
 {
   GPtrArray *rules;
@@ -231,7 +231,7 @@ version_matches (const char *pattern, const char *version)
   return matches;
 }
 
-gboolean
+static gboolean
 nuvashalauncher_rule_matches (const NuvashaLauncherRule *rule, const NuvashaLauncherRuleContext *context)
 {
   g_return_val_if_fail (rule != NULL, FALSE);

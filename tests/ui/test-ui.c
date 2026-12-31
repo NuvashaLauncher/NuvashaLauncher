@@ -200,14 +200,26 @@ test_icon_decode (void)
   g_assert_no_error (error);
 
   icon = nuvashalauncher_icon_widget_new ("image-x-generic-symbolic");
+  g_object_ref_sink (icon);
 
   /* A file that cannot be decoded leaves the placeholder in place. */
-  g_assert_false (nuvashalauncher_icon_widget_set_file (icon, bad_path));
+  nuvashalauncher_icon_widget_bind_file (icon, bad_path, NULL);
+  for (int i = 0; i < 40; i++)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (5000);
+    }
   g_assert_cmpstr (gtk_stack_get_visible_child_name (GTK_STACK (icon)), ==,
                    "placeholder");
 
   /* A file that is an image is shown. */
-  g_assert_true (nuvashalauncher_icon_widget_set_file (icon, good_path));
+  nuvashalauncher_icon_widget_bind_file (icon, good_path, NULL);
+  for (int i = 0; i < 100 &&
+       g_strcmp0 (gtk_stack_get_visible_child_name (GTK_STACK (icon)), "icon") != 0; i++)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (5000);
+    }
   g_assert_cmpstr (gtk_stack_get_visible_child_name (GTK_STACK (icon)), ==,
                    "icon");
 
@@ -227,13 +239,20 @@ test_icon_decode (void)
   nuvashalauncher_icon_widget_clear (icon);
   g_assert_cmpstr (gtk_stack_get_visible_child_name (GTK_STACK (icon)), ==,
                    "placeholder");
-  g_assert_true (nuvashalauncher_icon_widget_set_file (icon, gif_path));
+  nuvashalauncher_icon_widget_bind_file (icon, gif_path, NULL);
+  for (int i = 0; i < 100 &&
+       g_strcmp0 (gtk_stack_get_visible_child_name (GTK_STACK (icon)), "icon") != 0; i++)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_usleep (5000);
+    }
   g_assert_cmpstr (gtk_stack_get_visible_child_name (GTK_STACK (icon)), ==,
                    "icon");
 
-  g_assert_false (nuvashalauncher_icon_widget_set_file (icon, NULL));
+  nuvashalauncher_icon_widget_bind_file (icon, NULL, NULL);
+  g_assert_cmpstr (gtk_stack_get_visible_child_name (GTK_STACK (icon)), ==,
+                   "placeholder");
 
-  g_object_ref_sink (icon);
   g_object_unref (icon);
 
   g_unlink (bad_path);
@@ -1045,13 +1064,8 @@ test_world_lifecycle (NuvashaLauncherInstance *instance)
   gtk_window_destroy (GTK_WINDOW (window));
 }
 
-/* A page of a kind of content opens as the list alone: the project is the
- * other half of a split view, and is only filled when one is opened. This
- * is the state the split has to start in, and moving the split without
- * meaning to would leave two empty columns. The toolbar initially marks
- * Installed as the active view. */
 static void
-test_content_page_starts_single (void)
+test_content_page_starts_installed (void)
 {
   g_autoptr (GError) error = NULL;
   g_autofree char *tmp = g_dir_make_tmp ("nuvashalauncher-ui-split-XXXXXX", &error);
@@ -1059,7 +1073,6 @@ test_content_page_starts_single (void)
   g_autoptr (NuvashaLauncherInstanceManager) manager = NULL;
   NuvashaLauncherInstance *instance = NULL;
   NuvashaLauncherContentPage *page = NULL;
-  GtkWidget *split = NULL;
   GtkWidget *installed = NULL;
 
   g_assert_no_error (error);
@@ -1075,10 +1088,6 @@ test_content_page_starts_single (void)
 
   page = nuvashalauncher_content_page_new (instance, NUVASHALAUNCHER_CONTENT_MOD);
   g_assert_nonnull (page);
-
-  split = find_by_type (GTK_WIDGET (page), ADW_TYPE_NAVIGATION_SPLIT_VIEW);
-
-  g_assert_null (split);
 
   /* The two views have visible labels, with Installed selected. */
   installed = GTK_WIDGET (page->switcher_installed);
@@ -1096,7 +1105,7 @@ test_content_page_starts_single (void)
   test_server_edits (instance);
   test_world_lifecycle (instance);
   g_object_unref (instance);
-  g_print ("ok - a content page opens as the list alone\n");
+  g_print ("ok - a content page opens on Installed\n");
 }
 
 /* A page whose folder scan is still running when the page goes away must
@@ -1162,7 +1171,7 @@ main (int argc, char **argv)
   test_row_activation ();
   test_icon_decode ();
   test_feedback_ignores_unattached_pages ();
-  test_content_page_starts_single ();
+  test_content_page_starts_installed ();
   test_page_disposed_while_scanning ();
 
   return EXIT_SUCCESS;

@@ -68,18 +68,18 @@ set_log_private_values (NuvashaLauncher *self, const NuvashaLauncherLaunchSessio
  * @required is the Java the document of the game asks for, which the
  * merged document of a loader names as its Minecraft version does. */
 const NuvashaLauncherJava *
-choose_java (NuvashaLauncher *self, GPtrArray *javas, int required,
-             char       **instance_java)
+choose_java (NuvashaLauncher *self, GPtrArray *javas, int required)
 {
+  g_autofree char *instance_java = NULL;
   const NuvashaLauncherJava *java = NULL;
 
-  g_object_get (self->instance, "java-path", instance_java, NULL);
+  g_object_get (self->instance, "java-path", &instance_java, NULL);
   if (self->preparation.ignore_custom_java ||
-      (*instance_java != NULL && **instance_java != '\0' &&
-       !nuvashalauncher_java_is_executable (*instance_java)))
-    g_clear_pointer (instance_java, g_free);
+      (instance_java != NULL && *instance_java != '\0' &&
+       !nuvashalauncher_java_is_executable (instance_java)))
+    g_clear_pointer (&instance_java, g_free);
 
-  java = nuvashalauncher_java_select (javas, *instance_java, required);
+  java = nuvashalauncher_java_select (javas, instance_java, required);
 
   if (java == NULL)
     {
@@ -629,7 +629,6 @@ on_launch_java_resolved (NuvashaLauncher *self,
                          GError          *error,
                          gpointer         user_data G_GNUC_UNUSED)
 {
-  g_autofree char *instance_java = NULL;
   const NuvashaLauncherJava *java = NULL;
 
   if (javas == NULL)
@@ -641,8 +640,7 @@ on_launch_java_resolved (NuvashaLauncher *self,
   java = choose_java (self, javas,
                       self->preparation.resolved != NULL
                         ? self->preparation.resolved->java_major_version
-                        : 0,
-                      &instance_java);
+                        : 0);
   if (java == NULL)
     return;
 
