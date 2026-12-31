@@ -10,15 +10,8 @@
 typedef struct ResolveRequest ResolveRequest;
 typedef void (*ResolveStep) (ResolveRequest *request);
 
-typedef struct
-{
-  ResolveRequest *request;
-  ResolveStep next;
-} PendingOperation;
-
 struct ResolveRequest
 {
-  GTask *task;
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherVersionDescription *description;
   char *version_id;
@@ -53,7 +46,6 @@ struct ResolveRequest
   gboolean asset_virtual;
   gboolean asset_map_to_resources;
   gboolean asset_stamp_dirty;
-  gboolean asset_stamp_written;
 };
 
 char *nuvashalauncher_resolve_classpath_from_files (GPtrArray  *files,
@@ -63,9 +55,6 @@ char *nuvashalauncher_resolve_safe_name (const char *id);
 gboolean nuvashalauncher_resolve_ensure_directory (const char *path, GError **error);
 gboolean nuvashalauncher_resolve_ensure_parent_directory (const char *path,
                                               GError **error);
-NuvashaLauncherResolveFile *nuvashalauncher_resolve_file_new (const char *path, const char *url,
-                                      const char *sha1, gboolean natives,
-                                       GPtrArray *exclude);
 NuvashaLauncherResolvedVersion *build_result (ResolveRequest *request, GError **error);
 void request_fail (ResolveRequest *, GError *);
 void report (ResolveRequest *);
@@ -73,7 +62,6 @@ void operation_started (ResolveRequest *);
 void operation_finished (ResolveRequest *, ResolveStep, GError *);
 void resolve_finish (ResolveRequest *);
 void resolve_assets (ResolveRequest *);
-void resolve_copies (ResolveRequest *);
 void download_file (ResolveRequest *, ResolveStep, const char *, const char *, const char *);
 
 #endif

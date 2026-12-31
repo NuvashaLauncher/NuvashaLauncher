@@ -64,75 +64,6 @@ entry_excluded (GPtrArray *exclude, const char *name)
   return FALSE;
 }
 
-/* TRUE when @file is a directory and not something that only looks like
-   one. A symlink is refused: an entry of a jar must never be able to
-   make the next entry land outside the directory it is written to. */
-static gboolean
-is_plain_directory (GFile *file, GError **error)
-{
-  g_autoptr (GFileInfo) info = g_file_query_info (
-      file, G_FILE_ATTRIBUTE_STANDARD_TYPE, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
-      NULL, error);
-
-  if (info == NULL)
-    return FALSE;
-
-  if (g_file_info_get_file_type (info) != G_FILE_TYPE_DIRECTORY)
-    {
-      g_set_error (error, NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH,
-                   "\"%s\" is not a directory", g_file_peek_path (file));
-      return FALSE;
-    }
-
-  return TRUE;
-}
-
-/* Creates every directory of @relative below @root, refusing anything
-   that is not a plain directory on the way. */
-static gboolean
-make_parents (const char *root, const char *relative, GError **error)
-{
-  GStrv parts = g_strsplit (relative, "/", -1);
-  g_autofree char *path = g_strdup (root);
-  g_autoptr (GFile) child = NULL;
-
-  /* The last part is the file itself. */
-  for (guint i = 0; parts[i + 1] != NULL; i++)
-    {
-      g_autofree char *next = g_build_filename (path, parts[i], NULL);
-      g_autoptr (GError) local = NULL;
-
-      g_free (path);
-      path = g_steal_pointer (&next);
-
-      g_clear_object (&child);
-      child = g_file_new_for_path (path);
-
-      if (g_file_query_file_type (child, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
-                                  NULL) != G_FILE_TYPE_UNKNOWN)
-        {
-          if (!is_plain_directory (child, &local))
-            {
-              g_propagate_error (error, g_steal_pointer (&local));
-              g_strfreev (parts);
-              return FALSE;
-            }
-
-          continue;
-        }
-
-      if (!nuvashalauncher_fs_make_directory (path, 0755, &local))
-        {
-          g_propagate_error (error, g_steal_pointer (&local));
-          g_strfreev (parts);
-          return FALSE;
-        }
-    }
-
-  g_strfreev (parts);
-  return TRUE;
-}
-
 typedef struct
 {
   NuvashaLauncherTaskScope *scope;
@@ -317,11 +248,10 @@ extract_native_entries (struct archive *archive, ExtractRequest *request,
           continue;
         }
 
-      if (!make_parents (request->directory, relative, error) ||
-          !extract_single_entry (request, archive, relative, error))
-        {
-          return FALSE;
-        }
+      /* fs_open_file_nofollow creates missing parents with O_CREAT. */
+      if (!extract_single_entry (request, archive, relative, error))
+        return FALSE;
+
       if (extracted_files != NULL && seen_files != NULL &&
           g_hash_table_add (seen_files, g_strdup (relative)))
         g_ptr_array_add (extracted_files, g_strdup (relative));

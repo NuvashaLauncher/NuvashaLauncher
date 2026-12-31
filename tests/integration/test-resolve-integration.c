@@ -1,4 +1,5 @@
 #include "test-common.h"
+#include "app/errors.h"
 #include "test-resolve-common.h"
 
 static void
@@ -325,6 +326,37 @@ test_resolve_asset_preverification (void)
 }
 
 static void
+test_cancel_resolve (void)
+{
+  g_autofree char *dir = make_test_dir ();
+  Served served;
+  AsyncRun run = { 0 };
+  ResolveCall call = { .run = &run };
+
+  fill_served (&served, "cancel", "cancel");
+  serve_version (&served, dir);
+  g_autofree char *json = version_json (&served);
+  g_autoptr (NuvashaLauncherVersionDescription) description =
+    nuvashalauncher_version_description_new_from_json (json, -1, &call.error);
+  g_assert_no_error (call.error);
+
+  async_run_init (&run);
+  run.pending++;
+  call.operation = nuvashalauncher_resolve_description_async (
+    description, served.id, NULL, dir, NULL, fixture.base, NULL,
+    NULL, NULL, resolve_finished, &call);
+  nuvashalauncher_task_scope_cancel (call.operation);
+  async_run_wait (&run);
+
+  g_assert_true (nuvashalauncher_error_is_cancelled (call.error));
+  g_assert_null (call.resolved);
+  g_clear_error (&call.error);
+  async_run_clear (&run);
+  free_served (&served);
+  nuvashalauncher_fs_remove_tree (dir);
+}
+
+static void
 test_resolve_failures (void)
 {
   g_autofree char *dir = make_test_dir ();
@@ -380,6 +412,7 @@ main (int argc, char **argv)
       nuvashalauncher_fs_remove_tree (api_cache);
   }
   test_resolve_failures ();
+  test_cancel_resolve ();
   fixture_stop ();
   cache_stop ();
   return EXIT_SUCCESS;

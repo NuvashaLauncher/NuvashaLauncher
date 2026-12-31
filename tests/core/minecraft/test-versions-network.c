@@ -1,6 +1,28 @@
 #include "test-versions-common.h"
 
 static void
+test_mixed_arguments (void)
+{
+  g_autoptr (NuvashaLauncherVersionDescription) legacy =
+    nuvashalauncher_version_description_new_from_json (
+      "{\"id\":\"old\",\"type\":\"release\",\"minecraftArguments\":\"'two words'\"}", -1, NULL);
+  g_autoptr (NuvashaLauncherVersionDescription) modern =
+    nuvashalauncher_version_description_new_from_json (
+      "{\"id\":\"new\",\"type\":\"release\",\"arguments\":{\"game\":[\"new\"]}}", -1, NULL);
+  g_autoptr (NuvashaLauncherVersionDescription) first =
+    nuvashalauncher_version_description_merge (legacy, modern);
+  g_autoptr (NuvashaLauncherVersionDescription) last =
+    nuvashalauncher_version_description_merge (modern, legacy);
+
+  g_assert_cmpuint (first->game_arguments->len, ==, 2);
+  g_assert_cmpuint (last->game_arguments->len, ==, 2);
+  const NuvashaLauncherArgument *head = g_ptr_array_index (first->game_arguments, 0);
+  const NuvashaLauncherArgument *tail = g_ptr_array_index (last->game_arguments, 1);
+  g_assert_cmpstr (g_ptr_array_index (head->values, 0), ==, "two words");
+  g_assert_cmpstr (g_ptr_array_index (tail->values, 0), ==, "two words");
+}
+
+static void
 test_inheritance_merge (void)
 {
   g_autoptr (NuvashaLauncherVersionDescription) parent =
@@ -258,6 +280,7 @@ main (int argc, char **argv)
   cache_start ();
   fixture_start ();
   test_inheritance_merge ();
+  test_mixed_arguments ();
   test_manifest_fetch ();
   test_version_load ();
   test_version_load_errors ();

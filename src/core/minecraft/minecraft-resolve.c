@@ -23,14 +23,6 @@
 #include "download/downloads.h"
 #include "util/fs.h"
 
-#include <archive.h>
-#include <archive_entry.h>
-
-#include <errno.h>
-#include <glib/gstdio.h>
-#include <json-glib/json-glib.h>
-#include <string.h>
-
 /* Required fields in a version document. */
 #define NO_CLIENT_MESSAGE "this version document has no client jar"
 
@@ -114,7 +106,6 @@ request_end (ResolveRequest *request, NuvashaLauncherResolvedVersion *resolved)
 static void
 request_free (ResolveRequest *request)
 {
-  g_clear_object (&request->task);
   g_clear_pointer (&request->scope, nuvashalauncher_task_scope_unref);
   g_clear_object (&request->description);
   g_clear_pointer (&request->context, nuvashalauncher_rule_context_free);
@@ -148,6 +139,11 @@ static void resolve_natives (ResolveRequest *request);
 /* ---------------------------------------------------------- *
  * Downloads
  * ---------------------------------------------------------- */
+
+typedef struct {
+  ResolveRequest *request;
+  ResolveStep next;
+} PendingOperation;
 
 static void
 file_downloaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
@@ -219,7 +215,8 @@ resolve_finish (ResolveRequest *request)
 
   if (request->error == NULL)
     {
-      resolved = build_result (request, &error);
+      if (!g_cancellable_set_error_if_cancelled (request->cancellable, &error))
+        resolved = build_result (request, &error);
 
       /* Propagate failures while assembling the result. */
       request_fail (request, g_steal_pointer (&error));
@@ -270,20 +267,7 @@ resolve_dependencies (ResolveRequest *request)
 
   files = nuvashalauncher_resolve_library_files (description, request->context,
                                      request->libraries_dir);
-  g_clear_pointer (&request->library_files, g_ptr_array_unref);
   request->library_files = g_ptr_array_ref (files);
-
-  /* Unpack the native JARs collected during planning. */
-  for (guint i = 0; i < files->len; i++)
-    {
-      const NuvashaLauncherResolveFile *file = g_ptr_array_index (files, i);
-
-      if (file->natives)
-        g_ptr_array_add (request->natives,
-                         nuvashalauncher_resolve_file_new (file->path, file->url,
-                                               file->sha1, TRUE,
-                                               file->exclude));
-    }
 
   if (!nuvashalauncher_resolve_ensure_parent_directory (request->client_jar, &error))
     {
@@ -320,6 +304,10 @@ resolve_dependencies (ResolveRequest *request)
   for (guint i = 0; i < files->len; i++)
     {
       const NuvashaLauncherResolveFile *file = g_ptr_array_index (files, i);
+
+      /* The request owns library_files until extraction completes. */
+      if (file->natives)
+        g_ptr_array_add (request->natives, g_ptr_array_index (files, i));
 
       if (!nuvashalauncher_resolve_ensure_parent_directory (file->path, &error))
         {
@@ -390,32 +378,12 @@ resolve_natives (ResolveRequest *request)
       return;
     }
 
-  {
-    NuvashaLauncherTaskScope *extracting = nuvashalauncher_resolve_extract_natives_async (
-      request->natives, request->natives_dir, natives_extracted, request);
-
-    if (extracting == NULL)
-      {
-        request_fail (request,
-                      g_error_new (NUVASHALAUNCHER_RESOLVE_ERROR,
-                                   NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
-                                   "cannot extract natives into \"%s\"",
-                                   request->natives_dir != NULL ? request->natives_dir : ""));
-        resolve_finish (request);
-        return;
-      }
-
-    nuvashalauncher_task_scope_follow_cancellable (extracting, request->cancellable);
-    nuvashalauncher_task_scope_unref_when_done (extracting);
-  }
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_resolve_extract_natives_async (
+      request->natives, request->natives_dir, natives_extracted, request),
+    request->cancellable);
 }
 
-/* ---------------------------------------------------------- *
- * Assets
- * ---------------------------------------------------------- */
-
-/* Where the object named @hash belongs, and the two characters that
-   name the bucket it lives in. NULL when @hash is no usable name. */
 static void
 description_ready (ResolveRequest *request)
 {
@@ -436,30 +404,13 @@ description_ready (ResolveRequest *request)
   /* The game is told what the index is called, which the document
      answers in "assets", and the copy of it on disk is named after the
      id the index itself carries. */
-  g_free (request->asset_index_name);
   request->asset_index_name = nuvashalauncher_resolve_safe_name (
     request->description->assets != NULL ? request->description->assets
                                          : request->version_id);
 
-  g_free (request->asset_index_id);
-
-  if (request->description->asset_index != NULL &&
-      request->description->asset_index->id != NULL)
-    {
-      g_autofree char *safe =
-        nuvashalauncher_resolve_safe_name (request->description->asset_index->id);
-
-      request->asset_index_id = g_strconcat (safe, ".json", NULL);
-    }
-  else
-    {
-      g_autofree char *safe =
-        nuvashalauncher_resolve_safe_name (request->description->assets != NULL
-                     ? request->description->assets
-                     : request->version_id);
-
-      request->asset_index_id = g_strconcat (safe, ".json", NULL);
-    }
+  g_autofree char *index_id = request->description->asset_index && request->description->asset_index->id
+    ? nuvashalauncher_resolve_safe_name (request->description->asset_index->id) : NULL;
+  request->asset_index_id = g_strconcat (index_id ? index_id : request->asset_index_name, ".json", NULL);
 
   resolve_dependencies (request);
 }
@@ -480,9 +431,9 @@ request_new (const char         *version_id,
   g_autofree char *name = nuvashalauncher_resolve_safe_name (version_id);
   g_autofree char *jar = g_strconcat (name, ".jar", NULL);
 
-  request->task = g_object_ref (nuvashalauncher_task_scope_task (scope));
   request->scope = nuvashalauncher_task_scope_ref (scope);
-  g_task_set_check_cancellable (request->task, FALSE);
+  /* Cancelling sibling transfers must not mask the original error. */
+  nuvashalauncher_task_scope_set_check_cancellable (scope, FALSE);
   request->version_id = g_strdup (version_id);
   request->data_dir = data_dir != NULL
                         ? g_strdup (data_dir)
@@ -506,29 +457,11 @@ request_new (const char         *version_id,
   request->context = nuvashalauncher_rule_context_new ();
   request->progress = progress;
   request->progress_data = progress_data;
-  request->cancellable = g_cancellable_new ();
-  request->asset_hashes = g_ptr_array_new_with_free_func (g_free);
-  request->asset_paths = g_hash_table_new_full (g_str_hash, g_str_equal,
-                                                g_free, g_free);
-  request->natives =
-    g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_resolve_file_free);
+  request->cancellable = g_object_ref (nuvashalauncher_task_scope_get_cancellable (scope));
+  request->natives = g_ptr_array_new ();
   request->versions_dir =
     g_build_filename (request->data_dir, "versions", name, NULL);
   request->client_jar = g_build_filename (request->versions_dir, jar, NULL);
-
-  /* Cancel request->cancellable when the caller cancels the returned scope. */
-  {
-    GCancellable *scope_cancellable = nuvashalauncher_task_scope_get_cancellable (scope);
-    if (scope_cancellable != NULL)
-      {
-        guint watch_id = nuvashalauncher_cancellable_watch (
-          scope_cancellable,
-          (GSourceFunc) G_CALLBACK (g_cancellable_cancel),
-          g_object_ref (request->cancellable),
-          g_object_unref);
-        nuvashalauncher_task_scope_track_source (scope, watch_id);
-      }
-  }
 
   return request;
 }

@@ -2,15 +2,9 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* Mojang version metadata types, rule evaluation and JSON parsing. The
- * asynchronous cache/fetch pipeline lives in nuvashalauncher-minecraft-versions.c. */
+/* Version manifests and profile inheritance. */
 
-#include "minecraft-versions.h"
 #include "minecraft-versions-json-private.h"
-
-#include <math.h>
-#include <string.h>
-#include <sys/utsname.h>
 
 /* ---------------------------------------------------------- *
  * Types and errors
@@ -97,8 +91,6 @@ fill_manifest (JsonObject *root, NuvashaLauncherVersionManifest *self, GError **
   if (!nuvashalauncher_mc_get_object (root, "latest", TRUE, &latest, error))
     return FALSE;
 
-  if (latest == NULL)
-    return nuvashalauncher_mc_missing_field ("latest", error);
 
   if (!nuvashalauncher_mc_get_string (latest, "release", TRUE, &self->latest_release, error) ||
       !nuvashalauncher_mc_get_string (latest, "snapshot", TRUE, &self->latest_snapshot, error))
@@ -107,8 +99,6 @@ fill_manifest (JsonObject *root, NuvashaLauncherVersionManifest *self, GError **
   if (!nuvashalauncher_mc_get_array (root, "versions", TRUE, &versions, error))
     return FALSE;
 
-  if (versions == NULL)
-    return nuvashalauncher_mc_missing_field ("versions", error);
 
   self->entries = g_ptr_array_new_with_free_func (nuvashalauncher_mc_free_entry);
   self->entries_by_id = g_hash_table_new (g_str_hash, g_str_equal);
@@ -169,27 +159,14 @@ nuvashalauncher_version_manifest_new_from_json (const char *json,
                                     gssize      length,
                                     GError    **error)
 {
-  g_autoptr (JsonParser) parser = NULL;
-  NuvashaLauncherVersionManifest *self;
-  JsonObject *root;
-
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
   g_return_val_if_fail (json != NULL, NULL);
 
-  root = nuvashalauncher_mc_root_object (json, length, &parser, error);
-
-  if (root == NULL)
+  g_autoptr (JsonNode) root = nuvashalauncher_mc_root_object (json, length, error);
+  if (!root)
     return NULL;
 
-  self = g_object_new (NUVASHALAUNCHER_TYPE_VERSION_MANIFEST, NULL);
-
-  if (!fill_manifest (root, self, error))
-    {
-      g_object_unref (self);
-      return NULL;
-    }
-
-  return self;
+  return nuvashalauncher_version_manifest_new_from_node (root, error);
 }
 
 const NuvashaLauncherVersionEntry *
@@ -464,11 +441,9 @@ nuvashalauncher_version_description_merge (NuvashaLauncherVersionDescription *pa
   self->type = child->type;
   self->main_class = either (child->main_class, parent->main_class);
   self->assets = either (child->assets, parent->assets);
-  self->minecraft_arguments = either (child->minecraft_arguments,
-                                      parent->minecraft_arguments);
   self->modern_arguments = child->modern_arguments || parent->modern_arguments;
-  if (self->modern_arguments)
-    g_clear_pointer (&self->minecraft_arguments, g_free);
+  if (!self->modern_arguments)
+    self->minecraft_arguments = either (child->minecraft_arguments, parent->minecraft_arguments);
 
   /* The merged version keeps climbing the parent's chain, so a caller
    * can resolve a whole line of profiles one step at a time. */
@@ -491,44 +466,18 @@ nuvashalauncher_version_description_merge (NuvashaLauncherVersionDescription *pa
   self->jvm_arguments = concat_arguments (parent->jvm_arguments,
                                           child->jvm_arguments);
 
-  if (self->modern_arguments &&
-      parent->modern_arguments != child->modern_arguments)
+  self->game_arguments = concat_arguments (parent->game_arguments, child->game_arguments);
+  if (parent->modern_arguments != child->modern_arguments)
     {
-      NuvashaLauncherVersionDescription *legacy_side =
-        !parent->modern_arguments ? parent : child;
-      GPtrArray *legacy_words =
-        nuvashalauncher_version_description_legacy_argv (legacy_side);
-      NuvashaLauncherArgument *legacy_arg = NULL;
-
-      if (legacy_words != NULL && legacy_words->len > 0)
+      NuvashaLauncherVersionDescription *legacy = parent->modern_arguments ? child : parent;
+      g_autoptr (GPtrArray) words = nuvashalauncher_version_description_legacy_argv (legacy);
+      if (words->len > 0)
         {
-          legacy_arg = g_new0 (NuvashaLauncherArgument, 1);
-          legacy_arg->values = g_steal_pointer (&legacy_words);
+          NuvashaLauncherArgument *argument = g_new0 (NuvashaLauncherArgument, 1);
+          argument->values = g_steal_pointer (&words);
+          g_ptr_array_insert (self->game_arguments, legacy == parent ? 0 : -1, argument);
         }
-      else
-        g_clear_pointer (&legacy_words, g_ptr_array_unref);
-
-      if (!parent->modern_arguments && legacy_arg != NULL)
-        {
-          g_autoptr (GPtrArray) base =
-            g_ptr_array_new_with_free_func (nuvashalauncher_mc_free_argument);
-          g_ptr_array_add (base, legacy_arg);
-          self->game_arguments = concat_arguments (base, child->game_arguments);
-        }
-      else if (legacy_arg != NULL)
-        {
-          g_autoptr (GPtrArray) tail =
-            g_ptr_array_new_with_free_func (nuvashalauncher_mc_free_argument);
-          g_ptr_array_add (tail, legacy_arg);
-          self->game_arguments = concat_arguments (parent->game_arguments, tail);
-        }
-      else
-        self->game_arguments = concat_arguments (parent->game_arguments,
-                                                 child->game_arguments);
     }
-  else
-    self->game_arguments = concat_arguments (parent->game_arguments,
-                                             child->game_arguments);
 
   return self;
 }
@@ -537,7 +486,7 @@ GPtrArray *
 nuvashalauncher_version_description_legacy_argv (NuvashaLauncherVersionDescription *self)
 {
   GPtrArray *words;
-  char **argv = NULL;
+  g_autofree char **argv = NULL;
   gint argc = 0;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_DESCRIPTION (self), NULL);
@@ -550,24 +499,21 @@ nuvashalauncher_version_description_legacy_argv (NuvashaLauncherVersionDescripti
   if (g_shell_parse_argv (self->minecraft_arguments, &argc, &argv, NULL))
     {
       for (gint i = 0; i < argc; i++)
-        g_ptr_array_add (words, g_strdup (argv[i]));
+        g_ptr_array_add (words, argv[i]);
 
-      g_strfreev (argv);
       return words;
     }
 
   /* Not a command line after all. The version that wrote it simply
    * split the words on spaces, and so does this. */
   {
-    char **parts = g_strsplit (self->minecraft_arguments, " ", -1);
+    g_auto (GStrv) parts = g_strsplit (self->minecraft_arguments, " ", -1);
 
     for (guint i = 0; parts[i] != NULL; i++)
       {
         if (parts[i][0] != '\0')
           g_ptr_array_add (words, g_strdup (parts[i]));
       }
-
-    g_strfreev (parts);
   }
 
   return words;

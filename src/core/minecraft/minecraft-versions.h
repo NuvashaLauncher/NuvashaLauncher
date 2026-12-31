@@ -85,7 +85,7 @@ typedef struct {
   gboolean allow;
   char *os_name;     /* "linux", "windows", "osx" */
   char *os_arch;
-  char *os_version;  /* regular expression, matched over the whole value */
+  char *os_version;  /* regular expression, matched anywhere in the value */
   gboolean has_version_range; /* os.versionRange is Windows-only and never matches here */
   GHashTable *features; /* feature name -> value the rule asks for,
                          * NULL when it mentions no feature */
@@ -264,10 +264,8 @@ GPtrArray *nuvashalauncher_version_description_legacy_argv (NuvashaLauncherVersi
  * Fetching
  * ---------------------------------------------------------- */
 
-/* Downloads the manifest at @url into the cache directory and parses
- * it. The copy on disk is replaced on every successful fetch and is
- * never used as a fallback: a list Mojang no longer serves is worse
- * than a visible failure the user can retry. */
+/* Fetch the manifest using the shared metadata cache. A failed fetch can
+ * fall back to a previously cached manifest unless cancelled. */
 NuvashaLauncherTaskScope *nuvashalauncher_version_manifest_fetch_async (const char *url,
                                                 GAsyncReadyCallback callback,
                                                 gpointer user_data);

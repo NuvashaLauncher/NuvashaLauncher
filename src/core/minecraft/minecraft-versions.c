@@ -190,14 +190,13 @@ nuvashalauncher_version_manifest_fetch_async (const char         *url,
                                   GAsyncReadyCallback callback,
                                   gpointer            user_data)
 {
-  g_autoptr (GCancellable) cancellable = g_cancellable_new ();
   FetchRequest *request;
   g_return_val_if_fail (url != NULL, NULL);
 
   request = g_new0 (FetchRequest, 1);
   request->url = g_strdup (url);
   request->sequence =
-    nuvashalauncher_task_sequence_new (cancellable, callback, user_data,
+    nuvashalauncher_task_sequence_new (NULL, callback, user_data,
                            manifest_fetch_step, request,
                            (GDestroyNotify) fetch_request_free);
 
@@ -325,7 +324,7 @@ load_step (LoadRequest *request)
       return;
     }
 
-  if (g_hash_table_contains (request->seen, request->next_id))
+  if (!g_hash_table_add (request->seen, g_strdup (request->next_id)))
     {
       nuvashalauncher_task_sequence_return_error (
         request->sequence,
@@ -334,9 +333,6 @@ load_step (LoadRequest *request)
                      request->next_id));
       return;
     }
-
-  g_hash_table_insert (request->seen, g_strdup (request->next_id),
-                       GINT_TO_POINTER (1));
 
   if (!version_cache_path (request->next_id, &path, &error))
     {
@@ -361,7 +357,6 @@ nuvashalauncher_version_load_async (NuvashaLauncherVersionManifest *manifest,
                         GAsyncReadyCallback callback,
                         gpointer            user_data)
 {
-  g_autoptr (GCancellable) cancellable = g_cancellable_new ();
   LoadRequest *request;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_MANIFEST (manifest), NULL);
@@ -373,7 +368,7 @@ nuvashalauncher_version_load_async (NuvashaLauncherVersionManifest *manifest,
   request->next_id = g_strdup (version_id);
 
   request->sequence =
-    nuvashalauncher_task_sequence_new (cancellable, callback, user_data,
+    nuvashalauncher_task_sequence_new (NULL, callback, user_data,
                            load_sequence_step, request,
                            (GDestroyNotify) load_request_free);
 

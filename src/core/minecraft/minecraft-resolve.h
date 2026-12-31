@@ -74,11 +74,8 @@ char *nuvashalauncher_resolve_maven_path_classified (const char *coordinate,
 /* The classifier of the natives jar that fits @context, or NULL when
  * the library has none.
  *
- * The "natives" table of the library is asked first ("linux" ->
- * "natives-linux"). Libraries that publish one natives jar per machine
- * are then looked for under the architecture of @context:
- * "natives-linux-x86_64", "natives-linux-amd64", "natives-linux-arm64",
- * each tried in turn for that architecture. */
+ * Architecture-specific classifiers take priority over the OS entry
+ * in the library's "natives" table. */
 const char *nuvashalauncher_resolve_native_classifier (const NuvashaLauncherLibrary       *library,
                                            const NuvashaLauncherRuleContext *context);
 

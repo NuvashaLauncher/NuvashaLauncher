@@ -255,6 +255,14 @@ test_nbt_mutf8_edge_cases (void)
   g_assert_nonnull (s);
   g_assert_true (g_utf8_validate (s, -1, NULL));
   g_assert_cmpstr (s, ==, "a\xEF\xBF\xBD\xF0\x9F\x98\x80z");
+
+  g_autoptr (GBytes) encoded = nuvashalauncher_nbt_serialize (parsed, FALSE, &err);
+  g_assert_no_error (err);
+  gsize size;
+  const guint8 *bytes = g_bytes_get_data (encoded, &size);
+  g_autoptr (NuvashaLauncherNbtTag) decoded = nuvashalauncher_nbt_parse (bytes, size, &err);
+  g_assert_no_error (err);
+  g_assert_cmpstr (nuvashalauncher_nbt_compound_get_string (decoded, "s"), ==, s);
 }
 
 static guint64

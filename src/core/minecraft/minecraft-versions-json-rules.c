@@ -13,13 +13,7 @@
 #define MAX_VERSION_VALUE_LENGTH 1024
 #include <string.h>
 
-static void
-mc_rule_autoptr_free (NuvashaLauncherRule *rule)
-{
-  nuvashalauncher_mc_free_rule (rule);
-}
-
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherRule, mc_rule_autoptr_free)
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherRule, nuvashalauncher_mc_free_rule)
 
 static NuvashaLauncherRule *
 nuvashalauncher_mc_parse_rule (JsonObject *object, GError **error)

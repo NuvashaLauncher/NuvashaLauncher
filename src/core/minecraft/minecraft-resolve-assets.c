@@ -6,8 +6,6 @@
 
 #include "minecraft-resolve-private.h"
 #include "util/task.h"
-#include "download/download.h"
-#include "download/downloads.h"
 #include "util/fs.h"
 #include "util/json.h"
 #include <errno.h>
@@ -48,38 +46,6 @@ asset_object_path (const char *objects_dir, const char *hash, char **bucket)
   return g_build_filename (directory, hash, NULL);
 }
 
-typedef struct {
-  char *source;
-  char *target;
-} VirtualCopyItem;
-
-static void
-virtual_copy_item_free (VirtualCopyItem *item)
-{
-  if (item == NULL)
-    return;
-
-  g_free (item->source);
-  g_free (item->target);
-  g_free (item);
-}
-
-typedef struct {
-  ResolveRequest *request;
-  GPtrArray *items;
-  guint copied;
-} VirtualCopiesOp;
-
-static void
-virtual_copies_op_free (VirtualCopiesOp *op)
-{
-  if (op == NULL)
-    return;
-
-  g_clear_pointer (&op->items, g_ptr_array_unref);
-  g_free (op);
-}
-
 static gboolean
 copy_file_with_ficlone (const char   *source,
                         const char   *target,
@@ -103,31 +69,38 @@ virtual_copies_thread (GTask        *task,
                        gpointer      task_data,
                        GCancellable *cancellable)
 {
-  VirtualCopiesOp *op = task_data;
-  g_autoptr (GError) error = NULL;
+  ResolveRequest *request = task_data;
+  GHashTableIter iter;
+  gpointer path, hash;
+  guint copied = 0;
 
-  for (guint i = 0; i < op->items->len; i++)
+  g_hash_table_iter_init (&iter, request->asset_paths);
+  while (g_hash_table_iter_next (&iter, &path, &hash))
     {
-      const VirtualCopyItem *item = g_ptr_array_index (op->items, i);
-      GStatBuf st;
-
       if (g_task_return_error_if_cancelled (task))
         return;
 
-      if (g_lstat (item->target, &st) == 0)
+      g_autofree char *source = asset_object_path (request->objects_dir, hash, NULL);
+      if (!source)
         continue;
 
-      if (!nuvashalauncher_resolve_ensure_parent_directory (item->target, &error) ||
-          !copy_file_with_ficlone (item->source, item->target, cancellable, &error))
+      g_autofree char *target = g_build_filename (request->virtual_dir, request->asset_index_name,
+                                                 (const char *) path, NULL);
+      GStatBuf st;
+      if (g_lstat (target, &st) == 0)
+        continue;
+
+      g_autoptr (GError) error = NULL;
+      if (!nuvashalauncher_resolve_ensure_parent_directory (target, &error) ||
+          !copy_file_with_ficlone (source, target, cancellable, &error))
         {
           g_task_return_error (task, g_steal_pointer (&error));
           return;
         }
-
-      op->copied++;
+      copied++;
     }
 
-  g_task_return_boolean (task, TRUE);
+  g_task_return_int (task, copied);
 }
 
 static void
@@ -135,82 +108,17 @@ virtual_copies_ready (GObject      *source G_GNUC_UNUSED,
                       GAsyncResult *result,
                       gpointer      user_data)
 {
-  VirtualCopiesOp *op = user_data;
-  ResolveRequest *request = op->request;
+  ResolveRequest *request = user_data;
   g_autoptr (GError) error = NULL;
+  gssize copied = g_task_propagate_int (G_TASK (result), &error);
 
-  if (!g_task_propagate_boolean (G_TASK (result), &error))
+  if (copied > 0)
     {
-      operation_finished (request, resolve_finish, g_steal_pointer (&error));
-      return;
-    }
-
-  if (op->copied > 0)
-    {
-      request->total += op->copied;
-      request->done += op->copied;
+      request->total += copied;
+      request->done += copied;
       report (request);
     }
-
-  operation_finished (request, resolve_finish, NULL);
-}
-
-/* Copies the objects the index expects to find under the virtual
-   directory of the assets. A copy that is already there is left alone,
-   because a second resolve must not rewrite what the first one wrote. */
-void
-resolve_copies (ResolveRequest *request)
-{
-  VirtualCopiesOp *op = NULL;
-  GHashTableIter iter;
-  gpointer key, value;
-
-  if (request->error != NULL)
-    {
-      resolve_finish (request);
-      return;
-    }
-
-  op = g_new0 (VirtualCopiesOp, 1);
-  op->request = request;
-  op->items = g_ptr_array_new_with_free_func ((GDestroyNotify) virtual_copy_item_free);
-
-  g_hash_table_iter_init (&iter, request->asset_paths);
-  while (g_hash_table_iter_next (&iter, &key, &value))
-    {
-      const char *path = key;
-      const char *hash = value;
-      g_autofree char *source = NULL;
-      VirtualCopyItem *item = NULL;
-
-      if (path == NULL || hash == NULL)
-        continue;
-
-      source = asset_object_path (request->objects_dir, hash, NULL);
-      if (source == NULL)
-        continue;
-
-      item = g_new0 (VirtualCopyItem, 1);
-      item->source = g_steal_pointer (&source);
-      item->target = g_build_filename (request->virtual_dir,
-                                       request->asset_index_name, path, NULL);
-      g_ptr_array_add (op->items, item);
-    }
-
-  if (op->items->len == 0)
-    {
-      virtual_copies_op_free (op);
-      report (request);
-      resolve_finish (request);
-      return;
-    }
-
-  operation_started (request);
-  {
-    nuvashalauncher_task_scope_run_worker (
-      nuvashalauncher_task_scope_new (NULL, request->cancellable, virtual_copies_ready, op),
-      virtual_copies_thread, op, (GDestroyNotify) virtual_copies_op_free);
-  }
+  operation_finished (request, resolve_finish, g_steal_pointer (&error));
 }
 
 static char *
@@ -239,47 +147,20 @@ asset_stamp_from_stat (const GStatBuf *st)
   };
 }
 
-typedef struct {
-  ResolveRequest *request;
-  char *index_path;
-  char *stamp_path;
-  char *objects_dir;
-  char *index_sha1;
-  GPtrArray *hashes;
-  GHashTable *verified_stats;
-} WriteAssetStampOp;
-
-static void
-write_asset_stamp_op_free (gpointer ptr)
-{
-  WriteAssetStampOp *op = ptr;
-
-  if (op == NULL)
-    return;
-  g_free (op->index_path);
-  g_free (op->stamp_path);
-  g_free (op->objects_dir);
-  g_free (op->index_sha1);
-  g_clear_pointer (&op->hashes, g_ptr_array_unref);
-  g_clear_pointer (&op->verified_stats, g_hash_table_unref);
-  g_free (op);
-}
-
 static void
 after_asset_stamp (ResolveRequest *request)
 {
-  if (request->error != NULL)
+  if (request->error || !(request->asset_virtual || request->asset_map_to_resources))
     {
       resolve_finish (request);
       return;
     }
 
-  /* Virtual and map_to_resources indexes are read as files, so the game is
-     pointed at the copies; every other index is read from the objects themselves. */
-  if (request->asset_virtual || request->asset_map_to_resources)
-    resolve_copies (request);
-  else
-    resolve_finish (request);
+  /* Pending work keeps the request and its immutable asset tables alive. */
+  operation_started (request);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, request->cancellable, virtual_copies_ready, request),
+    virtual_copies_thread, request, NULL);
 }
 
 static void
@@ -288,18 +169,20 @@ write_asset_stamp_thread (GTask *task,
                           gpointer task_data,
                           GCancellable *cancellable)
 {
-  WriteAssetStampOp *op = task_data;
+  ResolveRequest *request = task_data;
+  g_autofree char *index_path = g_build_filename (request->indexes_dir, request->asset_index_id, NULL);
+  g_autofree char *stamp_path = asset_stamp_path (request->indexes_dir, request->asset_index_id);
+  const char *index_sha1 = request->description->asset_index->sha1;
   GStatBuf idx_st;
 
   if (g_cancellable_is_cancelled (cancellable) ||
-      op->stamp_path == NULL || op->index_path == NULL ||
-      g_lstat (op->index_path, &idx_st) != 0 || !S_ISREG (idx_st.st_mode))
+      g_lstat (index_path, &idx_st) != 0 || !S_ISREG (idx_st.st_mode))
     {
       g_task_return_boolean (task, TRUE);
       return;
     }
 
-  g_autoptr (GString) out = g_string_sized_new (op->hashes->len * 72 + 128);
+  g_autoptr (GString) out = g_string_sized_new (request->asset_hashes->len * 72 + 128);
   g_string_append_printf (out, ASSET_STAMP_PREFIX "%" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT
                           " %" G_GINT64_FORMAT " %" G_GINT64_FORMAT " %ld %s\n",
                           (guint64) idx_st.st_dev,
@@ -307,19 +190,19 @@ write_asset_stamp_thread (GTask *task,
                           (gint64) idx_st.st_size,
                           (gint64) idx_st.st_mtim.tv_sec,
                           idx_st.st_mtim.tv_nsec,
-                          (op->index_sha1 != NULL && *op->index_sha1 != '\0')
-                            ? op->index_sha1 : "-");
+                          (index_sha1 != NULL && *index_sha1 != '\0')
+                            ? index_sha1 : "-");
 
-  for (guint i = 0; i < op->hashes->len; i++)
+  for (guint i = 0; i < request->asset_hashes->len; i++)
     {
-      const char *hash = g_ptr_array_index (op->hashes, i);
+      const char *hash = g_ptr_array_index (request->asset_hashes, i);
       const AssetStampEntry *cached =
-        op->verified_stats != NULL ? g_hash_table_lookup (op->verified_stats, hash) : NULL;
+        g_hash_table_lookup (request->asset_verified_stats, hash);
 
       AssetStampEntry current;
       if (cached == NULL)
         {
-          g_autofree char *obj = asset_object_path (op->objects_dir, hash, NULL);
+          g_autofree char *obj = asset_object_path (request->objects_dir, hash, NULL);
           GStatBuf st;
           if (obj == NULL || g_lstat (obj, &st) != 0 || !S_ISREG (st.st_mode))
             continue;
@@ -331,7 +214,7 @@ write_asset_stamp_thread (GTask *task,
                               cached->size, cached->mtime_sec, cached->mtime_nsec);
     }
 
-  nuvashalauncher_fs_replace_contents (op->stamp_path, out->str, (gssize) out->len,
+  nuvashalauncher_fs_replace_contents (stamp_path, out->str, (gssize) out->len,
                                        0644, NULL);
   g_task_return_boolean (task, TRUE);
 }
@@ -341,68 +224,22 @@ write_asset_stamp_ready (GObject *source G_GNUC_UNUSED,
                          GAsyncResult *result G_GNUC_UNUSED,
                          gpointer user_data)
 {
-  WriteAssetStampOp *op = user_data;
-  operation_finished (op->request, after_asset_stamp, NULL);
+  operation_finished (user_data, after_asset_stamp, NULL);
 }
 
-/* Every object of the index is on the disk now. */
 static void
 assets_downloaded (ResolveRequest *request)
 {
-  if (request->error != NULL)
+  if (request->error || !request->asset_stamp_dirty || request->asset_hashes->len == 0)
     {
-      resolve_finish (request);
+      after_asset_stamp (request);
       return;
     }
 
-  if (request->asset_stamp_dirty && !request->asset_stamp_written &&
-      request->indexes_dir != NULL && request->asset_index_id != NULL &&
-      request->objects_dir != NULL && request->asset_hashes != NULL &&
-      request->asset_hashes->len > 0)
-    {
-      WriteAssetStampOp *op = g_new0 (WriteAssetStampOp, 1);
-      op->request = request;
-      op->index_path = g_build_filename (request->indexes_dir, request->asset_index_id, NULL);
-      op->stamp_path = asset_stamp_path (request->indexes_dir, request->asset_index_id);
-      op->objects_dir = g_strdup (request->objects_dir);
-      op->index_sha1 = (request->description != NULL && request->description->asset_index != NULL)
-                         ? g_strdup (request->description->asset_index->sha1)
-                         : NULL;
-      op->hashes = g_ptr_array_new_full (request->asset_hashes->len, g_free);
-      for (guint i = 0; i < request->asset_hashes->len; i++)
-        g_ptr_array_add (op->hashes, g_strdup (g_ptr_array_index (request->asset_hashes, i)));
-      if (request->asset_verified_stats != NULL)
-        op->verified_stats = g_hash_table_ref (request->asset_verified_stats);
-
-      request->asset_stamp_written = TRUE;
-      operation_started (request);
-      nuvashalauncher_task_scope_run_worker (
-        nuvashalauncher_task_scope_new (NULL, request->cancellable, write_asset_stamp_ready, op),
-        write_asset_stamp_thread, op, write_asset_stamp_op_free);
-      return;
-    }
-
-  after_asset_stamp (request);
-}
-
-static void
-objects_downloaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                    gpointer user_data)
-{
-  PendingOperation *pending = user_data;
-  ResolveRequest *request = pending->request;
-  g_autoptr (GError) error = NULL;
-
-  if (!nuvashalauncher_download_file_finish (result, &error))
-    operation_finished (request, assets_downloaded, g_steal_pointer (&error));
-  else
-    {
-      request->done++;
-      report (request);
-      operation_finished (request, assets_downloaded, NULL);
-    }
-
-  g_free (pending);
+  operation_started (request);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, request->cancellable, write_asset_stamp_ready, request),
+    write_asset_stamp_thread, request, NULL);
 }
 
 typedef struct
@@ -676,94 +513,93 @@ asset_index_parse_thread (GTask *task,
     load->asset_map_to_resources =
       nuvashalauncher_json_object_get_boolean (root, "map_to_resources", FALSE);
 
-    if (load->objects_dir != NULL)
-      {
-        JsonObjectIter iter;
-        const char *name = NULL;
-        JsonNode *node = NULL;
-        /* Hash strings belong to the JSON parser for the entire scan. */
-        g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
-        g_autoptr (GPtrArray) verify_items =
-          g_ptr_array_new_with_free_func (asset_verify_item_free);
+    {
+      JsonObjectIter iter;
+      const char *name = NULL;
+      JsonNode *node = NULL;
+      /* Hash strings belong to the JSON parser for the entire scan. */
+      g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
+      g_autoptr (GPtrArray) verify_items =
+        g_ptr_array_new_with_free_func (asset_verify_item_free);
 
-        load->asset_paths =
-          g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
-        load->asset_hashes = g_ptr_array_new_with_free_func (g_free);
-        load->missing_assets = g_ptr_array_new_with_free_func (asset_verify_item_free);
-        load->verified_stats =
-          g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+      load->asset_paths =
+        g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+      load->asset_hashes = g_ptr_array_new_with_free_func (g_free);
+      load->missing_assets = g_ptr_array_new_with_free_func (asset_verify_item_free);
+      load->verified_stats =
+        g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
 
-        g_autoptr (GHashTable) stamp_entries = load_verified_stamp (
-          load->stamp_path, load->path, load->index_sha1);
-        if (stamp_entries == NULL)
-          load->stamp_dirty = TRUE;
+      g_autoptr (GHashTable) stamp_entries = load_verified_stamp (
+        load->stamp_path, load->path, load->index_sha1);
+      if (stamp_entries == NULL)
+        load->stamp_dirty = TRUE;
 
-        json_object_iter_init (&iter, objects);
-        while (json_object_iter_next (&iter, &name, &node))
-          {
-            g_autofree char *bucket = NULL;
-            g_autofree char *destination = NULL;
-            gint64 expected_size = -1;
+      json_object_iter_init (&iter, objects);
+      while (json_object_iter_next (&iter, &name, &node))
+        {
+          g_autofree char *bucket = NULL;
+          g_autofree char *destination = NULL;
+          gint64 expected_size = -1;
 
-            if (g_task_return_error_if_cancelled (task))
-              return;
-
-            if (!JSON_NODE_HOLDS_OBJECT (node))
-              {
-                g_task_return_new_error (
-                  task, NUVASHALAUNCHER_RESOLVE_ERROR,
-                  NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS,
-                  "the asset \"%s\" of \"%s\" is not an object",
-                  name, load->path);
-                return;
-              }
-
-            JsonObject *object = json_node_get_object (node);
-            const char *hash = nuvashalauncher_json_object_get_string (object, "hash");
-            if (hash == NULL && json_object_has_member (object, "hash"))
-              {
-                g_task_return_new_error (
-                  task, NUVASHALAUNCHER_RESOLVE_ERROR,
-                  NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS,
-                  "the asset \"%s\" has an invalid hash", name);
-                return;
-              }
-            nuvashalauncher_json_object_try_get_int (object, "size", &expected_size);
-            if (!record_asset_path (task, load, object, name, hash))
-              return;
-
-            if (hash == NULL || !g_hash_table_add (seen, (gpointer) hash))
-              continue;
-            g_ptr_array_add (load->asset_hashes, g_strdup (hash));
-
-            destination = asset_object_path (load->objects_dir, hash, &bucket);
-            if (destination == NULL)
-              {
-                g_task_return_new_error (
-                  task, NUVASHALAUNCHER_RESOLVE_ERROR,
-                  NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS,
-                  "\"%s\" is not a usable asset name", hash);
-                return;
-              }
-
-            if (reuse_verified_asset (load, stamp_entries, hash, destination, expected_size))
-              continue;
-
-            load->stamp_dirty = TRUE;
-            AssetVerifyItem *item = g_new0 (AssetVerifyItem, 1);
-            item->hash = g_strdup (hash);
-            item->destination = g_steal_pointer (&destination);
-            item->bucket = g_steal_pointer (&bucket);
-            item->expected_size = expected_size;
-            g_ptr_array_add (verify_items, item);
-          }
-
-        if (!verify_assets (load, verify_items, &error))
-          {
-            g_task_return_error (task, g_steal_pointer (&error));
+          if (g_task_return_error_if_cancelled (task))
             return;
-          }
-      }
+
+          if (!JSON_NODE_HOLDS_OBJECT (node))
+            {
+              g_task_return_new_error (
+                task, NUVASHALAUNCHER_RESOLVE_ERROR,
+                NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS,
+                "the asset \"%s\" of \"%s\" is not an object",
+                name, load->path);
+              return;
+            }
+
+          JsonObject *object = json_node_get_object (node);
+          const char *hash = nuvashalauncher_json_object_get_string (object, "hash");
+          if (hash == NULL && json_object_has_member (object, "hash"))
+            {
+              g_task_return_new_error (
+                task, NUVASHALAUNCHER_RESOLVE_ERROR,
+                NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS,
+                "the asset \"%s\" has an invalid hash", name);
+              return;
+            }
+          nuvashalauncher_json_object_try_get_int (object, "size", &expected_size);
+          if (!record_asset_path (task, load, object, name, hash))
+            return;
+
+          if (hash == NULL || !g_hash_table_add (seen, (gpointer) hash))
+            continue;
+          g_ptr_array_add (load->asset_hashes, g_strdup (hash));
+
+          destination = asset_object_path (load->objects_dir, hash, &bucket);
+          if (destination == NULL)
+            {
+              g_task_return_new_error (
+                task, NUVASHALAUNCHER_RESOLVE_ERROR,
+                NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS,
+                "\"%s\" is not a usable asset name", hash);
+              return;
+            }
+
+          if (reuse_verified_asset (load, stamp_entries, hash, destination, expected_size))
+            continue;
+
+          load->stamp_dirty = TRUE;
+          AssetVerifyItem *item = g_new0 (AssetVerifyItem, 1);
+          item->hash = g_strdup (hash);
+          item->destination = g_steal_pointer (&destination);
+          item->bucket = g_steal_pointer (&bucket);
+          item->expected_size = expected_size;
+          g_ptr_array_add (verify_items, item);
+        }
+
+      if (!verify_assets (load, verify_items, &error))
+        {
+          g_task_return_error (task, g_steal_pointer (&error));
+          return;
+        }
+    }
   }
 
   g_task_return_boolean (task, TRUE);
@@ -780,78 +616,28 @@ asset_index_parsed_ready (GObject *source G_GNUC_UNUSED,
 
   if (!g_task_propagate_boolean (G_TASK (result), &error))
     {
-      asset_index_load_free (load);
-      if (error != NULL &&
-          (error->code == NUVASHALAUNCHER_RESOLVE_ERROR_UNSAFE_PATH ||
-           error->code == NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS))
-        {
-          request_fail (request, g_steal_pointer (&error));
-          g_cancellable_cancel (request->cancellable);
-          operation_finished (request, assets_downloaded, NULL);
-        }
-      else
-        {
-          operation_finished (request, assets_downloaded, g_steal_pointer (&error));
-        }
+      operation_finished (request, assets_downloaded, g_steal_pointer (&error));
       return;
     }
 
   request->asset_virtual = load->asset_virtual;
   request->asset_map_to_resources = load->asset_map_to_resources;
   request->asset_stamp_dirty = load->stamp_dirty;
-
-  if (load->asset_paths != NULL)
-    {
-      GHashTableIter piter;
-      gpointer pkey, pval;
-      g_hash_table_iter_init (&piter, load->asset_paths);
-      while (g_hash_table_iter_next (&piter, &pkey, &pval))
-        g_hash_table_insert (request->asset_paths, g_strdup (pkey), g_strdup (pval));
-    }
-
-  if (load->verified_stats != NULL)
-    {
-      g_clear_pointer (&request->asset_verified_stats, g_hash_table_unref);
-      request->asset_verified_stats = g_steal_pointer (&load->verified_stats);
-    }
-
-  if (load->asset_hashes != NULL)
-    {
-      request->total = request->done + load->asset_hashes->len;
-      g_ptr_array_extend_and_steal (request->asset_hashes,
-                                    g_steal_pointer (&load->asset_hashes));
-    }
-  else
-    {
-      request->total = request->done;
-    }
-
+  request->asset_paths = g_steal_pointer (&load->asset_paths);
+  request->asset_verified_stats = g_steal_pointer (&load->verified_stats);
+  request->asset_hashes = g_steal_pointer (&load->asset_hashes);
+  request->total = request->done + request->asset_hashes->len;
   request->done += load->verified_count;
 
-  if (load->missing_assets != NULL)
+  for (guint i = 0; i < load->missing_assets->len; i++)
     {
-      for (guint i = 0; i < load->missing_assets->len; i++)
-        {
-          AssetVerifyItem *m = g_ptr_array_index (load->missing_assets, i);
-          g_autofree char *url = g_strdup_printf ("%s/%s/%s",
-                                                  request->asset_base_url,
-                                                  m->bucket, m->hash);
-          PendingOperation *pending = g_new0 (PendingOperation, 1);
-          pending->request = request;
-          pending->next = assets_downloaded;
-
-          operation_started (request);
-          nuvashalauncher_task_scope_release_when_done (
-            nuvashalauncher_download_file_async (
-              nuvashalauncher_downloads_get_service (),
-              url, m->destination, m->hash, G_CHECKSUM_SHA1,
-              NULL, objects_downloaded, pending),
-            request->cancellable);
-        }
+      AssetVerifyItem *item = g_ptr_array_index (load->missing_assets, i);
+      g_autofree char *url = g_strdup_printf ("%s/%s/%s", request->asset_base_url,
+                                             item->bucket, item->hash);
+      download_file (request, assets_downloaded, url, item->destination, item->hash);
     }
 
   report (request);
-  asset_index_load_free (load);
   operation_finished (request, assets_downloaded, NULL);
 }
 
@@ -877,7 +663,7 @@ resolve_objects (ResolveRequest *request)
   operation_started (request);
   nuvashalauncher_task_scope_run_worker (
     nuvashalauncher_task_scope_new (NULL, request->cancellable, asset_index_parsed_ready, load),
-    asset_index_parse_thread, load, NULL);
+    asset_index_parse_thread, load, (GDestroyNotify) asset_index_load_free);
 }
 
 void
@@ -912,9 +698,3 @@ resolve_assets (ResolveRequest *request)
                  description->asset_index->sha1);
   report (request);
 }
-
-/* ---------------------------------------------------------- *
- * Entry point
- * ---------------------------------------------------------- */
-
-/* Read logging and asset-index metadata from the resolved document. */

@@ -67,49 +67,28 @@ expand_arguments (GPtrArray *arguments, GHashTable *known)
 NuvashaLauncherResolvedVersion *
 build_result (ResolveRequest *request, GError **error)
 {
+  if (request->description->main_class == NULL)
+    {
+      g_set_error (error, NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
+                   "%s", NO_MAIN_CLASS_MESSAGE);
+      return NULL;
+    }
+
   NuvashaLauncherResolvedVersion *resolved = g_new0 (NuvashaLauncherResolvedVersion, 1);
   g_autoptr (GPtrArray) jvm = NULL;
   g_autoptr (GPtrArray) game = NULL;
   g_autoptr (GHashTable) known = g_hash_table_new (g_str_hash, g_str_equal);
 
-  /* The request has a version description at this point. */
-  if (request->description->main_class == NULL)
-    {
-      g_set_error (error, NUVASHALAUNCHER_RESOLVE_ERROR, NUVASHALAUNCHER_RESOLVE_ERROR_INVALID,
-                   "%s", NO_MAIN_CLASS_MESSAGE);
-      g_free (resolved);
-      return NULL;
-    }
-
-  /* A loader that patches the client jar produced one already: it is the
-     jar the game runs from and the final entry in the class path,
-     which is where the class loader finds the classes of the game. */
-  {
-    const char *client_jar = request->client_jar_override != NULL
-                               ? request->client_jar_override
-                               : request->client_jar;
-
-    resolved->client_jar = g_strdup (client_jar);
-    resolved->classpath = request->library_files != NULL
-                            ? nuvashalauncher_resolve_classpath_from_files (
-                                request->library_files, client_jar)
-                            : nuvashalauncher_resolve_classpath (
-                                request->description, request->context,
-                                request->libraries_dir, client_jar);
-  }
-
+  resolved->client_jar = g_strdup (request->client_jar_override
+                                   ? request->client_jar_override : request->client_jar);
+  resolved->classpath = nuvashalauncher_resolve_classpath_from_files (
+    request->library_files, resolved->client_jar);
   resolved->version_id = g_strdup (request->description->id);
   resolved->version_type = g_strdup (
     nuvashalauncher_mc_version_type_to_string (request->description->type));
   resolved->natives_directory = g_strdup (request->natives_dir);
   resolved->library_directory = g_strdup (request->libraries_dir);
   resolved->main_class = g_strdup (request->description->main_class);
-
-  if (resolved->classpath == NULL)
-    {
-      nuvashalauncher_resolved_version_free (resolved);
-      return NULL;
-    }
 
   if (request->description->java_version != NULL)
     resolved->java_major_version =

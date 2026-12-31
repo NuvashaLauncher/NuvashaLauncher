@@ -6,9 +6,10 @@
 
 #include "minecraft-versions-json-private.h"
 
+#include "util/json.h"
 #include <math.h>
 
-gboolean
+static gboolean
 nuvashalauncher_mc_missing_field (const char *member, GError **error)
 {
   g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_MISSING,
@@ -141,36 +142,19 @@ nuvashalauncher_mc_get_int64 (JsonObject *object,
   return nuvashalauncher_mc_wrong_field (member, "a number", error);
 }
 
-/* Parses @json and returns the root object, handing back the parser
- * it came from so that borrowed nodes stay valid. The caller unrefs
- * it. */
-JsonObject *
-nuvashalauncher_mc_root_object (const char *json, gssize length, JsonParser **parser, GError **error)
+JsonNode *
+nuvashalauncher_mc_root_object (const char *json, gssize length, GError **error)
 {
-  JsonParser *document = json_parser_new ();
   g_autoptr (GError) json_error = NULL;
-  JsonNode *root;
+  g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (json, length, &json_error);
+  if (json_error)
+    g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
+                 "the document is not JSON: %s", json_error->message);
+  else if (!nuvashalauncher_json_object_of (root))
+    g_set_error_literal (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
+                         "the document is not a JSON object");
+  else
+    return g_steal_pointer (&root);
 
-  if (!json_parser_load_from_data (document, json, length, &json_error))
-    {
-      /* The domain changes so that a caller only has to know
-       * NUVASHALAUNCHER_MC_ERROR for a document that will not read. */
-      g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
-                   "the document is not JSON: %s", json_error->message);
-      g_object_unref (document);
-      return NULL;
-    }
-
-  root = json_parser_get_root (document);
-
-  if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
-    {
-      g_set_error (error, NUVASHALAUNCHER_MC_ERROR, NUVASHALAUNCHER_MC_ERROR_INVALID,
-                   "the document is not a JSON object");
-      g_object_unref (document);
-      return NULL;
-    }
-
-  *parser = document;
-  return json_node_get_object (root);
+  return NULL;
 }

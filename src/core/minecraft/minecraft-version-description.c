@@ -52,21 +52,9 @@ get_download_member (JsonObject     *object,
   return *value != NULL;
 }
 
-static void
-mc_library_autoptr_free (NuvashaLauncherLibrary *library)
-{
-  nuvashalauncher_mc_free_library (library);
-}
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherLibrary, nuvashalauncher_mc_free_library)
 
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherLibrary, mc_library_autoptr_free)
-
-static void
-mc_argument_autoptr_free (NuvashaLauncherArgument *argument)
-{
-  nuvashalauncher_mc_free_argument (argument);
-}
-
-G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherArgument, mc_argument_autoptr_free)
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherArgument, nuvashalauncher_mc_free_argument)
 
 static gboolean
 parse_library_exclusions (NuvashaLauncherLibrary *library, JsonObject *object, GError **error)
@@ -554,27 +542,14 @@ nuvashalauncher_version_description_new_from_json (const char *json,
                                        gssize      length,
                                        GError    **error)
 {
-  g_autoptr (JsonParser) parser = NULL;
-  NuvashaLauncherVersionDescription *self;
-  JsonObject *root;
-
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
   g_return_val_if_fail (json != NULL, NULL);
 
-  root = nuvashalauncher_mc_root_object (json, length, &parser, error);
-
-  if (root == NULL)
+  g_autoptr (JsonNode) root = nuvashalauncher_mc_root_object (json, length, error);
+  if (!root)
     return NULL;
 
-  self = g_object_new (NUVASHALAUNCHER_TYPE_VERSION_DESCRIPTION, NULL);
-
-  if (!fill_version (root, self, error))
-    {
-      g_object_unref (self);
-      return NULL;
-    }
-
-  return self;
+  return nuvashalauncher_version_description_new_from_node (root, error);
 }
 
 static void
@@ -611,7 +586,3 @@ nuvashalauncher_version_description_init (NuvashaLauncherVersionDescription *sel
 {
   (void) self;
 }
-
-/* ---------------------------------------------------------- *
- * NuvashaLauncherVersionManifest
- * ---------------------------------------------------------- */

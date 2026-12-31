@@ -520,12 +520,6 @@ convert_bytes_bounded (const guint8 *data, gsize len, GConverter *conv,
   return g_byte_array_free_to_bytes (g_steal_pointer (&out));
 }
 
-static GBytes *
-convert_bytes (const guint8 *data, gsize len, GConverter *conv, GError **error)
-{
-  return convert_bytes_bounded (data, len, conv, 0, error);
-}
-
 NuvashaLauncherNbtTag *
 nuvashalauncher_nbt_parse (const guint8 *data, gsize len, GError **error)
 {
@@ -600,27 +594,22 @@ write_u8 (GByteArray *out, guint8 v)
 static void
 write_u16_be (GByteArray *out, guint16 v)
 {
-  guint8 buf[2] = { (guint8) (v >> 8), (guint8) v };
-  g_byte_array_append (out, buf, 2);
+  v = GUINT16_TO_BE (v);
+  g_byte_array_append (out, (const guint8 *) &v, sizeof v);
 }
 
 static void
 write_u32_be (GByteArray *out, guint32 v)
 {
-  guint8 buf[4] = {
-    (guint8) (v >> 24), (guint8) (v >> 16), (guint8) (v >> 8), (guint8) v
-  };
-  g_byte_array_append (out, buf, 4);
+  v = GUINT32_TO_BE (v);
+  g_byte_array_append (out, (const guint8 *) &v, sizeof v);
 }
 
 static void
 write_u64_be (GByteArray *out, guint64 v)
 {
-  guint8 buf[8] = {
-    (guint8) (v >> 56), (guint8) (v >> 48), (guint8) (v >> 40), (guint8) (v >> 32),
-    (guint8) (v >> 24), (guint8) (v >> 16), (guint8) (v >> 8), (guint8) v
-  };
-  g_byte_array_append (out, buf, 8);
+  v = GUINT64_TO_BE (v);
+  g_byte_array_append (out, (const guint8 *) &v, sizeof v);
 }
 
 static gsize
@@ -683,9 +672,12 @@ nbt_payload_size (const NuvashaLauncherNbtTag *tag)
 static void
 write_string (GByteArray *out, const char *s)
 {
-  const char *str = s != NULL ? s : "";
-  g_autoptr (GByteArray) mutf8 = g_byte_array_new ();
-  const char *p = str;
+  const char *p = s ? s : "";
+  /* Supplementary characters expand in modified UTF-8. Fill the length
+   * after encoding, using an offset because appending can move the data. */
+  guint offset = out->len;
+  write_u16_be (out, 0);
+  guint start = out->len;
 
   while (*p != '\0')
     {
@@ -693,9 +685,9 @@ write_string (GByteArray *out, const char *s)
       if (cp == (gunichar) -1 || cp == (gunichar) -2)
         {
           guint8 b = (guint8) *p++;
-          if (mutf8->len + 1 > G_MAXUINT16)
+          if (out->len - start + 1 > G_MAXUINT16)
             break;
-          g_byte_array_append (mutf8, &b, 1);
+          g_byte_array_append (out, &b, 1);
           continue;
         }
       if (cp > 0xFFFFu)
@@ -712,24 +704,23 @@ write_string (GByteArray *out, const char *s)
             (guint8) (0x80u | ((lo >> 6) & 0x3Fu)),
             (guint8) (0x80u | (lo & 0x3Fu)),
           };
-          if (mutf8->len + 6 > G_MAXUINT16)
+          if (out->len - start + 6 > G_MAXUINT16)
             break;
-          g_byte_array_append (mutf8, seq, 6);
+          g_byte_array_append (out, seq, 6);
         }
       else
         {
           const char *next = g_utf8_next_char (p);
           gsize clen = (gsize) (next - p);
-          if (mutf8->len + clen > G_MAXUINT16)
+          if (out->len - start + clen > G_MAXUINT16)
             break;
-          g_byte_array_append (mutf8, (const guint8 *) p, (guint) clen);
+          g_byte_array_append (out, (const guint8 *) p, (guint) clen);
         }
       p = g_utf8_next_char (p);
     }
 
-  write_u16_be (out, (guint16) mutf8->len);
-  if (mutf8->len > 0)
-    g_byte_array_append (out, mutf8->data, mutf8->len);
+  guint16 length = GUINT16_TO_BE ((guint16) (out->len - start));
+  memcpy (out->data + offset, &length, sizeof length);
 }
 
 static void
@@ -914,7 +905,7 @@ nuvashalauncher_nbt_serialize (const NuvashaLauncherNbtTag *root,
     {
       g_autoptr (GZlibCompressor) comp =
         g_zlib_compressor_new (G_ZLIB_COMPRESSOR_FORMAT_GZIP, -1);
-      return convert_bytes (buf->data, buf->len, G_CONVERTER (comp), error);
+      return convert_bytes_bounded (buf->data, buf->len, G_CONVERTER (comp), 0, error);
     }
 
   return g_byte_array_free_to_bytes (g_steal_pointer (&buf));

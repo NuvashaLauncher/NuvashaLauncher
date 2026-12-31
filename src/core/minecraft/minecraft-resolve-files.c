@@ -18,18 +18,8 @@
 char *
 nuvashalauncher_resolve_safe_name (const char *id)
 {
-  if (id == NULL || *id == '\0' || g_str_equal (id, ".") || g_str_equal (id, ".."))
-    return g_strdup ("_");
-
-  char *name = g_strdup (id);
-
-  for (char *p = name; *p != '\0'; p++)
-    {
-      if (!g_ascii_isalnum (*p) && *p != '.' && *p != '-' && *p != '_')
-        *p = '_';
-    }
-
-  return name;
+  char *name = nuvashalauncher_fs_safe_name (id);
+  return name ? name : g_strdup ("_");
 }
 
 gboolean
@@ -191,17 +181,9 @@ expand_native_arch (const char *value, const char *os_arch)
        g_ascii_strcasecmp (os_arch, "i686") == 0))
     bits = "32";
 
-  g_autoptr (GString) out = g_string_new (NULL);
-  const char *p = value;
-  const char *hit;
-  while ((hit = strstr (p, "${arch}")) != NULL)
-    {
-      g_string_append_len (out, p, (gssize) (hit - p));
-      g_string_append (out, bits);
-      p = hit + strlen ("${arch}");
-    }
-  g_string_append (out, p);
-  return g_string_free (g_steal_pointer (&out), FALSE);
+  GString *out = g_string_new (value);
+  g_string_replace (out, "${arch}", bits, 0);
+  return g_string_free (out, FALSE);
 }
 
 const char *
@@ -272,7 +254,7 @@ nuvashalauncher_resolve_file_free (NuvashaLauncherResolveFile *file)
   g_free (file);
 }
 
-NuvashaLauncherResolveFile *
+static NuvashaLauncherResolveFile *
 nuvashalauncher_resolve_file_new (const char *path, const char *url, const char *sha1,
                       gboolean natives, GPtrArray *exclude)
 {
