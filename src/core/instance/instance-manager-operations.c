@@ -24,7 +24,6 @@
 typedef struct
 {
   NuvashaLauncherInstanceManager *self;
-  GTask *task;
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherTaskScope *copy_scope;
   NuvashaLauncherInstance *copy;
@@ -34,7 +33,6 @@ typedef struct
 static void
 duplicate_data_free (DuplicateData *data)
 {
-  g_clear_object (&data->task);
   nuvashalauncher_task_scope_unref (data->scope);
   if (data->copy_scope != NULL)
     nuvashalauncher_task_scope_unref (data->copy_scope);
@@ -133,9 +131,8 @@ duplicate_copy_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  nuvashalauncher_task_scope_return_pointer_deferred (data->scope, data->copy,
-                                          g_object_unref);
-  data->copy = NULL; /* the task hands it to the finish call */
+  nuvashalauncher_task_scope_return_pointer (
+    data->scope, g_steal_pointer (&data->copy), g_object_unref);
   duplicate_data_free (data);
 }
 
@@ -189,25 +186,17 @@ require_registered (NuvashaLauncherInstanceManager *self, NuvashaLauncherInstanc
   return FALSE;
 }
 
-/* Return an owned scope. Only hand off the task when work can start. */
-static NuvashaLauncherTaskScope *
-begin_instance_operation (NuvashaLauncherInstanceManager *self,
-                          NuvashaLauncherInstance *instance,
-                          GAsyncReadyCallback callback, gpointer user_data,
-                          GTask **out_task)
+static gboolean
+can_start_operation (NuvashaLauncherInstance *instance, NuvashaLauncherTaskScope *scope)
 {
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), NULL);
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
+  /* A late cancellation must not override a committed filesystem change. */
+  nuvashalauncher_task_scope_set_check_cancellable (scope, FALSE);
+  if (!nuvashalauncher_instance_is_updating_modpack (instance))
+    return TRUE;
 
-  g_autoptr (GTask) task = nuvashalauncher_task_new (self, NULL, callback, user_data);
-  nuvashalauncher_task_scope_attach_task (task);
-  NuvashaLauncherTaskScope *task_scope = nuvashalauncher_task_scope_from_task (task);
-  if (nuvashalauncher_instance_is_updating_modpack (instance))
-    nuvashalauncher_task_scope_return_error (task_scope,
-      g_error_new_literal (G_IO_ERROR, G_IO_ERROR_BUSY, "the instance is updating its modpack"));
-  else
-    *out_task = g_steal_pointer (&task);
-  return task_scope;
+  nuvashalauncher_task_scope_return_error (scope,
+    g_error_new_literal (G_IO_ERROR, G_IO_ERROR_BUSY, "the instance is updating its modpack"));
+  return FALSE;
 }
 
 NuvashaLauncherTaskScope *
@@ -219,10 +208,12 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
                                       GAsyncReadyCallback callback,
                                       gpointer user_data)
 {
-  g_autoptr (GTask) task = NULL;
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), NULL);
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (source_instance), NULL);
+
   NuvashaLauncherTaskScope *task_scope =
-    begin_instance_operation (self, source_instance, callback, user_data, &task);
-  if (task == NULL || !require_registered (self, source_instance, task_scope))
+    nuvashalauncher_task_scope_new (self, NULL, callback, user_data);
+  if (!can_start_operation (source_instance, task_scope) || !require_registered (self, source_instance, task_scope))
     return task_scope;
 
   g_autofree char *source_name = instance_name (source_instance);
@@ -344,7 +335,6 @@ nuvashalauncher_instance_manager_duplicate_with_options_async (
 
   DuplicateData *data = g_new0 (DuplicateData, 1);
   data->self = g_object_ref (self);
-  data->task = g_object_ref (task);
   data->scope = nuvashalauncher_task_scope_ref (task_scope);
   data->copy = g_steal_pointer (&copy);
   data->stage = stage;
@@ -372,27 +362,6 @@ nuvashalauncher_instance_manager_duplicate_finish (NuvashaLauncherInstanceManage
   return g_task_propagate_pointer (G_TASK (result), error);
 }
 
-static NuvashaLauncherTaskScope *
-delete_tree_async (GFile *file, GCancellable *cancellable,
-                   GAsyncReadyCallback callback, gpointer user_data)
-{
-  g_autofree char *path = g_file_get_path (file);
-  NuvashaLauncherTaskScope *scope =
-    nuvashalauncher_fs_remove_tree_async (path, callback, user_data);
-
-  if (cancellable != NULL)
-    nuvashalauncher_task_scope_follow_cancellable (scope, cancellable);
-  return scope;
-}
-
-static gboolean
-delete_tree_finish (GAsyncResult *result, GError **error)
-{
-  g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), FALSE);
-
-  return g_task_propagate_boolean (G_TASK (result), error);
-}
-
 /* ---------------------------------------------------------- *
  * Delete
  * ---------------------------------------------------------- */
@@ -400,7 +369,6 @@ delete_tree_finish (GAsyncResult *result, GError **error)
 typedef struct
 {
   NuvashaLauncherInstanceManager *self;
-  GTask *task;
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherTaskScope *tree_scope;
   NuvashaLauncherInstance *instance;
@@ -409,7 +377,6 @@ typedef struct
 static void
 delete_data_free (DeleteData *data)
 {
-  g_clear_object (&data->task);
   nuvashalauncher_task_scope_unref (data->scope);
   if (data->tree_scope != NULL)
     nuvashalauncher_task_scope_unref (data->tree_scope);
@@ -433,29 +400,24 @@ delete_directory_ready (GObject *source G_GNUC_UNUSED,
   DeleteData *data = user_data;
   g_autoptr (GError) error = NULL;
 
-  if (!delete_tree_finish (result, &error))
+  if (!nuvashalauncher_fs_remove_tree_finish (result, &error))
     {
       /* The directory is still there, so keep the instance. */
       delete_data_return_error (data, g_steal_pointer (&error));
       return;
     }
 
-  if (!remove_instance_and_save (data->self, data->instance, &error))
+  if (!remove_instance_and_save (data->self, data->instance, &error) &&
+      !g_error_matches (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                        NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND))
     {
-      if (g_error_matches (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
-                           NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND))
-        {
-          g_clear_error (&error);
-          nuvashalauncher_task_scope_return_boolean_deferred (data->scope, TRUE);
-          delete_data_free (data);
-          return;
-        }
       delete_data_return_error (data, g_steal_pointer (&error));
       return;
     }
 
-  nuvashalauncher_task_scope_return_boolean_deferred (data->scope, TRUE);
+  g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&data->scope);
   delete_data_free (data);
+  nuvashalauncher_task_scope_return_boolean (scope, TRUE);
 }
 
 NuvashaLauncherTaskScope *
@@ -465,10 +427,12 @@ nuvashalauncher_instance_manager_delete_async (NuvashaLauncherInstanceManager *s
                                    GAsyncReadyCallback callback,
                                    gpointer user_data)
 {
-  g_autoptr (GTask) task = NULL;
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), NULL);
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
+
   NuvashaLauncherTaskScope *task_scope =
-    begin_instance_operation (self, instance, callback, user_data, &task);
-  if (task == NULL || !require_registered (self, instance, task_scope))
+    nuvashalauncher_task_scope_new (self, NULL, callback, user_data);
+  if (!can_start_operation (instance, task_scope) || !require_registered (self, instance, task_scope))
     return task_scope;
 
   if (!delete_directory)
@@ -484,19 +448,17 @@ nuvashalauncher_instance_manager_delete_async (NuvashaLauncherInstanceManager *s
     }
 
   g_autofree char *directory = instance_directory (instance);
-  g_autoptr (GFile) file = g_file_new_for_path (directory);
 
   DeleteData *data = g_new0 (DeleteData, 1);
   data->self = g_object_ref (self);
-  data->task = g_object_ref (task);
-    data->scope = nuvashalauncher_task_scope_ref (task_scope);
+  data->scope = nuvashalauncher_task_scope_ref (task_scope);
   nuvashalauncher_instance_track_file_change (instance, TRUE);
   data->instance = g_object_ref (instance);
 
-  data->tree_scope = delete_tree_async (file,
-                                        nuvashalauncher_task_scope_get_cancellable (task_scope),
-                                        delete_directory_ready,
-                                        data);
+  data->tree_scope = nuvashalauncher_fs_remove_tree_async (directory, delete_directory_ready, data);
+  nuvashalauncher_task_scope_set_check_cancellable (data->tree_scope, FALSE);
+  nuvashalauncher_task_scope_follow_cancellable (
+    data->tree_scope, nuvashalauncher_task_scope_get_cancellable (task_scope));
   return task_scope;
 }
 
@@ -564,7 +526,6 @@ nuvashalauncher_instance_manager_check_new_directory (NuvashaLauncherInstanceMan
 typedef struct
 {
   NuvashaLauncherInstanceManager *self;
-  GTask *task;
   NuvashaLauncherTaskScope *scope;
   NuvashaLauncherTaskScope *copy_scope;
   NuvashaLauncherTaskScope *tree_scope;
@@ -574,14 +535,12 @@ typedef struct
   char *new_directory;
   char *old_icon;
   char *new_icon;
-  GFile *destination;
   GError *undo_error; /* the failure the undo is cleaning up after */
 } MoveData;
 
 static void
 move_data_free (MoveData *data)
 {
-  g_clear_object (&data->task);
   nuvashalauncher_task_scope_unref (data->scope);
   if (data->copy_scope != NULL)
     nuvashalauncher_task_scope_unref (data->copy_scope);
@@ -590,7 +549,6 @@ move_data_free (MoveData *data)
   g_clear_object (&data->self);
   nuvashalauncher_instance_track_file_change (data->instance, FALSE);
   g_clear_object (&data->instance);
-  g_clear_object (&data->destination);
   g_free (data->old_directory);
   g_free (data->new_directory);
   g_free (data->old_icon);
@@ -618,7 +576,7 @@ move_undo_deleted (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   g_autoptr (GError) ignored = NULL;
 
   /* Preserve the original error if cleanup also fails. */
-  delete_tree_finish (result, &ignored);
+  nuvashalauncher_fs_remove_tree_finish (result, &ignored);
 
   move_return_error (data, g_steal_pointer (&data->undo_error));
 }
@@ -632,7 +590,7 @@ save_move (MoveData *data, GError **error)
   if ((data->new_icon == NULL ||
        nuvashalauncher_instance_set_string (data->instance, "icon", data->new_icon, error)) &&
       nuvashalauncher_instance_manager_save (data->self, error) &&
-      instance_manager_flush_sync (data->self, error))
+      nuvashalauncher_instance_manager_flush_sync (data->self, error))
     return TRUE;
 
   nuvashalauncher_instance_set_directory (data->instance, data->old_directory, NULL);
@@ -646,7 +604,7 @@ move_undo (MoveData *data, GError *error)
 {
   data->undo_error = error;
 
-  data->tree_scope = delete_tree_async (data->destination, NULL, move_undo_deleted, data);
+  data->tree_scope = nuvashalauncher_fs_remove_tree_async (data->new_directory, move_undo_deleted, data);
 }
 
 /* Remove the old directory after a successful move. Cleanup failure does not
@@ -658,12 +616,13 @@ move_old_removed (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   MoveData *data = user_data;
   g_autoptr (GError) error = NULL;
 
-  if (!delete_tree_finish (result, &error))
+  if (!nuvashalauncher_fs_remove_tree_finish (result, &error))
     g_warning ("the old directory \"%s\" could not be removed: %s",
                data->old_directory, error->message);
 
-  nuvashalauncher_task_scope_return_boolean_deferred (data->scope, TRUE);
+  g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&data->scope);
   move_data_free (data);
+  nuvashalauncher_task_scope_return_boolean (scope, TRUE);
 }
 
 static void
@@ -699,11 +658,8 @@ move_copy_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   /* The old directory is now a second copy of a directory that exists.
      Taking it away is the last thing done. */
-  {
-    g_autoptr (GFile) old = g_file_new_for_path (data->old_directory);
-
-    data->tree_scope = delete_tree_async (old, NULL, move_old_removed, data);
-  }
+  data->tree_scope = nuvashalauncher_fs_remove_tree_async (
+    data->old_directory, move_old_removed, data);
 }
 
 static void
@@ -721,8 +677,9 @@ finish_local_move (MoveData *data, gboolean renamed)
       move_return_error (data, g_steal_pointer (&local_error));
       return;
     }
-  nuvashalauncher_task_scope_return_boolean_deferred (data->scope, TRUE);
+  g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&data->scope);
   move_data_free (data);
+  nuvashalauncher_task_scope_return_boolean (scope, TRUE);
 }
 
 NuvashaLauncherTaskScope *
@@ -732,10 +689,12 @@ nuvashalauncher_instance_manager_move_into_async (NuvashaLauncherInstanceManager
                                              GAsyncReadyCallback callback,
                                              gpointer user_data)
 {
-  g_autoptr (GTask) task = NULL;
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), NULL);
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
+
   NuvashaLauncherTaskScope *task_scope =
-    begin_instance_operation (self, instance, callback, user_data, &task);
-  if (task == NULL)
+    nuvashalauncher_task_scope_new (self, NULL, callback, user_data);
+  if (!can_start_operation (instance, task_scope))
     return task_scope;
 
   g_autofree char *path = NULL;
@@ -753,7 +712,6 @@ nuvashalauncher_instance_manager_move_into_async (NuvashaLauncherInstanceManager
 
   MoveData *data = g_new0 (MoveData, 1);
   data->self = g_object_ref (self);
-  data->task = g_steal_pointer (&task);
   data->scope = nuvashalauncher_task_scope_ref (task_scope);
   nuvashalauncher_instance_track_file_change (instance, TRUE);
   data->instance = g_object_ref (instance);
@@ -811,9 +769,9 @@ nuvashalauncher_instance_manager_move_into_async (NuvashaLauncherInstanceManager
   {
     g_autoptr (GFile) source = g_file_new_for_path (data->old_directory);
 
-    data->destination = g_file_new_for_path (data->new_directory);
+    g_autoptr (GFile) target = g_file_new_for_path (data->new_directory);
     data->copy_scope = nuvashalauncher_fs_copy_tree_async (
-      source, data->destination, move_copy_ready, data);
+      source, target, move_copy_ready, data);
     nuvashalauncher_task_scope_follow_cancellable (
       data->copy_scope, nuvashalauncher_task_scope_get_cancellable (task_scope));
   }

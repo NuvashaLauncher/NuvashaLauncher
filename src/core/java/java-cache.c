@@ -6,7 +6,6 @@
 #define _GNU_SOURCE
 
 #include "java-private.h"
-#include "download/cache.h"
 #include "util/fs.h"
 #include "util/json.h"
 
@@ -85,16 +84,6 @@ probe_cache_stat (const char *executable, struct stat *st)
   return stat (target, st) == 0 && S_ISREG (st->st_mode);
 }
 
-char *
-nuvashalauncher_java_probe_cache_file_path (void)
-{
-  return nuvashalauncher_cache_get_java_file ();
-}
-
-#define json_object_get_int_checked(obj, name, out) nuvashalauncher_json_object_try_get_int ((obj), (name), (out))
-#define json_object_get_string_checked(obj, name) nuvashalauncher_json_object_get_string ((obj), (name))
-#define json_object_get_bool_checked(obj, name, fb) nuvashalauncher_json_object_get_boolean ((obj), (name), (fb))
-
 static void
 probe_cache_ensure_loaded_locked (const char *cache_path)
 {
@@ -106,12 +95,9 @@ probe_cache_ensure_loaded_locked (const char *cache_path)
     probe_cache_entries = g_hash_table_new_full (g_str_hash, g_str_equal,
                                                  g_free, probe_cache_entry_free);
 
-  g_autofree char *owned_path =
-    cache_path == NULL ? nuvashalauncher_java_probe_cache_file_path () : NULL;
-  const char *path = cache_path != NULL ? cache_path : owned_path;
   g_autofree char *contents = NULL;
   gsize length = 0;
-  if (!nuvashalauncher_fs_get_contents_within (path,
+  if (!nuvashalauncher_fs_get_contents_within (cache_path,
                                                NUVASHALAUNCHER_FS_MAX_CONTENT_INDEX_SIZE,
                                                &contents, &length, NULL))
     return;
@@ -119,7 +105,7 @@ probe_cache_ensure_loaded_locked (const char *cache_path)
   g_autoptr (JsonNode) root = nuvashalauncher_json_parse_root (contents, (gssize) length, NULL);
   JsonObject *root_obj = nuvashalauncher_json_object_of (root);
   gint64 schema_version = 0;
-  if (!json_object_get_int_checked (root_obj, "schema_version", &schema_version) ||
+  if (!nuvashalauncher_json_object_try_get_int (root_obj, "schema_version", &schema_version) ||
       schema_version != 1)
     return;
 
@@ -137,21 +123,21 @@ probe_cache_ensure_loaded_locked (const char *cache_path)
       if (!exec_key || !*exec_key || !obj)
         continue;
       gint64 dev = 0, ino = 0, size = 0, mtime_sec = 0, mtime_nsec = 0, major = 0;
-      if (!json_object_get_int_checked (obj, "dev", &dev) ||
-          !json_object_get_int_checked (obj, "ino", &ino) ||
-          !json_object_get_int_checked (obj, "size", &size) ||
-          !json_object_get_int_checked (obj, "mtime_sec", &mtime_sec) ||
-          !json_object_get_int_checked (obj, "mtime_nsec", &mtime_nsec) ||
-          !json_object_get_int_checked (obj, "major_version", &major))
+      if (!nuvashalauncher_json_object_try_get_int (obj, "dev", &dev) ||
+          !nuvashalauncher_json_object_try_get_int (obj, "ino", &ino) ||
+          !nuvashalauncher_json_object_try_get_int (obj, "size", &size) ||
+          !nuvashalauncher_json_object_try_get_int (obj, "mtime_sec", &mtime_sec) ||
+          !nuvashalauncher_json_object_try_get_int (obj, "mtime_nsec", &mtime_nsec) ||
+          !nuvashalauncher_json_object_try_get_int (obj, "major_version", &major))
         continue;
 
       NuvashaLauncherJava *java = g_new0 (NuvashaLauncherJava, 1);
       java->executable = g_strdup (exec_key);
       java->major_version = (int) major;
-      java->arch = g_strdup (json_object_get_string_checked (obj, "arch"));
-      java->version = g_strdup (json_object_get_string_checked (obj, "runtime_version"));
-      java->vendor = g_strdup (json_object_get_string_checked (obj, "vendor"));
-      java->headless = json_object_get_bool_checked (obj, "headless", FALSE);
+      java->arch = nuvashalauncher_json_object_dup_string (obj, "arch");
+      java->version = nuvashalauncher_json_object_dup_string (obj, "runtime_version");
+      java->vendor = nuvashalauncher_json_object_dup_string (obj, "vendor");
+      java->headless = nuvashalauncher_json_object_get_boolean (obj, "headless", FALSE);
 
       ProbeCacheEntry *entry = g_new0 (ProbeCacheEntry, 1);
       entry->java = java;
@@ -264,12 +250,9 @@ nuvashalauncher_java_probe_cache_save_to_disk (const char *cache_path)
   probe_cache_dirty = FALSE;
   g_mutex_unlock (&probe_cache_lock);
 
-  g_autofree char *owned_path =
-    cache_path == NULL ? nuvashalauncher_java_probe_cache_file_path () : NULL;
-  const char *path = cache_path != NULL ? cache_path : owned_path;
-  g_autofree char *dir = g_path_get_dirname (path);
+  g_autofree char *dir = g_path_get_dirname (cache_path);
   if (nuvashalauncher_fs_make_directory (dir, 0755, NULL))
-    nuvashalauncher_fs_replace_contents (path, data, (gssize) len, 0644, NULL);
+    nuvashalauncher_fs_replace_contents (cache_path, data, (gssize) len, 0644, NULL);
 }
 
 NuvashaLauncherJava *
@@ -284,8 +267,7 @@ nuvashalauncher_java_probe_cache_lookup (const char *executable,
 
   g_mutex_lock (&probe_cache_lock);
   probe_cache_ensure_loaded_locked (cache_path);
-  if (probe_cache_entries != NULL)
-    entry = g_hash_table_lookup (probe_cache_entries, executable);
+  entry = g_hash_table_lookup (probe_cache_entries, executable);
   if (entry != NULL &&
       entry->dev == st.st_dev &&
       entry->ino == st.st_ino &&
@@ -295,23 +277,20 @@ nuvashalauncher_java_probe_cache_lookup (const char *executable,
     {
       NuvashaLauncherJava *copy = java_copy (entry->java);
       g_mutex_unlock (&probe_cache_lock);
+      copy->real_executable = realpath (copy->executable, NULL);
       /* Re-check libawt_xawt.so cheaply on disk without spawning a JVM.
          For wrapper scripts (e.g. NixOS) where realpath(executable) does not
          reside under <home>/bin/java, preserve the cached headless flag if
          libawt_xawt.so is not found relative to the wrapper. */
       if (java_has_xawt (copy->executable))
         copy->headless = FALSE;
-      else if (copy->headless == FALSE)
+      else if (!copy->headless && copy->real_executable != NULL)
         {
-          g_autofree char *resolved = realpath (copy->executable, NULL);
-          if (resolved != NULL)
-            {
-              g_autofree char *bin_dir = g_path_get_dirname (resolved);
-              g_autofree char *home_dir = g_path_get_dirname (bin_dir);
-              g_autofree char *lib_dir = g_build_filename (home_dir, "lib", NULL);
-              if (g_file_test (lib_dir, G_FILE_TEST_IS_DIR))
-                copy->headless = TRUE;
-            }
+          g_autofree char *bin_dir = g_path_get_dirname (copy->real_executable);
+          g_autofree char *home_dir = g_path_get_dirname (bin_dir);
+          g_autofree char *lib_dir = g_build_filename (home_dir, "lib", NULL);
+          if (g_file_test (lib_dir, G_FILE_TEST_IS_DIR))
+            copy->headless = TRUE;
         }
       return copy;
     }

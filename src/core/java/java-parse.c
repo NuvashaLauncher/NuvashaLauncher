@@ -7,7 +7,7 @@
 
 #include "java.h"
 #include "java-private.h"
-#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* ---------------------------------------------------------- *
@@ -20,14 +20,15 @@
 gboolean
 nuvashalauncher_java_parse_major (const char *version, int *major)
 {
-  g_auto (GStrv) parts = g_strsplit (version, ".", 0);
+  const char *number = g_str_has_prefix (version, "1.") ? version + 2 : version;
+  char *end = NULL;
+  gint64 parsed = g_ascii_strtoll (number, &end, 10);
 
-  /* An empty or all-dots version string names no Java version. */
-  if (parts == NULL || parts[0] == NULL || *parts[0] == '\0')
+  if (end == number || parsed <= 0 || parsed > G_MAXINT)
     return FALSE;
 
-  const char *number = g_str_equal (parts[0], "1") && parts[1] != NULL ? parts[1] : parts[0];
-  return sscanf (number, "%d", major) == 1 && *major > 0;
+  *major = (int) parsed;
+  return TRUE;
 }
 
 /* Property values borrow storage from the split report. */

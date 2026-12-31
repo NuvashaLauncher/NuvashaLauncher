@@ -66,8 +66,6 @@ gboolean instance_directory_is_used (NuvashaLauncherInstanceManager *self,
 gboolean remove_instance_and_save (NuvashaLauncherInstanceManager *self,
                                    NuvashaLauncherInstance *instance, GError **error);
 void check_instance_directories_async (NuvashaLauncherInstanceManager *self);
-gboolean instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
-                                      GError **error);
 void instance_manager_dispose_saves (NuvashaLauncherInstanceManager *self);
 
 #endif

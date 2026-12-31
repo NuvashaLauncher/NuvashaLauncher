@@ -221,6 +221,16 @@ test_duplicate (void)
   AsyncCall call = { 0 };
   call.loop = g_main_loop_new (NULL, FALSE);
 
+  call.operation = nuvashalauncher_instance_manager_duplicate_with_options_async (
+    manager, instance, "Cancelled copy", NUVASHALAUNCHER_DUPLICATE_ALL,
+    duplicate_finished, &call);
+  nuvashalauncher_task_scope_cancel (call.operation);
+  async_call_run (&call);
+  g_assert_error (call.error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+  g_assert_null (call.result);
+  g_clear_error (&call.error);
+  g_assert_null (nuvashalauncher_instance_manager_find (manager, "Cancelled copy", NULL));
+
    call.operation = nuvashalauncher_instance_manager_duplicate_with_options_async (
      manager, instance, NULL, NUVASHALAUNCHER_DUPLICATE_ALL & ~NUVASHALAUNCHER_DUPLICATE_STATS,
      duplicate_finished, &call);

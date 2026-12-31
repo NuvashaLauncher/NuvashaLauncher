@@ -23,7 +23,6 @@ gboolean nuvashalauncher_java_parse_version_full (const char  *output,
                                                   char       **java_home,
                                                   char       **full_version);
 void nuvashalauncher_java_cache_reset_for_tests (void);
-char *nuvashalauncher_java_probe_cache_file_path (void);
 void nuvashalauncher_java_probe_cache_save_to_disk (const char *cache_path);
 NuvashaLauncherJava *nuvashalauncher_java_probe_cache_lookup (const char *executable,
                                                               const char *cache_path);

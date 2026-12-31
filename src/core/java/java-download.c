@@ -239,7 +239,6 @@ typedef struct {
   GPtrArray *releases;
   GError *first_error;
   guint pending;
-  gboolean finished;
 } ListState;
 
 typedef struct {
@@ -266,10 +265,9 @@ list_state_free (ListState *state)
 static void
 list_state_maybe_complete (ListState *state)
 {
-  if (state->finished || state->pending > 0)
+  if (state->pending > 0)
     return;
 
-  state->finished = TRUE;
 
   if (nuvashalauncher_task_scope_return_error_if_cancelled (state->scope))
     {

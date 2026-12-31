@@ -486,8 +486,8 @@ nuvashalauncher_instance_manager_new (const char *data_dir)
     self->instances_monitor = g_file_monitor_directory (
       instances_file, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
     if (self->instances_monitor != NULL)
-      g_signal_connect (self->instances_monitor, "changed",
-                        G_CALLBACK (on_instances_dir_changed), self);
+      g_signal_connect_object (self->instances_monitor, "changed",
+                               G_CALLBACK (on_instances_dir_changed), self, 0);
   }
 
   return self;

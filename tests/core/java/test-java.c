@@ -164,6 +164,10 @@ test_parse_odd_reports_still_parse (void)
   g_assert_cmpint (major, ==, 17);
   g_assert_null (vendor);
 
+  g_assert_false (nuvashalauncher_java_parse_version_full (
+    "java version \"-1\"\n", -1, NULL, NULL, NULL, NULL, NULL));
+  g_assert_false (nuvashalauncher_java_parse_version_full (
+    "java version \"4294967317\"\n", -1, NULL, NULL, NULL, NULL, NULL));
   g_assert_false (nuvashalauncher_java_parse_version_full ("hello\nworld\n", -1, &major,
                                           &arch, &vendor, NULL, NULL));
   g_assert_false (nuvashalauncher_java_parse_version_full ("", -1, &major, &arch, &vendor, NULL, NULL));
@@ -762,6 +766,8 @@ test_probe_cache_persists_to_disk (void)
     g_assert_no_error (call.error);
     g_assert_nonnull (call.single);
     g_assert_cmpint (call.single->major_version, ==, 21);
+    g_autofree char *resolved = realpath (script_path, NULL);
+    g_assert_cmpstr (call.single->real_executable, ==, resolved);
     g_assert_cmpstr (call.single->version, ==, "21.0.3");
     nuvashalauncher_java_free (call.single);
   }

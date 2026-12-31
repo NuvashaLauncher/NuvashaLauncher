@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "java.h"
+#include "download/cache.h"
 #include "java-private.h"
 #include "util/fs.h"
 #include "util/settings.h"
@@ -352,7 +353,7 @@ java_probe_async_internal (const char         *executable,
   probe = g_new0 (Probe, 1);
   probe->scope = nuvashalauncher_task_scope_ref (scope);
   probe->executable = g_strdup (executable);
-  probe->cache_path = nuvashalauncher_java_probe_cache_file_path ();
+  probe->cache_path = nuvashalauncher_cache_get_java_file ();
   probe->defer_cache_save = defer_cache_save;
 
   run_probe_worker (probe, fast_probe_thread);
@@ -419,25 +420,6 @@ probe_list_destroyed (gpointer data)
   g_free (list);
 }
 
-static NuvashaLauncherJava *
-nuvashalauncher_java_add_unique (GPtrArray  *javas,
-                     GHashTable *seen,
-                     NuvashaLauncherJava    *java)
-{
-  g_autofree char *resolved = real_path (java->executable);
-
-  if (g_hash_table_contains (seen, resolved))
-    {
-      nuvashalauncher_java_free (java);
-      return NULL;
-    }
-
-  g_hash_table_insert (seen, g_steal_pointer (&resolved), GINT_TO_POINTER (1));
-  g_ptr_array_add (javas, java);
-
-  return java;
-}
-
 static void probe_list_slot_probed (GObject *source, GAsyncResult *result,
                                     gpointer user_data);
 
@@ -466,9 +448,12 @@ probe_list_save_ready (GObject      *source G_GNUC_UNUSED,
         {
           if (list->results[i] != NULL)
             {
-              nuvashalauncher_java_add_unique (list->javas, list->seen,
-                                               list->results[i]);
-              list->results[i] = NULL;
+              NuvashaLauncherJava *java = g_steal_pointer (&list->results[i]);
+              const char *key = java->real_executable ? java->real_executable : java->executable;
+              if (g_hash_table_add (list->seen, g_strdup (key)))
+                g_ptr_array_add (list->javas, java);
+              else
+                nuvashalauncher_java_free (java);
             }
         }
       nuvashalauncher_task_scope_return_pointer (
@@ -500,12 +485,11 @@ probe_list_pump (ProbeList *list)
       nuvashalauncher_task_scope_unref_when_done (probe);
     }
 
-  if (list->in_flight == 0 &&
-      (g_cancellable_is_cancelled (cancellable) || list->next >= list->total))
+  if (list->in_flight == 0)
     {
       nuvashalauncher_task_scope_run_worker (
         nuvashalauncher_task_scope_new (NULL, NULL, probe_list_save_ready, list),
-        probe_list_save_thread, nuvashalauncher_java_probe_cache_file_path (), g_free);
+        probe_list_save_thread, nuvashalauncher_cache_get_java_file (), g_free);
     }
 }
 

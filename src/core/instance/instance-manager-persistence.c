@@ -414,9 +414,12 @@ write_current_instances (NuvashaLauncherInstanceManager *self, GError **error)
 }
 
 gboolean
-instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
-                             GError **error)
+nuvashalauncher_instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
+                                             GError **error)
 {
+  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), FALSE);
+  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
+
   g_clear_handle_id (&self->save_debounce_source, g_source_remove);
 
   if ((!self->save_dirty && !self->save_in_flight && !self->save_failed) ||
@@ -436,7 +439,7 @@ instance_manager_dispose_saves (NuvashaLauncherInstanceManager *self)
 
   if ((self->save_dirty || self->save_failed) && self->instances != NULL)
     {
-      if (!instance_manager_flush_sync (self, &error) && error != NULL)
+      if (!nuvashalauncher_instance_manager_flush_sync (self, &error) && error != NULL)
         g_warning ("cannot flush pending instance saves on exit: %s", error->message);
     }
 }
@@ -460,16 +463,6 @@ nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self, GEr
   if (ok)
     self->save_failed = FALSE;
   return ok;
-}
-
-gboolean
-nuvashalauncher_instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
-                                             GError **error)
-{
-  g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (self), FALSE);
-  g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
-
-  return instance_manager_flush_sync (self, error);
 }
 
 /* Preserve an unreadable file for recovery or reporting. */
@@ -497,7 +490,8 @@ quarantine_corrupt_file (const char *path)
 
 static JsonNode *
 parse_versioned_metadata_file (const char *path, gint64 schema_version,
-                               gboolean *out_unsupported, gboolean *out_corrupt)
+                               gboolean *out_unsupported, gboolean *out_corrupt,
+                               GBytes **out_bytes)
 {
   g_autofree char *contents = NULL;
   gsize length = 0;
@@ -547,6 +541,8 @@ parse_versioned_metadata_file (const char *path, gint64 schema_version,
         *out_unsupported = TRUE;
       return NULL;
     }
+  if (out_bytes != NULL)
+    *out_bytes = g_bytes_new_take (g_steal_pointer (&contents), length);
   return g_steal_pointer (&root);
 }
 
@@ -554,22 +550,19 @@ static JsonNode *
 recover_from_backup (const char *path, gint64 schema_version, int mode)
 {
   g_autofree char *backup_path = g_strconcat (path, BACKUP_SUFFIX, NULL);
-  gboolean unsupported = FALSE;
-  gboolean corrupt = FALSE;
+  g_autoptr (GBytes) bytes = NULL;
   g_autoptr (JsonNode) root =
-    parse_versioned_metadata_file (backup_path, schema_version, &unsupported, &corrupt);
+    parse_versioned_metadata_file (backup_path, schema_version, NULL, NULL, &bytes);
   if (root == NULL)
     return NULL;
 
-  g_autofree char *contents = NULL;
+  g_autoptr (GError) error = NULL;
   gsize length = 0;
-  if (nuvashalauncher_fs_get_contents_within (backup_path,
-                                              NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
-                                              &contents, &length, NULL))
-    {
-      nuvashalauncher_fs_replace_contents (path, contents, (gssize) length, mode, NULL);
-      g_message ("recovered %s from previous valid backup %s", path, backup_path);
-    }
+  const void *contents = g_bytes_get_data (bytes, &length);
+  if (nuvashalauncher_fs_replace_contents (path, contents, (gssize) length, mode, &error))
+    g_message ("recovered %s from previous valid backup %s", path, backup_path);
+  else
+    g_warning ("could not restore %s from %s: %s", path, backup_path, error->message);
   return g_steal_pointer (&root);
 }
 
@@ -578,7 +571,7 @@ load_versioned_metadata (const char *path, gint64 schema_version, int mode,
                          gboolean *out_unsupported)
 {
   gboolean corrupt = FALSE;
-  JsonNode *root = parse_versioned_metadata_file (path, schema_version, out_unsupported, &corrupt);
+  JsonNode *root = parse_versioned_metadata_file (path, schema_version, out_unsupported, &corrupt, NULL);
   if (root != NULL || !corrupt)
     return root;
 
@@ -822,20 +815,7 @@ recover_loaded_instances (NuvashaLauncherInstanceManager *self, GPtrArray *insta
 }
 
 static void
-replace_preserved_external_dirs (NuvashaLauncherInstanceManager *self, GPtrArray *dirs)
-{
-  g_clear_pointer (&self->preserved_external_dirs, g_ptr_array_unref);
-  if (dirs == NULL || dirs->len == 0)
-    return;
-
-  self->preserved_external_dirs = g_ptr_array_new_with_free_func (g_free);
-  for (guint i = 0; i < dirs->len; i++)
-    g_ptr_array_add (self->preserved_external_dirs,
-                     g_strdup (g_ptr_array_index (dirs, i)));
-}
-
-static void
-apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult *res)
+apply_loaded_result (NuvashaLauncherInstanceManager *self, LoadWorkResult *res)
 {
   if (self->instances == NULL)
     return;
@@ -855,13 +835,14 @@ apply_loaded_result (NuvashaLauncherInstanceManager *self, const LoadWorkResult 
     }
 
   self->external_registry_unsupported = res->external_registry_unsupported;
-  replace_preserved_external_dirs (self, res->preserved_external_dirs);
+  g_clear_pointer (&self->preserved_external_dirs, g_ptr_array_unref);
+  self->preserved_external_dirs = g_steal_pointer (&res->preserved_external_dirs);
 
   if (res->needs_resave || recovered->len > 0)
     {
       g_autoptr (GError) resave_error = NULL;
       if (!nuvashalauncher_instance_manager_save (self, &resave_error) ||
-          (recovered->len > 0 && !instance_manager_flush_sync (self, &resave_error)))
+          (recovered->len > 0 && !nuvashalauncher_instance_manager_flush_sync (self, &resave_error)))
         g_warning ("Could not resave instances: %s", resave_error->message);
       else if (self->recovery_clear_func != NULL)
         for (guint i = 0; i < recovered->len; i++)

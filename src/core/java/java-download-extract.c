@@ -354,7 +354,6 @@ out:
 
 typedef struct {
   NuvashaLauncherTaskScope *scope;
-  NuvashaLauncherDownloadService *service;
   NuvashaLauncherJavaRelease *release;
   char *target_dir;
   char *tmp_dir;
@@ -398,7 +397,6 @@ install_state_free (InstallState *state)
     }
 
   g_clear_pointer (&state->scope, nuvashalauncher_task_scope_unref);
-  g_clear_pointer (&state->service, nuvashalauncher_download_service_unref);
   g_clear_pointer (&state->release, nuvashalauncher_java_release_free);
   g_free (state->target_dir);
   g_free (state);
@@ -584,7 +582,7 @@ on_archive_downloaded (GObject *source G_GNUC_UNUSED,
   job = g_new0 (ExtractJob, 1);
   job->tmp_dir = g_steal_pointer (&state->tmp_dir);
   job->archive_path = g_steal_pointer (&state->archive_path);
-  job->target_dir = g_strdup (state->target_dir);
+  job->target_dir = g_steal_pointer (&state->target_dir);
   job->dir_name = nuvashalauncher_java_download_install_dir_name (state->release);
 
   nuvashalauncher_task_scope_run_worker (
@@ -659,7 +657,6 @@ nuvashalauncher_java_download_install_async (
 
   state = g_new0 (InstallState, 1);
   state->scope = nuvashalauncher_task_scope_ref (scope);
-  state->service = nuvashalauncher_download_service_ref (service);
   state->release = nuvashalauncher_java_release_copy (release);
   state->target_dir = g_steal_pointer (&resolved_dir);
   state->tmp_dir = g_steal_pointer (&tmp_dir);
