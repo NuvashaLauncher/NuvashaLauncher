@@ -29,7 +29,7 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (NuvashaLauncherOfflineAccountDialog, nuvashalauncher_offline_account_dialog, NUVASHALAUNCHER,
                       OFFLINE_ACCOUNT_DIALOG, AdwDialog)
 
-/* "account-added" carries the offline account, transfer full. */
+/* "account-added" carries the offline account, borrowed during emission. */
 enum {
   NUVASHALAUNCHER_OFFLINE_ACCOUNT_DIALOG_SIGNAL_ACCOUNT_ADDED,
   NUVASHALAUNCHER_OFFLINE_ACCOUNT_DIALOG_N_SIGNALS

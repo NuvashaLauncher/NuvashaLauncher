@@ -3,18 +3,12 @@
  */
 
 /* Local/default skin library management. */
-#include "users-popover-private.h"
+#include "users-popover-skin-private.h"
 #include "util/task.h"
 #include "download/cache.h"
 #include "util/fs.h"
 #include "util/i18n.h"
 #include <string.h>
-
-char *
-skin_directory_path (void)
-{
-  return nuvashalauncher_data_get_skins_directory ();
-}
 
 char *
 skin_name_for_url (const char *url)
@@ -27,12 +21,7 @@ skin_name_for_url (const char *url)
       g_autoptr (GFile) file = g_file_new_for_uri (url);
       g_autofree char *basename = g_file_get_basename (file);
       if (basename != NULL)
-        {
-          gsize length = strlen (basename);
-          if (length > 4 && g_ascii_strcasecmp (basename + length - 4, ".png") == 0)
-            basename[length - 4] = '\0';
-          return g_strdup (basename);
-        }
+        return skin_display_name (basename);
     }
   return g_strdup (_("Skin"));
 }
@@ -164,75 +153,22 @@ is_default_skin_alias (const char *alias)
   return FALSE;
 }
 
-typedef struct
-{
-  char *display_name;
-  char *uri;
-} LocalSkinEntry;
-
-static void
-local_skin_entry_free (gpointer ptr)
-{
-  LocalSkinEntry *entry = ptr;
-
-  if (entry == NULL)
-    return;
-  g_free (entry->display_name);
-  g_free (entry->uri);
-  g_free (entry);
-}
-
-typedef struct
-{
-  GWeakRef                         owner_ref;
-  GHashTable                      *skin_urls;
-  GHashTable                      *deleted_skin_ids;
-  NuvashaLauncherSkinEntryCallback on_entry;
-  gpointer                         user_data;
-  GDestroyNotify                   user_data_destroy;
-} LocalSkinsScanData;
-
-static void
-local_skins_scan_data_free (gpointer ptr)
-{
-  LocalSkinsScanData *scan = ptr;
-
-  if (scan == NULL)
-    return;
-  g_weak_ref_clear (&scan->owner_ref);
-  g_clear_pointer (&scan->skin_urls, g_hash_table_unref);
-  g_clear_pointer (&scan->deleted_skin_ids, g_hash_table_unref);
-  if (scan->user_data_destroy != NULL)
-    scan->user_data_destroy (scan->user_data);
-  g_free (scan);
-}
-
 static void
 append_local_skins_thread (GTask        *task,
                            gpointer      source_object G_GNUC_UNUSED,
                            gpointer      task_data G_GNUC_UNUSED,
                            GCancellable *cancellable)
 {
-  g_autofree char *directory = skin_directory_path ();
-  g_autoptr (GDir) dir = NULL;
-  g_autoptr (GPtrArray) entries =
-    g_ptr_array_new_with_free_func (local_skin_entry_free);
+  g_autofree char *directory = nuvashalauncher_data_get_skins_directory ();
+  g_autoptr (GDir) dir = g_dir_open (directory, 0, NULL);
+  g_autoptr (GPtrArray) entries = g_ptr_array_new_with_free_func (g_free);
   const char *name;
 
-  if (!g_file_test (directory, G_FILE_TEST_IS_DIR) ||
-      (dir = g_dir_open (directory, 0, NULL)) == NULL)
-    {
-      g_task_return_pointer (task, g_steal_pointer (&entries),
-                             (GDestroyNotify) g_ptr_array_unref);
-      return;
-    }
-
-  while (!g_cancellable_is_cancelled (cancellable) &&
+  while (dir != NULL && !g_cancellable_is_cancelled (cancellable) &&
          (name = g_dir_read_name (dir)) != NULL)
     {
       g_autofree char *path = NULL;
       g_autofree char *uri = NULL;
-      LocalSkinEntry *entry;
 
       if (strlen (name) <= 4 ||
           g_ascii_strcasecmp (name + strlen (name) - 4, ".png") != 0)
@@ -241,13 +177,8 @@ append_local_skins_thread (GTask        *task,
       if (!g_file_test (path, G_FILE_TEST_IS_REGULAR))
         continue;
       uri = g_filename_to_uri (path, NULL, NULL);
-      if (uri == NULL)
-        continue;
-
-      entry = g_new0 (LocalSkinEntry, 1);
-      entry->display_name = skin_display_name (name);
-      entry->uri = g_steal_pointer (&uri);
-      g_ptr_array_add (entries, entry);
+      if (uri != NULL)
+        g_ptr_array_add (entries, g_steal_pointer (&uri));
     }
 
   g_task_return_pointer (task, g_steal_pointer (&entries),
@@ -259,54 +190,27 @@ append_local_skins_done (GObject      *source G_GNUC_UNUSED,
                          GAsyncResult *result,
                          gpointer      user_data)
 {
-  LocalSkinsScanData *scan = user_data;
-  GCancellable *cancellable = g_task_get_cancellable (G_TASK (result));
-  g_autoptr (GObject) owner = g_weak_ref_get (&scan->owner_ref);
-  g_autoptr (GPtrArray) entries = NULL;
+  g_autoptr (NuvashaLauncherSkinMenu) menu = user_data;
+  g_autoptr (GPtrArray) entries = g_task_propagate_pointer (G_TASK (result), NULL);
 
-  entries = g_task_propagate_pointer (G_TASK (result), NULL);
-  if ((cancellable != NULL && g_cancellable_is_cancelled (cancellable)) ||
-      owner == NULL || entries == NULL)
-    {
-      local_skins_scan_data_free (scan);
-      return;
-    }
+  if (menu->closed || entries == NULL)
+    return;
 
   for (guint i = 0; i < entries->len; i++)
     {
-      LocalSkinEntry *entry = g_ptr_array_index (entries, i);
-      g_autofree char *identity = skin_name_for_url (entry->uri);
-
-      if (g_hash_table_contains (scan->skin_urls, identity) ||
-          g_hash_table_contains (scan->deleted_skin_ids, identity))
-        continue;
-
-      if (scan->on_entry != NULL)
-        scan->on_entry (entry->display_name, entry->uri, scan->user_data);
+      const char *uri = g_ptr_array_index (entries, i);
+      g_autofree char *name = skin_name_for_url (uri);
+      if (!g_hash_table_contains (menu->skin_urls, name) &&
+          !g_hash_table_contains (menu->deleted_skin_ids, name))
+        skin_menu_add_item (menu, name, uri, -1);
     }
-
-  local_skins_scan_data_free (scan);
 }
 
 void
-append_local_skins (GObject                         *owner,
-                    GCancellable                    *cancellable,
-                    GHashTable                      *skin_urls,
-                    GHashTable                      *deleted_skin_ids,
-                    NuvashaLauncherSkinEntryCallback on_entry,
-                    gpointer                         user_data,
-                    GDestroyNotify                   user_data_destroy)
+append_local_skins (NuvashaLauncherSkinMenu *menu)
 {
-  LocalSkinsScanData *scan = g_new0 (LocalSkinsScanData, 1);
-
-  g_weak_ref_init (&scan->owner_ref, owner);
-  scan->skin_urls = g_hash_table_ref (skin_urls);
-  scan->deleted_skin_ids = g_hash_table_ref (deleted_skin_ids);
-  scan->on_entry = on_entry;
-  scan->user_data = user_data;
-  scan->user_data_destroy = user_data_destroy;
-
   nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (NULL, cancellable, append_local_skins_done, scan),
+    nuvashalauncher_task_scope_new (NULL, menu->cancellable, append_local_skins_done,
+                                   g_object_ref (menu)),
     append_local_skins_thread, NULL, NULL);
 }

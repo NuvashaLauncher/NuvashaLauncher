@@ -18,15 +18,6 @@ struct _NuvashaLauncherSkinItem
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherSkinItem, nuvashalauncher_skin_item, G_TYPE_OBJECT)
 
-enum
-{
-  SKIN_ITEM_PROP_0,
-  SKIN_ITEM_PROP_TITLE,
-  SKIN_ITEM_N_PROPS
-};
-
-static GParamSpec *skin_item_props[SKIN_ITEM_N_PROPS];
-
 static void
 nuvashalauncher_skin_item_finalize (GObject *object)
 {
@@ -38,58 +29,11 @@ nuvashalauncher_skin_item_finalize (GObject *object)
 }
 
 static void
-nuvashalauncher_skin_item_get_property (GObject    *object,
-                                        guint       prop_id,
-                                        GValue     *value,
-                                        GParamSpec *pspec)
-{
-  NuvashaLauncherSkinItem *self = NUVASHALAUNCHER_SKIN_ITEM (object);
-
-  switch (prop_id)
-    {
-    case SKIN_ITEM_PROP_TITLE:
-      g_value_set_string (value, self->title);
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
-      break;
-    }
-}
-
-static void
-nuvashalauncher_skin_item_set_property (GObject      *object,
-                                        guint         prop_id,
-                                        const GValue *value,
-                                        GParamSpec   *pspec)
-{
-  NuvashaLauncherSkinItem *self = NUVASHALAUNCHER_SKIN_ITEM (object);
-
-  switch (prop_id)
-    {
-    case SKIN_ITEM_PROP_TITLE:
-      nuvashalauncher_skin_item_set_title (self, g_value_get_string (value));
-      break;
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
-      break;
-    }
-}
-
-static void
 nuvashalauncher_skin_item_class_init (NuvashaLauncherSkinItemClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
   object_class->finalize = nuvashalauncher_skin_item_finalize;
-  object_class->get_property = nuvashalauncher_skin_item_get_property;
-  object_class->set_property = nuvashalauncher_skin_item_set_property;
-
-  skin_item_props[SKIN_ITEM_PROP_TITLE] =
-    g_param_spec_string ("title", NULL, NULL, NULL,
-                         G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY |
-                         G_PARAM_STATIC_STRINGS);
-  g_object_class_install_properties (object_class, SKIN_ITEM_N_PROPS,
-                                     skin_item_props);
 }
 
 static void
@@ -97,7 +41,7 @@ nuvashalauncher_skin_item_init (NuvashaLauncherSkinItem *self G_GNUC_UNUSED)
 {
 }
 
-NuvashaLauncherSkinItem *
+static NuvashaLauncherSkinItem *
 nuvashalauncher_skin_item_new (const char *title, const char *url)
 {
   NuvashaLauncherSkinItem *self =
@@ -113,22 +57,6 @@ nuvashalauncher_skin_item_get_title (NuvashaLauncherSkinItem *self)
 {
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SKIN_ITEM (self), NULL);
   return self->title;
-}
-
-void
-nuvashalauncher_skin_item_set_title (NuvashaLauncherSkinItem *self,
-                                     const char              *title)
-{
-  const char *resolved;
-
-  g_return_if_fail (NUVASHALAUNCHER_IS_SKIN_ITEM (self));
-  resolved = title != NULL && *title != '\0' ? title : _("Skin");
-  if (g_strcmp0 (self->title, resolved) == 0)
-    return;
-  g_free (self->title);
-  self->title = g_strdup (resolved);
-  g_object_notify_by_pspec (G_OBJECT (self),
-                            skin_item_props[SKIN_ITEM_PROP_TITLE]);
 }
 
 const char *
@@ -151,68 +79,25 @@ nuvashalauncher_skin_item_set_url (NuvashaLauncherSkinItem *self,
 
 typedef struct
 {
-  NuvashaLauncherSkinMenu *menu;
   GtkBox *card;
   GtkImage *avatar;
   GtkLabel *title;
   GtkImage *check;
-  NuvashaLauncherSkinItem *item;
-  gulong title_handler;
 } SkinRowWidgets;
-
-static void
-skin_row_widgets_free (gpointer ptr)
-{
-  SkinRowWidgets *rw = ptr;
-
-  if (rw == NULL)
-    return;
-  g_clear_signal_handler (&rw->title_handler, rw->item);
-  g_clear_object (&rw->item);
-  g_free (rw);
-}
-
-static void
-on_skin_item_title_changed (NuvashaLauncherSkinItem *item,
-                            GParamSpec              *pspec G_GNUC_UNUSED,
-                            gpointer                 user_data)
-{
-  SkinRowWidgets *rw = user_data;
-  const char *title = nuvashalauncher_skin_item_get_title (item);
-
-  gtk_label_set_text (rw->title, title != NULL ? title : "");
-}
 
 void
 skin_menu_load_avatar (NuvashaLauncherSkinMenu *menu, GtkImage *image, const char *url)
 {
-  g_object_set_data_full (G_OBJECT (image), "nuvashalauncher-avatar-url",
-                          g_strdup (url != NULL ? url : ""), g_free);
-  nuvashalauncher_users_set_avatar_icon (image);
-
-  if (url == NULL || *url == '\0')
-    return;
-
-  if (g_str_has_prefix (url, "file://"))
-    {
-      g_autoptr (GFile) file = g_file_new_for_uri (url);
-      g_autofree char *path = g_file_get_path (file);
-      if (path == NULL || !nuvashalauncher_users_set_local_avatar (image, path))
-        nuvashalauncher_users_set_avatar_icon (image);
-    }
-  else if (menu != NULL && !menu->closed && menu->owner != NULL)
-    nuvashalauncher_users_set_avatar (menu->owner, image, url);
+  users_load_avatar (menu->closed ? NULL : menu->owner, image, url);
 }
 
 void
 skin_menu_row_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
                              GtkListItem              *list_item,
-                             gpointer                  user_data)
+                             gpointer                  user_data G_GNUC_UNUSED)
 {
-  NuvashaLauncherSkinMenu *menu = user_data;
   SkinRowWidgets *rw = g_new0 (SkinRowWidgets, 1);
 
-  rw->menu = menu;
   rw->card = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12));
   gtk_widget_add_css_class (GTK_WIDGET (rw->card), "card");
   gtk_widget_add_css_class (GTK_WIDGET (rw->card), "activatable");
@@ -248,13 +133,13 @@ skin_menu_row_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_list_item_set_selectable (list_item, TRUE);
   gtk_list_item_set_activatable (list_item, FALSE);
   g_object_set_data_full (G_OBJECT (list_item), "nuvashalauncher-skin-rw",
-                          rw, skin_row_widgets_free);
+                          rw, g_free);
 }
 
 void
 skin_menu_row_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
                             GtkListItem              *list_item,
-                            gpointer                  user_data G_GNUC_UNUSED)
+                            gpointer                  user_data)
 {
   SkinRowWidgets *rw =
     g_object_get_data (G_OBJECT (list_item), "nuvashalauncher-skin-rw");
@@ -265,14 +150,10 @@ skin_menu_row_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   if (rw == NULL || item == NULL)
     return;
 
-  rw->item = g_object_ref (item);
   title = nuvashalauncher_skin_item_get_title (item);
   url = nuvashalauncher_skin_item_get_url (item);
   gtk_label_set_text (rw->title, title != NULL ? title : "");
-  rw->title_handler =
-    g_signal_connect (item, "notify::title",
-                      G_CALLBACK (on_skin_item_title_changed), rw);
-  skin_menu_load_avatar (rw->menu, rw->avatar, url);
+  skin_menu_load_avatar (user_data, rw->avatar, url);
 }
 
 void
@@ -285,29 +166,10 @@ skin_menu_row_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   if (rw == NULL)
     return;
 
-  g_clear_signal_handler (&rw->title_handler, rw->item);
-  g_object_set_data_full (G_OBJECT (rw->avatar), "nuvashalauncher-avatar-url",
-                          g_strdup (""), g_free);
   nuvashalauncher_users_set_avatar_icon (rw->avatar);
-  g_clear_object (&rw->item);
 }
 
 void
-skin_menu_row_factory_teardown (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
-                                GtkListItem              *list_item,
-                                gpointer                  user_data G_GNUC_UNUSED)
-{
-  SkinRowWidgets *rw =
-    g_object_get_data (G_OBJECT (list_item), "nuvashalauncher-skin-rw");
-  if (rw != NULL)
-    {
-      g_clear_signal_handler (&rw->title_handler, rw->item);
-      g_clear_object (&rw->item);
-    }
-  g_object_set_data (G_OBJECT (list_item), "nuvashalauncher-skin-rw", NULL);
-}
-
-NuvashaLauncherSkinItem *
 skin_menu_add_item (NuvashaLauncherSkinMenu *menu, const char *name, const char *url,
                     gint insert_index)
 {
@@ -315,19 +177,12 @@ skin_menu_add_item (NuvashaLauncherSkinMenu *menu, const char *name, const char 
     nuvashalauncher_skin_item_new (name, url);
   guint count;
 
-  if (url != NULL)
-    {
-      g_autofree char *identity = skin_name_for_url (url);
-      g_hash_table_add (menu->skin_urls, g_strdup (identity));
-    }
-
+  g_hash_table_add (menu->skin_urls, skin_name_for_url (url));
   count = g_list_model_get_n_items (G_LIST_MODEL (menu->skin_store));
   if (insert_index < 0 || (guint) insert_index >= count)
     g_list_store_append (menu->skin_store, item);
   else
     g_list_store_insert (menu->skin_store, (guint) insert_index, item);
-
-  return item;
 }
 
 NuvashaLauncherSkinItem *
@@ -337,16 +192,6 @@ skin_menu_get_selected_item (NuvashaLauncherSkinMenu *menu)
     return NULL;
   return NUVASHALAUNCHER_SKIN_ITEM (
     gtk_single_selection_get_selected_item (menu->skin_selection));
-}
-
-void
-skin_menu_on_local_skin_found (const char *title, const char *url, gpointer user_data)
-{
-  NuvashaLauncherSkinMenu *menu = user_data;
-
-  if (menu == NULL || menu->closed || menu->skin_store == NULL)
-    return;
-  skin_menu_add_item (menu, title, url, -1);
 }
 
 void
@@ -506,16 +351,14 @@ apply_profile_capes (NuvashaLauncherSkinMenu *menu, JsonArray *capes)
           active_cape_alias = alias != NULL ? alias : id;
           active_cape_url = url;
         }
-      gboolean saved = menu->account && g_strcmp0 (menu->account->cape_id, id) == 0;
-      if (saved || (active && !menu->cape_dirty))
-        {
-          selected_cape_idx = menu->cape_ids->len;
-          if (!menu->cape_dirty && url != NULL)
-            load_view_texture (menu->view, url, TRUE);
-        }
+      /* Keep a user edit made during the fetch. Otherwise show the same
+       * active cape that is saved to the account below. */
+      if (menu->cape_dirty ? g_strcmp0 (menu->account->cape_id, id) == 0 : active)
+        selected_cape_idx = menu->cape_ids->len;
     }
-  if (selected_cape_idx > 0)
-    gtk_drop_down_set_selected (menu->capes, selected_cape_idx);
+  gtk_drop_down_set_selected (menu->capes, selected_cape_idx);
+  if (!menu->cape_dirty)
+    load_view_texture (menu->view, active_cape_url, TRUE);
   g_set_str (&menu->initial_cape_id, active_cape_id);
   if (!menu->cape_dirty && menu->account != NULL &&
       set_cape_details (menu, active_cape_id, active_cape_alias, active_cape_url))
@@ -586,7 +429,7 @@ skin_menu_on_cape_selected (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
   menu->cape_dirty = TRUE;
   if (selected == 0 || selected - 1 >= menu->cape_urls->len)
     {
-      nuvashalauncher_skin_view_set_cape (menu->view, NULL);
+      load_view_texture (menu->view, NULL, TRUE);
       set_cape_details (menu, NULL, NULL, NULL);
       save_cape_choice (menu);
       return;
@@ -603,13 +446,12 @@ void
 skin_menu_on_model_toggled (GtkCheckButton *button, gpointer user_data)
 {
   NuvashaLauncherSkinMenu *menu = user_data;
-  if (gtk_check_button_get_active (button) && !menu->applying_profile)
-    nuvashalauncher_skin_view_set_slim (
-      menu->view,
-      g_object_get_data (G_OBJECT (button), "nuvashalauncher-slim") != NULL);
 
-  if (gtk_check_button_get_active (button) && !menu->applying_profile &&
-      menu->account != NULL)
+  if (!gtk_check_button_get_active (button) || menu->applying_profile)
+    return;
+
+  nuvashalauncher_skin_view_set_slim (menu->view, menu->slim_model == button);
+  if (menu->account != NULL)
     {
       g_autoptr (GError) error = NULL;
       menu->skin_dirty = TRUE;

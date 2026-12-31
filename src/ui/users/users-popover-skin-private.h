@@ -12,11 +12,7 @@
 G_DECLARE_FINAL_TYPE (NuvashaLauncherSkinItem, nuvashalauncher_skin_item,
                       NUVASHALAUNCHER, SKIN_ITEM, GObject)
 
-NuvashaLauncherSkinItem *nuvashalauncher_skin_item_new (const char *title,
-                                                        const char *url);
 const char *nuvashalauncher_skin_item_get_title (NuvashaLauncherSkinItem *self);
-void nuvashalauncher_skin_item_set_title (NuvashaLauncherSkinItem *self,
-                                          const char              *title);
 const char *nuvashalauncher_skin_item_get_url (NuvashaLauncherSkinItem *self);
 void nuvashalauncher_skin_item_set_url (NuvashaLauncherSkinItem *self,
                                         const char              *url);
@@ -75,17 +71,12 @@ void skin_menu_row_factory_bind     (GtkSignalListItemFactory *factory,
 void skin_menu_row_factory_unbind   (GtkSignalListItemFactory *factory,
                                      GtkListItem              *list_item,
                                      gpointer                  user_data);
-void skin_menu_row_factory_teardown (GtkSignalListItemFactory *factory,
-                                     GtkListItem              *list_item,
-                                     gpointer                  user_data);
-NuvashaLauncherSkinItem *skin_menu_add_item (NuvashaLauncherSkinMenu *menu,
+void skin_menu_add_item (NuvashaLauncherSkinMenu *menu,
                                              const char              *name,
                                              const char              *url,
                                              gint                     insert_index);
 NuvashaLauncherSkinItem *skin_menu_get_selected_item (NuvashaLauncherSkinMenu *menu);
-void skin_menu_on_local_skin_found (const char *title,
-                                    const char *url,
-                                    gpointer    user_data);
+void append_local_skins (NuvashaLauncherSkinMenu *menu);
 void skin_menu_select_saved_skin   (NuvashaLauncherSkinMenu *menu);
 void skin_menu_load_profile_skins  (NuvashaLauncherSkinMenu *menu);
 void skin_menu_on_cape_selected    (GObject                 *object,

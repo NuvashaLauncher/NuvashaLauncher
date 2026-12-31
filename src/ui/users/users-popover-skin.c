@@ -334,10 +334,9 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
 
   gtk_single_selection_set_autoselect (skin_selection, FALSE);
   gtk_single_selection_set_can_unselect (skin_selection, FALSE);
-  g_signal_connect (factory, "setup", G_CALLBACK (skin_menu_row_factory_setup), data);
-  g_signal_connect (factory, "bind", G_CALLBACK (skin_menu_row_factory_bind), data);
-  g_signal_connect (factory, "unbind", G_CALLBACK (skin_menu_row_factory_unbind), data);
-  g_signal_connect (factory, "teardown", G_CALLBACK (skin_menu_row_factory_teardown), data);
+  g_signal_connect_object (factory, "setup", G_CALLBACK (skin_menu_row_factory_setup), data, 0);
+  g_signal_connect_object (factory, "bind", G_CALLBACK (skin_menu_row_factory_bind), data, 0);
+  g_signal_connect_object (factory, "unbind", G_CALLBACK (skin_menu_row_factory_unbind), data, 0);
   skins = GTK_LIST_VIEW (gtk_list_view_new (GTK_SELECTION_MODEL (g_object_ref (skin_selection)),
                                             factory));
   gtk_widget_set_hexpand (GTK_WIDGET (skins), TRUE);
@@ -422,7 +421,6 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   data->default_model = default_model;
   data->slim_model = slim_model;
   data->cancellable = g_cancellable_new ();
-  g_object_set_data (G_OBJECT (slim_model), "nuvashalauncher-slim", GINT_TO_POINTER (1));
   g_signal_connect_object (import, "clicked", G_CALLBACK (skin_menu_on_import_clicked), data, 0);
   g_signal_connect_object (add, "clicked", G_CALLBACK (skin_menu_on_import_clicked), data, 0);
   g_signal_connect_object (open_skins, "clicked", G_CALLBACK (skin_menu_on_open_skins_clicked), data, 0);
@@ -456,15 +454,6 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   gtk_widget_set_hexpand (GTK_WIDGET (remove), FALSE);
   gtk_widget_set_hexpand (GTK_WIDGET (open_skins), FALSE);
   gtk_widget_set_halign (GTK_WIDGET (remove), GTK_ALIGN_END);
-  gtk_accessible_update_property (GTK_ACCESSIBLE (import),
-                                  GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                  _("Import skin…"), -1);
-  gtk_accessible_update_property (GTK_ACCESSIBLE (open_skins),
-                                  GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                  _("Open Folder"), -1);
-  gtk_accessible_update_property (GTK_ACCESSIBLE (remove),
-                                  GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                  _("Delete"), -1);
   adw_dialog_set_title (dialog, _("Skin"));
   adw_dialog_set_content_width (dialog, 860);
   adw_dialog_set_content_height (dialog, 520);
@@ -473,10 +462,7 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   adw_toolbar_view_add_top_bar (toolbar, GTK_WIDGET (header));
   adw_toolbar_view_set_content (toolbar, GTK_WIDGET (content));
   adw_dialog_set_child (dialog, GTK_WIDGET (toolbar));
-  append_local_skins (G_OBJECT (data->skins), data->cancellable,
-                      data->skin_urls, data->deleted_skin_ids,
-                      skin_menu_on_local_skin_found, g_object_ref (data),
-                      g_object_unref);
+  append_local_skins (data);
   skin_menu_select_saved_skin (data);
   g_signal_connect_object (capes, "notify::selected", G_CALLBACK (skin_menu_on_cape_selected), data, 0);
   skin_menu_load_profile_skins (data);

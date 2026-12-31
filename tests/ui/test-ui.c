@@ -685,7 +685,8 @@ test_pack_filters (NuvashaLauncherDownloadModpackDialog *packs, const char *base
   nuvashalauncher_curseforge_client_set_base_url (
     nuvashalauncher_curseforge_client_get_default (), base);
   nuvashalauncher_curseforge_set_api_key ("test-only");
-  GtkWidget *popup = GTK_WIDGET (packs->filter_popover);
+  GtkWidget *popup = gtk_widget_get_ancestor (GTK_WIDGET (packs->filter_version_dropdown),
+                                              GTK_TYPE_POPOVER);
   modpack_load_categories (packs);
   GtkWidget *category = wait_for_text (popup, "Adventure");
   GtkCheckButton *button = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (category, GTK_TYPE_CHECK_BUTTON));

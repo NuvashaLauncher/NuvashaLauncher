@@ -2,15 +2,6 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-/* NuvashaLauncherDownloadModpackDialog: browsing Modrinth for modpacks and putting
- * one into a new instance.
- *
- * The flow is a navigation view with a Browse page, a Details page and
- * an Installing page, plus an error page the flow falls onto and a
- * page with the pack's optional files when it lists any. Nothing the
- * pack needs for its Minecraft version or its loader is asked of the
- * user: both come from what the pack says about itself. */
-
 #ifndef NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG_H
 #define NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG_H
 
@@ -32,9 +23,6 @@ G_DECLARE_FINAL_TYPE (NuvashaLauncherDownloadModpackDialog,
  * to a live manager. */
 NuvashaLauncherDownloadModpackDialog *nuvashalauncher_download_modpack_dialog_new (
     NuvashaLauncherInstanceManager *manager);
-
-NuvashaLauncherDownloadModpackDialog *nuvashalauncher_download_modpack_dialog_new_for_file (
-    NuvashaLauncherInstanceManager *manager, const char *path);
 
 void nuvashalauncher_download_modpack_dialog_import_file (
     NuvashaLauncherInstanceManager *manager, const char *path);

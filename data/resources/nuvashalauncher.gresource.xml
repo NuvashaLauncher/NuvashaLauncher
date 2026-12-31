@@ -7,11 +7,9 @@
     <file>ui/offline-account.ui</file>
     <file>ui/create-instance.ui</file>
     <file>ui/java-downloader-dialog.ui</file>
-    <file>ui/modpack-import.ui</file>
     <file>ui/modpack-dialog.ui</file>
     <file>ui/modpack-browser-toolbar.ui</file>
     <file>ui/modpack-browser-states.ui</file>
-    <file>ui/modpack-optional.ui</file>
     <file>ui/modpack-error.ui</file>
     <file>ui/download-row.ui</file>
     <file>ui/filter-entry.ui</file>

@@ -46,26 +46,22 @@ typedef struct {
 static void
 direct_modpack_job_finish (DirectModpackJob *job, gboolean success)
 {
-  if (job == NULL)
-    return;
-
   if (job->pack_path != NULL)
     {
       nuvashalauncher_fs_unlink (job->pack_path, NULL);
       g_clear_pointer (&job->pack_path, g_free);
     }
 
-  if (job->download != NULL)
+  if (job->version_id != NULL)
     {
-      nuvashalauncher_download_finish (job->download);
-      g_clear_object (&job->download);
+      g_autoptr (GCancellable) active =
+        nuvashalauncher_downloads_ref_active_cancellable ("modpack", job->version_id);
+      if (active == nuvashalauncher_download_get_cancellable (job->download))
+        nuvashalauncher_downloads_unmark_active_key ("modpack", job->version_id);
     }
-
-  if (job->operation != NULL)
-    {
-      nuvashalauncher_task_scope_unref (job->operation);
-      job->operation = NULL;
-    }
+  nuvashalauncher_download_finish (job->download);
+  g_object_unref (job->download);
+  g_clear_pointer (&job->operation, nuvashalauncher_task_scope_unref);
 
   if (job->on_finished != NULL)
     job->on_finished (success, job->user_data);
@@ -89,9 +85,6 @@ on_direct_install_progress (guint done, guint total, const char *path, gpointer 
 {
   DirectModpackJob *job = user_data;
 
-  if (job->download == NULL)
-    return;
-
   if (path == NULL)
     nuvashalauncher_download_set_detail (job->download, _("Extracting files"));
   nuvashalauncher_download_set_progress (job->download, done, total);
@@ -109,11 +102,12 @@ on_direct_install_done (GObject *source G_GNUC_UNUSED,
 
   if (instance == NULL)
     {
-      if (error != NULL &&
-          !g_error_matches (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                            NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED) &&
-          !nuvashalauncher_error_is_cancelled (error))
-        g_warning ("%s", nuvashalauncher_error_message (error));
+      if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
+        {
+          g_warning ("%s", nuvashalauncher_error_message (error));
+          if (job->pack_path == NULL)
+            nuvashalauncher_ui_show_error (NULL, _("Could not install the modpack"), error);
+        }
 
       direct_modpack_job_finish (job, FALSE);
       return;
@@ -145,17 +139,9 @@ on_direct_pack_parsed (GObject *source G_GNUC_UNUSED,
   const char *name = NULL;
 
   job->modpack = nuvashalauncher_modpack_new_from_zip_finish (result, &error);
-  if (job->modpack == NULL)
+  if (job->modpack == NULL || !nuvashalauncher_modpack_resolve (job->modpack, &error))
     {
-      if (error != NULL)
-        g_warning ("%s", nuvashalauncher_error_message (error));
-      direct_modpack_job_finish (job, FALSE);
-      return;
-    }
-
-  if (!nuvashalauncher_modpack_resolve (job->modpack, &error))
-    {
-      if (error != NULL)
+      if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
         g_warning ("%s", nuvashalauncher_error_message (error));
       direct_modpack_job_finish (job, FALSE);
       return;
@@ -187,8 +173,7 @@ on_direct_pack_progress (goffset bytes_done, goffset total, gpointer user_data)
 {
   DirectModpackJob *job = user_data;
 
-  if (job->download != NULL)
-    nuvashalauncher_download_set_bytes (job->download, (guint64) bytes_done,
+  nuvashalauncher_download_set_bytes (job->download, (guint64) bytes_done,
                                         total > 0 ? (guint64) total : 0);
 }
 
@@ -404,8 +389,7 @@ cf_pack_finalize_instance (CfPackDownloadState *st)
         }
     }
 
-  if (job->download != NULL)
-    nuvashalauncher_download_set_detail (job->download, _("Finalizing instance"));
+  nuvashalauncher_download_set_detail (job->download, _("Finalizing instance"));
 
   CfPackFinalizeWork *w = g_new0 (CfPackFinalizeWork, 1);
   w->st = st;
@@ -441,8 +425,6 @@ on_cf_pack_mod_downloaded (GObject *source G_GNUC_UNUSED,
 
   st->done++;
   st->in_flight--;
-  if (st->job->download != NULL)
-    nuvashalauncher_download_set_progress (st->job->download, st->done, st->total);
 
   cf_pack_pump (st);
 }
@@ -451,8 +433,7 @@ static void
 cf_pack_pump (CfPackDownloadState *st)
 {
   DirectModpackJob *job = st->job;
-  GCancellable *cancellable = job->download != NULL
-    ? nuvashalauncher_download_get_cancellable (job->download) : NULL;
+  GCancellable *cancellable = nuvashalauncher_download_get_cancellable (job->download);
 
   if (st->cancelled || (cancellable != NULL && g_cancellable_is_cancelled (cancellable)))
     {
@@ -484,8 +465,7 @@ cf_pack_pump (CfPackDownloadState *st)
         cancellable);
     }
 
-  if (job->download != NULL)
-    nuvashalauncher_download_set_progress (job->download, st->done, st->total);
+  nuvashalauncher_download_set_progress (job->download, st->done, st->total);
 
   if (st->in_flight == 0 &&
       (st->resolved_files == NULL || st->next_index >= st->resolved_files->len))
@@ -516,8 +496,7 @@ on_cf_pack_mod_classes_resolved (GObject *source G_GNUC_UNUSED,
   if (projects != NULL)
     st->mod_classes = nuvashalauncher_curseforge_mod_classes (projects);
 
-  if (job->download != NULL)
-    nuvashalauncher_download_set_detail (job->download, _("Downloading mods"));
+  nuvashalauncher_download_set_detail (job->download, _("Downloading mods"));
   cf_pack_pump (st);
 }
 
@@ -559,12 +538,11 @@ on_cf_pack_files_resolved (GObject *source G_GNUC_UNUSED,
         nuvashalauncher_curseforge_mods_by_ids_async (
           (const guint *) mod_ids->data, mod_ids->len,
           on_cf_pack_mod_classes_resolved, st),
-        job->download != NULL ? nuvashalauncher_download_get_cancellable (job->download) : NULL);
+        nuvashalauncher_download_get_cancellable (job->download));
       return;
     }
 
-  if (job->download != NULL)
-    nuvashalauncher_download_set_detail (job->download, _("Downloading mods"));
+  nuvashalauncher_download_set_detail (job->download, _("Downloading mods"));
   cf_pack_pump (st);
 }
 
@@ -677,25 +655,23 @@ on_cf_pack_extract_done (GObject *source G_GNUC_UNUSED,
       file_ids[i] = f->file_id;
     }
 
-  if (job->download != NULL)
-    nuvashalauncher_download_set_detail (job->download, _("Resolving mods"));
+  nuvashalauncher_download_set_detail (job->download, _("Resolving mods"));
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_curseforge_get_files_batch_async (
       file_ids, st->pack->files->len, on_cf_pack_files_resolved, st),
-    job->download != NULL ? nuvashalauncher_download_get_cancellable (job->download) : NULL);
+    nuvashalauncher_download_get_cancellable (job->download));
 }
 
 static void
 start_cf_pack_extract (DirectModpackJob *job, const char *zip_path)
 {
-  if (job->download != NULL)
-    nuvashalauncher_download_set_detail (job->download, _("Extracting files"));
+  nuvashalauncher_download_set_detail (job->download, _("Extracting files"));
 
   CfPackExtractWork *w = g_new0 (CfPackExtractWork, 1);
   w->job = job;
   w->zip_path = g_strdup (zip_path);
   nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (NULL, job->download != NULL ? nuvashalauncher_download_get_cancellable (job->download) : NULL, on_cf_pack_extract_done, w),
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_download_get_cancellable (job->download), on_cf_pack_extract_done, w),
     cf_pack_extract_thread, w, cf_pack_extract_work_free);
 }
 
@@ -709,8 +685,7 @@ on_direct_pack_downloaded (GObject *source G_GNUC_UNUSED,
 
   if (!nuvashalauncher_download_file_finish (result, &error))
     {
-      if (error != NULL &&
-          !nuvashalauncher_error_is_cancelled (error))
+      if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
         g_warning ("%s", nuvashalauncher_error_message (error));
       direct_modpack_job_finish (job, FALSE);
       return;
@@ -797,16 +772,22 @@ start_modpack_direct_install_with_manager (NuvashaLauncherInstanceManager *manag
 }
 
 void
-start_modpack_direct_install (NuvashaLauncherDownloadModpackDialog *self,
-                              NuvashaLauncherCatalogProject *project,
-                              NuvashaLauncherCatalogVersion *version,
-                              ModpackInstallFinishedFunc on_finished,
-                              gpointer user_data,
-                              GDestroyNotify destroy_data)
+nuvashalauncher_download_modpack_dialog_import_file (NuvashaLauncherInstanceManager *manager,
+                                                     const char *path)
 {
-  start_modpack_direct_install_with_manager (
-    self != NULL ? self->manager : NULL,
-    project, version, on_finished, user_data, destroy_data);
+  g_return_if_fail (NUVASHALAUNCHER_IS_INSTANCE_MANAGER (manager));
+  g_return_if_fail (path != NULL && *path != '\0');
+
+  g_autofree char *name = g_path_get_basename (path);
+  DirectModpackJob *job = g_new0 (DirectModpackJob, 1);
+  job->manager = g_object_ref (manager);
+  job->download = g_object_ref (nuvashalauncher_downloads_add (name));
+  nuvashalauncher_download_set_detail (job->download, _("Reading modpack"));
+
+  /* Only temporary downloads belong in pack_path, which cleanup unlinks. */
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_modpack_new_from_zip_async (path, on_direct_pack_parsed, job),
+    nuvashalauncher_download_get_cancellable (job->download));
 }
 
 void

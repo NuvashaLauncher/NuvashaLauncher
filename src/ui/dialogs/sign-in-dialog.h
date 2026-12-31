@@ -37,20 +37,13 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (NuvashaLauncherSignInDialog, nuvashalauncher_sign_in_dialog, NUVASHALAUNCHER, SIGN_IN_DIALOG,
                       AdwDialog)
 
-/* "signed-in" carries the account that was signed in to, transfer full. */
+/* "signed-in" carries the account that was signed in to, borrowed during emission. */
 enum {
   NUVASHALAUNCHER_SIGN_IN_DIALOG_SIGNAL_SIGNED_IN,
   NUVASHALAUNCHER_SIGN_IN_DIALOG_N_SIGNALS
 };
 
-/* The dialog. It asks Microsoft for a code as soon as it is made, so that
-   the code is there by the time a user looks at it, and follows the
-   sign-in from there. A dialog that is made and never shown has asked for
-   one code and stopped there. */
 NuvashaLauncherSignInDialog *nuvashalauncher_sign_in_dialog_new (void);
-
-/* Asks for a new code and starts over, which is what the Try again button
-   does after a refusal the user can fix. */
 
 G_END_DECLS
 

@@ -167,7 +167,6 @@ on_modpack_picker_download_finished (gboolean success, gpointer user_data)
   ModpackPickerDownloadJob *job = user_data;
   g_autoptr (AdwDialog) picker = g_weak_ref_get (&job->picker);
 
-  nuvashalauncher_downloads_unmark_active_key ("modpack", job->version_id);
   if (picker != NULL)
     {
       if (success)
@@ -213,7 +212,7 @@ on_modpack_picker_install (GtkButton *button, NuvashaLauncherCatalogVersion *ver
   ModpackPickerDownloadJob *job = g_new0 (ModpackPickerDownloadJob, 1);
   job->version_id = g_strdup (id);
   g_weak_ref_init (&job->picker, state->picker);
-  start_modpack_direct_install (state->dialog, state->project, version,
+  start_modpack_direct_install_with_manager (state->dialog->manager, state->project, version,
                                 on_modpack_picker_download_finished,
                                 job, modpack_picker_download_job_free);
 }
@@ -282,7 +281,7 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
     {
       adw_dialog_close (fetch->picker);
       if (!nuvashalauncher_error_is_cancelled (error))
-        push_failure (self, _("Could not load versions. Try again."), error, NULL);
+        push_failure (self, error);
       modpack_version_fetch_free (fetch);
       return;
     }
@@ -293,7 +292,7 @@ on_modpack_choose_versions_ready (GObject *source G_GNUC_UNUSED,
   if (versions == NULL)
     {
       adw_dialog_close (fetch->picker);
-      push_failure (self, _("Could not load versions. Try again."), error, NULL);
+      push_failure (self, error);
       modpack_version_fetch_free (fetch);
       return;
     }
@@ -462,52 +461,42 @@ typedef struct {
   GPtrArray *projects;
 } BatchModpackConfirm;
 
-static void
-batch_modpack_confirm_free (BatchModpackConfirm *confirm)
+static GPtrArray *
+copy_filters (GPtrArray *filters)
 {
-  if (confirm == NULL)
-    return;
-  g_clear_object (&confirm->dialog);
-  g_clear_pointer (&confirm->projects, g_ptr_array_unref);
-  g_free (confirm);
+  GPtrArray *copy = g_ptr_array_new_with_free_func (g_free);
+  for (guint i = 0; i < filters->len; i++)
+    g_ptr_array_add (copy, g_strdup (g_ptr_array_index (filters, i)));
+  return copy;
 }
 
 static void
 on_modpack_batch_confirmed (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  NuvashaLauncherDownloadModpackDialog *self =
-    NUVASHALAUNCHER_DOWNLOAD_MODPACK_DIALOG (user_data);
-  BatchModpackConfirm *confirm =
-    g_object_get_data (G_OBJECT (source), "nuvashalauncher-modpack-batch-confirm");
+  g_autofree BatchModpackConfirm *confirm = user_data;
+  g_autoptr (NuvashaLauncherDownloadModpackDialog) self = confirm->dialog;
+  g_autoptr (GPtrArray) projects = confirm->projects;
   const char *response =
     adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
 
-  if (confirm == NULL)
-    {
-      g_object_unref (self);
-      return;
-    }
-
   if (g_strcmp0 (response, "install") == 0 && !self->closed)
     {
+      /* The browser remains editable while these requests are in flight. */
+      g_autoptr (GPtrArray) loaders = copy_filters (self->filter_loaders);
+      g_autoptr (GPtrArray) versions = copy_filters (self->filter_versions);
       modpack_dialog_clear_selection (self);
-      for (guint i = 0; i < confirm->projects->len; i++)
+      for (guint i = 0; i < projects->len; i++)
         {
-          NuvashaLauncherCatalogProject *p = g_ptr_array_index (confirm->projects, i);
+          NuvashaLauncherCatalogProject *p = g_ptr_array_index (projects, i);
           BatchModpackVersionFetch *fetch = g_new0 (BatchModpackVersionFetch, 1);
-          fetch->manager = self->manager != NULL ? g_object_ref (self->manager) : NULL;
-          if (self->filter_loaders != NULL)
-            fetch->filter_loaders = g_ptr_array_ref (self->filter_loaders);
-          if (self->filter_versions != NULL)
-            fetch->filter_versions = g_ptr_array_ref (self->filter_versions);
+          fetch->manager = g_object_ref (self->manager);
+          fetch->filter_loaders = g_ptr_array_ref (loaders);
+          fetch->filter_versions = g_ptr_array_ref (versions);
           fetch->project = nuvashalauncher_catalog_project_copy (p);
           request_modpack_versions (self, p, on_batch_single_modpack_versions_ready,
                                     fetch, NULL);
         }
     }
-
-  batch_modpack_confirm_free (confirm);
-  g_object_unref (self);
 }
 
 void
@@ -522,9 +511,8 @@ modpack_dialog_install_batch (NuvashaLauncherDownloadModpackDialog *self,
     }
 
   guint count = projects->len;
-  const char *heading_format =
+  const char *heading =
     ngettext ("Install the following modpack?", "Install the following modpacks?", count);
-  g_autofree char *heading = g_strdup (heading_format);
 
   g_autoptr (GString) body = g_string_new (NULL);
   for (guint i = 0; i < projects->len; i++)
@@ -538,7 +526,6 @@ modpack_dialog_install_batch (NuvashaLauncherDownloadModpackDialog *self,
   confirm->dialog = g_object_ref (self);
   confirm->projects = projects;
 
-  g_object_set_data (G_OBJECT (alert), "nuvashalauncher-modpack-batch-confirm", confirm);
   adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL,
-                           on_modpack_batch_confirmed, g_object_ref (self));
+                           on_modpack_batch_confirmed, confirm);
 }

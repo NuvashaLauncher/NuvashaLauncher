@@ -243,17 +243,13 @@ static void
 append_account_row (NuvashaLauncherUsersPopover *self, const NuvashaLauncherAccount *account)
 {
   gboolean is_active =
-    g_str_equal (nuvashalauncher_accounts_get_active_id (self->accounts) != NULL
-                   ? nuvashalauncher_accounts_get_active_id (self->accounts)
-                   : "",
-                 account->id);
+    g_strcmp0 (nuvashalauncher_accounts_get_active_id (self->accounts), account->id) == 0;
   gboolean needs_sign_in = nuvashalauncher_account_needs_sign_in (account, g_get_real_time () / G_USEC_PER_SEC);
 
   NuvashaLauncherAccountRow *row = g_object_new (NUVASHALAUNCHER_TYPE_ACCOUNT_ROW, NULL);
   GtkImage *image = GTK_IMAGE (gtk_image_new ());
   GtkButton *skin = NULL;
   GtkButton *remove = GTK_BUTTON (gtk_button_new_from_icon_name ("edit-delete-symbolic"));
-  g_autofree char *tooltip = NULL;
 
   row->popover = self;
   row->image = image;
@@ -273,7 +269,7 @@ append_account_row (NuvashaLauncherUsersPopover *self, const NuvashaLauncherAcco
   if (needs_sign_in)
     gtk_widget_add_css_class (GTK_WIDGET (row), "warning");
 
-  nuvashalauncher_users_show_account_head (self, GTK_IMAGE (image), account);
+  users_load_avatar (self, image, account->avatar_url);
   gtk_image_set_pixel_size (GTK_IMAGE (image), AVATAR_SIZE);
   gtk_widget_set_valign (GTK_WIDGET (image), GTK_ALIGN_CENTER);
   adw_action_row_add_prefix (ADW_ACTION_ROW (row), GTK_WIDGET (image));
@@ -299,8 +295,7 @@ append_account_row (NuvashaLauncherUsersPopover *self, const NuvashaLauncherAcco
       adw_action_row_add_suffix (ADW_ACTION_ROW (row), GTK_WIDGET (skin));
     }
 
-  tooltip = g_strdup (_("Delete"));
-  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (remove), tooltip);
+  nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (remove), _("Delete"));
   gtk_widget_set_valign (GTK_WIDGET (remove), GTK_ALIGN_CENTER);
   g_signal_connect_object (remove, "clicked", G_CALLBACK (on_remove_clicked), row, 0);
   adw_action_row_add_suffix (ADW_ACTION_ROW (row), GTK_WIDGET (remove));
@@ -374,7 +369,6 @@ static void
 rebuild (NuvashaLauncherUsersPopover *self)
 {
   GPtrArray *accounts = nuvashalauncher_accounts_list (self->accounts);
-  GtkWidget *child;
 
   /* Whatever was still on its way belongs to rows that are about to be
      gone. */
@@ -382,8 +376,7 @@ rebuild (NuvashaLauncherUsersPopover *self)
   g_clear_object (&self->avatars);
   self->avatars = g_cancellable_new ();
 
-  while ((child = gtk_widget_get_first_child (GTK_WIDGET (self->list_box))) != NULL)
-    gtk_list_box_remove (GTK_LIST_BOX (self->list_box), child);
+  gtk_list_box_remove_all (self->list_box);
 
   /* With no accounts the list is not there at all: an empty boxed list
      still draws a blank card, and the scroller around it leaves a gap
@@ -441,7 +434,6 @@ nuvashalauncher_users_popover_constructed (GObject *object)
 
   G_OBJECT_CLASS (nuvashalauncher_users_popover_parent_class)->constructed (object);
 
-  self->avatars = g_cancellable_new ();
   self->avatar_cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                               g_object_unref);
   self->profile_cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
@@ -474,29 +466,6 @@ enum {
 };
 
 static void
-nuvashalauncher_users_popover_set_accounts (NuvashaLauncherUsersPopover *self, NuvashaLauncherAccounts *accounts);
-
-static void
-nuvashalauncher_users_popover_get_property (GObject    *object,
-                                guint       property_id,
-                                GValue     *value,
-                                GParamSpec *pspec)
-{
-  NuvashaLauncherUsersPopover *self = NUVASHALAUNCHER_USERS_POPOVER (object);
-
-  switch (property_id)
-    {
-    case PROP_ACCOUNTS:
-      g_value_set_object (value, self->accounts);
-      break;
-
-    default:
-      G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
-      break;
-    }
-}
-
-static void
 nuvashalauncher_users_popover_set_property (GObject      *object,
                                 guint         property_id,
                                 const GValue *value,
@@ -507,7 +476,7 @@ nuvashalauncher_users_popover_set_property (GObject      *object,
   switch (property_id)
     {
     case PROP_ACCOUNTS:
-      nuvashalauncher_users_popover_set_accounts (self, g_value_get_object (value));
+      g_set_object (&self->accounts, g_value_get_object (value));
       break;
 
     default:
@@ -524,7 +493,6 @@ nuvashalauncher_users_popover_class_init (NuvashaLauncherUsersPopoverClass *klas
 
   object_class->constructed = nuvashalauncher_users_popover_constructed;
   object_class->dispose = nuvashalauncher_users_popover_dispose;
-  object_class->get_property = nuvashalauncher_users_popover_get_property;
   object_class->set_property = nuvashalauncher_users_popover_set_property;
 
   gtk_widget_class_set_template_from_resource (
@@ -541,14 +509,6 @@ nuvashalauncher_users_popover_class_init (NuvashaLauncherUsersPopoverClass *klas
       object_class, PROP_ACCOUNTS,
       g_param_spec_object ("accounts", NULL, NULL, NUVASHALAUNCHER_TYPE_ACCOUNTS,
                            G_PARAM_WRITABLE | G_PARAM_CONSTRUCT_ONLY));
-}
-
-/* The store is taken by reference and never let go of before the
-   popover is: it is what the whole widget is built from. */
-static void
-nuvashalauncher_users_popover_set_accounts (NuvashaLauncherUsersPopover *self, NuvashaLauncherAccounts *accounts)
-{
-  g_set_object (&self->accounts, accounts);
 }
 
 NuvashaLauncherUsersPopover *

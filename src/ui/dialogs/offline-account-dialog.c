@@ -73,8 +73,7 @@ validate_offline_account (NuvashaLauncherOfflineAccountDialog *self, gboolean su
       return NULL;
     }
 
-  if (name != NULL)
-    g_strstrip (name);
+  g_strstrip (name);
   account = nuvashalauncher_account_new_offline (name, &error);
 
   gboolean duplicate = account != NULL && offline_name_exists (self, name);
@@ -85,7 +84,7 @@ validate_offline_account (NuvashaLauncherOfflineAccountDialog *self, gboolean su
 
   /* An empty entry is not a mistake, it is one no one has typed in yet:
      only a name that was really typed and refused gets a sentence. */
-  if (account != NULL || (!submitting && (name == NULL || name[0] == '\0')))
+  if (account != NULL || (!submitting && name[0] == '\0'))
     nuvashalauncher_ui_clear_error_label (self->error_label);
   else
     show_error (self, duplicate ? _("An offline account with this name already exists.")
@@ -97,13 +96,6 @@ static void
 update_add_button (NuvashaLauncherOfflineAccountDialog *self)
 {
   g_autoptr (NuvashaLauncherAccount) account = validate_offline_account (self, FALSE);
-}
-
-static void
-on_input_changed (GObject *object G_GNUC_UNUSED, GParamSpec *pspec G_GNUC_UNUSED,
-                  gpointer user_data)
-{
-  update_add_button (user_data);
 }
 
 static void
@@ -136,7 +128,7 @@ nuvashalauncher_offline_account_dialog_init (NuvashaLauncherOfflineAccountDialog
   gtk_widget_add_css_class (GTK_WIDGET (self->add_button), "suggested-action");
   g_signal_connect_object (self->cancel_button, "clicked", G_CALLBACK (nuvashalauncher_ui_cancel_dialog), self, 0);
   g_signal_connect_object (self->add_button, "clicked", G_CALLBACK (on_add_clicked), self, 0);
-  g_signal_connect_object (self->name_row, "notify::text", G_CALLBACK (on_input_changed), self, 0);
+  g_signal_connect_object (self->name_row, "notify::text", G_CALLBACK (update_add_button), self, G_CONNECT_SWAPPED);
   adw_dialog_set_default_widget (ADW_DIALOG (self), GTK_WIDGET (self->add_button));
   update_add_button (self);
 }

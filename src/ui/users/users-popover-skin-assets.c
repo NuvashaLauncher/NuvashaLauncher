@@ -97,7 +97,7 @@ apply_avatar_bytes (AvatarLoad *load, GBytes *bytes)
   {
     const char *bound_url =
       g_object_get_data (G_OBJECT (load->image), "nuvashalauncher-avatar-url");
-    if (bound_url == NULL || g_strcmp0 (bound_url, load->url) == 0)
+    if (g_strcmp0 (bound_url, load->url) == 0)
       gtk_image_set_from_paintable (load->image, GDK_PAINTABLE (face));
   }
 }
@@ -131,7 +131,7 @@ nuvashalauncher_users_network_disabled (void)
 }
 
 /* Load the face from @url without blocking the UI. */
-void
+static void
 nuvashalauncher_users_set_avatar (NuvashaLauncherUsersPopover *self,
             GtkImage        *image,
             const char       *url)
@@ -177,6 +177,8 @@ nuvashalauncher_users_set_avatar (NuvashaLauncherUsersPopover *self,
 void
 nuvashalauncher_users_set_avatar_icon (GtkImage *image)
 {
+  g_object_set_data (G_OBJECT (image), "nuvashalauncher-local-avatar-path", NULL);
+  g_object_set_data (G_OBJECT (image), "nuvashalauncher-avatar-url", NULL);
   gtk_image_set_from_icon_name (image, "avatar-default-symbolic");
 }
 
@@ -252,23 +254,22 @@ local_avatar_decode_ready (GObject *source G_GNUC_UNUSED,
   local_avatar_load_free (load);
 }
 
-gboolean
+static void
 nuvashalauncher_users_set_local_avatar (GtkImage *image, const char *path)
 {
   if (path == NULL || *path == '\0')
-    return FALSE;
+    return;
 
+  g_object_set_data_full (G_OBJECT (image), "nuvashalauncher-local-avatar-path",
+                          g_strdup (path), g_free);
   GdkTexture *cached =
     nuvashalauncher_app_texture_cache_lookup (&local_avatar_cache, path);
 
   if (cached != NULL)
     {
       gtk_image_set_from_paintable (image, GDK_PAINTABLE (cached));
-      return TRUE;
+      return;
     }
-
-  g_object_set_data_full (G_OBJECT (image), "nuvashalauncher-local-avatar-path",
-                          g_strdup (path), g_free);
 
   LocalAvatarLoad *load = g_new0 (LocalAvatarLoad, 1);
   g_weak_ref_init (&load->image_ref, image);
@@ -277,17 +278,13 @@ nuvashalauncher_users_set_local_avatar (GtkImage *image, const char *path)
   nuvashalauncher_task_scope_run_worker (
     nuvashalauncher_task_scope_new (NULL, NULL, local_avatar_decode_ready, load),
     local_avatar_decode_thread, load, NULL);
-  return TRUE;
 }
 
 void
-nuvashalauncher_users_show_account_head (NuvashaLauncherUsersPopover  *owner,
-                                         GtkImage                     *image,
-                                         const NuvashaLauncherAccount *account)
+users_load_avatar (NuvashaLauncherUsersPopover *owner, GtkImage *image, const char *url)
 {
-  const char *url = account != NULL ? account->avatar_url : NULL;
-
   nuvashalauncher_users_set_avatar_icon (image);
+  g_object_set_data_full (G_OBJECT (image), "nuvashalauncher-avatar-url", g_strdup (url), g_free);
   if (url == NULL || *url == '\0')
     return;
 

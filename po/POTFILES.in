@@ -22,8 +22,6 @@ data/resources/ui/modpack-browser-states.ui
 data/resources/ui/modpack-browser-toolbar.ui
 data/resources/ui/modpack-dialog.ui
 data/resources/ui/modpack-error.ui
-data/resources/ui/modpack-import.ui
-data/resources/ui/modpack-optional.ui
 data/resources/ui/offline-account.ui
 data/resources/ui/preferences-dialog.ui
 data/resources/ui/server-dialog.ui

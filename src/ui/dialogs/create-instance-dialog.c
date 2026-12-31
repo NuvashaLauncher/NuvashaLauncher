@@ -99,27 +99,6 @@ on_version_selected (GObject *object G_GNUC_UNUSED,
 }
 
 static void
-on_loader_changed (NuvashaLauncherLoaderRow *row G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherCreateInstanceDialog *self = NUVASHALAUNCHER_CREATE_INSTANCE_DIALOG (user_data);
-
-  /* The row reloads its own versions when the loader changes and tells
-     this handler again once one is picked; the dialog only has to say
-     whether Create may answer. */
-  update_create_button (self);
-}
-
-static void
-on_input_changed (GObject *object G_GNUC_UNUSED,
-                  GParamSpec *pspec G_GNUC_UNUSED,
-                  gpointer user_data)
-{
-  NuvashaLauncherCreateInstanceDialog *self = NUVASHALAUNCHER_CREATE_INSTANCE_DIALOG (user_data);
-
-  update_create_button (self);
-}
-
-static void
 on_create_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherCreateInstanceDialog *self = NUVASHALAUNCHER_CREATE_INSTANCE_DIALOG (user_data);
@@ -175,7 +154,7 @@ nuvashalauncher_create_instance_dialog_get_created (NuvashaLauncherCreateInstanc
 static void
 on_folder_selected (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  NuvashaLauncherCreateInstanceDialog *self = NUVASHALAUNCHER_CREATE_INSTANCE_DIALOG (user_data);
+  g_autoptr (NuvashaLauncherCreateInstanceDialog) self = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (GFile) file =
     gtk_file_dialog_select_folder_finish (GTK_FILE_DIALOG (source), result,
@@ -187,22 +166,15 @@ on_folder_selected (GObject *source, GAsyncResult *result, gpointer user_data)
       if (error == NULL ||
           g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_CANCELLED) ||
           g_error_matches (error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED))
-        {
-          g_object_unref (self);
-          return;
-        }
+        return;
 
       if (self->toast_overlay != NULL)
         nuvashalauncher_ui_error_toast (GTK_WIDGET (self), GTK_WIDGET (self->toast_overlay), error);
-      g_object_unref (self);
       return;
     }
 
   if (self->directory_row == NULL)
-    {
-      g_object_unref (self);
-      return;
-    }
+    return;
 
   g_free (self->directory);
   self->directory = g_file_get_path (file);
@@ -210,7 +182,6 @@ on_folder_selected (GObject *source, GAsyncResult *result, gpointer user_data)
   adw_action_row_set_subtitle (ADW_ACTION_ROW (self->directory_row),
                                self->directory);
   gtk_widget_set_tooltip_text (GTK_WIDGET (self->directory_row), self->directory);
-  g_object_unref (self);
 }
 
 static void
@@ -263,9 +234,9 @@ nuvashalauncher_create_instance_dialog_init (NuvashaLauncherCreateInstanceDialog
   gtk_widget_add_css_class (GTK_WIDGET (self->create_button), "suggested-action");
   g_signal_connect_object (self->cancel_button, "clicked", G_CALLBACK (nuvashalauncher_ui_cancel_dialog), self, 0);
   g_signal_connect_object (self->create_button, "clicked", G_CALLBACK (on_create_clicked), self, 0);
-  g_signal_connect_object (self->name_row, "notify::text", G_CALLBACK (on_input_changed), self, 0);
+  g_signal_connect_object (self->name_row, "notify::text", G_CALLBACK (update_create_button), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (self->version_row, "notify::selected", G_CALLBACK (on_version_selected), self, 0);
-  g_signal_connect_object (self->loader_row, "changed", G_CALLBACK (on_loader_changed), self, 0);
+  g_signal_connect_object (self->loader_row, "changed", G_CALLBACK (update_create_button), self, G_CONNECT_SWAPPED);
   adw_dialog_set_default_widget (ADW_DIALOG (self), GTK_WIDGET (self->create_button));
   update_create_button (self);
 }

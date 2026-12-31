@@ -419,8 +419,7 @@ on_releases_loaded (GObject *source G_GNUC_UNUSED,
                     GAsyncResult *result,
                     gpointer user_data)
 {
-  NuvashaLauncherJavaDownloaderDialog *self =
-    NUVASHALAUNCHER_JAVA_DOWNLOADER_DIALOG (user_data);
+  g_autoptr (NuvashaLauncherJavaDownloaderDialog) self = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) releases =
     nuvashalauncher_java_download_list_finish (result, &error);
@@ -428,10 +427,7 @@ on_releases_loaded (GObject *source G_GNUC_UNUSED,
   g_clear_pointer (&self->list_scope, nuvashalauncher_task_scope_unref);
 
   if (self->stack == NULL)
-    {
-      g_object_unref (self);
-      return;
-    }
+    return;
 
   if (releases == NULL)
     {
@@ -442,7 +438,6 @@ on_releases_loaded (GObject *source G_GNUC_UNUSED,
           adw_status_page_set_description (self->error_page, escaped);
           gtk_stack_set_visible_child_name (self->stack, "error");
         }
-      g_object_unref (self);
       return;
     }
 
@@ -451,7 +446,6 @@ on_releases_loaded (GObject *source G_GNUC_UNUSED,
   if (releases->len == 0)
     {
       gtk_stack_set_visible_child_name (self->stack, "empty");
-      g_object_unref (self);
       return;
     }
 
@@ -480,17 +474,13 @@ on_releases_loaded (GObject *source G_GNUC_UNUSED,
   gtk_stack_set_visible_child_name (self->stack, "list");
   gtk_widget_set_visible (self->install_footer, TRUE);
   refresh_release_selection (self);
-  g_object_unref (self);
 }
 
 static void
 load_releases (NuvashaLauncherJavaDownloaderDialog *self)
 {
   if (self->list_scope != NULL)
-    {
-      nuvashalauncher_task_scope_cancel (self->list_scope);
-      g_clear_pointer (&self->list_scope, nuvashalauncher_task_scope_unref);
-    }
+    return;
 
   gtk_stack_set_visible_child_name (self->stack, "loading");
   gtk_widget_set_visible (self->install_footer, FALSE);
@@ -500,12 +490,6 @@ load_releases (NuvashaLauncherJavaDownloaderDialog *self)
     NULL,
     on_releases_loaded,
     g_object_ref (self));
-}
-
-static void
-on_retry_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
-{
-  load_releases (NUVASHALAUNCHER_JAVA_DOWNLOADER_DIALOG (user_data));
 }
 
 static void
@@ -520,12 +504,6 @@ nuvashalauncher_java_downloader_dialog_dispose (GObject *object)
       g_clear_pointer (&self->list_scope, nuvashalauncher_task_scope_unref);
     }
 
-  self->releases_list = NULL;
-  self->install_button = NULL;
-  self->provider_label = NULL;
-  self->install_footer = NULL;
-  self->stack = NULL;
-  self->toast_overlay = NULL;
   g_weak_ref_clear (&self->java_row_ref);
 
   gtk_widget_dispose_template (GTK_WIDGET (self),
@@ -572,7 +550,7 @@ nuvashalauncher_java_downloader_dialog_init (
   g_weak_ref_init (&self->java_row_ref, NULL);
 
   g_signal_connect_object (self->retry_button, "clicked",
-                           G_CALLBACK (on_retry_clicked), self, 0);
+                           G_CALLBACK (load_releases), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (self->releases_list, "row-selected",
                            G_CALLBACK (on_release_selected), self, 0);
   g_signal_connect_object (self->install_button, "clicked",

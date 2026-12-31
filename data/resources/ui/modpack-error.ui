@@ -22,12 +22,6 @@
                     <property name="spacing">6</property>
                     <property name="halign">center</property>
                     <child>
-                      <object class="GtkButton" id="retry-button">
-                        <property name="label" translatable="yes">Retry</property>
-                        <property name="css-classes">suggested-action,pill</property>
-                      </object>
-                    </child>
-                    <child>
                       <object class="GtkButton" id="back-button">
                         <property name="label" translatable="yes">Back</property>
                         <property name="css-classes">pill</property>

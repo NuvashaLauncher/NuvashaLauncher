@@ -249,8 +249,6 @@ begin_sign_in (NuvashaLauncherSignInDialog *self)
   g_clear_pointer (&self->code, nuvashalauncher_device_code_free);
 
   clear_error (self);
-  gtk_widget_set_visible (GTK_WIDGET (self->waiting), FALSE);
-  gtk_widget_set_visible (GTK_WIDGET (self->loading_spinner), TRUE);
   gtk_widget_set_visible (GTK_WIDGET (self->instruction_label), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->code_label), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (self->uri_label), FALSE);
@@ -261,20 +259,6 @@ begin_sign_in (NuvashaLauncherSignInDialog *self)
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_auth_device_code_async (on_code_ready, g_object_ref (self)),
     self->cancellable);
-}
-
-static void
-nuvashalauncher_sign_in_dialog_retry (NuvashaLauncherSignInDialog *self)
-{
-  g_return_if_fail (NUVASHALAUNCHER_IS_SIGN_IN_DIALOG (self));
-
-  begin_sign_in (self);
-}
-
-static void
-on_retry_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
-{
-  nuvashalauncher_sign_in_dialog_retry (user_data);
 }
 
 static void
@@ -300,13 +284,13 @@ on_closed (AdwDialog *dialog G_GNUC_UNUSED, gpointer user_data)
   NuvashaLauncherSignInDialog *self = NUVASHALAUNCHER_SIGN_IN_DIALOG (user_data);
 
   g_cancellable_cancel (self->cancellable);
+  g_clear_object (&self->cancellable);
 }
 
 static void
 nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
 {
   gtk_widget_init_template (GTK_WIDGET (self));
-  self->cancellable = g_cancellable_new ();
 
   gtk_label_set_text (self->instruction_label,
                       _("Open the page in your browser, then enter this code:"));
@@ -351,16 +335,7 @@ nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
   gtk_label_set_wrap (self->error_label, TRUE);
   gtk_label_set_xalign (self->error_label, 0.5f);
   gtk_label_set_justify (self->error_label, GTK_JUSTIFY_CENTER);
-   gtk_widget_set_halign (GTK_WIDGET (self->retry_button), GTK_ALIGN_CENTER);
-
-  gtk_widget_set_visible (GTK_WIDGET (self->waiting), FALSE);
-  gtk_widget_set_visible (GTK_WIDGET (self->loading_spinner), TRUE);
-  gtk_widget_set_visible (GTK_WIDGET (self->instruction_label), FALSE);
-  gtk_widget_set_visible (GTK_WIDGET (self->code_label), FALSE);
-  gtk_widget_set_visible (GTK_WIDGET (self->open_button), FALSE);
-  gtk_widget_set_visible (GTK_WIDGET (self->uri_label), FALSE);
-  gtk_widget_set_visible (GTK_WIDGET (self->error_label), FALSE);
-  gtk_widget_set_visible (GTK_WIDGET (self->retry_button), FALSE);
+  gtk_widget_set_halign (GTK_WIDGET (self->retry_button), GTK_ALIGN_CENTER);
 
   nuvashalauncher_ui_ensure_icons ();
 
@@ -376,7 +351,7 @@ nuvashalauncher_sign_in_dialog_init (NuvashaLauncherSignInDialog *self)
   gtk_button_set_child (self->open_button, open_box);
   gtk_button_set_label (self->retry_button, _("Try again"));
   g_signal_connect_object (self->open_button, "clicked", G_CALLBACK (on_open_clicked), self, 0);
-  g_signal_connect_object (self->retry_button, "clicked", G_CALLBACK (on_retry_clicked), self, 0);
+  g_signal_connect_object (self->retry_button, "clicked", G_CALLBACK (begin_sign_in), self, G_CONNECT_SWAPPED);
 }
 
 static void
@@ -441,10 +416,6 @@ nuvashalauncher_sign_in_dialog_new (void)
      as it is connected to it. */
   g_signal_connect_object (self, "closed", G_CALLBACK (on_closed), self, 0);
 
-  /* The chain starts when the dialog is made rather than when it is
-     presented, so that the code is there by the time a user looks at it.
-     A dialog that is never shown has asked Microsoft for one code and
-     stopped there. */
   begin_sign_in (self);
 
   return self;

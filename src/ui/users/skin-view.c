@@ -248,6 +248,7 @@ on_realize (GtkGLArea *area)
   glDeleteShader (fs);
   self->mvp_uniform = glGetUniformLocation (self->program, "mvp");
   self->tex_uniform = glGetUniformLocation (self->program, "texture0");
+  self->software_fallback = FALSE;
   self->ready = TRUE;
   self->geometry_dirty = TRUE;
   glGenBuffers (1, &self->vertex_buffer);
@@ -334,25 +335,8 @@ on_drag_begin (GtkGestureDrag *gesture G_GNUC_UNUSED, double start_x G_GNUC_UNUS
 }
 
 static void
-on_drag_end (GtkGestureDrag *gesture G_GNUC_UNUSED, double offset_x G_GNUC_UNUSED,
-             double offset_y G_GNUC_UNUSED, gpointer user_data)
+finish_drag (NuvashaLauncherSkinView *self)
 {
-  NuvashaLauncherSkinView *self = user_data;
-
-  if (self->dragging)
-    {
-      self->dragging = FALSE;
-      self->sw_texture_dirty = TRUE;
-      gtk_widget_queue_draw (GTK_WIDGET (self));
-    }
-}
-
-static void
-on_drag_cancel (GtkGesture *gesture G_GNUC_UNUSED, GdkEventSequence *sequence G_GNUC_UNUSED,
-                gpointer user_data)
-{
-  NuvashaLauncherSkinView *self = user_data;
-
   if (self->dragging)
     {
       self->dragging = FALSE;
@@ -477,8 +461,8 @@ nuvashalauncher_skin_view_init (NuvashaLauncherSkinView *self)
   gtk_gl_area_set_auto_render (GTK_GL_AREA (self), TRUE);
   g_signal_connect_object (drag, "drag-begin", G_CALLBACK (on_drag_begin), self, 0);
   g_signal_connect_object (drag, "drag-update", G_CALLBACK (on_drag_update), self, 0);
-  g_signal_connect_object (drag, "drag-end", G_CALLBACK (on_drag_end), self, 0);
-  g_signal_connect_object (drag, "cancel", G_CALLBACK (on_drag_cancel), self, 0);
+  g_signal_connect_object (drag, "drag-end", G_CALLBACK (finish_drag), self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (drag, "cancel", G_CALLBACK (finish_drag), self, G_CONNECT_SWAPPED);
   gtk_widget_add_controller (GTK_WIDGET (self), GTK_EVENT_CONTROLLER (drag));
   /* The atlas front is on the opposite side of the initial model view. */
   self->yaw = G_PI;
@@ -487,60 +471,45 @@ nuvashalauncher_skin_view_init (NuvashaLauncherSkinView *self)
   self->sw_texture_dirty = TRUE;
 }
 
-void
-nuvashalauncher_skin_view_set_skin (NuvashaLauncherSkinView *self, GdkTexture *texture)
+static void
+refresh_texture (NuvashaLauncherSkinView *self, gboolean skin)
 {
-  if (self->skin == texture)
-    return;
-  g_set_object (&self->skin, texture);
-  self->geometry_dirty = TRUE;
+  GdkTexture *texture = skin ? self->skin : self->cape;
   self->sw_texture_dirty = TRUE;
   if (self->software_fallback)
-    nuvashalauncher_skin_view_update_software_texture (self, texture, TRUE);
+    nuvashalauncher_skin_view_update_software_texture (self, texture, skin);
   else if (self->ready)
     {
       gtk_gl_area_make_current (GTK_GL_AREA (self));
       if (gtk_gl_area_get_error (GTK_GL_AREA (self)) == NULL)
-        upload_texture (self, texture, &self->skin_texture, TRUE);
+        upload_texture (self, texture, skin ? &self->skin_texture : &self->cape_texture, skin);
     }
   gtk_widget_queue_draw (GTK_WIDGET (self));
+}
+
+void
+nuvashalauncher_skin_view_set_skin (NuvashaLauncherSkinView *self, GdkTexture *texture)
+{
+  if (g_set_object (&self->skin, texture))
+    refresh_texture (self, TRUE);
 }
 
 void
 nuvashalauncher_skin_view_set_cape (NuvashaLauncherSkinView *self, GdkTexture *texture)
 {
-  if (self->cape == texture)
-    return;
-  g_set_object (&self->cape, texture);
-  self->geometry_dirty = TRUE;
-  self->sw_texture_dirty = TRUE;
-  if (self->software_fallback)
-    nuvashalauncher_skin_view_update_software_texture (self, texture, FALSE);
-  else if (self->ready)
+  if (g_set_object (&self->cape, texture))
     {
-      gtk_gl_area_make_current (GTK_GL_AREA (self));
-      if (gtk_gl_area_get_error (GTK_GL_AREA (self)) == NULL)
-        upload_texture (self, texture, &self->cape_texture, FALSE);
+      self->geometry_dirty = TRUE;
+      refresh_texture (self, FALSE);
     }
-  gtk_widget_queue_draw (GTK_WIDGET (self));
 }
 
 void
 nuvashalauncher_skin_view_set_slim (NuvashaLauncherSkinView *self, gboolean slim)
 {
-  slim = !!slim;
-  if (self->slim == slim)
+  if (self->slim == !!slim)
     return;
-  self->slim = slim;
+  self->slim = !!slim;
   self->geometry_dirty = TRUE;
-  self->sw_texture_dirty = TRUE;
-  if (self->software_fallback)
-    nuvashalauncher_skin_view_update_software_texture (self, self->skin, TRUE);
-  else if (self->ready)
-    {
-      gtk_gl_area_make_current (GTK_GL_AREA (self));
-      if (gtk_gl_area_get_error (GTK_GL_AREA (self)) == NULL)
-        upload_texture (self, self->skin, &self->skin_texture, TRUE);
-    }
-  gtk_widget_queue_draw (GTK_WIDGET (self));
+  refresh_texture (self, TRUE);
 }

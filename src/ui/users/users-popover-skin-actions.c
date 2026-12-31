@@ -131,7 +131,7 @@ skin_import_worker (GTask        *task,
   g_autofree char *destination_basename = unique_skin_filename (job->directory, source_basename);
   g_autofree char *destination_path = g_build_filename (job->directory, destination_basename, NULL);
   g_autoptr (GFile) destination = g_file_new_for_path (destination_path);
-  if (!nuvashalauncher_fs_copy_file (job->source_file, destination, G_FILE_COPY_OVERWRITE,
+  if (!nuvashalauncher_fs_copy_file (job->source_file, destination, G_FILE_COPY_NONE,
                                      cancellable, &error))
     {
       g_task_return_error (task, g_steal_pointer (&error));
@@ -190,7 +190,7 @@ on_skin_file_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 
   SkinImportJob *job = g_new0 (SkinImportJob, 1);
   job->source_file = g_steal_pointer (&file);
-  job->directory = skin_directory_path ();
+  job->directory = nuvashalauncher_data_get_skins_directory ();
 
   GCancellable *cancellable = menu->cancellable;
   nuvashalauncher_task_scope_run_worker (
@@ -202,7 +202,7 @@ void
 skin_menu_on_import_clicked (GtkButton *button, gpointer user_data)
 {
   NuvashaLauncherSkinMenu *source = user_data;
-  GtkFileDialog *dialog = gtk_file_dialog_new ();
+  g_autoptr (GtkFileDialog) dialog = gtk_file_dialog_new ();
   GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (button));
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
   g_autoptr (GFile) home = g_file_new_for_path (g_get_home_dir ());
@@ -213,7 +213,6 @@ skin_menu_on_import_clicked (GtkButton *button, gpointer user_data)
   gtk_file_dialog_set_default_filter (dialog, filter);
   gtk_file_dialog_open (dialog, GTK_WINDOW (root), NULL,
                         on_skin_file_chosen, g_object_ref (source));
-  g_object_unref (dialog);
 }
 
 static void
@@ -326,7 +325,7 @@ skin_menu_on_open_skins_clicked (GtkButton *button,
                        gpointer user_data)
 {
   NuvashaLauncherSkinMenu *menu = user_data;
-  g_autofree char *directory = skin_directory_path ();
+  g_autofree char *directory = nuvashalauncher_data_get_skins_directory ();
   g_autoptr (GFile) file = NULL;
   g_autoptr (GtkFileLauncher) launcher = NULL;
   g_autoptr (GError) error = NULL;

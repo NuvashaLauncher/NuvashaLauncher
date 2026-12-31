@@ -28,40 +28,21 @@ struct _NuvashaLauncherUsersPopover
   guint account_selection;
 };
 
-void nuvashalauncher_users_set_avatar (NuvashaLauncherUsersPopover *, GtkImage *, const char *);
+void users_load_avatar (NuvashaLauncherUsersPopover *, GtkImage *, const char *);
 GdkTexture *face_texture (GdkTexture *skin);
 void nuvashalauncher_users_set_avatar_icon (GtkImage *);
-gboolean nuvashalauncher_users_set_local_avatar (GtkImage *, const char *);
 /* TRUE when NUVASHALAUNCHER_TEST_NO_NETWORK is set, so tests never reach
  * the network for avatars and skin previews. */
 gboolean nuvashalauncher_users_network_disabled (void);
-/* Shows the head of @account in @image: instantly from the skin on disk
- * when it is there, and fetched once (then kept on disk) when it is not.
- * The default icon stays only when the account has no skin at all. */
-void nuvashalauncher_users_show_account_head (NuvashaLauncherUsersPopover *owner,
-                                              GtkImage                    *image,
-                                              const NuvashaLauncherAccount *account);
 AdwDialog *nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *, GtkImage *, NuvashaLauncherAccount *);
 
 void load_view_texture (NuvashaLauncherSkinView *, const char *, gboolean);
 
-typedef void (*NuvashaLauncherSkinEntryCallback) (const char *title,
-                                                  const char *url,
-                                                  gpointer    user_data);
-
-char *skin_directory_path (void);
 char *skin_name_for_url (const char *);
 char *skin_display_name (const char *);
 char *unique_skin_filename (const char *, const char *);
 char *cached_cape_path (const char *);
 void cache_cape_bytes_async (const char *path, GBytes *bytes);
 gboolean is_default_skin_alias (const char *);
-void append_local_skins (GObject                         *owner,
-                         GCancellable                    *cancellable,
-                         GHashTable                      *skin_urls,
-                         GHashTable                      *deleted_skin_ids,
-                         NuvashaLauncherSkinEntryCallback on_entry,
-                         gpointer                         user_data,
-                         GDestroyNotify                   user_data_destroy);
 
 #endif
