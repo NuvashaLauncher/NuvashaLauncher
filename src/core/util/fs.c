@@ -100,7 +100,7 @@ nuvashalauncher_fs_relative_path_is_safe (const char *path)
   if (path == NULL || *path == '\0')
     return FALSE;
 
-  if (path[0] == '/' || path[0] == '~')
+  if (path[0] == '~' || g_path_is_absolute (path))
     return FALSE;
 
   for (const char *c = path; *c != '\0'; c++)
@@ -108,9 +108,6 @@ nuvashalauncher_fs_relative_path_is_safe (const char *path)
       return FALSE;
 
   if (strchr (path, '\\') != NULL)
-    return FALSE;
-
-  if (g_path_is_absolute (path))
     return FALSE;
 
   if (g_ascii_isalpha (path[0]) && path[1] == ':')
@@ -971,11 +968,6 @@ nuvashalauncher_fs_make_directory_tree_nofollow (const char *directory, const ch
   }
 
   parts = g_strsplit (relative, "/", -1);
-  if (parts[0] == NULL)
-    {
-      errno = EINVAL;
-      goto failed;
-    }
 
   for (guint i = 0; parts[i] != NULL; i++)
     {
@@ -1045,21 +1037,14 @@ nuvashalauncher_fs_open_file_nofollow (const char *directory, const char *relati
   }
 
   parts = g_strsplit (relative, "/", -1);
-  if (parts[0] == NULL)
-    {
-      errno = EINVAL;
-      goto failed;
-    }
 
-  while (parts[last + 1] != NULL)
-    last++;
-  for (guint i = 0; i < last; i++)
+  for (; parts[last + 1] != NULL; last++)
     {
       int next;
       if ((flags & O_CREAT) != 0 &&
-          mkdirat (current, parts[i], directory_mode) != 0 && errno != EEXIST)
+          mkdirat (current, parts[last], directory_mode) != 0 && errno != EEXIST)
         goto failed;
-      next = openat (current, parts[i],
+      next = openat (current, parts[last],
                      O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
       if (next < 0)
         goto failed;

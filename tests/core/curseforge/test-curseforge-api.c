@@ -326,6 +326,25 @@ test_file_to_modrinth_version_and_unsafe_filename (void)
 }
 
 static void
+test_parse_fingerprints (void)
+{
+  const char *json =
+    "{\"data\":{\"exactMatches\":[null,{},"
+    "{\"file\":false},{\"file\":{\"id\":1e100,\"fileName\":\"invalid.jar\"}},"
+    "{\"file\":{\"id\":123,\"modId\":42,\"fileName\":\"mod.jar\",\"fileFingerprint\":99}}]}}";
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) matches =
+    nuvashalauncher_curseforge_parse_fingerprints (json, -1, &error);
+
+  g_assert_no_error (error);
+  g_assert_cmpuint (matches->len, ==, 1);
+  NuvashaLauncherCurseforgeFingerprintMatch *match = g_ptr_array_index (matches, 0);
+  g_assert_cmpuint (match->mod_id, ==, 42);
+  g_assert_cmpuint (match->file->file_id, ==, 123);
+  g_assert_cmpuint (match->fingerprint, ==, 99);
+}
+
+static void
 test_parse_categories (void)
 {
   const char *json =
@@ -381,6 +400,7 @@ main (int argc, char **argv)
   g_test_add_func ("/curseforge/date-sort-and-loader-compat", test_files_date_sort_and_loader_compat);
   g_test_add_func ("/curseforge/file-to-modrinth-and-unsafe-filename",
                    test_file_to_modrinth_version_and_unsafe_filename);
+  g_test_add_func ("/curseforge/parse-fingerprints", test_parse_fingerprints);
   g_test_add_func ("/curseforge/parse-categories", test_parse_categories);
   return g_test_run ();
 }

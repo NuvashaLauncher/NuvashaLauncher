@@ -60,9 +60,7 @@ nuvashalauncher_json_nonempty_string (JsonObject *object, const char *name)
 char *
 nuvashalauncher_json_object_dup_string (JsonObject *object, const char *name)
 {
-  const char *str = nuvashalauncher_json_object_get_string (object, name);
-
-  return str != NULL ? g_strdup (str) : NULL;
+  return g_strdup (nuvashalauncher_json_object_get_string (object, name));
 }
 
 gboolean
@@ -80,7 +78,7 @@ nuvashalauncher_json_object_get_boolean (JsonObject *object,
   return json_node_get_boolean (member);
 }
 
-/* Index integers must be stored as JSON integers, never rounded from doubles. */
+/* Some APIs use doubles for numeric fields. Check the range before truncating. */
 gboolean
 nuvashalauncher_json_object_try_get_int (JsonObject *object,
                                          const char *name,

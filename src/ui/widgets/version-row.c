@@ -27,10 +27,6 @@ struct _NuvashaLauncherVersionRow
      load replaces it before an older answer can arrive. */
   NuvashaLauncherTaskScope *operation;
 
-  /* The version ids behind the model, in the order the row shows
-   * them. Never NULL, empty while there is no list. */
-  GPtrArray *ids;
-
   /* The version the row was asked to pick, or NULL for none. */
   char *wanted;
 
@@ -48,23 +44,9 @@ G_DEFINE_FINAL_TYPE (NuvashaLauncherVersionRow, nuvashalauncher_version_row, ADW
  * Showing one state
  * ---------------------------------------------------------- */
 
-/* Puts @ids behind the model, in that order, and picks @position,
- * which is a position in @ids or GTK_INVALID_LIST_POSITION for
- * nothing. @ids is taken over. */
 static void
-set_entries (NuvashaLauncherVersionRow *self, GPtrArray *ids, guint position)
+set_entries (NuvashaLauncherVersionRow *self, GtkStringList *list, guint position)
 {
-  g_autofree const char **strings = g_new0 (const char *, ids->len + 1);
-  g_autoptr (GtkStringList) list = NULL;
-
-  for (guint i = 0; i < ids->len; i++)
-    strings[i] = g_ptr_array_index (ids, i);
-
-  list = gtk_string_list_new (strings);
-
-  g_clear_pointer (&self->ids, g_ptr_array_unref);
-  self->ids = g_steal_pointer (&ids);
-
   adw_combo_row_set_model (ADW_COMBO_ROW (self), G_LIST_MODEL (list));
   adw_combo_row_set_selected (ADW_COMBO_ROW (self), position);
 }
@@ -72,12 +54,12 @@ set_entries (NuvashaLauncherVersionRow *self, GPtrArray *ids, guint position)
 static void
 show_loading (NuvashaLauncherVersionRow *self)
 {
-  g_autoptr (GPtrArray) ids = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (GtkStringList) ids = gtk_string_list_new (NULL);
 
-   g_ptr_array_add (ids, g_strdup (_("Loading…")));
-
+  gtk_string_list_append (ids, _("Loading…"));
+  gtk_widget_set_tooltip_text (GTK_WIDGET (self), NULL);
   self->ready = FALSE;
-  set_entries (self, g_steal_pointer (&ids), 0);
+  set_entries (self, ids, 0);
 
   /* The row does not answer while it does not know the versions. */
   gtk_widget_set_sensitive (GTK_WIDGET (self), FALSE);
@@ -88,10 +70,10 @@ show_loading (NuvashaLauncherVersionRow *self)
 static void
 show_error (NuvashaLauncherVersionRow *self, const char *message)
 {
-  g_autoptr (GPtrArray) ids = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (GtkStringList) ids = gtk_string_list_new (NULL);
 
   self->ready = FALSE;
-  set_entries (self, g_steal_pointer (&ids), GTK_INVALID_LIST_POSITION);
+  set_entries (self, ids, GTK_INVALID_LIST_POSITION);
 
   adw_action_row_set_subtitle (ADW_ACTION_ROW (self), message);
   /* The Retry button is a suffix of the row, so the row itself has to
@@ -104,7 +86,7 @@ show_error (NuvashaLauncherVersionRow *self, const char *message)
 static void
 fill (NuvashaLauncherVersionRow *self, NuvashaLauncherVersionManifest *manifest)
 {
-  g_autoptr (GPtrArray) ids = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (GtkStringList) ids = gtk_string_list_new (NULL);
   gboolean unstable =
     nuvashalauncher_settings_get_show_unstable_versions (self->settings);
   guint position = GTK_INVALID_LIST_POSITION;
@@ -115,43 +97,30 @@ fill (NuvashaLauncherVersionRow *self, NuvashaLauncherVersionManifest *manifest)
     {
       NuvashaLauncherVersionEntry *entry = g_ptr_array_index (manifest->entries, i);
 
-      if (self->wanted != NULL && g_strcmp0 (entry->id, self->wanted) == 0)
-        {
-          /* The version an instance already uses stays in the list,
-           * even when the filter would hide its type. */
-          position = ids->len;
-        }
-      else if (!unstable && entry->type != NUVASHALAUNCHER_MC_TYPE_RELEASE)
+      gboolean wanted = g_strcmp0 (entry->id, self->wanted) == 0;
+      if (!wanted && !unstable && entry->type != NUVASHALAUNCHER_MC_TYPE_RELEASE)
         continue;
 
-      g_ptr_array_add (ids, g_strdup (entry->id));
+      /* Keep an existing selection even if filtered. For new instances use
+       * Mojang's latest release regardless of snapshot display order. */
+      if (wanted || (self->wanted == NULL && position == GTK_INVALID_LIST_POSITION &&
+                     g_strcmp0 (entry->id, manifest->latest_release) == 0))
+        position = g_list_model_get_n_items (G_LIST_MODEL (ids));
+
+      gtk_string_list_append (ids, entry->id);
     }
 
   /* Preserve the instance's version if Mojang removed it from the manifest. */
   if (self->wanted != NULL && position == GTK_INVALID_LIST_POSITION)
     {
-      g_ptr_array_insert (ids, 0, g_strdup (self->wanted));
+      const char *missing[] = { self->wanted, NULL };
+      gtk_string_list_splice (ids, 0, 0, missing);
       position = 0;
-    }
-
-  /* A new instance always starts on Mojang's latest stable release.  The
-     manifest is normally newest first, but its explicit latest.release
-     field is authoritative and remains stable when snapshots are shown. */
-  if (self->wanted == NULL && position == GTK_INVALID_LIST_POSITION)
-    {
-      for (guint i = 0; i < ids->len; i++)
-        {
-          if (g_strcmp0 (g_ptr_array_index (ids, i), manifest->latest_release) == 0)
-            {
-              position = i;
-              break;
-            }
-        }
     }
 
   /* Mark the row as unavailable while replacing the model. This prevents
      GtkSingleSelection's temporary first item from being treated as user input. */
-  set_entries (self, g_steal_pointer (&ids), position);
+  set_entries (self, ids, position);
 
   self->ready = TRUE;
   gtk_widget_set_sensitive (GTK_WIDGET (self), TRUE);
@@ -222,13 +191,9 @@ static void
 on_retry_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherVersionRow *self = NUVASHALAUNCHER_VERSION_ROW (user_data);
-  g_autofree char *wanted = NULL;
 
-  if (self->settings == NULL)
-    return;
-
-  wanted = g_strdup (self->wanted);
-  nuvashalauncher_version_row_load (self, self->settings, wanted);
+  if (self->settings != NULL)
+    nuvashalauncher_version_row_load (self, self->settings, self->wanted);
 }
 
 /* ---------------------------------------------------------- *
@@ -249,20 +214,17 @@ nuvashalauncher_version_row_load (NuvashaLauncherVersionRow *self,
   g_return_if_fail (NUVASHALAUNCHER_IS_VERSION_ROW (self));
   g_return_if_fail (NUVASHALAUNCHER_IS_SETTINGS (settings));
 
-  if (self->cancellable != NULL)
-    self->operation = NULL;
+  self->operation = NULL;
   g_cancellable_cancel (self->cancellable);
   g_clear_object (&self->cancellable);
   self->cancellable = g_cancellable_new ();
 
   g_set_object (&self->settings, settings);
-
-  g_free (self->wanted);
-  self->wanted = g_strdup (selected);
+  g_set_str (&self->wanted, selected);
 
   show_loading (self);
 
-{
+  {
     ManifestAsk *ask = g_new0 (ManifestAsk, 1);
 
     ask->row = g_object_ref (self);
@@ -276,8 +238,6 @@ nuvashalauncher_version_row_load (NuvashaLauncherVersionRow *self,
 const char *
 nuvashalauncher_version_row_get_selected (NuvashaLauncherVersionRow *self)
 {
-  guint position;
-
   g_return_val_if_fail (NUVASHALAUNCHER_IS_VERSION_ROW (self), NULL);
 
   /* The model is replaced while the row loads, so a position in it
@@ -285,12 +245,8 @@ nuvashalauncher_version_row_get_selected (NuvashaLauncherVersionRow *self)
   if (!self->ready)
     return NULL;
 
-  position = adw_combo_row_get_selected (ADW_COMBO_ROW (self));
-
-  if (position == GTK_INVALID_LIST_POSITION || position >= self->ids->len)
-    return NULL;
-
-  return g_ptr_array_index (self->ids, position);
+  GtkStringObject *item = adw_combo_row_get_selected_item (ADW_COMBO_ROW (self));
+  return item != NULL ? gtk_string_object_get_string (item) : NULL;
 }
 
 void
@@ -301,9 +257,10 @@ nuvashalauncher_version_row_select (NuvashaLauncherVersionRow *self, const char 
   if (version == NULL || !self->ready)
     return;
 
-  for (guint i = 0; i < self->ids->len; i++)
+  GListModel *model = adw_combo_row_get_model (ADW_COMBO_ROW (self));
+  for (guint i = 0; i < g_list_model_get_n_items (model); i++)
     {
-      if (g_strcmp0 (g_ptr_array_index (self->ids, i), version) == 0)
+      if (g_str_equal (gtk_string_list_get_string (GTK_STRING_LIST (model), i), version))
         {
           adw_combo_row_set_selected (ADW_COMBO_ROW (self), i);
           return;
@@ -338,7 +295,6 @@ nuvashalauncher_version_row_finalize (GObject *object)
 {
   NuvashaLauncherVersionRow *self = NUVASHALAUNCHER_VERSION_ROW (object);
 
-  g_clear_pointer (&self->ids, g_ptr_array_unref);
   g_free (self->wanted);
 
   G_OBJECT_CLASS (nuvashalauncher_version_row_parent_class)->finalize (object);
@@ -360,7 +316,7 @@ nuvashalauncher_version_row_class_init (NuvashaLauncherVersionRowClass *klass)
 static void
 nuvashalauncher_version_row_init (NuvashaLauncherVersionRow *self)
 {
-  g_autoptr (GPtrArray) ids = g_ptr_array_new_with_free_func (g_free);
+  g_autoptr (GtkStringList) ids = gtk_string_list_new (NULL);
 
   gtk_widget_init_template (GTK_WIDGET (self));
   g_autoptr (GtkExpression) expression =
@@ -369,7 +325,7 @@ nuvashalauncher_version_row_init (NuvashaLauncherVersionRow *self)
 
   /* Nothing to choose until a load fills the list. */
   self->ready = FALSE;
-  set_entries (self, g_steal_pointer (&ids), GTK_INVALID_LIST_POSITION);
+  set_entries (self, ids, GTK_INVALID_LIST_POSITION);
 
   nuvashalauncher_ui_prepare_icon_button (GTK_WIDGET (self->retry), _("Retry"));
   g_signal_connect_object (self->retry, "clicked", G_CALLBACK (on_retry_clicked),

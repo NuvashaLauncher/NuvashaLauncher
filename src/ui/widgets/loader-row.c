@@ -152,34 +152,23 @@ update_sensitivity (NuvashaLauncherLoaderRow *self)
                             !self->blocked && self->interactive);
 }
 
-/* Puts @labels behind the model of the version row and picks @position,
-   which is GTK_INVALID_LIST_POSITION for nothing. */
 static void
 set_versions (NuvashaLauncherLoaderRow *self, GPtrArray *versions, guint position)
 {
-  g_autoptr (GtkStringList) list = NULL;
-  g_autofree const char **labels = NULL;
+  g_autoptr (GtkStringList) list = gtk_string_list_new (NULL);
 
   g_clear_pointer (&self->versions, g_ptr_array_unref);
-  self->versions = g_steal_pointer (&versions);
+  self->versions = versions;
 
-  labels = g_new0 (const char *, self->versions->len + 1);
-
-  for (guint i = 0; i < self->versions->len; i++)
+  for (guint i = 0; i < versions->len; i++)
     {
-      const NuvashaLauncherLoaderVersion *version = g_ptr_array_index (self->versions, i);
+      const NuvashaLauncherLoaderVersion *version = g_ptr_array_index (versions, i);
 
-      /* What a user reads says which of these the loader does not call
-         stable. */
-      labels[i] = version->stable ? g_strdup (version->version)
-                                   : g_strdup_printf (_("%s (unstable)"),
-                                                      version->version);
+      if (version->stable)
+        gtk_string_list_append (list, version->version);
+      else
+        gtk_string_list_take (list, g_strdup_printf (_("%s (unstable)"), version->version));
     }
-
-  list = gtk_string_list_new (labels);
-
-  for (guint i = 0; i < self->versions->len; i++)
-    g_free ((char *) labels[i]);
 
   adw_combo_row_set_model (ADW_COMBO_ROW (self->version_row),
                            G_LIST_MODEL (list));
@@ -207,8 +196,6 @@ show_loading (NuvashaLauncherLoaderRow *self)
   self->ready = FALSE;
   self->interactive = FALSE;
   g_clear_pointer (&self->versions, g_ptr_array_unref);
-  self->versions = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_loader_version_free);
 
   adw_combo_row_set_model (ADW_COMBO_ROW (self->version_row),
                            G_LIST_MODEL (list));
@@ -235,8 +222,6 @@ show_error (NuvashaLauncherLoaderRow *self, const char *message, gboolean retry)
      answer clicks for it to be reachable. */
   self->interactive = retry;
   g_clear_pointer (&self->versions, g_ptr_array_unref);
-  self->versions = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_loader_version_free);
 
   list = gtk_string_list_new (nothing);
   adw_combo_row_set_model (ADW_COMBO_ROW (self->version_row), G_LIST_MODEL (list));
@@ -249,35 +234,12 @@ show_error (NuvashaLauncherLoaderRow *self, const char *message, gboolean retry)
   emit_changed (self);
 }
 
-/* A loader that answered a real list that holds nothing for this
-   Minecraft version: not a failure a Retry could fix, so the row says
-   what is missing instead of offering one. */
-static void
-show_empty (NuvashaLauncherLoaderRow *self)
+static char *
+no_versions_message (NuvashaLauncherLoaderRow *self)
 {
-  g_autoptr (GtkStringList) list = NULL;
-  g_autofree char *message = NULL;
-  const char *nothing[] = { _("None"), NULL };
-
-  self->ready = FALSE;
-  self->interactive = FALSE;
-  g_clear_pointer (&self->versions, g_ptr_array_unref);
-  self->versions = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_loader_version_free);
-
-  list = gtk_string_list_new (nothing);
-  adw_combo_row_set_model (ADW_COMBO_ROW (self->version_row), G_LIST_MODEL (list));
-  adw_combo_row_set_selected (ADW_COMBO_ROW (self->version_row),
-                              GTK_INVALID_LIST_POSITION);
-
-  message = g_strdup_printf (_("No compatible %s version found for Minecraft %s."),
-                             nuvashalauncher_loader_display_name (self->current),
-                             self->game_version != NULL ? self->game_version
-                                                        : "?");
-  adw_action_row_set_subtitle (ADW_ACTION_ROW (self->version_row), message);
-  gtk_widget_set_visible (GTK_WIDGET (self->retry), FALSE);
-  update_sensitivity (self);
-  emit_changed (self);
+  return g_strdup_printf (_("No compatible %s version found for Minecraft %s."),
+                          nuvashalauncher_loader_display_name (self->current),
+                          self->game_version != NULL ? self->game_version : "?");
 }
 
 /* Fills the version row from the versions a loader published. */
@@ -304,11 +266,7 @@ fill (NuvashaLauncherLoaderRow *self, GPtrArray *published)
      so instead of answering with a version. */
   if (self->versions->len == 0)
     {
-      g_autofree char *message = g_strdup_printf (
-        _("No compatible %s version found for Minecraft %s."),
-        nuvashalauncher_loader_display_name (self->current),
-        self->game_version != NULL ? self->game_version : "?");
-
+      g_autofree char *message = no_versions_message (self);
       adw_action_row_set_subtitle (ADW_ACTION_ROW (self->version_row), message);
     }
   else
@@ -371,7 +329,10 @@ versions_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       else if (error != NULL &&
                g_error_matches (error, NUVASHALAUNCHER_LOADERS_ERROR,
                                  NUVASHALAUNCHER_LOADERS_ERROR_NO_VERSIONS))
-        show_empty (self);
+        {
+          g_autofree char *message = no_versions_message (self);
+          show_error (self, message, FALSE);
+        }
       else
         /* A failure that carries no error is still a failure: say what
            happened in words rather than reading a message that is not
@@ -391,16 +352,8 @@ static void
 on_retry_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherLoaderRow *self = NUVASHALAUNCHER_LOADER_ROW (user_data);
-  g_autofree char *wanted = NULL;
-  g_autofree char *game_version = NULL;
 
-  if (self->settings == NULL)
-    return;
-
-  wanted = g_strdup (self->wanted);
-  game_version = g_strdup (self->game_version);
-  nuvashalauncher_loader_row_load (self, self->settings, selected_loader (self), wanted,
-                       game_version);
+  start_versions (self, selected_loader (self), self->wanted);
 }
 
 /* Starts the fetch for @loader and remembers what was wanted. The
@@ -414,8 +367,8 @@ start_versions (NuvashaLauncherLoaderRow *self, NuvashaLauncherLoader loader, co
      below is about to report is not read back as a user choice. */
   self->current = loader;
 
-  g_free (self->wanted);
-  self->wanted = g_strdup (wanted);
+  g_set_str (&self->wanted, wanted);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (self->version_row), NULL);
 
   /* The combo shows what was asked for, whether nuvashalauncher knows it or not, so
      a screen that stores the choice stores what the user saw. */
@@ -438,14 +391,10 @@ start_versions (NuvashaLauncherLoaderRow *self, NuvashaLauncherLoader loader, co
       self->ready = FALSE;
       self->interactive = FALSE;
       g_clear_pointer (&self->versions, g_ptr_array_unref);
-      self->versions = g_ptr_array_new_with_free_func (
-        (GDestroyNotify) nuvashalauncher_loader_version_free);
       update_sensitivity (self);
       emit_changed (self);
       return;
     }
-
-  show_loading (self);
 
   /* A loader needs a Minecraft version to say which of its versions run
      it; without one there is nothing to ask for. */
@@ -455,6 +404,7 @@ start_versions (NuvashaLauncherLoaderRow *self, NuvashaLauncherLoader loader, co
       return;
     }
 
+  show_loading (self);
   {
     VersionsAsk *ask = g_new0 (VersionsAsk, 1);
 
@@ -558,8 +508,7 @@ nuvashalauncher_loader_row_load (NuvashaLauncherLoaderRow *self,
 
   g_set_object (&self->settings, settings);
 
-  g_free (self->game_version);
-  self->game_version = g_strdup (game_version);
+  g_set_str (&self->game_version, game_version);
 
   start_versions (self, loader, loader_version);
 }
