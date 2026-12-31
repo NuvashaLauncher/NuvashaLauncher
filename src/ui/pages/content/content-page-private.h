@@ -27,7 +27,6 @@ typedef struct {
 } ContentUpdateItem;
 
 void update_batch_next (NuvashaLauncherContentPage *self);
-void plan_stopped (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_start_update_batch (NuvashaLauncherContentPage *self,
                                                       GPtrArray *items);
 void nuvashalauncher_content_page_update_failed (NuvashaLauncherContentPage *self,
@@ -61,7 +60,6 @@ struct _NuvashaLauncherContentPage
    * callbacks can use them. */
   AdwStatusPage *no_loader_status;
   AdwToastOverlay *toasts;
-  AdwBanner *banner; /* failure message */
   AdwViewStack *stack;
 
   /* Toolbar containing the active list actions and view switcher. */
@@ -142,8 +140,7 @@ void nuvashalauncher_content_page_refresh_file (
   NuvashaLauncherContentPage *self, NuvashaLauncherContentFile *file);
 
 /* Internal page-construction callbacks shared with the UI module. */
-void nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self);
-void nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self);
+void nuvashalauncher_content_page_build_views (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_build_actions (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_build_bar (NuvashaLauncherContentPage *self);
 void nuvashalauncher_content_page_sync_toolbar (NuvashaLauncherContentPage *self);
@@ -179,7 +176,6 @@ gboolean nuvashalauncher_content_page_on_content_search_key (GtkEventControllerK
 void nuvashalauncher_content_page_run_search (NuvashaLauncherContentPage *self, gboolean append);
 void nuvashalauncher_content_page_on_stack_switched (GObject *stack, GParamSpec *pspec,
                                          gpointer user_data);
-void on_banner_dismiss (AdwBanner *banner, gpointer user_data);
 void show_toast (NuvashaLauncherContentPage *self, const char *message);
 void watch_widget (gpointer field, GtkWidget *widget);
 typedef void (*ContentInstallFinishedFunc) (gboolean success, gpointer user_data);
@@ -199,7 +195,8 @@ void nuvashalauncher_content_page_choose_version (NuvashaLauncherContentPage *se
                                                   NuvashaLauncherCatalogProject *project);
 gboolean nuvashalauncher_content_page_toggle_file (NuvashaLauncherContentPage *self,
                                                    NuvashaLauncherContentFile *file);
-gboolean content_is_curseforge_project_id (const char *project_id);
+gboolean content_file_is_curseforge (const NuvashaLauncherContentFile *file);
+gboolean content_file_can_update (const NuvashaLauncherContentFile *file);
 const char *nuvashalauncher_content_page_file_display_name (NuvashaLauncherContentFile *file);
 void nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
                                                NuvashaLauncherContentFile *file);

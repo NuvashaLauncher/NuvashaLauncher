@@ -68,23 +68,11 @@ cf_fingerprint_thread (GTask *task, gpointer source G_GNUC_UNUSED,
 }
 
 gboolean
-content_is_curseforge_project_id (const char *project_id)
+content_file_is_curseforge (const NuvashaLauncherContentFile *file)
 {
-  if (project_id == NULL || *project_id == '\0')
-    return FALSE;
-  char *end = NULL;
-  gint64 val = g_ascii_strtoll (project_id, &end, 10);
-  return end != project_id && *end == '\0' && val > 0;
-}
-
-static gboolean
-file_is_curseforge (const NuvashaLauncherContentFile *file)
-{
-  if (file == NULL)
-    return FALSE;
-  if (g_strcmp0 (file->provider, "CurseForge") == 0)
-    return TRUE;
-  return content_is_curseforge_project_id (file->project_id);
+  if (file->provider != NULL && *file->provider != '\0')
+    return g_str_equal (file->provider, "CurseForge");
+  return nuvashalauncher_content_index_numeric_id (file->project_id) > 0;
 }
 
 static void identify_start (IdentifyRun *run);
@@ -196,9 +184,9 @@ persist_identified_file (NuvashaLauncherContentPage *self, NuvashaLauncherConten
   entry.required_dependencies = file->required_dependencies;
   entry.optional_dependencies = file->optional_dependencies;
   entry.incompatible_dependencies = file->incompatible_dependencies;
-  nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_content_index_update_async (directory, self->type, &entry, NULL, NULL),
-    self->installed.scan);
+  /* The index queue owns a snapshot. A rescan must not cancel the write. */
+  nuvashalauncher_task_scope_unref_when_done (
+    nuvashalauncher_content_index_update_async (directory, self->type, &entry, NULL, NULL));
 }
 
 void
@@ -308,7 +296,6 @@ identify_cf_fingerprints_ready (GObject *source G_GNUC_UNUSED,
       content_page_request_missing_cf_project_titles (self, missing_cf);
     }
 
-  g_clear_error (&error);
   identify_request_done (request);
 }
 
@@ -438,7 +425,6 @@ identify_batch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       content_page_request_missing_project_titles (self, missing_projects);
     }
 
-  g_clear_error (&error);
   identify_request_done (request);
 }
 
@@ -477,7 +463,6 @@ identify_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   /* Modrinth does not know this file, or the network is not there: it
    * keeps its own name and the page works all the same. */
-  g_clear_error (&error);
 
   identify_request_done (request);
 }
@@ -529,7 +514,7 @@ resolve_project_metadata (NuvashaLauncherContentPage *self,
     }
   if (needs_name || needs_icon)
     {
-      if (file_is_curseforge (file))
+      if (content_file_is_curseforge (file))
         content_page_add_remote_dependency (missing_cf_projects, file->project_id);
       else
         content_page_add_remote_dependency (missing_projects, file->project_id);

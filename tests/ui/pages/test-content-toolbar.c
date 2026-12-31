@@ -71,7 +71,11 @@ test_direct_install (NuvashaLauncherContentPage *page)
   version->dependencies = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
   version->files = g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_catalog_file_free);
+  /* A rejected picker request must leave an unrelated update in progress. */
+  nuvashalauncher_content_install_model_start_updates (page->install_model, g_ptr_array_new ());
   assert_plan_rejected (page, nuvashalauncher_catalog_version_copy (version));
+  g_assert_true (page->install_model->updating);
+  nuvashalauncher_content_install_model_finish_updates (page->install_model);
 
   NuvashaLauncherCatalogFile *file = g_new0 (NuvashaLauncherCatalogFile, 1);
   file->filename = g_strdup ("new.jar");

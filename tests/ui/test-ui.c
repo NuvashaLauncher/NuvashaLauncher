@@ -582,20 +582,26 @@ test_file_replacement (NuvashaLauncherContentPage *page, const char *base)
   NuvashaLauncherCatalogVersion version = {
     .files = artifacts, .name = "New version", .version_id = "v2", .project_id = "localmod"
   };
-  for (guint pass = 0; pass < 2; pass++)
+  for (guint pass = 0; pass < 3; pass++)
     {
       g_autoptr (GCancellable) cancel = g_cancellable_new ();
       GPtrArray *files = g_ptr_array_new_with_free_func ((GDestroyNotify) content_install_file_free);
-      InstallFile *install = content_install_file_of (&version, old, TRUE, "Test");
+      InstallFile *install = content_install_file_of (&version, pass == 2 ? NULL : old, TRUE, "Test");
       g_assert_nonnull (install);
       g_assert_cmpstr (install->filename, ==, "replacement.jar" NUVASHALAUNCHER_CONTENT_DISABLED_SUFFIX);
       g_autofree char *dest = g_build_filename (page->folder, install->filename, NULL);
       g_ptr_array_add (files, install);
+      if (pass == 2)
+        {
+          InstallFile *blocked = g_new0 (InstallFile, 1);
+          blocked->filename = g_strdup ("manual.jar");
+          blocked->is_curseforge = TRUE;
+          g_ptr_array_add (files, blocked);
+        }
       FetchResult result = { 0 };
       if (!pass)
         g_cancellable_cancel (cancel);
-      content_install_start_fetch_with_callback (page, files, cancel, record_install,
-                                                 &result, release_install);
+      content_install_start_fetch (page, files, FALSE, cancel, record_install, &result, release_install);
       gint64 until = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
       while (!result.releases && g_get_monotonic_time () < until)
         {
@@ -604,7 +610,14 @@ test_file_replacement (NuvashaLauncherContentPage *page, const char *base)
         }
       g_assert_cmpuint (result.callbacks, ==, 1);
       g_assert_cmpuint (result.releases, ==, 1);
-      g_assert_cmpint (result.success, ==, pass);
+      g_assert_cmpint (result.success, ==, pass == 1);
+      if (pass == 2)
+        {
+          AdwWindow *window = ADW_WINDOW (gtk_widget_get_root (GTK_WIDGET (page)));
+          AdwDialog *alert = adw_window_get_visible_dialog (window);
+          g_assert_true (ADW_IS_ALERT_DIALOG (alert));
+          adw_dialog_force_close (alert);
+        }
       g_assert_false (nuvashalauncher_instance_has_file_changes (page->instance));
       g_assert_false (g_file_test (pass ? old : dest, G_FILE_TEST_EXISTS));
       g_autofree char *contents = NULL;
@@ -736,8 +749,11 @@ test_provider_switch (NuvashaLauncherContentPage *page, const char *base)
   gtk_check_button_set_active (forge, initial);
   g_assert_cmpuint (page->browse.loaders->len, ==, before);
   wait_for_text (GTK_WIDGET (page), "Filtered result");
+  gtk_editable_set_text (GTK_EDITABLE (page->browse.search_entry), "local");
   gtk_drop_down_set_selected (provider, 0);
   g_assert_false (page->browse.use_curseforge);
+  wait_for_text (GTK_WIDGET (page), "A & B");
+  g_assert_cmpstr (page->browse.model->query, ==, "local");
   g_assert_cmpuint (page->browse.model->categories->len, ==, 0);
   wait_for_text (box, "Adventure");
   g_assert_null (find_text (box, "CF tools"));

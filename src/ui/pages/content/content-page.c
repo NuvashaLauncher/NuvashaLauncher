@@ -216,7 +216,6 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
 {
   NuvashaLauncherContentPage *self = NULL;
   g_autofree char *directory = NULL;
-  const char *loader = NULL;
   NuvashaLauncherLoader value = NUVASHALAUNCHER_LOADER_VANILLA;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
@@ -224,7 +223,7 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
   self = g_object_new (NUVASHALAUNCHER_TYPE_CONTENT_PAGE, NULL);
   self->instance = g_object_ref (instance);
   self->type = type;
-  g_object_get (instance, "minecraft-version", &self->minecraft_version, NULL);
+  g_object_get (instance, "minecraft-version", &self->minecraft_version, "loader", &value, NULL);
   self->browse.model = nuvashalauncher_content_browser_model_new ();
   self->browse.use_curseforge = nuvashalauncher_settings_get_prefer_curseforge ();
   self->installed.scan = g_cancellable_new ();
@@ -242,7 +241,6 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
     }
 
   /* Mods require a non-vanilla loader. */
-  g_object_get (instance, "loader", &value, NULL);
 
   if (nuvashalauncher_content_type_needs_loader (type))
     {
@@ -258,14 +256,9 @@ nuvashalauncher_content_page_new_with_base (NuvashaLauncherInstance *instance,
     }
 
   /* Modrinth expects lowercase loader names. */
-  g_object_get (instance, "loader", &value, NULL);
-  loader = nuvashalauncher_loader_to_string (value);
-  self->loader = loader != NULL ? g_strdup (loader) : NULL;
+  self->loader = g_strdup (nuvashalauncher_loader_to_string (value));
 
-  self->installed.identifying = FALSE;
-
-  nuvashalauncher_content_page_build_installed (self);
-  nuvashalauncher_content_page_build_browse (self);
+  nuvashalauncher_content_page_build_views (self);
 
   g_signal_connect_object (self->stack, "notify::visible-child-name",
                            G_CALLBACK (nuvashalauncher_content_page_on_stack_switched),
@@ -294,7 +287,6 @@ nuvashalauncher_content_page_dispose (GObject *object)
   /* The widget tree may be freed while the page is still answering a
    * request of its own: nothing of it is touched afterwards. */
   self->toasts = NULL;
-  self->banner = NULL;
   self->stack = NULL;
   self->bar = NULL;
   self->bar_spacer = NULL;
@@ -335,7 +327,7 @@ nuvashalauncher_content_page_dispose (GObject *object)
   g_clear_handle_id (&self->installed.folder_refresh_source, g_source_remove);
   g_clear_object (&self->installed.folder_monitor);
   g_clear_object (&self->installed.parent_monitor);
-  g_clear_handle_id (&self->installed.index_flush_source, g_source_remove);
+  flush_dirty_index_files (self);
   g_cancellable_cancel (self->installed.scan);
   g_clear_object (&self->installed.scan);
   g_cancellable_cancel (self->installed.update_cancellable);
@@ -393,7 +385,6 @@ nuvashalauncher_content_page_class_init (NuvashaLauncherContentPageClass *klass)
     widget_class, NUVASHALAUNCHER_RESOURCE_PATH "/ui/content-page.ui");
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, no_loader_status);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, toasts);
-  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, banner);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, bar);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, bar_spacer);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherContentPage, switcher);
@@ -457,13 +448,4 @@ void
 show_toast (NuvashaLauncherContentPage *self, const char *message)
 {
   nuvashalauncher_ui_show_toast (GTK_WIDGET (self), GTK_WIDGET (self->toasts), message);
-}
-
-void
-on_banner_dismiss (AdwBanner *banner G_GNUC_UNUSED, gpointer user_data)
-{
-  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-
-  if (self->banner != NULL)
-    adw_banner_set_revealed (ADW_BANNER (self->banner), FALSE);
 }

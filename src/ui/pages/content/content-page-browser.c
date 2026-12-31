@@ -28,21 +28,14 @@ static const char *const sort_values[] = {
 
 static void on_category_toggled (GtkCheckButton *button, gpointer user_data);
 
-/* The list is scrolled to its end: ask for the next page. Only one page
- * is ever on its way, and there is nothing to ask for once the total is
- * reached, so the signal is answered with a flag rather than by
- * counting.
- *
- * GTK4 has no edge-reached signal on GtkScrolledWindow, so the adjustment
- * is watched instead: a scroll to the bottom puts the value at the upper
- * bound. */
+/* Prefetch when the list is within one scroll step of the end. */
 void
 nuvashalauncher_content_page_on_scroll_changed (GtkAdjustment *adjustment, gpointer user_data)
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
   gdouble at_end;
 
-  if (self->browse.model->loading_page)
+  if (self->browse.model->loading_page || self->browse.filter_dirty)
     return;
 
   if (!nuvashalauncher_content_browser_model_has_more (self->browse.model))
@@ -64,10 +57,9 @@ nuvashalauncher_content_page_on_retry_page_clicked (GtkButton *button G_GNUC_UNU
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
 
-  if (self->browse.model->loading_page)
+  if (self->browse.model->loading_page || self->browse.filter_dirty)
     return;
 
-  gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), FALSE);
   nuvashalauncher_content_page_run_search (self, TRUE);
 }
 
@@ -219,157 +211,76 @@ results_arrived (NuvashaLauncherContentPage *self, NuvashaLauncherModrinthResult
 
     if (self->browse.results_loading != NULL)
       gtk_widget_set_visible (GTK_WIDGET (self->browse.results_loading), FALSE);
-    adw_status_page_set_description (ADW_STATUS_PAGE (self->browse.results_status), NULL);
+    adw_status_page_set_title (self->browse.results_status, _("Nothing to show yet"));
+    adw_status_page_set_description (self->browse.results_status, NULL);
     gtk_widget_set_visible (GTK_WIDGET (self->browse.results_status), empty);
     gtk_widget_set_visible (GTK_WIDGET (self->browse.results_scroller), !empty);
     gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), FALSE);
   }
 }
 
-static void
-search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-              gpointer user_data)
+static NuvashaLauncherModrinthResults *
+finish_search (GAsyncResult *result, gboolean curseforge, GError **error)
 {
-  PageWatch *watch = user_data;
-  NuvashaLauncherContentPage *self = watch->page;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherModrinthResults) results = NULL;
-  gboolean append = FALSE;
+  if (!curseforge)
+    return nuvashalauncher_modrinth_search_finish (result, error);
 
-  if (self == NULL)
-    {
-      page_watch_free (watch);
-      return;
-    }
+  g_autoptr (NuvashaLauncherCurseforgeSearchResult) response =
+    nuvashalauncher_curseforge_search_finish (result, error);
+  if (response == NULL)
+    return NULL;
 
-  results = nuvashalauncher_modrinth_search_finish (result, &error);
-
-  if (watch->generation != self->browse.search_generation)
-    {
-      page_watch_free (watch);
-      return;
-    }
-
-  if (results == NULL)
-    {
-      if (nuvashalauncher_error_is_cancelled (error))
-        {
-          page_watch_free (watch);
-          return;
-        }
-
-      append = nuvashalauncher_content_browser_model_fail_page (self->browse.model);
-
-      /* A page that failed is offered again from the list itself. */
-      if (append)
-        {
-          g_autofree char *message =
-            error != NULL ? g_strdup (nuvashalauncher_error_message (error))
-                   : g_strdup (_("the next page could not be loaded"));
-
-          gtk_label_set_text (GTK_LABEL (self->browse.retry_label), message);
-          gtk_widget_set_tooltip_text (GTK_WIDGET (self->browse.retry_label),
-                                       error != NULL ? nuvashalauncher_error_message (error) : NULL);
-          gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), TRUE);
-        }
-      else
-        {
-          g_list_store_remove_all (self->browse.store);
-          if (self->browse.results_loading != NULL)
-            gtk_widget_set_visible (GTK_WIDGET (self->browse.results_loading), FALSE);
-          gtk_widget_set_visible (GTK_WIDGET (self->browse.results_status), TRUE);
-          gtk_widget_set_visible (GTK_WIDGET (self->browse.results_scroller), FALSE);
-
-          if (error != NULL &&
-              !nuvashalauncher_error_is_cancelled (error))
-            {
-              g_autofree char *escaped = g_markup_escape_text (nuvashalauncher_error_message (error), -1);
-              adw_status_page_set_title (ADW_STATUS_PAGE (self->browse.results_status),
-                                         _("Could not search Modrinth"));
-              show_error (self, _("Could not search Modrinth"), error);
-
-              adw_status_page_set_description (ADW_STATUS_PAGE (self->browse.results_status),
-                                               escaped);
-            }
-        }
-
-      page_watch_free (watch);
-      return;
-    }
-
-  append = nuvashalauncher_content_browser_model_finish_page (self->browse.model,
-                                                              results->total_hits);
-  results_arrived (self, results, append);
-  page_watch_free (watch);
+  NuvashaLauncherModrinthResults *results = g_new0 (NuvashaLauncherModrinthResults, 1);
+  results->total_hits = response->total_count;
+  results->projects = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_catalog_project_free);
+  for (guint i = 0; i < response->projects->len; i++)
+    g_ptr_array_add (results->projects, nuvashalauncher_curseforge_project_to_modrinth (
+      g_ptr_array_index (response->projects, i)));
+  return results;
 }
 
 static void
-cf_search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
-                 gpointer user_data)
+search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
-  PageWatch *watch = user_data;
+  g_autoptr (PageWatch) watch = user_data;
   NuvashaLauncherContentPage *self = watch->page;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (NuvashaLauncherCurseforgeSearchResult) cf_res = NULL;
-  gboolean append;
-
   if (self == NULL || watch->generation != self->browse.search_generation)
+    return;
+
+  /* Changing providers starts a new generation before its response can arrive. */
+  gboolean curseforge = self->browse.use_curseforge;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherModrinthResults) results = finish_search (result, curseforge, &error);
+  if (results != NULL)
     {
-      page_watch_free (watch);
+      gboolean append = nuvashalauncher_content_browser_model_finish_page (
+        self->browse.model, results->total_hits);
+      results_arrived (self, results, append);
       return;
     }
 
-  cf_res = nuvashalauncher_curseforge_search_finish (result, &error);
-  if (cf_res == NULL)
+  gboolean append = nuvashalauncher_content_browser_model_fail_page (self->browse.model);
+  if (nuvashalauncher_error_is_cancelled (error))
+    return;
+
+  const char *message = nuvashalauncher_error_message (error);
+  if (append)
     {
-      if (nuvashalauncher_error_is_cancelled (error))
-        {
-          page_watch_free (watch);
-          return;
-        }
-      append = nuvashalauncher_content_browser_model_fail_page (self->browse.model);
-      if (append)
-        {
-          const char *msg = nuvashalauncher_error_message (error);
-          gtk_label_set_text (self->browse.retry_label, msg);
-          gtk_widget_set_tooltip_text (GTK_WIDGET (self->browse.retry_label), msg);
-          gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), TRUE);
-        }
-      else
-        {
-          g_list_store_remove_all (self->browse.store);
-          if (self->browse.results_loading != NULL)
-            gtk_widget_set_visible (GTK_WIDGET (self->browse.results_loading), FALSE);
-          gtk_widget_set_visible (GTK_WIDGET (self->browse.results_scroller), FALSE);
-          gtk_widget_set_visible (GTK_WIDGET (self->browse.results_status), TRUE);
-          adw_status_page_set_title (ADW_STATUS_PAGE (self->browse.results_status),
-                                     _("Could not search CurseForge"));
-          g_autofree char *escaped =
-            g_markup_escape_text (nuvashalauncher_error_message (error), -1);
-          show_error (self, _("Could not search CurseForge"), error);
-          adw_status_page_set_description (ADW_STATUS_PAGE (self->browse.results_status),
-                                           escaped);
-        }
-      page_watch_free (watch);
+      gtk_label_set_text (self->browse.retry_label, message);
+      gtk_widget_set_tooltip_text (GTK_WIDGET (self->browse.retry_label), message);
+      gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), TRUE);
       return;
     }
 
-  g_autoptr (NuvashaLauncherModrinthResults) wrapped =
-    g_new0 (NuvashaLauncherModrinthResults, 1);
-  wrapped->total_hits = cf_res->total_count;
-  wrapped->projects = g_ptr_array_new_with_free_func (
-    (GDestroyNotify) nuvashalauncher_catalog_project_free);
-  for (guint i = 0; i < cf_res->projects->len; i++)
-    {
-      NuvashaLauncherCurseforgeProject *p = g_ptr_array_index (cf_res->projects, i);
-      g_ptr_array_add (wrapped->projects,
-                       nuvashalauncher_curseforge_project_to_modrinth (p));
-    }
-
-  append = nuvashalauncher_content_browser_model_finish_page (self->browse.model,
-                                                              wrapped->total_hits);
-  results_arrived (self, wrapped, append);
-  page_watch_free (watch);
+  const char *title = curseforge ? _("Could not search CurseForge") : _("Could not search Modrinth");
+  g_autofree char *escaped = g_markup_escape_text (message, -1);
+  g_list_store_remove_all (self->browse.store);
+  gtk_widget_set_visible (GTK_WIDGET (self->browse.results_loading), FALSE);
+  gtk_widget_set_visible (GTK_WIDGET (self->browse.results_status), TRUE);
+  adw_status_page_set_title (self->browse.results_status, title);
+  adw_status_page_set_description (self->browse.results_status, escaped);
+  show_error (self, title, error);
 }
 
 static guint
@@ -389,28 +300,11 @@ cf_sort_field_from_string (const char *sort)
 void
 nuvashalauncher_content_page_run_search (NuvashaLauncherContentPage *self, gboolean append)
 {
-  g_autoptr (NuvashaLauncherModrinthSearch) search = g_new0 (NuvashaLauncherModrinthSearch, 1);
-
-  search->type = self->type;
-  search->query = g_strdup (self->browse.model->query != NULL ? self->browse.model->query : "");
-  search->minecraft_version = g_strdup (self->minecraft_version);
-  if (self->type == NUVASHALAUNCHER_CONTENT_MOD &&
-      self->browse.loaders != NULL && self->browse.loaders->len > 0)
-    search->loaders = g_ptr_array_ref (self->browse.loaders);
-  else
-    search->loader = self->loader != NULL ? g_strdup (self->loader) : NULL;
-  search->categories = self->browse.model->categories != NULL
-                           ? g_ptr_array_ref (self->browse.model->categories)
-                           : NULL;
-  search->sort = self->browse.sort != NULL ? g_strdup (self->browse.sort) : NULL;
-  search->offset = self->browse.model->offset;
-  search->limit = RESULTS_PER_PAGE;
-
-  /* A new search or a new filter cancels the page that was on its way
-   * and starts the list over. */
-  GCancellable *cancellable =
-    nuvashalauncher_content_browser_model_begin_search (self->browse.model, append);
-  search->offset = self->browse.model->offset;
+  NuvashaLauncherContentBrowserModel *model = self->browse.model;
+  GCancellable *cancellable = nuvashalauncher_content_browser_model_begin_search (model, append);
+  GPtrArray *loaders = self->type == NUVASHALAUNCHER_CONTENT_MOD &&
+                       self->browse.loaders != NULL && self->browse.loaders->len > 0
+                         ? self->browse.loaders : NULL;
 
   if (!append)
     {
@@ -424,35 +318,39 @@ nuvashalauncher_content_page_run_search (NuvashaLauncherContentPage *self, gbool
 
   gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), FALSE);
 
-  {
-    PageWatch *watch = page_watch_new (self);
-
-    watch->generation = ++self->browse.search_generation;
-    if (self->browse.use_curseforge)
-      {
-        NuvashaLauncherCurseforgeSearchQuery cf_query = {
-          .type = self->type,
-          .query = search->query,
-          .minecraft_version = self->minecraft_version,
-          .loader = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->loader : NULL,
-          .loaders = (self->type == NUVASHALAUNCHER_CONTENT_MOD &&
-                      self->browse.loaders != NULL && self->browse.loaders->len > 0)
-                       ? self->browse.loaders
-                       : NULL,
-          .category_ids = self->browse.model->categories,
-          .sort_field = cf_sort_field_from_string (self->browse.sort),
-          .index = search->offset,
-          .page_size = RESULTS_PER_PAGE,
-        };
-        watch->operation =
-          nuvashalauncher_curseforge_search_async (&cf_query, cf_search_ready, watch);
-      }
-    else
-      {
-        watch->operation = nuvashalauncher_modrinth_search_async (search, search_ready, watch);
-      }
-    nuvashalauncher_task_scope_follow_cancellable (watch->operation, cancellable);
-  }
+  PageWatch *watch = page_watch_new (self);
+  watch->generation = ++self->browse.search_generation;
+  if (self->browse.use_curseforge)
+    {
+      NuvashaLauncherCurseforgeSearchQuery query = {
+        .type = self->type,
+        .query = model->query,
+        .minecraft_version = self->minecraft_version,
+        .loader = self->type == NUVASHALAUNCHER_CONTENT_MOD ? self->loader : NULL,
+        .loaders = loaders,
+        .category_ids = model->categories,
+        .sort_field = cf_sort_field_from_string (self->browse.sort),
+        .index = model->offset,
+        .page_size = RESULTS_PER_PAGE,
+      };
+      watch->operation = nuvashalauncher_curseforge_search_async (&query, search_ready, watch);
+    }
+  else
+    {
+      NuvashaLauncherModrinthSearch search = {
+        .type = self->type,
+        .query = model->query,
+        .minecraft_version = self->minecraft_version,
+        .loader = loaders == NULL ? self->loader : NULL,
+        .loaders = loaders,
+        .categories = model->categories,
+        .sort = self->browse.sort,
+        .offset = model->offset,
+        .limit = RESULTS_PER_PAGE,
+      };
+      watch->operation = nuvashalauncher_modrinth_search_async (&search, search_ready, watch);
+    }
+  nuvashalauncher_task_scope_follow_cancellable (watch->operation, cancellable);
 }
 
 static gboolean
@@ -607,23 +505,14 @@ load_categories_again (GtkWidget *button G_GNUC_UNUSED, gpointer user_data)
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
 
-  self->browse.model->categories_loaded = FALSE;
   load_categories (self);
 }
 
 static void on_loader_toggled (GtkCheckButton *button, gpointer user_data);
 
 static void
-on_content_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
-                             gpointer user_data)
+switch_provider (NuvashaLauncherContentPage *self, gboolean want_cf)
 {
-  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  GtkDropDown *drop = GTK_DROP_DOWN (object);
-  gboolean want_cf = (gtk_drop_down_get_selected (drop) == 1);
-
-  if (want_cf == self->browse.use_curseforge)
-    return;
-
   if (self->browse.model->debounce_source != 0)
     {
       nuvashalauncher_task_scope_remove_source (self->browse.model->scope,
@@ -632,16 +521,28 @@ on_content_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
     }
 
   self->browse.use_curseforge = want_cf;
-  nuvashalauncher_settings_set_prefer_curseforge (want_cf);
+  nuvashalauncher_content_browser_model_set_query (
+    self->browse.model, gtk_editable_get_text (GTK_EDITABLE (self->browse.search_entry)));
   nuvashalauncher_content_page_clear_selection (self);
   g_ptr_array_set_size (self->browse.model->categories, 0);
   self->browse.model->categories_loaded = FALSE;
-  self->browse.model->offset = 0;
   self->browse.filter_dirty = FALSE;
 
   /* Reload categories for the newly selected provider and re-run search. */
   load_categories (self);
   nuvashalauncher_content_page_run_search (self, FALSE);
+}
+
+static void
+on_content_provider_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED, gpointer user_data)
+{
+  NuvashaLauncherContentPage *self = user_data;
+  gboolean want_cf = gtk_drop_down_get_selected (GTK_DROP_DOWN (object)) == 1;
+  if (want_cf == self->browse.use_curseforge)
+    return;
+
+  nuvashalauncher_settings_set_prefer_curseforge (want_cf);
+  switch_provider (self, want_cf);
 }
 
 static void
@@ -656,7 +557,6 @@ on_content_sort_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
     return;
   g_free (self->browse.sort);
   self->browse.sort = g_strdup (sort_values[selected]);
-  self->browse.model->offset = 0;
   self->browse.filter_dirty = TRUE;
   nuvashalauncher_content_page_on_search_changed (NULL, self);
 }
@@ -817,21 +717,9 @@ nuvashalauncher_content_page_on_filter_clicked (GtkWidget *widget G_GNUC_UNUSED,
   gboolean pref_cf = nuvashalauncher_settings_get_prefer_curseforge ();
 
   if (pref_cf != self->browse.use_curseforge)
-    {
-      self->browse.use_curseforge = pref_cf;
-      nuvashalauncher_content_page_clear_selection (self);
-      g_ptr_array_set_size (self->browse.model->categories, 0);
-      self->browse.model->categories_loaded = FALSE;
-      self->browse.model->offset = 0;
-      load_categories (self);
-      nuvashalauncher_content_page_run_search (self, FALSE);
-      return;
-    }
-
-  if (self->browse.model->categories_loaded)
-    return;
-
-  load_categories (self);
+    switch_provider (self, pref_cf);
+  else if (!self->browse.model->categories_loaded)
+    load_categories (self);
 }
 
 static void
@@ -846,7 +734,6 @@ on_loader_toggled (GtkCheckButton *button, gpointer user_data)
 
   nuvashalauncher_browser_set_filter (self->browse.loaders, loader,
                                       gtk_check_button_get_active (button));
-  self->browse.model->offset = 0;
   self->browse.filter_dirty = TRUE;
   nuvashalauncher_content_page_on_search_changed (NULL, self);
 }
@@ -857,7 +744,6 @@ on_category_toggled (GtkCheckButton *button, gpointer user_data)
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
   if (!nuvashalauncher_browser_toggle_category (button, self->browse.model->categories))
     return;
-  self->browse.model->offset = 0;
   self->browse.filter_dirty = TRUE;
   nuvashalauncher_content_page_on_search_changed (NULL, self);
 }

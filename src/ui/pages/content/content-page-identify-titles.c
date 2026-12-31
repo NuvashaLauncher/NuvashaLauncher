@@ -124,29 +124,11 @@ content_page_add_remote_dependency (GPtrArray **destination, const char *value)
   g_ptr_array_add (*destination, g_strdup (value));
 }
 
-typedef struct {
-  NuvashaLauncherContentPage *page; /* weakly held */
-  NuvashaLauncherTaskScope *operation;
-} ProjectTitlesBatchRequest;
-
-static void
-project_titles_batch_free (ProjectTitlesBatchRequest *request)
-{
-  if (request == NULL)
-    return;
-  if (request->page != NULL)
-    g_object_remove_weak_pointer (G_OBJECT (request->page),
-                                  (gpointer *) &request->page);
-  if (request->operation != NULL)
-    nuvashalauncher_task_scope_unref (request->operation);
-  g_free (request);
-}
-
 static void
 on_project_titles_batch_ready (GObject *source G_GNUC_UNUSED,
                                GAsyncResult *result, gpointer user_data)
 {
-  ProjectTitlesBatchRequest *request = user_data;
+  g_autoptr (PageWatch) request = user_data;
   NuvashaLauncherContentPage *self = request->page;
   g_autoptr (GError) error = NULL;
   g_autoptr (GHashTable) details_map =
@@ -193,7 +175,6 @@ on_project_titles_batch_ready (GObject *source G_GNUC_UNUSED,
         }
     }
 
-  project_titles_batch_free (request);
 }
 
 #define PROJECT_TITLES_BATCH_SIZE 50
@@ -221,21 +202,18 @@ content_page_request_missing_project_titles (NuvashaLauncherContentPage *self,
       for (guint i = 0; i < count; i++)
         g_ptr_array_add (chunk, g_strdup (g_ptr_array_index (project_ids, offset + i)));
 
-      ProjectTitlesBatchRequest *request = g_new0 (ProjectTitlesBatchRequest, 1);
-      request->page = self;
-      g_object_add_weak_pointer (G_OBJECT (self),
-                                 (gpointer *) &request->page);
+      PageWatch *request = page_watch_new (self);
       request->operation = nuvashalauncher_modrinth_projects_by_ids_async (
         chunk, on_project_titles_batch_ready, request);
       if (request->operation == NULL)
-        project_titles_batch_free (request);
+        page_watch_free (request);
     }
 }
 static void
 on_cf_project_titles_ready (GObject *source G_GNUC_UNUSED,
                             GAsyncResult *result, gpointer user_data)
 {
-  ProjectTitlesBatchRequest *request = user_data;
+  g_autoptr (PageWatch) request = user_data;
   NuvashaLauncherContentPage *self = request->page;
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) projects =
@@ -279,7 +257,6 @@ on_cf_project_titles_ready (GObject *source G_GNUC_UNUSED,
         }
     }
 
-  project_titles_batch_free (request);
 }
 
 void
@@ -307,13 +284,10 @@ content_page_request_missing_cf_project_titles (NuvashaLauncherContentPage *self
       if (n == 0)
         continue;
 
-      ProjectTitlesBatchRequest *request = g_new0 (ProjectTitlesBatchRequest, 1);
-      request->page = self;
-      g_object_add_weak_pointer (G_OBJECT (self),
-                                 (gpointer *) &request->page);
+      PageWatch *request = page_watch_new (self);
       request->operation = nuvashalauncher_curseforge_mods_by_ids_async (
         ids, n, on_cf_project_titles_ready, request);
       if (request->operation == NULL)
-        project_titles_batch_free (request);
+        page_watch_free (request);
     }
 }

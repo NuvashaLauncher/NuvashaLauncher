@@ -34,7 +34,6 @@ typedef struct {
   guint mod_id;
   guint file_id;
   char *title;
-  char *filename;
   char *path;
   gboolean enabled;
 } CfUpdateCandidate;
@@ -66,7 +65,6 @@ cf_update_candidate_free (CfUpdateCandidate *candidate)
     return;
 
   g_free (candidate->title);
-  g_free (candidate->filename);
   g_free (candidate->path);
   g_free (candidate);
 }
@@ -202,13 +200,6 @@ update_batch_next (NuvashaLauncherContentPage *self)
     g_ptr_array_add (batch, item);
 
   nuvashalauncher_content_page_start_update_batch (self, batch);
-}
-
-void
-plan_stopped (NuvashaLauncherContentPage *self)
-{
-  if (self->install_model->updating)
-    update_batch_next (self);
 }
 
 /* Handle the update confirmation result. */
@@ -508,7 +499,7 @@ on_cf_update_files_ready (GObject *source G_GNUC_UNUSED,
             {
               UpdateItem *item = g_new0 (UpdateItem, 1);
               item->version = nuvashalauncher_curseforge_file_to_modrinth_version (best);
-              item->title = g_strdup (cand->title != NULL ? cand->title : cand->filename);
+              item->title = g_strdup (cand->title);
               item->path = g_strdup (cand->path);
               item->disabled = !cand->enabled;
               g_ptr_array_add (run->items, item);
@@ -591,6 +582,21 @@ update_check_next (UpdateRun *run)
       hashes, on_installed_versions_ready, update_lookup_new (run)), run->cancellable);
 }
 
+static gboolean
+has_curseforge_ids (const NuvashaLauncherContentFile *file)
+{
+  return content_file_is_curseforge (file) &&
+         nuvashalauncher_content_index_numeric_id (file->project_id) > 0 &&
+         nuvashalauncher_content_index_numeric_id (file->version_id) > 0;
+}
+
+gboolean
+content_file_can_update (const NuvashaLauncherContentFile *file)
+{
+  return !file->update_locked &&
+         ((file->sha1 != NULL && *file->sha1 != '\0') || has_curseforge_ids (file));
+}
+
 void
 nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button G_GNUC_UNUSED,
                                                     gpointer user_data)
@@ -621,22 +627,17 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button G_GNUC_UNU
           NuvashaLauncherContentFile *file =
             g_ptr_array_index (self->installed.files, i);
 
-          if (file->update_locked)
+          if (!content_file_can_update (file))
             continue;
 
-          gint64 cf_pid = nuvashalauncher_content_index_numeric_id (file->project_id);
-          gint64 cf_fid = nuvashalauncher_content_index_numeric_id (file->version_id);
-          if (cf_pid && cf_fid && (!file->provider || !*file->provider ||
-                                   g_str_equal (file->provider, "CurseForge")))
+          if (has_curseforge_ids (file))
             {
               if (has_cf_key)
                 {
                   CfUpdateCandidate *cand = g_new0 (CfUpdateCandidate, 1);
-                  cand->mod_id = (guint) cf_pid;
-                  cand->file_id = (guint) cf_fid;
-                  cand->title = g_strdup (file->project_name != NULL && *file->project_name != '\0'
-                                            ? file->project_name : file->filename);
-                  cand->filename = g_strdup (file->filename);
+                  cand->mod_id = (guint) nuvashalauncher_content_index_numeric_id (file->project_id);
+                  cand->file_id = (guint) nuvashalauncher_content_index_numeric_id (file->version_id);
+                  cand->title = g_strdup (nuvashalauncher_content_page_file_display_name (file));
                   cand->path = g_strdup (file->path);
                   cand->enabled = file->enabled;
                   g_ptr_array_add (run->cf_candidates, cand);
@@ -647,9 +648,6 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button G_GNUC_UNU
                 }
               continue;
             }
-
-          if (file->sha1 == NULL || *file->sha1 == '\0')
-            continue;
 
           {
             UpdateCandidate *cand = g_new0 (UpdateCandidate, 1);

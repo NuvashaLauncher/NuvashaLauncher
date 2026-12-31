@@ -79,11 +79,9 @@ on_installed_search_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data
  * Building the page
  * ---------------------------------------------------------- */
 
-void
-nuvashalauncher_content_page_build_installed (NuvashaLauncherContentPage *self)
+static void
+build_installed (NuvashaLauncherContentPage *self, GtkBuilder *builder)
 {
-  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
-    NUVASHALAUNCHER_RESOURCE_PATH "/ui/content-page-views.ui");
   GtkBox *box = GTK_BOX (gtk_builder_get_object (builder, "installed_box"));
   NuvashaLauncherFilterEntry *search = g_object_new (NUVASHALAUNCHER_TYPE_FILTER_ENTRY, NULL);
   GtkEntry *search_bar = nuvashalauncher_filter_entry_get_entry (search);
@@ -177,11 +175,9 @@ nuvashalauncher_content_page_reset_for_tab_switch (NuvashaLauncherContentPage *s
     reload_installed (self);
 }
 
-void
-nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
+static void
+build_browse (NuvashaLauncherContentPage *self, GtkBuilder *builder)
 {
-  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
-    NUVASHALAUNCHER_RESOURCE_PATH "/ui/content-page-views.ui");
   GtkBox *box = GTK_BOX (gtk_builder_get_object (builder, "browse_box"));
   NuvashaLauncherFilterEntry *filters = g_object_new (NUVASHALAUNCHER_TYPE_FILTER_ENTRY, NULL);
   GtkEntry *search_bar = nuvashalauncher_filter_entry_get_entry (filters);
@@ -249,10 +245,6 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
   g_signal_connect_object (retry_button, "clicked",
                            G_CALLBACK (nuvashalauncher_content_page_on_retry_page_clicked), self, 0);
 
-  /* The list asks for the next page when it is scrolled to the end.
-     GTK4 has no edge-reached signal on GtkScrolledWindow, so the
-     adjustment is watched instead: when the user scrolls to the bottom,
-     the value is at the upper bound. */
   {
     GtkAdjustment *adjustment = gtk_scrolled_window_get_vadjustment (scroller);
 
@@ -265,16 +257,14 @@ nuvashalauncher_content_page_build_browse (NuvashaLauncherContentPage *self)
                                       "system-search-symbolic");
 }
 
-/* ---------------------------------------------------------- *
- * The row that decides between Installed and Browse
- *
- * A row of the page, not a second header bar. A header bar here would
- * carry a title and a close button over content that has neither, and
- * would put two bars between the top of the tab and the list. It is a
- * plain box: the actions of the list being shown on the left, the
- * switcher on the right, because which list is shown is what the right
- * end of a toolbar row is for.
- * ---------------------------------------------------------- */
+void
+nuvashalauncher_content_page_build_views (NuvashaLauncherContentPage *self)
+{
+  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource (
+    NUVASHALAUNCHER_RESOURCE_PATH "/ui/content-page-views.ui");
+  build_installed (self, builder);
+  build_browse (self, builder);
+}
 
 static void
 on_switcher_toggled (GtkToggleButton *button, gpointer user_data)
@@ -306,9 +296,6 @@ nuvashalauncher_content_page_build_bar (NuvashaLauncherContentPage *self)
                            G_CALLBACK (on_switcher_toggled), self, 0);
   g_signal_connect_object (self->switcher_browse, "toggled",
                            G_CALLBACK (on_switcher_toggled), self, 0);
-
-  g_signal_connect_object (self->banner, "button-clicked",
-                           G_CALLBACK (on_banner_dismiss), self, 0);
 
   gtk_box_insert_child_after (self->bar, GTK_WIDGET (self->search_stack),
                               GTK_WIDGET (self->installed.search_button));

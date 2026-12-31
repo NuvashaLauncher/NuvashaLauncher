@@ -239,86 +239,46 @@ local_icon_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 }
 
 static void
-bind_installed_icon (InstalledRowWidgets *rw)
+sync_row_icon (InstalledRowWidgets *rw, ContentFileRowItem *item, NuvashaLauncherContentFile *file)
 {
-  ContentFileRowItem *item = rw->item;
-  NuvashaLauncherContentFile *file = item != NULL ? item->file : NULL;
+  if (file->local_icon_path != NULL &&
+      !g_file_test (file->local_icon_path, G_FILE_TEST_IS_REGULAR))
+    g_clear_pointer (&file->local_icon_path, g_free);
+
+  gboolean extract = file->local_icon_path == NULL &&
+                     file->local_icon_member != NULL && !item->local_icon_failed;
+  const char *source = file->local_icon_path;
+  if (source == NULL && !extract && file->icon_url != NULL && *file->icon_url)
+    source = file->icon_url;
+
+  if (rw->icon_bound && (!extract || item->local_icon_loading) &&
+      g_strcmp0 (rw->bound_icon_source, source) == 0)
+    return;
 
   nuvashalauncher_icon_cancel_load (&rw->icon_cancellable);
-  rw->icon_cancellable = g_cancellable_new ();
-  g_clear_pointer (&rw->bound_icon_source, g_free);
+  g_set_str (&rw->bound_icon_source, source);
   rw->icon_bound = TRUE;
-
-  if (file == NULL)
+  if (source != NULL)
     {
-      nuvashalauncher_icon_widget_clear (rw->icon);
-      return;
-    }
-
-  if (file->local_icon_path != NULL && *file->local_icon_path != '\0')
-    {
-      if (g_file_test (file->local_icon_path, G_FILE_TEST_IS_REGULAR))
-        {
-          rw->bound_icon_source = g_strdup (file->local_icon_path);
-          nuvashalauncher_icon_widget_bind_file (rw->icon, file->local_icon_path,
-                                                 rw->icon_cancellable);
-          return;
-        }
-      g_clear_pointer (&file->local_icon_path, g_free);
-    }
-
-  if (file->local_icon_member != NULL && !item->local_icon_failed)
-    {
-      nuvashalauncher_icon_widget_clear (rw->icon);
-      if (!item->local_icon_loading && rw->page != NULL &&
-          rw->page->installed.scan != NULL)
-        {
-          LocalIconLoad *load = g_new0 (LocalIconLoad, 1);
-          item->local_icon_loading = TRUE;
-          load->page = g_object_ref (rw->page);
-          load->item = g_object_ref (item);
-          nuvashalauncher_task_scope_release_when_done (
-            nuvashalauncher_content_load_local_icon_async (file, local_icon_ready, load),
-            rw->page->installed.scan);
-        }
-      return;
-    }
-
-  if (file->icon_url != NULL && *file->icon_url != '\0')
-    {
-      rw->bound_icon_source = g_strdup (file->icon_url);
-      nuvashalauncher_icon_widget_bind_url (rw->icon, file->icon_url,
-                                            rw->icon_cancellable);
+      rw->icon_cancellable = g_cancellable_new ();
+      if (file->local_icon_path != NULL)
+        nuvashalauncher_icon_widget_bind_file (rw->icon, source, rw->icon_cancellable);
+      else
+        nuvashalauncher_icon_widget_bind_url (rw->icon, source, rw->icon_cancellable);
       return;
     }
 
   nuvashalauncher_icon_widget_clear (rw->icon);
-}
-
-static void
-sync_row_icon (InstalledRowWidgets *rw, ContentFileRowItem *item, NuvashaLauncherContentFile *file)
-{
-  if (file->local_icon_path != NULL && *file->local_icon_path != '\0' &&
-      !g_file_test (file->local_icon_path, G_FILE_TEST_IS_REGULAR))
-    g_clear_pointer (&file->local_icon_path, g_free);
-
-  const char *desired_source = NULL;
-  if (file->local_icon_path != NULL && *file->local_icon_path != '\0')
-    desired_source = file->local_icon_path;
-  else if (file->local_icon_member == NULL || item->local_icon_failed)
-    desired_source = (file->icon_url != NULL && *file->icon_url != '\0')
-                       ? file->icon_url
-                       : NULL;
-
-  gboolean needs_local_extract =
-    file->local_icon_path == NULL &&
-    file->local_icon_member != NULL &&
-    !item->local_icon_failed &&
-    !item->local_icon_loading;
-
-  if (!rw->icon_bound || needs_local_extract ||
-      g_strcmp0 (rw->bound_icon_source, desired_source) != 0)
-    bind_installed_icon (rw);
+  if (extract && !item->local_icon_loading && rw->page != NULL && rw->page->installed.scan != NULL)
+    {
+      LocalIconLoad *load = g_new0 (LocalIconLoad, 1);
+      item->local_icon_loading = TRUE;
+      load->page = g_object_ref (rw->page);
+      load->item = g_object_ref (item);
+      nuvashalauncher_task_scope_release_when_done (
+        nuvashalauncher_content_load_local_icon_async (file, local_icon_ready, load),
+        rw->page->installed.scan);
+    }
 }
 
 static void
@@ -699,7 +659,7 @@ open_installed_file_dialog (NuvashaLauncherContentPage *self,
   const char *provider = file->provider;
   if (provider == NULL || *provider == '\0')
     provider = !has_project ? _("Local") :
-      content_is_curseforge_project_id (file->project_id) ? "CurseForge" : "Modrinth";
+      content_file_is_curseforge (file) ? "CurseForge" : "Modrinth";
 
   configure_project_link (ADW_ACTION_ROW (gtk_builder_get_object (builder, "project_link_row")),
                           file, provider, has_project);

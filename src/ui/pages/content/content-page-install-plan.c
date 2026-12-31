@@ -24,7 +24,7 @@ typedef struct {
   char *title;
   char *replaces;             /* the file an update takes the place of */
   gboolean stays_disabled;    /* an update of a disabled file stays so */
-  GPtrArray *queue;           /* NuvashaLauncherCatalogDependency* to resolve */
+  GQueue queue;           /* NuvashaLauncherCatalogDependency* to resolve */
   GPtrArray *files;           /* InstallFile* collected, dependencies */
   GHashTable *seen;           /* dependency requests already in the plan */
   GHashTable *required_versions; /* project id to exact version id */
@@ -46,7 +46,6 @@ typedef struct {
 typedef struct {
   PlanRun *plan;
   NuvashaLauncherCatalogDependency *dependency;
-  gboolean use_curseforge;
 } DependencyRequest;
 
 static void plan_free (PlanRun *plan);
@@ -70,7 +69,6 @@ plan_finish_failure (PlanRun *plan)
     {
       if (!plan->cancelled && plan->error_heading != NULL)
         show_error (self, plan->error_heading, plan->first_error);
-      plan_stopped (self);
     }
 
   plan_free (plan);
@@ -111,17 +109,16 @@ plan_next (PlanRun *plan)
 
   /* Drain all currently queued dependencies in parallel so each BFS wave
    * runs concurrently instead of serializing round-trips. */
-  while (plan->queue->len > 0)
+  while (!g_queue_is_empty (&plan->queue))
     {
       DependencyRequest *request = g_new0 (DependencyRequest, 1);
       request->plan = plan;
-      request->dependency = g_ptr_array_steal_index (plan->queue, 0);
-      request->use_curseforge = plan->use_curseforge;
+      request->dependency = g_queue_pop_head (&plan->queue);
       const NuvashaLauncherCatalogDependency *dependency = request->dependency;
 
       plan->in_flight++;
       NuvashaLauncherTaskScope *scope = NULL;
-      if (request->use_curseforge && dependency->project_id != NULL)
+      if (plan->use_curseforge && dependency->project_id != NULL)
         {
           guint dep_mod_id = (guint) g_ascii_strtoull (dependency->project_id, NULL, 10);
           const char *cf_loader = (self->type == NUVASHALAUNCHER_CONTENT_MOD) ? self->loader : NULL;
@@ -171,8 +168,8 @@ plan_next (PlanRun *plan)
 
       ContentInstallFinishedFunc callback = plan->on_finished;
       plan->on_finished = NULL;
-      content_install_start_fetch_with_callback (
-        self, g_steal_pointer (&plan->files), plan->cancellable, callback,
+      content_install_start_fetch (
+        self, g_steal_pointer (&plan->files), FALSE, plan->cancellable, callback,
         g_steal_pointer (&plan->on_finished_data), plan->on_finished_destroy);
       plan->on_finished_destroy = NULL;
       plan_free (plan);
@@ -211,7 +208,7 @@ plan_free (PlanRun *plan)
                                   (gpointer *) &plan->page);
 
   g_clear_pointer (&plan->version, nuvashalauncher_catalog_version_free);
-  g_clear_pointer (&plan->queue, g_ptr_array_unref);
+  g_queue_clear_full (&plan->queue, (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
   g_clear_pointer (&plan->files, g_ptr_array_unref);
   g_clear_pointer (&plan->seen, g_hash_table_unref);
   g_clear_pointer (&plan->required_versions, g_hash_table_unref);
@@ -253,7 +250,6 @@ plan_take (PlanRun *plan, NuvashaLauncherCatalogVersion *version)
       if (self != NULL)
         {
            show_error (self, _("The file could not be installed"), error);
-          plan_stopped (self);
         }
 
       return FALSE;
@@ -269,7 +265,6 @@ plan_take (PlanRun *plan, NuvashaLauncherCatalogVersion *version)
           !plan_record_required_version (plan, project, required))
         {
           show_error (self, _("The requested dependency versions conflict."), NULL);
-          plan_stopped (self);
           return FALSE;
         }
 
@@ -282,8 +277,7 @@ plan_take (PlanRun *plan, NuvashaLauncherCatalogVersion *version)
                                              project == NULL ? required : "");
       if (!g_hash_table_add (plan->seen, g_steal_pointer (&key)))
         continue;
-      g_ptr_array_add (plan->queue,
-                       nuvashalauncher_catalog_dependency_copy (dependency));
+      g_queue_push_tail (&plan->queue, g_steal_pointer (&g_ptr_array_index (pending, i)));
     }
 
   return TRUE;
@@ -391,7 +385,7 @@ plan_versions_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   gboolean by_version = dependency->project_id == NULL;
   if (!by_version)
-    versions = content_versions_finish (result, request->use_curseforge, &error);
+    versions = content_versions_finish (result, plan->use_curseforge, &error);
   else
     exact = nuvashalauncher_modrinth_version_by_hash_finish (result, &error);
   g_free (request);
@@ -471,8 +465,6 @@ start_plan_direct (NuvashaLauncherContentPage *self,
   plan->on_finished_destroy = destroy_data;
   plan->files =
     g_ptr_array_new_with_free_func ((GDestroyNotify) content_install_file_free);
-  plan->queue = g_ptr_array_new_with_free_func (
-      (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
   plan->seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   plan->required_versions = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
   if (version->project_id != NULL)

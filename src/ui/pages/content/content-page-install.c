@@ -35,7 +35,6 @@ content_install_file_free (InstallFile *file)
   g_clear_pointer (&file->required_dependencies, g_ptr_array_unref);
   g_clear_pointer (&file->optional_dependencies, g_ptr_array_unref);
   g_clear_pointer (&file->incompatible_dependencies, g_ptr_array_unref);
-  g_free (file->label);
   g_free (file->replaces);
   g_free (file);
 }
@@ -47,7 +46,6 @@ content_install_file_of (NuvashaLauncherCatalogVersion *version, const char *rep
 {
   NuvashaLauncherCatalogFile *file = nuvashalauncher_catalog_version_primary_file (version);
   InstallFile *install = NULL;
-  g_autofree char *name = NULL;
   g_autofree char *old_name = NULL;
 
   if (file == NULL)
@@ -79,11 +77,9 @@ content_install_file_of (NuvashaLauncherCatalogVersion *version, const char *rep
       if (target != NULL && dependency->project_id != NULL)
         g_ptr_array_add (target, g_strdup (dependency->project_id));
     }
-  install->label = g_strdup (version->name);
 
-  name = disabled ? nuvashalauncher_content_disabled_name (file->filename, FALSE)
-                  : g_strdup (file->filename);
-  install->filename = g_steal_pointer (&name);
+  install->filename = disabled ? nuvashalauncher_content_disabled_name (file->filename, FALSE)
+                               : g_strdup (file->filename);
 
   /* An update takes the place of the file it updates, unless it lands
    * under the very same name, in which case it has already replaced it
@@ -151,28 +147,23 @@ remove_duplicate_project_files (NuvashaLauncherContentPage *self, const char *pr
     }
 }
 
-/* A batch of files downloaded in parallel through the shared download
- * scheduler. The page is only weakly held: it can go away while files
- * are still on their way, and the folder is kept here so the download
- * finishes without it. */
+/* Updates retain the page until their batch finishes. Other downloads
+ * can finish using the saved folder after the page has closed. */
 typedef struct {
   NuvashaLauncherContentPage *page;
-  gboolean owns_page;
+  gboolean updating;
   NuvashaLauncherInstance *instance;
   char *folder;           /* where the files go, kept for the whole run */
   GPtrArray *files;       /* InstallFile* */
   guint in_flight;
   guint completed;
   gboolean failed;
-  gboolean cancelled;
   GError *first_error;
   GCancellable *outer_cancellable;
-  GCancellable *update_cancellable;
   GCancellable *children_cancellable;
-  GCancellable *picker_cancellable;
-  gulong picker_cancel_handler;
+  GCancellable *plan_cancellable;
+  gulong plan_cancel_handler;
   gulong cancel_handler;
-  gulong update_cancel_handler;
   NuvashaLauncherDownload *download;  /* the manager's entry, held while the run lives */
   ContentInstallFinishedFunc on_finished;
   gpointer on_finished_data;
@@ -227,15 +218,11 @@ fetch_free (FetchRun *run)
     g_cancellable_disconnect (run->outer_cancellable, run->cancel_handler);
   run->cancel_handler = 0;
 
-  if (run->update_cancellable != NULL && run->update_cancel_handler != 0)
-    g_cancellable_disconnect (run->update_cancellable, run->update_cancel_handler);
-  run->update_cancel_handler = 0;
+  if (run->plan_cancel_handler != 0)
+    g_cancellable_disconnect (run->plan_cancellable, run->plan_cancel_handler);
+  g_clear_object (&run->plan_cancellable);
 
-  if (run->picker_cancel_handler != 0)
-    g_cancellable_disconnect (run->picker_cancellable, run->picker_cancel_handler);
-  g_clear_object (&run->picker_cancellable);
-
-  if (run->owns_page)
+  if (run->updating)
     g_clear_object (&run->page);
   else if (run->page != NULL)
     g_object_remove_weak_pointer (G_OBJECT (run->page), (gpointer *) &run->page);
@@ -244,7 +231,6 @@ fetch_free (FetchRun *run)
     nuvashalauncher_download_finish (run->download);
 
   g_clear_object (&run->outer_cancellable);
-  g_clear_object (&run->update_cancellable);
   g_clear_object (&run->children_cancellable);
   g_clear_error (&run->first_error);
   g_clear_object (&run->download);
@@ -258,15 +244,17 @@ fetch_finish_all (FetchRun *run)
 {
   NuvashaLauncherContentPage *self = run->page;
 
-  if (run->failed)
+  if (run->failed || (run->files != NULL && run->completed != run->files->len))
     {
       if (self != NULL)
         {
-          if (run->update_cancellable != NULL &&
-              run->update_cancellable == self->installed.update_cancellable)
+          if (run->updating &&
+              run->plan_cancellable == self->installed.update_cancellable)
             nuvashalauncher_content_page_update_failed (self, run->completed > 0);
+          else if (run->completed > 0)
+            rescan_installed (self);
 
-          if (!run->cancelled && run->first_error != NULL)
+          if (run->first_error != NULL)
             show_error (self, _("The file could not be installed"), run->first_error);
         }
 
@@ -278,8 +266,8 @@ fetch_finish_all (FetchRun *run)
 
   if (self != NULL)
     {
-      if (run->update_cancellable != NULL &&
-          run->update_cancellable == self->installed.update_cancellable)
+      if (run->updating &&
+          run->plan_cancellable == self->installed.update_cancellable)
         update_batch_next (self);
       else
         reload_installed (self);
@@ -362,15 +350,10 @@ fetch_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       if (!run->failed)
         {
           run->failed = TRUE;
-          run->cancelled = cancelled;
           if (!cancelled)
             run->first_error = g_steal_pointer (&error);
           if (run->children_cancellable != NULL)
             g_cancellable_cancel (run->children_cancellable);
-        }
-      else if (cancelled && run->first_error == NULL)
-        {
-          run->cancelled = TRUE;
         }
 
       if (run->in_flight == 0)
@@ -430,18 +413,10 @@ connect_fetch_cancellation (FetchRun *run)
   run->cancel_handler = g_cancellable_connect (
     run->outer_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
     run->children_cancellable, NULL);
-  if (run->picker_cancellable != NULL)
-    run->picker_cancel_handler = g_cancellable_connect (
-      run->picker_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
+  if (run->plan_cancellable != NULL)
+    run->plan_cancel_handler = g_cancellable_connect (
+      run->plan_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
       run->children_cancellable, NULL);
-  if (self != NULL && self->install_model->updating &&
-      self->installed.update_cancellable != NULL)
-    {
-      run->update_cancellable = g_object_ref (self->installed.update_cancellable);
-      run->update_cancel_handler = g_cancellable_connect (
-        run->update_cancellable, G_CALLBACK (on_fetch_outer_cancelled),
-        run->children_cancellable, NULL);
-    }
 }
 
 static void
@@ -477,7 +452,7 @@ fetch_start_all (FetchRun *run)
 
   if (self != NULL && !content_page_can_edit (self))
     {
-      if (self->install_model->updating)
+      if (run->updating)
         nuvashalauncher_content_page_update_failed (self, FALSE);
       fetch_free (run);
       return;
@@ -496,7 +471,7 @@ fetch_start_all (FetchRun *run)
       {
         if (self != NULL)
           {
-            if (self->install_model->updating)
+            if (run->updating)
               nuvashalauncher_content_page_update_failed (self, FALSE);
             show_error (self, _("The folder cannot be created"), error);
           }
@@ -538,33 +513,27 @@ fetch_start_all (FetchRun *run)
     show_blocked_downloads (self, blocked_names);
 
   if (run->in_flight == 0)
-    {
-      if (blocked_names->len > 0)
-        run->failed = TRUE;
-      fetch_finish_all (run);
-    }
+    fetch_finish_all (run);
 }
 
 void
-content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self,
-                           GPtrArray *files,
-                           GCancellable *cancellable,
-                           ContentInstallFinishedFunc on_finished,
-                           gpointer user_data,
-                           GDestroyNotify destroy_data)
+content_install_start_fetch (NuvashaLauncherContentPage *self, GPtrArray *files,
+                             gboolean updating, GCancellable *cancellable,
+                             ContentInstallFinishedFunc on_finished,
+                             gpointer user_data, GDestroyNotify destroy_data)
 {
   FetchRun *run = g_new0 (FetchRun, 1);
   guint count = files != NULL ? files->len : 0;
 
   run->page = self;
-  run->owns_page = self->install_model->updating;
-  if (run->owns_page)
+  run->updating = updating;
+  if (run->updating)
     g_object_ref (self);
   else
     g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &run->page);
   run->files = files;
   if (cancellable != NULL)
-    run->picker_cancellable = g_object_ref (cancellable);
+    run->plan_cancellable = g_object_ref (cancellable);
   run->folder = g_strdup (self->folder);
   run->on_finished = on_finished;
   run->on_finished_data = user_data;
@@ -574,7 +543,7 @@ content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self,
     const char *title = NULL;
 
     if (files != NULL && files->len > 0)
-      title = ((InstallFile *) g_ptr_array_index (files, 0))->label;
+      title = ((InstallFile *) g_ptr_array_index (files, 0))->version_name;
 
     if (title == NULL)
        title = _("Content");
@@ -590,12 +559,3 @@ content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self,
 
   fetch_start_all (run);
 }
-
-/* Takes the files of an install and writes them in order. The run owns
- * @files from here. */
-void
-content_install_start_fetch (NuvashaLauncherContentPage *self, GPtrArray *files)
-{
-  content_install_start_fetch_with_callback (self, files, NULL, NULL, NULL, NULL);
-}
-

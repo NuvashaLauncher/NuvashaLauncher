@@ -20,7 +20,6 @@ typedef struct {
   GPtrArray *required_dependencies;
   GPtrArray *optional_dependencies;
   GPtrArray *incompatible_dependencies;
-  char *label;
   char *replaces;
   gboolean is_curseforge;
 } InstallFile;
@@ -32,12 +31,9 @@ InstallFile *content_install_file_of (NuvashaLauncherCatalogVersion *version,
                                       const char *replaces,
                                       gboolean disabled,
                                       const char *project_name);
-void content_install_start_fetch_with_callback (NuvashaLauncherContentPage *self,
-                                                GPtrArray *files,
-                                                GCancellable *cancellable,
-                           ContentInstallFinishedFunc on_finished,
-                                                gpointer user_data,
-                                                GDestroyNotify destroy_data);
-void content_install_start_fetch (NuvashaLauncherContentPage *self, GPtrArray *files);
+void content_install_start_fetch (NuvashaLauncherContentPage *self, GPtrArray *files,
+                                  gboolean updating, GCancellable *cancellable,
+                                  ContentInstallFinishedFunc on_finished,
+                                  gpointer user_data, GDestroyNotify destroy_data);
 
 #endif /* NUVASHALAUNCHER_CONTENT_PAGE_INSTALL_PRIVATE_H */

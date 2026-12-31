@@ -29,12 +29,6 @@
             <property name="orientation">vertical</property>
             <property name="vexpand">true</property>
             <child>
-              <object class="AdwBanner" id="banner">
-                <property name="button-label" translatable="yes">Dismiss</property>
-                <property name="revealed">false</property>
-              </object>
-            </child>
-            <child>
               <object class="GtkBox" id="bar">
                 <property name="orientation">horizontal</property>
                 <property name="spacing">6</property>

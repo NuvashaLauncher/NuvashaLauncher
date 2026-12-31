@@ -5,6 +5,7 @@
 #include "pages/content/content-page-private.h"
 #include "instance/instance-manager.h"
 #include "util/fs.h"
+#include "content/content-index.h"
 
 #include <gtk/gtk.h>
 #include <glib/gstdio.h>
@@ -166,10 +167,42 @@ test_row_toggle_and_selection_keep_state_consistent (void)
   g_assert_cmpuint (
     g_list_model_get_n_items (G_LIST_MODEL (page->installed.filter_model)), ==, 1);
 
+  g_set_str (&file->project_id, "123");
+  g_set_str (&file->version_id, "456");
+  g_set_str (&file->provider, "Modrinth");
+  g_assert_false (content_file_can_update (file));
+  g_set_str (&file->provider, "CurseForge");
+  g_assert_true (content_file_can_update (file));
+  file->update_locked = TRUE;
+  g_assert_false (content_file_can_update (file));
+  file->update_locked = FALSE;
+  g_clear_pointer (&file->provider, g_free);
+  g_clear_pointer (&file->project_id, g_free);
+  g_clear_pointer (&file->version_id, g_free);
+
   test_dependent_closure (page, file);
   test_installed_details (page, file, enabled_path, disabled_path);
   g_print ("ok - installed row toggles and search filter keep state consistent\n");
+  /* Closing immediately after locking must keep the pending edit. */
+  file->update_locked = TRUE;
+  queue_persist_identified_file (page, file);
   g_clear_object (&page);
+  gboolean saved = FALSE;
+  gint64 until = g_get_monotonic_time () + 3 * G_TIME_SPAN_SECOND;
+  while (!saved && g_get_monotonic_time () < until)
+    {
+      g_main_context_iteration (NULL, FALSE);
+      g_autoptr (GPtrArray) entries = nuvashalauncher_content_index_load_sync (
+        instance_directory, NUVASHALAUNCHER_CONTENT_MOD, NULL);
+      for (guint i = 0; entries && i < entries->len; i++)
+        {
+          NuvashaLauncherContentIndexEntry *entry = g_ptr_array_index (entries, i);
+          if (g_str_equal (entry->filename, "example.jar") && entry->update_locked)
+            saved = TRUE;
+        }
+      g_usleep (1000);
+    }
+  g_assert_true (saved);
   nuvashalauncher_fs_remove_tree (root);
 }
 
