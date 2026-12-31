@@ -1,6 +1,7 @@
 #include "test-modpack-common.h"
 #include "download/download.h"
 #include "util/fs.h"
+#include "util/settings.h"
 #include <libsoup/soup.h>
 
 static NuvashaLauncherModpack *
@@ -56,20 +57,70 @@ serve_mirror (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *message,
   else
     mirror->fallback_requests++;
   const char *body = mirror->corrupt || g_str_has_suffix (path, "/bad.jar") ? "wrong" : "valid";
+  if (g_str_has_suffix (path, ".txt"))
+    body = "small";
   soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
   soup_server_message_set_response (message, "application/octet-stream", SOUP_MEMORY_STATIC, body, 5);
+}
+
+static SoupServer *
+start_mirror (Mirror *mirror)
+{
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  soup_server_add_handler (server, NULL, serve_mirror, mirror, NULL);
+  g_assert_true (soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, NULL));
+  GSList *uris = soup_server_get_uris (server);
+  mirror_base = g_strdup_printf ("http://127.0.0.1:%d", g_uri_get_port (uris->data));
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  return g_steal_pointer (&server);
+}
+
+static void
+test_download_reservations (void)
+{
+  /* Two reservations fill the budget, but the actual files are tiny. */
+  g_autoptr (GSettings) settings = nuvashalauncher_settings_open_modpack_downloads ();
+  g_assert_true (g_settings_set_uint (settings, NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY, 32));
+  Mirror mirror = { 0 };
+  g_autoptr (SoupServer) server = start_mirror (&mirror);
+  g_autofree char *root = make_tmp_dir ();
+  g_autofree char *archive = g_build_filename (root, "test.mrpack", NULL);
+  g_autofree char *sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "small", -1);
+  g_autofree char *sha512 = g_compute_checksum_for_string (G_CHECKSUM_SHA512, "small", -1);
+  g_autoptr (GString) files = g_string_new (NULL);
+  for (guint i = 0; i < 3; i++)
+    g_string_append_printf (files,
+      "%s{\"path\":\"config/%u.txt\",\"hashes\":{\"sha1\":\"%s\",\"sha512\":\"%s\"},"
+      "\"downloads\":[\"https://cdn.modrinth.com/data/project/versions/release/%u.txt\"]}",
+      i ? "," : "", i, sha1, sha512, i);
+  g_autofree char *index = pack_index ("Mirrors", files->str, "\"minecraft\":\"1.20.1\"");
+  ZipEntry entries[] = { { "modrinth.index.json", index, strlen (index), AE_IFREG, NULL } };
+  zip_write (archive, entries, G_N_ELEMENTS (entries));
+  g_autoptr (NuvashaLauncherInstanceManager) manager = manager_new (root);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherModpack) pack = load_resolved_pack (archive);
+  g_autoptr (NuvashaLauncherInstance) instance = install_now (pack, manager, "Budget", NULL, &error);
+  g_settings_reset (settings, NUVASHALAUNCHER_SETTINGS_MODPACK_FILE_LIMIT_KEY);
+  g_assert_no_error (error);
+  g_assert_nonnull (instance);
+  g_autofree char *directory = NULL;
+  g_object_get (instance, "directory", &directory, NULL);
+  for (guint i = 0; i < 3; i++)
+    {
+      g_autofree char *name = g_strdup_printf ("%u.txt", i);
+      g_autofree char *path = g_build_filename (directory, "config", name, NULL);
+      g_autofree char *contents = read_file (path);
+      g_assert_cmpstr (contents, ==, "small");
+    }
+  g_clear_pointer (&mirror_base, g_free);
+  remove_recursive (root);
 }
 
 static void
 test_mirror_retry (void)
 {
   Mirror mirror = { .corrupt = TRUE };
-  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
-  soup_server_add_handler (server, NULL, serve_mirror, &mirror, NULL);
-  g_assert_true (soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, NULL));
-  GSList *uris = soup_server_get_uris (server);
-  mirror_base = g_strdup_printf ("http://127.0.0.1:%d", g_uri_get_port (uris->data));
-  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  g_autoptr (SoupServer) server = start_mirror (&mirror);
   g_autofree char *root = make_tmp_dir ();
   g_autofree char *archive = g_build_filename (root, "test.mrpack", NULL);
   g_autofree char *sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "valid", -1);
@@ -891,6 +942,7 @@ int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/modpack/install/reservations", test_download_reservations);
   g_test_add_func ("/modpack/install/mirror-retry", test_mirror_retry);
   g_test_add_func ("/modpack/install-offline", test_install_offline);
   g_test_add_func ("/modpack/install-rollback", test_install_rolls_back);

@@ -40,7 +40,6 @@ typedef struct
   gboolean moved;
   NuvashaLauncherModpackProgressFunc progress;
   gpointer progress_data; /* user_data both for the result and progress */
-  GTask *task;
   NuvashaLauncherTaskScope *scope;
 } InstallRun;
 
@@ -50,8 +49,6 @@ typedef struct
   guint file_index;
   goffset max_size;
   guint attempt;       /* which URL of the current file */
-  gboolean saw_disallowed;
-  gboolean saw_download_error;
   gboolean saw_hash_error;
   gboolean saw_size_limit;
   char *last_download_url;

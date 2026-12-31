@@ -199,7 +199,7 @@ nuvashalauncher_modpack_new_from_json (const char *json, gssize length, GError *
     }
 
   pack = g_new0 (NuvashaLauncherModpack, 1);
-  pack->game = g_strdup (game);
+  pack->game = g_steal_pointer (&game);
   pack->version_id = nuvashalauncher_json_string (root, "versionId");
   pack->name = nuvashalauncher_json_string (root, "name");
   pack->summary = nuvashalauncher_json_string (root, "summary");

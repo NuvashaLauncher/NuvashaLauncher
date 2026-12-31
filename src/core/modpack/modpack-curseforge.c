@@ -206,12 +206,7 @@ nuvashalauncher_modpack_is_curseforge_zip (const char *zip_path)
   if (zip_path == NULL || zip_path[0] == '\0')
     return FALSE;
 
-  g_autofree char *manifest = read_manifest_from_zip (zip_path, NULL);
-  if (manifest == NULL)
-    return FALSE;
-
-  g_autoptr (NuvashaLauncherCfModpack) pack =
-    nuvashalauncher_cf_modpack_parse_manifest (manifest, NULL);
+  g_autoptr (NuvashaLauncherCfModpack) pack = nuvashalauncher_cf_modpack_read_zip (zip_path, NULL);
   return pack != NULL;
 }
 
@@ -402,24 +397,6 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
   if (out_files != NULL)
     *out_files = g_steal_pointer (&extracted);
   return TRUE;
-}
-
-static gboolean
-write_archive_buffer (struct archive *a, const char *entry_name, const char *data, gsize len)
-{
-  struct archive_entry *entry = archive_entry_new ();
-  archive_entry_set_pathname (entry, entry_name);
-  archive_entry_set_size (entry, (la_int64_t) len);
-  archive_entry_set_filetype (entry, AE_IFREG);
-  archive_entry_set_perm (entry, 0644);
-  if (archive_write_header (a, entry) != ARCHIVE_OK)
-    {
-      archive_entry_free (entry);
-      return FALSE;
-    }
-  la_ssize_t written = archive_write_data (a, data, len);
-  archive_entry_free (entry);
-  return written == (la_ssize_t) len;
 }
 
 typedef struct {
@@ -853,8 +830,8 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
       prog.cb (0, prog.total, _("Writing archive"), prog.cb_data);
     }
 
-  gboolean ok = write_archive_buffer (a, CURSEFORGE_MANIFEST_FILE, manifest_json, json_len) &&
-                write_archive_buffer (a, "modlist.html", modlist_html->str, modlist_html->len) &&
+  gboolean ok = modpack_export_write_bytes (a, CURSEFORGE_MANIFEST_FILE, manifest_json, json_len, NULL) &&
+                modpack_export_write_bytes (a, "modlist.html", modlist_html->str, modlist_html->len, NULL) &&
                 export_overrides_dir (a, directory, "", indexed_cf_files,
                                       skip_dest, skip_tmp, &prog, cancellable);
   if (ok && prog.cb != NULL)
@@ -889,7 +866,6 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
 
 typedef struct {
   NuvashaLauncherTaskScope *scope;
-  NuvashaLauncherTaskScope *active_scope;
   char *name;
   char *directory;
   char *mc_version;
@@ -897,20 +873,9 @@ typedef struct {
   char *loader_version;
   guint memory_mib;
   char *pack_version;
-  char *author;
   char *dest_zip_path;
-  NuvashaLauncherModpackExportProgressFunc progress;
-  gpointer progress_data;
+  ModpackExportProgress progress;
 } CfExportAsyncRun;
-
-typedef struct {
-  NuvashaLauncherTaskScope *scope;
-  NuvashaLauncherModpackExportProgressFunc progress;
-  gpointer progress_data;
-  guint64 done;
-  guint64 total;
-  char *detail;
-} CfExportProgressUpdate;
 
 static void
 cf_export_async_run_free (gpointer data)
@@ -924,48 +889,18 @@ cf_export_async_run_free (gpointer data)
   g_free (run->mc_version);
   g_free (run->loader_version);
   g_free (run->pack_version);
-  g_free (run->author);
   g_free (run->dest_zip_path);
   g_free (run);
 }
 
-static gboolean
-cf_export_deliver_progress (gpointer user_data)
-{
-  CfExportProgressUpdate *u = user_data;
-  if (!g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (u->scope)) &&
-      u->progress != NULL)
-    u->progress (u->done, u->total, u->detail, u->progress_data);
-  nuvashalauncher_task_scope_unref (u->scope);
-  g_free (u->detail);
-  g_free (u);
-  return G_SOURCE_REMOVE;
-}
-
 static void
-cf_export_progress_bridge (guint64 done, guint64 total, const char *detail, gpointer user_data)
-{
-  CfExportAsyncRun *run = user_data;
-  if (run->progress == NULL || run->active_scope == NULL)
-    return;
-  CfExportProgressUpdate *u = g_new0 (CfExportProgressUpdate, 1);
-  u->scope = nuvashalauncher_task_scope_ref (run->active_scope);
-  u->progress = run->progress;
-  u->progress_data = run->progress_data;
-  u->done = done;
-  u->total = total;
-  u->detail = g_strdup (detail);
-  g_main_context_invoke (NULL, cf_export_deliver_progress, u);
-}
-
-static void
-cf_export_async_thread (GTask *task G_GNUC_UNUSED, gpointer source G_GNUC_UNUSED,
+cf_export_async_thread (GTask *task, gpointer source G_GNUC_UNUSED,
                         gpointer task_data, GCancellable *cancellable)
 {
   CfExportAsyncRun *run = task_data;
   g_autoptr (NuvashaLauncherTaskScope) scope = g_steal_pointer (&run->scope);
   g_autoptr (GError) error = NULL;
-  run->active_scope = scope;
+  run->progress.task = task;
 
   NuvashaLauncherCfExportParams params = {
     .name = run->name,
@@ -975,9 +910,8 @@ cf_export_async_thread (GTask *task G_GNUC_UNUSED, gpointer source G_GNUC_UNUSED
     .loader_version = run->loader_version,
     .memory_mib = run->memory_mib,
     .pack_version = run->pack_version,
-    .author = run->author,
-    .progress = run->progress != NULL ? cf_export_progress_bridge : NULL,
-    .progress_data = run,
+    .progress = run->progress.callback != NULL ? modpack_export_progress : NULL,
+    .progress_data = &run->progress,
   };
   if (nuvashalauncher_cf_modpack_export_zip_params (&params, run->dest_zip_path, cancellable, &error))
     nuvashalauncher_task_scope_return_boolean (scope, TRUE);
@@ -1011,15 +945,15 @@ nuvashalauncher_cf_modpack_export_async (NuvashaLauncherInstance                
   run->name = g_strdup ((pack_name != NULL && pack_name[0] != '\0') ? pack_name : inst_name);
   run->pack_version = g_strdup (pack_version);
   run->dest_zip_path = g_strdup (dest_zip_path);
-  run->progress = progress;
-  run->progress_data = progress_data;
+  run->progress.callback = progress;
+  run->progress.data = progress_data;
 
   NuvashaLauncherTaskScope *scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   run->scope = nuvashalauncher_task_scope_ref (scope);
-  nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope), NULL, NULL),
-    cf_export_async_thread, run, cf_export_async_run_free);
+  GTask *task = nuvashalauncher_task_scope_task (scope);
+  g_task_set_task_data (task, run, cf_export_async_run_free);
+  nuvashalauncher_task_run_in_thread (task, cf_export_async_thread);
   return scope;
 }
 

@@ -18,7 +18,17 @@ static const NuvashaLauncherContentType modpack_index_types[] = {
 #define NUVASHALAUNCHER_MODRINTH_CDN_HOST "cdn.modrinth.com"
 #define NUVASHALAUNCHER_MODRINTH_CDN_RAW_HOST "cdn-raw.modrinth.com"
 
+typedef struct {
+  GTask *task; /* borrowed while the worker runs */
+  NuvashaLauncherModpackExportProgressFunc callback;
+  gpointer data;
+} ModpackExportProgress;
+
+void modpack_export_progress (guint64 done, guint64 total, const char *detail, gpointer user_data);
+
 struct archive;
+gboolean modpack_export_write_bytes (struct archive *archive, const char *name,
+                                     const void *data, gsize length, GError **error);
 /* The caller retains ownership of the open regular file. */
 gboolean modpack_export_write_fd (struct archive *archive, int fd, gint64 size,
                                   const char *source, const char *target,

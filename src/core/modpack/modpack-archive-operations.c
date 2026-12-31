@@ -111,19 +111,9 @@ extract_entry (struct archive *archive,
                GError **error)
 {
   const char *name = archive_entry_pathname (header);
-  g_autofree char *relative = NULL;
-
-  if (name == NULL)
-    {
-      g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                           "an override has no pathname");
-      return FALSE;
-    }
-
+  /* layer_prefix already matched this entry and checked its name. */
   gboolean icon = g_str_equal (prefix, NUVASHALAUNCHER_INSTANCE_ICON_FILE);
-  if (icon ? !g_str_equal (name, prefix) : !g_str_has_prefix (name, prefix))
-    return TRUE;
-  relative = g_strdup (icon ? name : name + strlen (prefix));
+  g_autofree char *relative = g_strdup (icon ? name : name + strlen (prefix));
 
   /* A directory ends in a /: no name of its own to check against the
    * safety rules, only its contents. */
@@ -164,13 +154,6 @@ extract_entry (struct archive *archive,
           return FALSE;
         }
       return TRUE;
-    }
-
-  if (archive_entry_filetype (header) != AE_IFREG)
-    {
-      g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                   "\"%s\" is not a file", name);
-      return FALSE;
     }
 
   return write_override (archive, directory, relative, name, used, max_size, error);

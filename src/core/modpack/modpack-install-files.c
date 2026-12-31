@@ -35,57 +35,6 @@ modpack_environment (NuvashaLauncherModpackEnv environment)
     }
 }
 
-typedef struct {
-  char *path;
-  guint64 size;
-  gint64 mtime_usec;
-  gboolean valid;
-} IndexStatEntry;
-
-static void
-index_stat_entry_free (IndexStatEntry *entry)
-{
-  g_free (entry->path);
-  g_free (entry);
-}
-
-static void
-modpack_stat_indexes_thread (GTask *task,
-                             gpointer source_object G_GNUC_UNUSED,
-                             gpointer task_data,
-                             GCancellable *cancellable G_GNUC_UNUSED)
-{
-  GPtrArray *entries = task_data;
-
-  for (guint i = 0; i < entries->len; i++)
-    {
-      IndexStatEntry *e = g_ptr_array_index (entries, i);
-      GStatBuf info;
-
-      if (e->path != NULL && g_stat (e->path, &info) == 0)
-        {
-          e->size = (guint64) info.st_size;
-          e->mtime_usec = (gint64) info.st_mtime * G_USEC_PER_SEC +
-                          info.st_mtim.tv_nsec / 1000;
-          e->valid = TRUE;
-        }
-    }
-
-  g_task_return_boolean (task, TRUE);
-}
-
-typedef struct {
-  InstallRun *run;
-  GPtrArray *stat_entries;
-} IndexStatTaskData;
-
-static void
-index_stat_task_data_free (IndexStatTaskData *data)
-{
-  g_clear_pointer (&data->stat_entries, g_ptr_array_unref);
-  g_free (data);
-}
-
 /* The content index only tracks direct children of a content folder. */
 static const char *
 indexed_filename (const char *path, NuvashaLauncherContentType *type)
@@ -124,49 +73,77 @@ modrinth_download_ids (const char *url, char **project, char **version)
     }
 }
 
+typedef struct {
+  guint file_index;
+  NuvashaLauncherContentType type;
+  const char *filename; /* borrowed from the manifest */
+  guint64 size;
+  gint64 mtime_usec;
+} IndexStatEntry;
+
+static void
+modpack_stat_indexes_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
+                             gpointer task_data, GCancellable *cancellable G_GNUC_UNUSED)
+{
+  InstallRun *run = task_data;
+  g_autoptr (GArray) entries = g_array_new (FALSE, FALSE, sizeof (IndexStatEntry));
+
+  for (guint i = 0; i < run->files->len; i++)
+    {
+      if (g_task_return_error_if_cancelled (task))
+        return;
+
+      NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, i);
+      IndexStatEntry entry = { .file_index = i, .size = (guint64) file->file_size };
+      entry.filename = indexed_filename (file->path, &entry.type);
+      if (entry.filename == NULL)
+        continue;
+
+      g_autofree char *path = g_build_filename (run->target, file->path, NULL);
+      GStatBuf info;
+      if (g_stat (path, &info) == 0)
+        {
+          entry.size = (guint64) info.st_size;
+          entry.mtime_usec = (gint64) info.st_mtime * G_USEC_PER_SEC +
+                             info.st_mtim.tv_nsec / 1000;
+        }
+      g_array_append_val (entries, entry);
+    }
+
+  g_task_return_pointer (task, g_steal_pointer (&entries), (GDestroyNotify) g_array_unref);
+}
+
 static void
 modpack_stat_indexes_ready (GObject *source G_GNUC_UNUSED,
                             GAsyncResult *result,
                             gpointer user_data)
 {
-  IndexStatTaskData *data = user_data;
-  InstallRun *run = data->run;
-  GPtrArray *stat_entries = data->stat_entries;
+  InstallRun *run = user_data;
+  g_autoptr (GArray) entries = g_task_propagate_pointer (G_TASK (result), NULL);
 
-  (void) g_task_propagate_boolean (G_TASK (result), NULL);
-
-  if (run->failed || g_cancellable_is_cancelled (run->cancellable))
+  if (entries == NULL || g_cancellable_is_cancelled (run->cancellable))
     {
-      index_stat_task_data_free (data);
-      if (!run->failed)
-        modpack_install_fail (
-          run,
-          g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,
-                               NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED,
-                               "cancelled"));
+      modpack_install_fail (
+        run,
+        g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,
+                             NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED,
+                             "cancelled"));
       return;
     }
 
-  for (guint i = 0; i < run->files->len; i++)
+  for (guint i = 0; i < entries->len; i++)
     {
-      NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, i);
-      NuvashaLauncherContentType type;
-      const char *filename = indexed_filename (file->path, &type);
-      if (filename == NULL)
-        continue;
-
-      const char *url = run->used_urls != NULL && i < run->used_urls->len
-        ? g_ptr_array_index (run->used_urls, i) : NULL;
-      if (url == NULL && file->downloads != NULL && file->downloads->len > 0)
-        url = g_ptr_array_index (file->downloads, 0);
+      const IndexStatEntry *st = &g_array_index (entries, IndexStatEntry, i);
+      NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, st->file_index);
+      const char *url = g_ptr_array_index (run->used_urls, st->file_index);
       g_autofree char *project_id = NULL;
       g_autofree char *version_id = NULL;
-      if (url != NULL)
-        modrinth_download_ids (url, &project_id, &version_id);
+      modrinth_download_ids (url, &project_id, &version_id);
 
       NuvashaLauncherContentIndexEntry entry = { 0 };
-      entry.filename = (char *) filename;
-      entry.size = (guint64) file->file_size;
+      entry.filename = (char *) st->filename;
+      entry.size = st->size;
+      entry.mtime_usec = st->mtime_usec;
       entry.hash = file->sha1;
       entry.hash512 = file->sha512;
       entry.download_url = (char *) url;
@@ -176,24 +153,13 @@ modpack_stat_indexes_ready (GObject *source G_GNUC_UNUSED,
       entry.project_id = project_id;
       entry.version_id = version_id;
 
-      if (i < stat_entries->len)
-        {
-          IndexStatEntry *st = g_ptr_array_index (stat_entries, i);
-          if (st->valid)
-            {
-              entry.size = st->size;
-              entry.mtime_usec = st->mtime_usec;
-            }
-        }
-
       run->pending_index_writes++;
       nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_content_index_update_async (run->target, type, &entry,
+        nuvashalauncher_content_index_update_async (run->target, st->type, &entry,
                                              install_index_written, run),
         run->cancellable);
     }
 
-  index_stat_task_data_free (data);
   if (run->pending_index_writes == 0)
     modpack_install_finish_registration (run);
 }
@@ -201,25 +167,9 @@ modpack_stat_indexes_ready (GObject *source G_GNUC_UNUSED,
 void
 modpack_install_seed_manifest_indexes (InstallRun *run)
 {
-  GPtrArray *stat_entries =
-    g_ptr_array_new_with_free_func ((GDestroyNotify) index_stat_entry_free);
-  IndexStatTaskData *data = g_new0 (IndexStatTaskData, 1);
-
-  for (guint i = 0; i < run->files->len; i++)
-    {
-      NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, i);
-      IndexStatEntry *e = g_new0 (IndexStatEntry, 1);
-
-      e->path = g_build_filename (run->target, file->path, NULL);
-      g_ptr_array_add (stat_entries, e);
-    }
-
-  data->run = run;
-  data->stat_entries = stat_entries;
-
   nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (NULL, run->cancellable, modpack_stat_indexes_ready, data),
-    modpack_stat_indexes_thread, g_ptr_array_ref (stat_entries), (GDestroyNotify) g_ptr_array_unref);
+    nuvashalauncher_task_scope_new (NULL, run->cancellable, modpack_stat_indexes_ready, run),
+    modpack_stat_indexes_thread, run, NULL);
 }
 
 static void
@@ -362,7 +312,6 @@ modpack_install_dispatch_download (InstallFileOp *op)
       if (nuvashalauncher_modpack_download_url_allowed (url))
         break;
 
-      op->saw_disallowed = TRUE;
       op->attempt++;
     }
 
@@ -385,26 +334,20 @@ modpack_install_dispatch_download (InstallFileOp *op)
                        "the manifest",
                        file->path);
         }
-      else if (op->saw_download_error)
+      else if (op->last_download_error != NULL)
         {
           g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR,
                        NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD,
                        "\"%s\" could not be downloaded from %s: %s",
                        file->path,
-                       op->last_download_url != NULL ? op->last_download_url : "an available URL",
-                       op->last_download_error != NULL ? op->last_download_error : "unknown download error");
+                       op->last_download_url, op->last_download_error);
         }
-      else if (op->saw_disallowed)
+      else
         {
           g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_URL,
                        "every URL the manifest gives for \"%s\" is from a "
                        "host this launcher cannot ask",
                        file->path);
-        }
-      else
-        {
-          g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD,
-                       "\"%s\" has no download URL", file->path);
         }
 
       run->in_flight--;
@@ -491,6 +434,7 @@ install_file_stat_ready (GObject *source G_GNUC_UNUSED,
   NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, op->file_index);
   g_autoptr (GError) error = NULL;
 
+  run->in_flight--;
   if (run->failed || !g_task_propagate_boolean (G_TASK (result), &error))
     {
       if (run->failed)
@@ -534,9 +478,7 @@ install_file_done (GObject *source G_GNUC_UNUSED,
 
   NuvashaLauncherModpackFile *file =
     g_ptr_array_index (run->files, op->file_index);
-  const char *attempted_url = file->downloads != NULL && op->attempt < file->downloads->len
-                                ? g_ptr_array_index (file->downloads, op->attempt)
-                                : NULL;
+  const char *attempted_url = g_ptr_array_index (file->downloads, op->attempt);
 
   if (!ok)
     {
@@ -563,7 +505,6 @@ install_file_done (GObject *source G_GNUC_UNUSED,
         }
       else
         {
-          op->saw_download_error = TRUE;
           g_free (op->last_download_url);
           op->last_download_url = g_strdup (attempted_url);
           g_free (op->last_download_error);
@@ -576,14 +517,7 @@ install_file_done (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  run->in_flight--;
-
-  if (run->used_urls != NULL && op->file_index < run->used_urls->len &&
-      attempted_url != NULL)
-    {
-      g_free (g_ptr_array_index (run->used_urls, op->file_index));
-      g_ptr_array_index (run->used_urls, op->file_index) = g_strdup (attempted_url);
-    }
+  g_ptr_array_index (run->used_urls, op->file_index) = g_strdup (attempted_url);
 
   {
     InstallFileStatData *stat_data = g_new0 (InstallFileStatData, 1);

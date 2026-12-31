@@ -4,6 +4,16 @@
 #include "test-common.h"
 
 static void
+record_progress (guint64 done, guint64 total, const char *detail, gpointer data)
+{
+  guint64 *last = data;
+  g_assert_cmpuint (done, >=, *last);
+  g_assert_cmpuint (done, <=, total);
+  g_assert_nonnull (detail);
+  *last = done;
+}
+
+static void
 test_export_import_round_trip (void)
 {
   g_autofree char *root = make_tmp_dir ();
@@ -74,8 +84,14 @@ test_export_import_round_trip (void)
   g_assert_true (nuvashalauncher_instance_manager_save (source_manager, &error));
   g_assert_no_error (error);
 
-  g_assert_true (export_now (source, archive, FALSE, &error));
-  g_assert_no_error (error);
+  AsyncWait wait = { 0 };
+  guint64 progress = 0;
+  wait.operation = nuvashalauncher_modpack_export_async (
+    source, archive, NULL, NULL, NULL, FALSE, record_progress, &progress, export_done, &wait);
+  async_wait_run (&wait);
+  g_assert_no_error (wait.error);
+  g_assert_true (wait.value);
+  g_assert_cmpuint (progress, >, 0);
   g_assert_true (g_file_test (archive, G_FILE_TEST_IS_REGULAR));
 
   {

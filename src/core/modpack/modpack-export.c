@@ -32,19 +32,16 @@ typedef struct {
   char *instance_directory;
   char *archive_path;
   char *temporary_archive;
-  char *manifest;
+  JsonNode *manifest;
   char *icon_path;
   GHashTable *indexed_paths;
   gboolean include_transient;
-  NuvashaLauncherModpackExportProgressFunc progress;
-  gpointer progress_data;
+  ModpackExportProgress progress;
   guint64 done;
   guint64 total;
 
   /* Owned until export_thread takes it. */
   NuvashaLauncherTaskScope *scope;
-  /* Borrowed by export_thread while running; never unref'd in export_run_free. */
-  NuvashaLauncherTaskScope *active_scope;
 } ExportRun;
 
 static void
@@ -55,19 +52,19 @@ export_run_free (ExportRun *run)
   g_free (run->instance_directory);
   g_free (run->archive_path);
   g_free (run->temporary_archive);
-  g_free (run->manifest);
+  g_clear_pointer (&run->manifest, json_node_unref);
   g_free (run->icon_path);
   g_clear_pointer (&run->indexed_paths, g_hash_table_unref);
   g_free (run);
 }
 
 typedef struct {
-  NuvashaLauncherTaskScope *scope;
-  NuvashaLauncherModpackExportProgressFunc callback;
-  gpointer data;
+  GTask *task;
   guint64 done;
   guint64 total;
   char *detail;
+  NuvashaLauncherModpackExportProgressFunc callback;
+  gpointer data;
 } ExportProgress;
 
 static gboolean
@@ -75,34 +72,31 @@ export_progress_dispatch (gpointer user_data)
 {
   ExportProgress *progress = user_data;
 
-  if (progress->scope != NULL &&
-      nuvashalauncher_task_scope_get_state (progress->scope) == NUVASHALAUNCHER_TASK_STATE_RUNNING)
-    progress->callback (progress->done, progress->total, progress->detail,
-                        progress->data);
-  g_clear_pointer (&progress->scope, nuvashalauncher_task_scope_unref);
+  /* The completion callback can release the caller's progress data. */
+  if (!g_task_get_completed (progress->task) &&
+      !g_cancellable_is_cancelled (g_task_get_cancellable (progress->task)))
+    progress->callback (progress->done, progress->total, progress->detail, progress->data);
+  g_object_unref (progress->task);
   g_free (progress->detail);
   g_free (progress);
   return G_SOURCE_REMOVE;
 }
 
-static void
-export_progress (ExportRun *run, guint64 done, guint64 total,
-                 const char *detail)
+void
+modpack_export_progress (guint64 done, guint64 total, const char *detail, gpointer user_data)
 {
-  ExportProgress *progress;
-
-  if (run->progress == NULL || run->active_scope == NULL ||
-      nuvashalauncher_task_scope_get_state (run->active_scope) != NUVASHALAUNCHER_TASK_STATE_RUNNING)
+  ModpackExportProgress *sink = user_data;
+  if (sink->callback == NULL)
     return;
 
-  progress = g_new0 (ExportProgress, 1);
-  progress->scope = nuvashalauncher_task_scope_ref (run->active_scope);
-  progress->callback = run->progress;
-  progress->data = run->progress_data;
+  ExportProgress *progress = g_new0 (ExportProgress, 1);
+  progress->task = g_object_ref (sink->task);
+  progress->callback = sink->callback;
+  progress->data = sink->data;
   progress->done = done;
   progress->total = total;
   progress->detail = g_strdup (detail);
-  g_main_context_invoke (NULL, export_progress_dispatch, progress);
+  g_main_context_invoke (g_task_get_context (sink->task), export_progress_dispatch, progress);
 }
 
 gboolean
@@ -185,7 +179,7 @@ export_file (ExportRun *run, struct archive *archive, const char *source,
   if (run->done > run->total)
     run->total = run->done;
   if (run->done == 1 || run->done == run->total || (run->done % 16) == 0)
-    export_progress (run, run->done, run->total, _("Writing archive"));
+    modpack_export_progress (run->done, run->total, _("Writing archive"), &run->progress);
   return TRUE;
 }
 
@@ -396,9 +390,8 @@ export_indexed_folder (ExportRun                 *run,
       return FALSE;
     }
 
-  g_autoptr (GError) index_error = NULL;
   g_autoptr (GPtrArray) entries =
-    nuvashalauncher_content_index_load_sync (base_directory, type, &index_error);
+    nuvashalauncher_content_index_load_sync (base_directory, type, NULL);
 
   if (entries == NULL)
     return TRUE;
@@ -470,17 +463,8 @@ export_indexed_folder (ExportRun                 *run,
 static gboolean
 export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
 {
-  g_autoptr (JsonParser) manifest_parser = json_parser_new ();
-  JsonNode *manifest_root = NULL;
-  JsonObject *manifest = NULL;
-  JsonArray *files = NULL;
-
-  if (!json_parser_load_from_data (manifest_parser, run->manifest, -1, error))
-    return FALSE;
-
-  manifest_root = json_parser_get_root (manifest_parser);
-  manifest = json_node_get_object (manifest_root);
-  files = nuvashalauncher_json_object_get_array (manifest, "files");
+  JsonObject *manifest = json_node_get_object (run->manifest);
+  JsonArray *files = json_object_get_array_member (manifest, "files");
 
   for (guint i = 0; i < G_N_ELEMENTS (modpack_index_types); i++)
     {
@@ -511,16 +495,6 @@ export_indexed_files (ExportRun *run, GCancellable *cancellable, GError **error)
                                     cancellable, error))
           return FALSE;
       }
-  }
-
-  {
-    g_autoptr (JsonGenerator) generator = json_generator_new ();
-    g_autofree char *data = NULL;
-
-    json_generator_set_root (generator, manifest_root);
-    data = json_generator_to_data (generator, NULL);
-    g_free (run->manifest);
-    run->manifest = g_steal_pointer (&data);
   }
 
   return TRUE;
@@ -560,8 +534,8 @@ export_count_directory (ExportRun *run, const char *root, const char *relative,
   return total;
 }
 
-static gboolean
-write_export_bytes (struct archive *archive, const char *name, const void *data,
+gboolean
+modpack_export_write_bytes (struct archive *archive, const char *name, const void *data,
                     gsize length, GError **error)
 {
   struct archive_entry *entry = archive_entry_new ();
@@ -594,7 +568,7 @@ archive_inside_instance (const char *archive_path, const char *canonical_root)
 }
 
 static void
-export_thread (GTask *task G_GNUC_UNUSED,
+export_thread (GTask *task,
                 gpointer source_object G_GNUC_UNUSED,
                gpointer task_data, GCancellable *cancellable)
 {
@@ -606,7 +580,7 @@ export_thread (GTask *task G_GNUC_UNUSED,
   if (canonical_root == NULL)
     canonical_root = g_canonicalize_filename (run->instance_directory, NULL);
 
-  run->active_scope = scope; /* borrowed while export_thread runs */
+  run->progress.task = task;
 
   if (g_cancellable_is_cancelled (cancellable))
     {
@@ -623,6 +597,7 @@ export_thread (GTask *task G_GNUC_UNUSED,
       return;
     }
 
+  g_autofree char *manifest = json_to_string (run->manifest, FALSE);
   g_autoptr (GBytes) png = NULL;
   if (run->icon_path)
     {
@@ -636,9 +611,8 @@ export_thread (GTask *task G_GNUC_UNUSED,
 
   run->total = export_count_directory (run, canonical_root, "", run->indexed_paths,
                                        run->include_transient) + 1;
-  if (run->icon_path != NULL)
-    run->total++;
-  export_progress (run, 0, run->total, _("Writing archive"));
+  run->total += png != NULL;
+  modpack_export_progress (0, run->total, _("Writing archive"), &run->progress);
 
   if (archive_inside_instance (run->archive_path, canonical_root))
     {
@@ -680,16 +654,16 @@ export_thread (GTask *task G_GNUC_UNUSED,
       goto open_failed;
     }
 
-  if (!write_export_bytes (archive, NUVASHALAUNCHER_MODRINTH_INDEX_FILE,
-                           run->manifest, strlen (run->manifest), &error))
+  if (!modpack_export_write_bytes (archive, NUVASHALAUNCHER_MODRINTH_INDEX_FILE,
+                           manifest, strlen (manifest), &error))
     goto write_failed;
 
   run->done = 1;
-  export_progress (run, run->done, run->total, _("Writing archive"));
+  modpack_export_progress (run->done, run->total, _("Writing archive"), &run->progress);
 
   if (!export_directory (run, archive, canonical_root, "", run->indexed_paths,
                          run->include_transient, cancellable, &error) ||
-      (png && !write_export_bytes (archive, "overrides/" NUVASHALAUNCHER_INSTANCE_ICON_FILE,
+      (png && !modpack_export_write_bytes (archive, "overrides/" NUVASHALAUNCHER_INSTANCE_ICON_FILE,
                                    g_bytes_get_data (png, NULL), g_bytes_get_size (png), &error)) ||
       g_cancellable_is_cancelled (cancellable) ||
       archive_write_close (archive) != ARCHIVE_OK)
@@ -716,7 +690,7 @@ export_thread (GTask *task G_GNUC_UNUSED,
       return;
     }
 
-  export_progress (run, run->total, run->total, _("Export complete"));
+  modpack_export_progress (run->total, run->total, _("Export complete"), &run->progress);
   nuvashalauncher_task_scope_return_boolean (scope, TRUE);
   return;
 
@@ -735,20 +709,17 @@ first_nonempty (const char *value, const char *fallback)
   return value && *value ? value : fallback;
 }
 
-static char *
-export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
+static JsonNode *
+export_manifest (NuvashaLauncherInstance *instance, const char *directory, const char *pack_name,
                  const char *summary, const char *version_id, GError **error)
 {
   g_autofree char *name = NULL;
-  g_autofree char *directory = NULL;
   g_autofree char *version = NULL;
   g_autofree char *loader_version = NULL;
   g_autoptr (JsonBuilder) builder = json_builder_new ();
-  g_autoptr (JsonGenerator) generator = json_generator_new ();
-  g_autoptr (JsonNode) root = NULL;
   NuvashaLauncherLoader loader = NUVASHALAUNCHER_LOADER_VANILLA;
 
-  g_object_get (instance, "name", &name, "directory", &directory,
+  g_object_get (instance, "name", &name,
                 "minecraft-version", &version,
                 "loader", &loader, "loader-version", &loader_version, NULL);
 
@@ -804,11 +775,7 @@ export_manifest (NuvashaLauncherInstance *instance, const char *pack_name,
   json_builder_begin_array (builder);
   json_builder_end_array (builder);
   json_builder_end_object (builder);
-  root = json_builder_get_root (builder);
-  json_generator_set_pretty (generator, TRUE);
-  json_generator_set_indent (generator, 2);
-  json_generator_set_root (generator, root);
-  return json_generator_to_data (generator, NULL);
+  return json_builder_get_root (builder);
 }
 
 NuvashaLauncherTaskScope *
@@ -822,24 +789,20 @@ nuvashalauncher_modpack_export_async (NuvashaLauncherInstance *instance, const c
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
   GTask *task = nuvashalauncher_task_scope_task (scope);
-  NuvashaLauncherTaskScope *task_scope = scope;
   g_autoptr (GError) error = NULL;
-  g_autofree char *directory = NULL;
   ExportRun *run = NULL;
 
   g_return_val_if_fail (NUVASHALAUNCHER_IS_INSTANCE (instance), NULL);
   g_return_val_if_fail (path != NULL && g_path_is_absolute (path), NULL);
 
   run = g_new0 (ExportRun, 1);
-  g_object_get (instance, "directory", &directory, NULL);
-  run->instance_directory = g_strdup (directory);
+  g_object_get (instance, "directory", &run->instance_directory, "icon", &run->icon_path, NULL);
   run->archive_path = g_strdup (path);
   run->include_transient = include_transient;
-  run->progress = progress;
-  run->progress_data = progress_data;
+  run->progress.callback = progress;
+  run->progress.data = progress_data;
   run->indexed_paths = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                               NULL);
-  g_object_get (instance, "icon", &run->icon_path, NULL);
   if (run->icon_path != NULL &&
       !g_file_test (run->icon_path, G_FILE_TEST_IS_REGULAR))
     g_clear_pointer (&run->icon_path, g_free);
@@ -859,7 +822,7 @@ nuvashalauncher_modpack_export_async (NuvashaLauncherInstance *instance, const c
           run->icon_path = g_steal_pointer (&canonical_icon);
         }
     }
-  run->manifest = export_manifest (instance, pack_name, summary, version_id,
+  run->manifest = export_manifest (instance, run->instance_directory, pack_name, summary, version_id,
                                    &error);
 
   if (run->instance_directory == NULL || run->manifest == NULL)
@@ -869,15 +832,15 @@ nuvashalauncher_modpack_export_async (NuvashaLauncherInstance *instance, const c
                              NUVASHALAUNCHER_MODPACK_ERROR_IO,
                              "the instance has no directory");
       export_run_free (run);
-      nuvashalauncher_task_scope_return_error_deferred (task_scope,
+      nuvashalauncher_task_scope_return_error_deferred (scope,
                                             g_steal_pointer (&error));
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return g_steal_pointer (&scope);
     }
 
-  run->scope = nuvashalauncher_task_scope_ref (task_scope);
+  run->scope = nuvashalauncher_task_scope_ref (scope);
   g_task_set_task_data (task, run, (GDestroyNotify) export_run_free);
   nuvashalauncher_task_run_in_thread (task, export_thread);
-  return nuvashalauncher_task_scope_ref (task_scope);
+  return g_steal_pointer (&scope);
 }
 
 gboolean

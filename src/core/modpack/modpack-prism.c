@@ -135,7 +135,6 @@ G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC (PrismCfgMeta, prism_cfg_meta_clear)
 static void
 parse_instance_cfg (const char *cfg_text, PrismCfgMeta *out)
 {
-  memset (out, 0, sizeof (*out));
   if (cfg_text == NULL)
     return;
 
@@ -143,24 +142,19 @@ parse_instance_cfg (const char *cfg_text, PrismCfgMeta *out)
   for (guint i = 0; lines[i] != NULL; i++)
     {
       char *line = g_strstrip (lines[i]);
-      const char *eq = strchr (line, '=');
+      char *eq = strchr (line, '=');
       if (eq == NULL || eq == line)
         continue;
-      g_autofree char *key = g_strndup (line, (gsize) (eq - line));
+      *eq = '\0';
+      const char *key = line;
       const char *val = eq + 1;
       if (val[0] == '\0')
         continue;
 
       if (g_str_equal (key, "name"))
-        {
-          g_free (out->name);
-          out->name = g_strdup (val);
-        }
+        g_set_str (&out->name, val);
       else if (g_str_equal (key, "iconKey"))
-        {
-          g_free (out->icon_key);
-          out->icon_key = g_strdup (val);
-        }
+        g_set_str (&out->icon_key, val);
       else if (g_str_equal (key, "OverrideMemory"))
         out->override_memory = g_ascii_strcasecmp (val, "true") == 0;
       else if (g_str_equal (key, "MaxMemAlloc"))
@@ -172,36 +166,34 @@ parse_instance_cfg (const char *cfg_text, PrismCfgMeta *out)
       else if (g_str_equal (key, "OverrideJavaArgs"))
         out->override_java_args = g_ascii_strcasecmp (val, "true") == 0;
       else if (g_str_equal (key, "JvmArgs"))
-        {
-          g_free (out->jvm_args);
-          out->jvm_args = g_strdup (val);
-        }
+        g_set_str (&out->jvm_args, val);
       else if (g_str_equal (key, "ManagedPackType"))
-        {
-          g_free (out->managed_pack_type);
-          out->managed_pack_type = g_strdup (val);
-        }
+        g_set_str (&out->managed_pack_type, val);
       else if (g_str_equal (key, "ManagedPackID"))
-        {
-          g_free (out->managed_pack_id);
-          out->managed_pack_id = g_strdup (val);
-        }
+        g_set_str (&out->managed_pack_id, val);
       else if (g_str_equal (key, "ManagedPackName"))
-        {
-          g_free (out->managed_pack_name);
-          out->managed_pack_name = g_strdup (val);
-        }
+        g_set_str (&out->managed_pack_name, val);
       else if (g_str_equal (key, "ManagedPackVersionID"))
-        {
-          g_free (out->managed_pack_version_id);
-          out->managed_pack_version_id = g_strdup (val);
-        }
+        g_set_str (&out->managed_pack_version_id, val);
       else if (g_str_equal (key, "ManagedPackVersionName"))
-        {
-          g_free (out->managed_pack_version_name);
-          out->managed_pack_version_name = g_strdup (val);
-        }
+        g_set_str (&out->managed_pack_version_name, val);
     }
+}
+
+static char *
+prism_instance_name (const char *configured, const char *zip_path)
+{
+  if (configured != NULL)
+    {
+      g_autofree char *name = nuvashalauncher_instance_sanitize_display_name (configured);
+      if (name != NULL && *name)
+        return g_steal_pointer (&name);
+    }
+
+  g_autofree char *base = g_path_get_basename (zip_path);
+  if (g_str_has_suffix (base, ".zip"))
+    base[strlen (base) - 4] = '\0';
+  return nuvashalauncher_instance_sanitize_display_name (base);
 }
 
 static char *
@@ -754,17 +746,7 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
   g_auto (PrismCfgMeta) cfg = { 0 };
   parse_instance_cfg (instance_cfg_text, &cfg);
 
-  g_autofree char *name = (cfg.name != NULL && cfg.name[0] != '\0')
-    ? nuvashalauncher_instance_sanitize_display_name (cfg.name) : NULL;
-  if (name == NULL || name[0] == '\0')
-    {
-      g_clear_pointer (&name, g_free);
-      g_autofree char *base = g_path_get_basename (zip_path);
-      if (g_str_has_suffix (base, ".zip"))
-        base[strlen (base) - 4] = '\0';
-      name = nuvashalauncher_instance_sanitize_display_name (base);
-    }
-
+  g_autofree char *name = prism_instance_name (cfg.name, zip_path);
   g_autoptr (NuvashaLauncherInstance) instance =
     nuvashalauncher_instance_manager_create (manager, name, instances_root,
                                              mc_version, loader, loader_version, error);
@@ -874,16 +856,7 @@ prism_import_stage_thread (GTask        *task,
     }
 
   parse_instance_cfg (instance_cfg_text, &r->cfg);
-  r->name = (r->cfg.name != NULL && r->cfg.name[0] != '\0')
-    ? nuvashalauncher_instance_sanitize_display_name (r->cfg.name) : NULL;
-  if (r->name == NULL || r->name[0] == '\0')
-    {
-      g_clear_pointer (&r->name, g_free);
-      g_autofree char *base = g_path_get_basename (r->zip_path);
-      if (g_str_has_suffix (base, ".zip"))
-        base[strlen (base) - 4] = '\0';
-      r->name = nuvashalauncher_instance_sanitize_display_name (base);
-    }
+  r->name = prism_instance_name (r->cfg.name, r->zip_path);
 
   r->staging_dir = nuvashalauncher_modpack_create_staging_dir ("prism", &error);
   if (r->staging_dir == NULL)

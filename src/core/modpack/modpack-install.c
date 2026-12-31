@@ -80,7 +80,7 @@ nuvashalauncher_modpack_cleanup_abandoned_staging_in_dir (const char *tmp_dir,
   if (tmp_dir == NULL || *tmp_dir == '\0')
     return 0;
 
-  GDir *dir = g_dir_open (tmp_dir, 0, NULL);
+  g_autoptr (GDir) dir = g_dir_open (tmp_dir, 0, NULL);
   if (dir == NULL)
     return 0;
 
@@ -120,7 +120,6 @@ nuvashalauncher_modpack_cleanup_abandoned_staging_in_dir (const char *tmp_dir,
         }
     }
 
-  g_dir_close (dir);
   return removed;
 }
 
@@ -208,14 +207,6 @@ nuvashalauncher_modpack_icon_is_regular (const char *path)
   return path != NULL && g_file_test (path, G_FILE_TEST_IS_REGULAR);
 }
 
-/* ---------------------------------------------------------- *
- * The tree one install makes, to leave nothing of on failure
- * ---------------------------------------------------------- */
-
-/* ---------------------------------------------------------- *
- * One loader version against what the pack asks for
- * ---------------------------------------------------------- */
-
 /* The names a loader publishes for its installer carry the game first
  * ("1.20.1-47.2.0"), and a pack names the own part only ("47.2.0").
  * Fabric and Quilt publish no installer, and their versions are bare
@@ -273,7 +264,7 @@ install_run_free (InstallRun *run)
   if (run->temp != NULL)
     nuvashalauncher_fs_remove_tree (run->temp);
 
-  g_ptr_array_unref (run->files); /* elements stay with the pack */
+  g_clear_pointer (&run->files, g_ptr_array_unref); /* elements stay with the pack */
   g_clear_pointer (&run->used_urls, g_ptr_array_unref);
   g_clear_error (&run->fail_error);
   if (run->cancel_handler != 0 && run->cancellable != NULL)
@@ -283,7 +274,6 @@ install_run_free (InstallRun *run)
   g_clear_error (&run->index_error);
   g_clear_object (&run->manager);
   g_clear_object (&run->cancellable);
-  g_clear_object (&run->task);
   nuvashalauncher_task_scope_unref (run->scope);
   g_free (run->name);
   g_free (run->target);
@@ -611,6 +601,9 @@ modpack_install_next (InstallRun *run)
     {
       goffset available = MODPACK_DOWNLOAD_MAX_TOTAL_SIZE -
                           run->download_bytes - run->reserved_download_bytes;
+      /* Pending size checks can release reserved bytes. */
+      if (run->in_flight > 0 && available < run->max_file_size)
+        break;
       if (available <= 0)
         {
           modpack_install_fail (
@@ -620,8 +613,6 @@ modpack_install_next (InstallRun *run)
                                  "modpack download exceeds total size limit"));
           break;
         }
-      if (run->in_flight > 0 && available < run->max_file_size)
-        break;
 
       InstallFileOp *op = g_new0 (InstallFileOp, 1);
 
@@ -706,15 +697,13 @@ on_outer_cancelled (GCancellable *cancellable G_GNUC_UNUSED,
 static void
 collect_install_files (InstallRun *run, const GPtrArray *optional_files)
 {
-  g_autoptr (GPtrArray) required =
-    nuvashalauncher_modpack_required_client_files (run->pack);
+  run->files = nuvashalauncher_modpack_required_client_files (run->pack);
   g_autoptr (GHashTable) seen_paths =
     g_hash_table_new (g_str_hash, g_str_equal);
 
-  for (guint i = 0; i < required->len; i++)
+  for (guint i = 0; i < run->files->len; i++)
     {
-      NuvashaLauncherModpackFile *file = g_ptr_array_index (required, i);
-      g_ptr_array_add (run->files, file);
+      NuvashaLauncherModpackFile *file = g_ptr_array_index (run->files, i);
       if (file->path != NULL)
         g_hash_table_add (seen_paths, file->path);
     }
@@ -743,31 +732,29 @@ install_async (gboolean staging, NuvashaLauncherModpack *modpack,
 {
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-  GTask *task = nuvashalauncher_task_scope_task (scope);
-  NuvashaLauncherTaskScope *task_scope = scope;
   InstallRun *run = NULL;
   g_autofree char *parent = NULL;
 
   if (modpack == NULL || (staging ? directory == NULL : manager == NULL) || name == NULL || name[0] == '\0')
     {
       nuvashalauncher_task_scope_return_error_deferred (
-        task_scope,
+        scope,
         g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,
                              NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
                              "the install is missing its modpack, its "
                              "manager or its name"));
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return g_steal_pointer (&scope);
     }
 
   if (modpack->minecraft_version == NULL)
     {
       nuvashalauncher_task_scope_return_error_deferred (
-        task_scope,
+        scope,
         g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR,
                              NUVASHALAUNCHER_MODPACK_ERROR_LOADER,
                              "the dependencies were never read: call "
                              "nuvashalauncher_modpack_resolve() first"));
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return g_steal_pointer (&scope);
     }
 
   run = g_new0 (InstallRun, 1);
@@ -779,17 +766,15 @@ install_async (gboolean staging, NuvashaLauncherModpack *modpack,
   run->pack = modpack;
   run->manager = manager != NULL ? g_object_ref (manager) : NULL;
   run->name = g_strdup (name);
-  run->cancellable = g_object_ref (nuvashalauncher_task_scope_get_cancellable (task_scope));
+  run->cancellable = g_object_ref (nuvashalauncher_task_scope_get_cancellable (scope));
   run->children_cancellable = g_cancellable_new ();
   run->cancel_handler = g_cancellable_connect (
     run->cancellable, G_CALLBACK (on_outer_cancelled),
     g_object_ref (run->children_cancellable), g_object_unref);
   run->progress = progress;
   run->progress_data = user_data;
-  run->files = g_ptr_array_new ();
   run->used_urls = g_ptr_array_new_with_free_func (g_free);
-  run->task = g_object_ref (task);
-  run->scope = nuvashalauncher_task_scope_ref (task_scope);
+  run->scope = nuvashalauncher_task_scope_ref (scope);
 
   /* The target is what the manager would choose for the name, unless
    * the caller says where the instance is to go. */
@@ -806,7 +791,7 @@ install_async (gboolean staging, NuvashaLauncherModpack *modpack,
                            NUVASHALAUNCHER_MODPACK_ERROR_IO,
                            "the directory of the instance is not usable");
       install_refuse (run, g_steal_pointer (&error));
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return g_steal_pointer (&scope);
     }
 
   /* What already runs in the chosen place is user data: never touch it. */
@@ -817,7 +802,7 @@ install_async (gboolean staging, NuvashaLauncherModpack *modpack,
       g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
                    "a directory already exists at \"%s\"", run->target);
       install_refuse (run, g_steal_pointer (&error));
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return g_steal_pointer (&scope);
     }
 
   collect_install_files (run, optional_files);
@@ -836,14 +821,14 @@ install_async (gboolean staging, NuvashaLauncherModpack *modpack,
                    "a directory under the instance cannot be made: %s",
                    parent_error->message);
       install_refuse (run, g_steal_pointer (&error));
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return g_steal_pointer (&scope);
     }
 
   if (!has_space_for_listed_downloads (parent, run->files))
     {
       install_refuse (run, g_error_new_literal (G_IO_ERROR, G_IO_ERROR_NO_SPACE,
         _("There is not enough space for the modpack downloads on the destination drive.")));
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return g_steal_pointer (&scope);
     }
 
   g_autoptr (GError) temp_error = NULL;
@@ -858,13 +843,13 @@ install_async (gboolean staging, NuvashaLauncherModpack *modpack,
                    "the temporary directory cannot be made: %s",
                    temp_error->message);
       install_refuse (run, g_steal_pointer (&error));
-      return nuvashalauncher_task_scope_ref (task_scope);
+      return g_steal_pointer (&scope);
     }
 
   /* Validate the pack's loader before downloading files so an unknown or
    * unsupported loader fails fast. */
   install_validate_loader (run);
-  return nuvashalauncher_task_scope_ref (task_scope);
+  return g_steal_pointer (&scope);
 }
 
 NuvashaLauncherTaskScope *

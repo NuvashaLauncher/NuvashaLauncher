@@ -219,16 +219,11 @@ nuvashalauncher_modpack_link_publication (const char                           *
       return FALSE;
     }
 
-  g_free (meta->provider);
-  meta->provider = g_strdup ("Modrinth");
-  g_free (meta->project_id);
-  meta->project_id = g_strdup (version->project_id);
-  g_free (meta->version_id);
-  meta->version_id = g_strdup (version->version_id);
-  g_free (meta->version_name);
-  meta->version_name = g_strdup (version->version_number);
-  g_free (meta->channel);
-  meta->channel = g_strdup (version->version_type);
+  g_set_str (&meta->provider, "Modrinth");
+  g_set_str (&meta->project_id, version->project_id);
+  g_set_str (&meta->version_id, version->version_id);
+  g_set_str (&meta->version_name, version->version_number);
+  g_set_str (&meta->channel, version->version_type);
   meta->published_usec = version->published_usec;
   return nuvashalauncher_modpack_metadata_write (directory, meta, error);
 }
@@ -273,8 +268,7 @@ on_cf_publication_identified (GObject *source G_GNUC_UNUSED,
   if (meta == NULL || meta->archive_murmur2 != m->fingerprint)
     return;
 
-  g_free (meta->provider);
-  meta->provider = g_strdup ("CurseForge");
+  g_set_str (&meta->provider, "CurseForge");
   g_free (meta->project_id);
   meta->project_id = g_strdup_printf ("%u", m->mod_id);
   g_free (meta->version_id);
@@ -536,24 +530,33 @@ collect_collisions (GFile *directory, const char *prefix, GHashTable *omit,
   return FALSE;
 }
 
+static GHashTable *
+installed_pack_paths (const NuvashaLauncherModpackMetadata *meta)
+{
+  GHashTable *omit = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  if (meta == NULL || meta->files == NULL)
+    return omit;
+
+  for (guint i = 0; i < meta->files->len; i++)
+    {
+      const char *p = g_ptr_array_index (meta->files, i);
+      g_hash_table_add (omit, g_strdup (p));
+      if (g_str_has_suffix (p, ".jar"))
+        g_hash_table_add (omit, g_strconcat (p, ".disabled", NULL));
+    }
+
+  return omit;
+}
+
 GPtrArray *
 nuvashalauncher_modpack_list_collisions (const char *directory, const char *stage,
                                          GCancellable *cancellable, GError **error)
 {
   g_autoptr (NuvashaLauncherModpackMetadata) meta =
     nuvashalauncher_modpack_metadata_read (directory);
-  g_autoptr (GHashTable) omit = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   g_autoptr (GPtrArray) collisions = g_ptr_array_new_with_free_func (g_free);
 
-  if (meta != NULL && meta->files != NULL)
-    for (guint i = 0; i < meta->files->len; i++)
-      {
-        const char *p = g_ptr_array_index (meta->files, i);
-        g_hash_table_add (omit, g_strdup (p));
-        if (g_str_has_suffix (p, ".jar"))
-          g_hash_table_add (omit, g_strconcat (p, ".disabled", NULL));
-      }
-
+  g_autoptr (GHashTable) omit = installed_pack_paths (meta);
   g_autoptr (GFile) source = g_file_new_for_path (directory);
   g_autoptr (GFile) destination = g_file_new_for_path (stage);
   if (!collect_collisions (source, "", omit, destination, collisions, 0, cancellable, error))
@@ -568,7 +571,6 @@ nuvashalauncher_modpack_merge_instance (const char *directory, const char *stage
 {
   g_autoptr (NuvashaLauncherModpackMetadata) meta =
     nuvashalauncher_modpack_metadata_read (directory);
-  g_autoptr (GHashTable) omit = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   g_autoptr (GFile) source = g_file_new_for_path (directory);
   g_autoptr (GFile) destination = g_file_new_for_path (stage);
 
@@ -579,14 +581,7 @@ nuvashalauncher_modpack_merge_instance (const char *directory, const char *stage
       return FALSE;
     }
 
-  for (guint i = 0; i < meta->files->len; i++)
-    {
-      const char *p = g_ptr_array_index (meta->files, i);
-      g_hash_table_add (omit, g_strdup (p));
-      if (g_str_has_suffix (p, ".jar"))
-        g_hash_table_add (omit, g_strconcat (p, ".disabled", NULL));
-    }
-
+  g_autoptr (GHashTable) omit = installed_pack_paths (meta);
   if (g_file_query_file_type (source, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancellable) !=
       G_FILE_TYPE_DIRECTORY)
     {
