@@ -235,42 +235,34 @@ nuvashalauncher_download_set_detail (NuvashaLauncherDownload *self, const char *
   emit_changed ();
 }
 
+static void
+set_progress (NuvashaLauncherDownload     *self,
+              NuvashaLauncherDownloadUnit  unit,
+              guint64                      done,
+              guint64                      total)
+{
+  g_return_if_fail (NUVASHALAUNCHER_IS_DOWNLOAD (self));
+
+  gboolean unit_changed = self->unit != unit;
+  if (!unit_changed && self->done == done && self->total == total)
+    return;
+
+  self->unit = unit;
+  self->done = done;
+  self->total = total;
+  emit_progress_changed (done, total, unit_changed);
+}
+
 void
 nuvashalauncher_download_set_progress (NuvashaLauncherDownload *self, guint64 done, guint64 total)
 {
-  gboolean unit_changed;
-
-  g_return_if_fail (NUVASHALAUNCHER_IS_DOWNLOAD (self));
-
-  if (self->unit == NUVASHALAUNCHER_DOWNLOAD_UNIT_COUNT && self->done == done &&
-      self->total == total)
-    return;
-
-  unit_changed = self->unit != NUVASHALAUNCHER_DOWNLOAD_UNIT_COUNT;
-  self->unit = NUVASHALAUNCHER_DOWNLOAD_UNIT_COUNT;
-  self->done = done;
-  self->total = total;
-
-  emit_progress_changed (done, total, unit_changed);
+  set_progress (self, NUVASHALAUNCHER_DOWNLOAD_UNIT_COUNT, done, total);
 }
 
 void
 nuvashalauncher_download_set_bytes (NuvashaLauncherDownload *self, guint64 done, guint64 total)
 {
-  gboolean unit_changed;
-
-  g_return_if_fail (NUVASHALAUNCHER_IS_DOWNLOAD (self));
-
-  if (self->unit == NUVASHALAUNCHER_DOWNLOAD_UNIT_BYTES && self->done == done &&
-      self->total == total)
-    return;
-
-  unit_changed = self->unit != NUVASHALAUNCHER_DOWNLOAD_UNIT_BYTES;
-  self->unit = NUVASHALAUNCHER_DOWNLOAD_UNIT_BYTES;
-  self->done = done;
-  self->total = total;
-
-  emit_progress_changed (done, total, unit_changed);
+  set_progress (self, NUVASHALAUNCHER_DOWNLOAD_UNIT_BYTES, done, total);
 }
 
 void

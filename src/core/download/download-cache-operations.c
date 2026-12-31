@@ -340,15 +340,6 @@ cache_parse_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  if (state == NULL)
-    {
-      start_attempt (request);
-      return;
-    }
-
-  g_clear_pointer (&request->cache_etag, g_free);
-  request->cache_etag = g_steal_pointer (&state->etag);
-
   if (state->fresh && state->parser != NULL)
     {
       nuvashalauncher_download_request_succeed_json (
@@ -356,15 +347,7 @@ cache_parse_ready (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  if (state->response == NULL)
-    {
-      start_attempt (request);
-      return;
-    }
-
-  /* Keep only a valid JSON response. It may still be useful if the
-   * refresh cannot reach Modrinth. */
-  g_clear_pointer (&request->stale_json, g_free);
+  request->cache_etag = g_steal_pointer (&state->etag);
   request->stale_json = g_steal_pointer (&state->response);
   start_attempt (request);
 }
@@ -376,7 +359,6 @@ json_cache_start (DownloadRequest *request)
 
   request->api_cache = request->api_cache_always ||
     nuvashalauncher_settings_get_cache_modrinth_api_responses (settings);
-  request->cache_expiration = nuvashalauncher_settings_get_cache_expiration (settings);
 
   if (!request->api_cache)
     {
@@ -389,7 +371,7 @@ json_cache_start (DownloadRequest *request)
     CacheParseTask *state = g_new0 (CacheParseTask, 1);
 
     state->cache_path = g_strdup (request->cache_path);
-    state->expiration = (gint64) request->cache_expiration;
+    state->expiration = nuvashalauncher_settings_get_cache_expiration (settings);
 
     nuvashalauncher_task_scope_run_worker (
       nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (request->task), cache_parse_ready, request),

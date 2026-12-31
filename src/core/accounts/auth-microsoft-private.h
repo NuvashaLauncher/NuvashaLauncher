@@ -25,8 +25,6 @@ typedef enum {
 typedef struct _AuthRequest {
   GTask *task;
   SoupMessage *message;
-  guint poll_source;
-  guint poll_cancel_source;
   NuvashaLauncherTaskScope *scope;
   AuthStep step;
   gint status;

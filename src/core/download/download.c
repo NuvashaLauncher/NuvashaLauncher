@@ -63,8 +63,7 @@ nuvashalauncher_download_error_is_http_not_found (const GError *error)
          error->domain == NUVASHALAUNCHER_DOWNLOAD_ERROR &&
          error->code == NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP &&
          error->message != NULL &&
-         (g_str_has_prefix (error->message, "HTTP 404 ") ||
-          strstr (error->message, "HTTP 404") != NULL);
+         strstr (error->message, "HTTP 404") != NULL;
 }
 
 /* ---------------------------------------------------------- *
@@ -605,18 +604,6 @@ request_free (DownloadRequest *request)
   g_clear_pointer (&request->tmp_name, g_free);
   if (request->parent_fd >= 0)
     close (request->parent_fd);
-  if (request->global_cache_tmp_path != NULL)
-    {
-      if (request->global_cache_parent_fd >= 0 && request->global_cache_tmp_name != NULL)
-        nuvashalauncher_fs_unlink_at (request->global_cache_parent_fd,
-                                      request->global_cache_tmp_name, NULL);
-      else
-        nuvashalauncher_fs_unlink (request->global_cache_tmp_path, NULL);
-      g_clear_pointer (&request->global_cache_tmp_path, g_free);
-    }
-  g_clear_pointer (&request->global_cache_tmp_name, g_free);
-  if (request->global_cache_parent_fd >= 0)
-    close (request->global_cache_parent_fd);
   g_clear_object (&request->source);
   g_clear_object (&request->message);
   g_clear_object (&request->task);
@@ -733,7 +720,6 @@ new_download_request (NuvashaLauncherDownloadService *service,
 
   DownloadRequest *request = g_new0 (DownloadRequest, 1);
   request->parent_fd = -1;
-  request->global_cache_parent_fd = -1;
 
   /* request_free transfers this reference to the completion path. */
   request->scope = nuvashalauncher_task_scope_ref (scope);

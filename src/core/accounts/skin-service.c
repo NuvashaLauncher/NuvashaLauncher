@@ -173,7 +173,6 @@ typedef struct
   SoupMessage *message;
   GInputStream *download_stream;
   GByteArray *download_buf;
-  gboolean background_counted;
 } SkinUpload;
 
 typedef struct
@@ -301,16 +300,6 @@ skin_upload_free (SkinUpload *upload)
   g_clear_object (&service);
 }
 
-static void
-skin_upload_background_finish (SkinUpload *upload)
-{
-  if (upload != NULL && upload->background_counted)
-    {
-      upload->background_counted = FALSE;
-      tracker_end ();
-    }
-}
-
 NuvashaLauncherSkinService *
 nuvashalauncher_skin_service_new (const NuvashaLauncherAccount *account)
 {
@@ -407,8 +396,8 @@ on_skin_upload_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       self->upload_retry_attempt = 0;
       g_signal_emit (self, skin_service_signals[SIGNAL_UPLOAD_SUCCEEDED], 0);
     }
-  skin_upload_background_finish (upload);
-  if (!rate_limited)
+  tracker_end ();
+  if (self->upload_retry_source == 0)
     advance_skin_queue (self);
   tracker_notify_idle ();
   skin_upload_free (upload);
@@ -433,7 +422,7 @@ skin_upload_finish_and_advance (SkinUpload *upload, const GError *error)
     notify_error (self, error);
   self->upload_in_flight = FALSE;
   g_clear_object (&self->upload_cancellable);
-  skin_upload_background_finish (upload);
+  tracker_end ();
   skin_upload_free (upload);
   advance_skin_queue (self);
   tracker_notify_idle ();
@@ -693,7 +682,6 @@ start_pending_skin_upload (NuvashaLauncherSkinService *self)
   upload->url = g_steal_pointer (&self->pending_upload_url);
   upload->variant = g_steal_pointer (&self->pending_upload_variant);
   upload->cancellable = g_cancellable_new ();
-  upload->background_counted = TRUE;
   self->upload_cancellable = g_object_ref (upload->cancellable);
   self->upload_in_flight = TRUE;
   tracker_begin ();
@@ -859,7 +847,7 @@ on_cape_change_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       self->cape_retry_attempt = 0;
     }
 
-  if (!rate_limited && !self->upload_in_flight)
+  if (self->cape_retry_source == 0 && !self->upload_in_flight)
     send_pending_cape_change (self);
 
   skin_service_update_busy (self);

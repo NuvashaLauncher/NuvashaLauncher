@@ -54,12 +54,8 @@ typedef struct _DownloadRequest
   gboolean api_cache_always;
   char *cache_path;
   char *global_cache_path;
-  char *global_cache_tmp_path;
-  char *global_cache_tmp_name;
-  int global_cache_parent_fd;
   char *stale_json;
   char *cache_etag;
-  NuvashaLauncherSettingsCacheExpiration cache_expiration;
   JsonParser *pending_parser;
   char *pending_cache_data;
   gsize pending_cache_len;

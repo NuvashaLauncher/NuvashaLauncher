@@ -648,6 +648,37 @@ test_expired_token_completes_sign_in (void)
 }
 
 static void
+test_cancel_pending_poll (void)
+{
+  AuthTransportOverride override = {
+    .target_url_prefix = NUVASHALAUNCHER_MICROSOFT_TOKEN_URL,
+    .status = 400,
+    .fixture_name = "auth-token-pending.json",
+  };
+  NuvashaLauncherAuthOptions options = {
+    .transport = auth_fixture_transport,
+    .transport_data = &override,
+  };
+  NuvashaLauncherDeviceCode code = {
+    .device_code = (char *) "device-code-for-test",
+    .interval = 60,
+    .expires_in = 600,
+  };
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  AuthWait wait = { .loop = loop };
+
+  wait.scope = nuvashalauncher_auth_sign_in_async_with_options (
+    &code, &options, auth_error_finished, &wait);
+  nuvashalauncher_task_scope_cancel (wait.scope);
+  while (wait.scope != NULL && g_main_context_iteration (NULL, FALSE))
+    ;
+
+  g_assert_null (wait.scope);
+  g_assert_error (wait.error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+  g_clear_error (&wait.error);
+}
+
+static void
 test_empty_error_response_completes_sign_in (void)
 {
   run_auth_error_step (NUVASHALAUNCHER_MICROSOFT_TOKEN_URL, 500,
@@ -831,6 +862,7 @@ main (void)
   test_entitlements ();
   test_profile ();
   test_expired_token_completes_sign_in ();
+  test_cancel_pending_poll ();
   test_empty_error_response_completes_sign_in ();
   test_service_state_refusals_complete_sign_in ();
   test_successful_sign_in_refresh_and_persistence ();

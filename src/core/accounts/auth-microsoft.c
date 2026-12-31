@@ -570,36 +570,10 @@ static gboolean
 poll_again (gpointer user_data)
 {
   AuthRequest *self = user_data;
-  guint source_id = self->poll_source;
 
-  self->poll_source = 0;
-  if (self->poll_cancel_source != 0)
-    {
-      nuvashalauncher_task_scope_remove_source (self->scope, self->poll_cancel_source);
-      self->poll_cancel_source = 0;
-    }
-  nuvashalauncher_task_scope_forget_source (self->scope, source_id);
+  if (!answer_if_cancelled (self))
+    ask_for_token (self);
 
-  if (self->task == NULL || answer_if_cancelled (self))
-    return G_SOURCE_REMOVE;
-
-  ask_for_token (self);
-
-  return G_SOURCE_REMOVE;
-}
-
-static gboolean
-poll_cancelled (gpointer user_data)
-{
-  AuthRequest *self = user_data;
-
-  self->poll_cancel_source = 0;
-  if (self->poll_source != 0)
-    {
-      nuvashalauncher_task_scope_remove_source (self->scope, self->poll_source);
-      self->poll_source = 0;
-    }
-  answer_if_cancelled (self);
   return G_SOURCE_REMOVE;
 }
 
@@ -670,19 +644,17 @@ token_answered (AuthRequest *self)
       return;
     }
 
-  GSource *timer = g_timeout_source_new_seconds (self->interval);
+  /* Cancellation must wake the poll to complete the request. Tracking the
+   * timer on the scope would destroy it before it can deliver cancellation. */
+  g_autoptr (GSource) timer = g_timeout_source_new_seconds (self->interval);
+  g_autoptr (GSource) cancelled =
+    g_cancellable_source_new (g_task_get_cancellable (self->task));
+
+  g_source_set_dummy_callback (cancelled);
+  g_source_add_child_source (timer, cancelled);
   g_source_set_callback (timer, poll_again, self, NULL);
   g_source_set_name (timer, "nuvashalauncher-auth-token-poll");
-  self->poll_source = g_source_attach (timer, g_task_get_context (self->task));
-  g_source_unref (timer);
-  nuvashalauncher_task_scope_track_source (self->scope, self->poll_source);
-  if (self->poll_cancel_source == 0)
-    {
-      self->poll_cancel_source = nuvashalauncher_cancellable_watch (
-        g_task_get_cancellable (self->task), poll_cancelled, self, NULL);
-      if (self->poll_cancel_source != 0)
-        nuvashalauncher_task_scope_track_source (self->scope, self->poll_cancel_source);
-    }
+  g_source_attach (timer, g_task_get_context (self->task));
 }
 
 
