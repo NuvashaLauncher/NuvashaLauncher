@@ -45,6 +45,8 @@ server_handler (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *message,
   fixture->hits++;
   if (g_str_equal (path, "/ok"))
     reply (message, 200, "{\"kind\":\"fixture\",\"value\":42}");
+  else if (g_str_equal (path, "/tag/category"))
+    reply (message, 200, "[{\"project_type\":\"mod\",\"name\":\"adventure\"}]");
   else if (g_str_equal (path, "/version_files/update"))
     {
       SoupMessageBody *req_body = soup_server_message_get_request_body (message);
@@ -314,6 +316,41 @@ test_batch_updates_network (NetworkFixture *fixture)
   g_print ("ok - batch Modrinth updates send one POST and filter incompatible versions\n");
 }
 
+static void
+categories_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) categories = nuvashalauncher_modrinth_categories_finish (result, &error);
+
+  g_assert_no_error (error);
+  g_assert_cmpuint (categories->len, ==, 1);
+  g_main_loop_quit (user_data);
+}
+
+static void
+test_category_cache (NetworkFixture *fixture, NuvashaLauncherSettings *settings)
+{
+  NuvashaLauncherModrinthClient *client = nuvashalauncher_modrinth_client_get_default ();
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GError) error = NULL;
+
+  nuvashalauncher_modrinth_client_set_base_url (client, fixture->base);
+  fixture->hits = 0;
+  for (guint i = 0; i < 3; i++)
+    {
+      if (i == 2)
+        {
+          g_assert_true (nuvashalauncher_settings_set_cache_modrinth_api_responses (settings, FALSE, &error));
+          g_assert_no_error (error);
+        }
+      g_autoptr (NuvashaLauncherTaskScope) scope =
+        nuvashalauncher_modrinth_categories_async ("mod", categories_finished, loop);
+      g_main_loop_run (loop);
+      g_assert_cmpuint (fixture->hits, ==, i == 2 ? 2 : 1);
+    }
+  nuvashalauncher_modrinth_client_set_base_url (client, NULL);
+}
+
 int
 main (void)
 {
@@ -348,6 +385,7 @@ main (void)
   test_malformed_response (&fixture);
   test_not_found_and_cancellation (&fixture);
   test_batch_updates_network (&fixture);
+  test_category_cache (&fixture, settings);
 
   soup_server_disconnect (fixture.server);
   g_clear_object (&fixture.server);

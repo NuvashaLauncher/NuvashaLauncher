@@ -16,6 +16,9 @@
 
 G_BEGIN_DECLS
 
+GtkDropDown *nuvashalauncher_browser_sort_new (gboolean automatic, const char *current);
+const char *nuvashalauncher_browser_sort_value (GtkDropDown *drop);
+
 void nuvashalauncher_browser_append_heading (GtkBox *box, const char *text);
 void nuvashalauncher_browser_append_categories (GtkBox *box, GPtrArray *categories,
                                                gboolean curseforge, GCallback toggled, gpointer owner);

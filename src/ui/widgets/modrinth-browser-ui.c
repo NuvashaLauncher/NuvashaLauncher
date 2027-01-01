@@ -23,6 +23,43 @@ nuvashalauncher_browser_set_filter (GPtrArray *values, const char *value, gboole
     g_ptr_array_remove_index (values, index);
 }
 
+/* Keep translated labels independent of the provider sort keys. */
+GtkDropDown *
+nuvashalauncher_browser_sort_new (gboolean automatic, const char *current)
+{
+  static const struct { const char *label; const char *key; } options[] = {
+    { N_("Automatic"), NULL },
+    { N_("Downloads"), "downloads" },
+    { N_("Relevance"), "relevance" },
+    { N_("Newest"), "newest" },
+    { N_("Recently updated"), "updated" },
+    { N_("Followers"), "follows" },
+  };
+  GtkStringList *model = gtk_string_list_new (NULL);
+  guint selected = 0;
+  guint start = automatic ? 0 : 1;
+  for (guint i = start; i < G_N_ELEMENTS (options); i++)
+    {
+      gtk_string_list_append (model, _(options[i].label));
+      g_autoptr (GObject) item = g_list_model_get_item (G_LIST_MODEL (model), i - start);
+      g_object_set_data (item, "catalog-sort", (gpointer) options[i].key);
+      if (g_strcmp0 (current, options[i].key) == 0)
+        selected = i - start;
+    }
+  GtkDropDown *drop = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (model), NULL));
+  gtk_drop_down_set_selected (drop, selected);
+  gtk_widget_set_hexpand (GTK_WIDGET (drop), TRUE);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (drop), GTK_ACCESSIBLE_PROPERTY_LABEL, _("Sort by"), -1);
+  return drop;
+}
+
+const char *
+nuvashalauncher_browser_sort_value (GtkDropDown *drop)
+{
+  GObject *item = gtk_drop_down_get_selected_item (drop);
+  return item ? g_object_get_data (item, "catalog-sort") : NULL;
+}
+
 #define CATEGORY_KEY "nuvashalauncher-category"
 
 void

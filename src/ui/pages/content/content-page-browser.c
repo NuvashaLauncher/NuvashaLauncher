@@ -16,10 +16,6 @@
 #define RESULTS_PER_PAGE 20
 #define SEARCH_DELAY_MS 300
 
-static const char *const sort_values[] = {
-  "downloads", "relevance", "newest", "updated", "follows"
-};
-
 /* Internal Browse/search workflow for NuvashaLauncherContentPage. */
 
 /* ---------------------------------------------------------- *
@@ -562,12 +558,10 @@ on_content_sort_changed (GObject *object, GParamSpec *pspec G_GNUC_UNUSED,
 {
   NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
   GtkDropDown *drop = GTK_DROP_DOWN (object);
-  guint selected = gtk_drop_down_get_selected (drop);
-
-  if (selected >= G_N_ELEMENTS (sort_values))
+  const char *value = nuvashalauncher_browser_sort_value (drop);
+  if (!value)
     return;
-  g_free (self->browse.sort);
-  self->browse.sort = g_strdup (sort_values[selected]);
+  g_set_str (&self->browse.sort, value);
   self->browse.filter_dirty = TRUE;
   nuvashalauncher_content_page_on_search_changed (NULL, self);
 }
@@ -600,20 +594,7 @@ fill_filter_controls (NuvashaLauncherContentPage *self)
   }
 
   {
-    GtkStringList *sort_model = gtk_string_list_new ((const char *[]) {
-      _("Downloads"), _("Relevance"), _("Newest"), _("Recently updated"),
-      _("Followers"), NULL });
-    GtkDropDown *sort = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (sort_model), NULL));
-    guint active = 0;
-    if (self->browse.sort != NULL)
-      for (guint i = 0; i < G_N_ELEMENTS (sort_values); i++)
-        if (g_strcmp0 (self->browse.sort, sort_values[i]) == 0)
-          {
-            active = i;
-            break;
-          }
-    gtk_drop_down_set_selected (sort, active);
-    gtk_widget_set_hexpand (GTK_WIDGET (sort), TRUE);
+    GtkDropDown *sort = nuvashalauncher_browser_sort_new (FALSE, self->browse.sort);
     gtk_widget_set_margin_bottom (GTK_WIDGET (sort), 4);
     g_signal_connect_object (sort, "notify::selected",
                              G_CALLBACK (on_content_sort_changed), self, 0);

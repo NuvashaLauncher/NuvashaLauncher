@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nuvashalauncher\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 03:01-0300\n"
+"POT-Creation-Date: 2027-01-01 20:43-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,7 +85,7 @@ msgstr ""
 
 #: data/resources/ui/catalog-row.ui:51 data/resources/ui/catalog-row.ui:53
 #: data/resources/ui/preferences-dialog.ui:200
-#: src/ui/widgets/modrinth-browser-ui.c:605
+#: src/ui/widgets/modrinth-browser-ui.c:642
 msgid "Versions"
 msgstr ""
 
@@ -110,7 +110,7 @@ msgstr ""
 
 #: data/resources/ui/content-page-views.ui:84
 #: data/resources/ui/modpack-browser-states.ui:18
-#: src/ui/pages/content/content-page-browser.c:214
+#: src/ui/pages/content/content-page-browser.c:210
 msgid "Nothing to show yet"
 msgstr ""
 
@@ -121,10 +121,10 @@ msgstr ""
 #: data/resources/ui/preferences-dialog.ui:117
 #: data/resources/ui/preferences-dialog.ui:237
 #: data/resources/ui/version-row.ui:12 data/resources/ui/version-row.ui:15
-#: src/ui/dialogs/modpack/download-modpack-browser.c:117
-#: src/ui/dialogs/modpack/download-modpack-browser.c:367
+#: src/ui/dialogs/modpack/download-modpack-browser.c:110
+#: src/ui/dialogs/modpack/download-modpack-browser.c:360
 #: src/ui/dialogs/modpack/download-modpack-direct.c:422
-#: src/ui/pages/content/content-page-browser.c:705
+#: src/ui/pages/content/content-page-browser.c:686
 #: src/ui/pages/content/content-page-identify.c:789
 #: src/ui/pages/instance/instance-page-modpack-curseforge.c:414
 #: src/ui/pages/instance/instance-page-operations.c:76
@@ -138,10 +138,10 @@ msgstr ""
 #: data/resources/ui/content-page-views.ui:134
 #: data/resources/ui/java-downloader-dialog.ui:111
 #: src/ui/dialogs/java-downloader-dialog.c:65
-#: src/ui/dialogs/modpack/download-modpack-browser.c:825
+#: src/ui/dialogs/modpack/download-modpack-browser.c:814
 #: src/ui/dialogs/modpack/download-modpack-details.c:518
 #: src/ui/pages/content/content-page-install-review.c:468
-#: src/ui/widgets/modrinth-browser-ui.c:715 src/ui/widgets/ui-feedback.c:418
+#: src/ui/widgets/modrinth-browser-ui.c:752 src/ui/widgets/ui-feedback.c:418
 msgid "Install"
 msgstr ""
 
@@ -186,7 +186,7 @@ msgstr ""
 #: data/resources/ui/content-page.ui:57
 #: src/ui/dialogs/java-downloader-dialog.c:406
 #: src/ui/pages/content/content-page-ui.c:126
-#: src/ui/widgets/modrinth-browser-ui.c:793
+#: src/ui/widgets/modrinth-browser-ui.c:830
 msgid "Installed"
 msgstr ""
 
@@ -859,7 +859,7 @@ msgid "The connection failed. Check your internet connection and try again."
 msgstr ""
 
 #: src/core/app/errors.c:36
-#: src/ui/dialogs/modpack/download-modpack-browser.c:602
+#: src/ui/dialogs/modpack/download-modpack-browser.c:595
 msgid "The service returned an invalid response. Try again later."
 msgstr ""
 
@@ -1478,7 +1478,7 @@ msgid "Remove"
 msgstr ""
 
 #: src/ui/dialogs/java-downloader-dialog.c:65
-#: src/ui/widgets/modrinth-browser-ui.c:715
+#: src/ui/widgets/modrinth-browser-ui.c:752
 msgid "Installing…"
 msgstr ""
 
@@ -1526,88 +1526,58 @@ msgstr ""
 msgid "Java %d"
 msgstr ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:112
-#: src/ui/pages/content/content-page-browser.c:699
+#: src/ui/dialogs/modpack/download-modpack-browser.c:105
+#: src/ui/pages/content/content-page-browser.c:680
 msgid "Could not load categories"
 msgstr ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:306
+#: src/ui/dialogs/modpack/download-modpack-browser.c:299
 #, c-format
 msgid "%u modpack selected"
 msgid_plural "%u modpacks selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:576
-#: src/ui/pages/content/content-page-browser.c:287
+#: src/ui/dialogs/modpack/download-modpack-browser.c:569
+#: src/ui/pages/content/content-page-browser.c:283
 msgid "Could not search CurseForge"
 msgstr ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:594
-#: src/ui/pages/content/content-page-browser.c:287
+#: src/ui/dialogs/modpack/download-modpack-browser.c:587
+#: src/ui/pages/content/content-page-browser.c:283
 msgid "Could not search Modrinth"
 msgstr ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:610
-#: src/ui/pages/content/content-page-browser.c:265
+#: src/ui/dialogs/modpack/download-modpack-browser.c:603
+#: src/ui/pages/content/content-page-browser.c:261
 #, c-format
 msgid "Showing results saved on %s. Retry to refresh."
 msgstr ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:655
+#: src/ui/dialogs/modpack/download-modpack-browser.c:648
 msgid "Search modpacks"
 msgstr ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:667
+#: src/ui/dialogs/modpack/download-modpack-browser.c:660
 msgid "All versions"
 msgstr ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:671
-msgid "Automatic"
-msgstr ""
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c:671
-#: src/ui/pages/content/content-page-browser.c:604
-#: src/ui/window/main-window-ui.c:25
-msgid "Downloads"
-msgstr ""
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c:671
-#: src/ui/pages/content/content-page-browser.c:604
-msgid "Relevance"
-msgstr ""
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c:671
-#: src/ui/pages/content/content-page-browser.c:604
-msgid "Newest"
-msgstr ""
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c:671
-#: src/ui/pages/content/content-page-browser.c:604
-msgid "Recently updated"
-msgstr ""
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c:672
-#: src/ui/pages/content/content-page-browser.c:605
-msgid "Followers"
-msgstr ""
-
-#: src/ui/dialogs/modpack/download-modpack-browser.c:677
+#: src/ui/dialogs/modpack/download-modpack-browser.c:667
 msgid ""
 "Automatic sorts by downloads when browsing and relevance when searching."
 msgstr ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:708
-#: src/ui/pages/content/content-page-browser.c:642
+#: src/ui/dialogs/modpack/download-modpack-browser.c:697
+#: src/ui/pages/content/content-page-browser.c:623
 #: src/ui/widgets/loader-row.c:433
 msgid "Loader"
 msgstr ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:741
+#: src/ui/dialogs/modpack/download-modpack-browser.c:730
 msgid "Filter modpacks"
 msgstr ""
 
-#: src/ui/dialogs/modpack/download-modpack-browser.c:849
+#: src/ui/dialogs/modpack/download-modpack-browser.c:838
 msgid "Browse modpacks"
 msgstr ""
 
@@ -1840,35 +1810,35 @@ msgstr ""
 msgid "Actions for installed content"
 msgstr ""
 
-#: src/ui/pages/content/content-page-browser.c:72
+#: src/ui/pages/content/content-page-browser.c:68
 #, c-format
 msgid "%u mod selected"
 msgid_plural "%u mods selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/pages/content/content-page-browser.c:74
+#: src/ui/pages/content/content-page-browser.c:70
 #, c-format
 msgid "%u resource pack selected"
 msgid_plural "%u resource packs selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/pages/content/content-page-browser.c:76
+#: src/ui/pages/content/content-page-browser.c:72
 #, c-format
 msgid "%u shader selected"
 msgid_plural "%u shaders selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/pages/content/content-page-browser.c:78
+#: src/ui/pages/content/content-page-browser.c:74
 #, c-format
 msgid "%u datapack selected"
 msgid_plural "%u datapacks selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/pages/content/content-page-browser.c:80
+#: src/ui/pages/content/content-page-browser.c:76
 #, c-format
 msgid "%u item selected"
 msgid_plural "%u items selected"
@@ -1999,7 +1969,7 @@ msgstr ""
 #: src/ui/pages/content/content-page-install-review.c:468
 #: src/ui/pages/instance/instance-page-modpack.c:210
 #: src/ui/pages/instance/instance-page-modpack.c:433
-#: src/ui/widgets/modrinth-browser-ui.c:714
+#: src/ui/widgets/modrinth-browser-ui.c:751
 msgid "Update"
 msgstr ""
 
@@ -2211,7 +2181,7 @@ msgid "Wait for the current instance operation to finish."
 msgstr ""
 
 #: src/ui/pages/instance/instance-page-modpack.c:433
-#: src/ui/widgets/modrinth-browser-ui.c:714
+#: src/ui/widgets/modrinth-browser-ui.c:751
 msgid "Updating…"
 msgstr ""
 
@@ -2819,15 +2789,43 @@ msgstr ""
 msgid "Loader version"
 msgstr ""
 
-#: src/ui/widgets/modrinth-browser-ui.c:46
+#: src/ui/widgets/modrinth-browser-ui.c:31
+msgid "Automatic"
+msgstr ""
+
+#: src/ui/widgets/modrinth-browser-ui.c:32 src/ui/window/main-window-ui.c:25
+msgid "Downloads"
+msgstr ""
+
+#: src/ui/widgets/modrinth-browser-ui.c:33
+msgid "Relevance"
+msgstr ""
+
+#: src/ui/widgets/modrinth-browser-ui.c:34
+msgid "Newest"
+msgstr ""
+
+#: src/ui/widgets/modrinth-browser-ui.c:35
+msgid "Recently updated"
+msgstr ""
+
+#: src/ui/widgets/modrinth-browser-ui.c:36
+msgid "Followers"
+msgstr ""
+
+#: src/ui/widgets/modrinth-browser-ui.c:52
+msgid "Sort by"
+msgstr ""
+
+#: src/ui/widgets/modrinth-browser-ui.c:83
 msgid "Categories"
 msgstr ""
 
-#: src/ui/widgets/modrinth-browser-ui.c:64
+#: src/ui/widgets/modrinth-browser-ui.c:101
 msgid "Other"
 msgstr ""
 
-#: src/ui/widgets/modrinth-browser-ui.c:804
+#: src/ui/widgets/modrinth-browser-ui.c:841
 msgid "Manual download"
 msgstr ""
 

@@ -16,6 +16,7 @@
  * never faked. */
 
 #include <gtk/gtk.h>
+#include <glib/gi18n.h>
 #include <libsoup/soup.h>
 #include "widgets/modrinth-project.h"
 #include "curseforge/curseforge.h"
@@ -792,6 +793,17 @@ test_curseforge_details (AdwNavigationView *nav, GtkWidget *parent, const char *
 }
 
 static void
+check_sort_options (GtkDropDown *drop, gboolean automatic)
+{
+  const char *labels[] = { "Automatic", "Downloads", "Relevance", "Newest", "Recently updated", "Followers" };
+  GtkStringList *model = GTK_STRING_LIST (gtk_drop_down_get_model (drop));
+  guint start = automatic ? 0 : 1;
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (model)), ==, G_N_ELEMENTS (labels) - start);
+  for (guint i = start; i < G_N_ELEMENTS (labels); i++)
+    g_assert_cmpstr (gtk_string_list_get_string (model, i - start), ==, _(labels[i]));
+}
+
+static void
 test_pack_filters (NuvashaLauncherDownloadModpackDialog *packs, const char *base)
 {
   nuvashalauncher_curseforge_client_set_base_url (
@@ -821,7 +833,10 @@ test_pack_filters (NuvashaLauncherDownloadModpackDialog *packs, const char *base
   g_assert_null (find_text (popup, "CF tools"));
   button = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (category, GTK_TYPE_CHECK_BUTTON));
   gtk_check_button_set_active (button, TRUE);
-  gtk_drop_down_set_selected (GTK_DROP_DOWN (gtk_widget_get_next_sibling (versions)), 3);
+  GtkDropDown *sort = GTK_DROP_DOWN (gtk_widget_get_next_sibling (versions));
+  check_sort_options (sort, TRUE);
+  gtk_drop_down_set_selected (sort, 3);
+  g_assert_cmpstr (packs->sort, ==, "newest");
   wait_for_text (GTK_WIDGET (packs), "Filtered pack");
   g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (packs->results_store)), ==, 1);
   gtk_drop_down_set_selected (provider, 0);
@@ -852,7 +867,9 @@ test_provider_switch (NuvashaLauncherContentPage *page, const char *base)
   g_assert_cmpstr (g_ptr_array_index (page->browse.model->categories, 0), ==, "42");
   provider = GTK_DROP_DOWN (gtk_widget_get_first_child (box));
   GtkDropDown *sort = GTK_DROP_DOWN (gtk_widget_get_next_sibling (GTK_WIDGET (provider)));
+  check_sort_options (sort, FALSE);
   gtk_drop_down_set_selected (sort, 2);
+  g_assert_cmpstr (page->browse.sort, ==, "newest");
   GtkWidget *forge_label = wait_for_text (box, "Forge");
   GtkCheckButton *forge = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (forge_label, GTK_TYPE_CHECK_BUTTON));
   gboolean initial = gtk_check_button_get_active (forge);

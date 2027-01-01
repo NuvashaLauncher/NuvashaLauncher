@@ -289,15 +289,6 @@ nuvashalauncher_modrinth_dependency_versions_async (
   return scope;
 }
 
-static JsonNode *cached_categories_root = NULL;
-
-__attribute__ ((destructor))
-static void
-modrinth_cleanup_cached_categories (void)
-{
-  g_clear_pointer (&cached_categories_root, json_node_unref);
-}
-
 static void
 categories_answer (GTask *task, JsonNode *root)
 {
@@ -314,9 +305,6 @@ categories_answer (GTask *task, JsonNode *root)
       return;
     }
 
-  g_clear_pointer (&cached_categories_root, json_node_unref);
-  cached_categories_root = json_node_ref (root);
-
   nuvashalauncher_modrinth_request_return_pointer (task, categories, (GDestroyNotify) g_ptr_array_unref);
 }
 
@@ -325,24 +313,6 @@ nuvashalauncher_modrinth_categories_async (const char        *project_type,
                                GAsyncReadyCallback callback,
                                gpointer           user_data)
 {
-  if (cached_categories_root != NULL)
-    {
-      g_autoptr (NuvashaLauncherTaskScope) scope =
-        nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-      g_autoptr (GError) error = NULL;
-      GPtrArray *categories =
-        nuvashalauncher_modrinth_categories_from_node (cached_categories_root,
-                                                       project_type, &error);
-
-      if (categories == NULL)
-        nuvashalauncher_task_scope_return_error_deferred (scope, g_steal_pointer (&error));
-      else
-        nuvashalauncher_task_scope_return_pointer_deferred (
-          scope, categories, (GDestroyNotify) g_ptr_array_unref);
-
-      return g_steal_pointer (&scope);
-    }
-
   g_autofree char *url = g_strdup_printf ("%s/tag/category", nuvashalauncher_modrinth_get_base_url ());
 
   return nuvashalauncher_modrinth_get_with_data_async (

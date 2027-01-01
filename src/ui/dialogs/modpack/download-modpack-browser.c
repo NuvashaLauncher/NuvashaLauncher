@@ -80,16 +80,9 @@ on_modpack_sort_changed (GObject *object G_GNUC_UNUSED, GParamSpec *pspec G_GNUC
 {
   NuvashaLauncherDownloadModpackDialog *self = user_data;
   GtkDropDown *drop = GTK_DROP_DOWN (object);
-  /* API values follow the dropdown order, never its translated labels. */
-  static const char *const sort_values[] = {
-    NULL, "downloads", "relevance", "newest", "updated", "follows"
-  };
-  guint selected = gtk_drop_down_get_selected (drop);
-
-  if (selected >= G_N_ELEMENTS (sort_values))
+  if (gtk_drop_down_get_selected (drop) == GTK_INVALID_LIST_POSITION)
     return;
-  g_free (self->sort);
-  self->sort = g_strdup (sort_values[selected]);
+  g_set_str (&self->sort, nuvashalauncher_browser_sort_value (drop));
   on_search_changed (NULL, self);
 }
 
@@ -667,15 +660,11 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self)
       _("All versions"), NULL });
     GtkDropDown *version_dropdown = GTK_DROP_DOWN (
       gtk_drop_down_new (G_LIST_MODEL (version_model), NULL));
-    GtkStringList *sort_model = gtk_string_list_new ((const char *[]) {
-      _("Automatic"), _("Downloads"), _("Relevance"), _("Newest"), _("Recently updated"),
-      _("Followers"), NULL });
-    GtkDropDown *sort = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (sort_model), NULL));
+    GtkDropDown *sort = nuvashalauncher_browser_sort_new (TRUE, self->sort);
 
     gtk_widget_set_hexpand (GTK_WIDGET (version_dropdown), TRUE);
     gtk_widget_set_tooltip_text (GTK_WIDGET (sort),
                                  _("Automatic sorts by downloads when browsing and relevance when searching."));
-    gtk_widget_set_hexpand (GTK_WIDGET (sort), TRUE);
     gtk_drop_down_set_enable_search (version_dropdown, TRUE);
     gtk_widget_set_margin_start (GTK_WIDGET (filters), 8);
     gtk_widget_set_margin_end (GTK_WIDGET (filters), 8);
