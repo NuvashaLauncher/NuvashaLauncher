@@ -717,80 +717,11 @@ openat2_try (int dirfd, const char *path, int flags, int mode,
 gboolean
 nuvashalauncher_fs_directory_is_real (const char *path)
 {
-  g_auto (GStrv) parts = NULL;
-  int current = -1;
+  int fd = nuvashalauncher_fs_open_directory_nofollow (path, NULL);
+  if (fd < 0)
+    return errno == ENOENT;
 
-  if (path == NULL || !g_path_is_absolute (path) ||
-      absolute_path_has_dot_component (path))
-    {
-      errno = EINVAL;
-      return FALSE;
-    }
-
-  {
-    int err = 0;
-    int fd = openat2_try (AT_FDCWD, path,
-                          O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
-                          0, FALSE, &err);
-    if (fd >= 0)
-      {
-        close (fd);
-        return TRUE;
-      }
-    if (err == ENOENT)
-      return TRUE;
-    if (err != ENOSYS && err != EPERM)
-      {
-        errno = err;
-        return FALSE;
-      }
-  }
-
-  parts = g_strsplit (path + 1, G_DIR_SEPARATOR_S, -1);
-  current = open (G_DIR_SEPARATOR_S,
-                  O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
-  if (current < 0)
-    return FALSE;
-
-  for (guint i = 0; parts[i] != NULL; i++)
-    {
-      if (parts[i][0] == '\0')
-        continue;
-      if (g_str_equal (parts[i], ".") || g_str_equal (parts[i], ".."))
-        {
-          close (current);
-          errno = EINVAL;
-          return FALSE;
-        }
-
-      int next = openat (current, parts[i],
-                         O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
-      if (next < 0)
-        {
-          if (errno == ENOENT)
-            {
-              for (guint j = i + 1; parts[j] != NULL; j++)
-                {
-                  if (parts[j][0] == '\0')
-                    continue;
-                  if (g_str_equal (parts[j], ".") || g_str_equal (parts[j], ".."))
-                    {
-                      close (current);
-                      errno = EINVAL;
-                      return FALSE;
-                    }
-                }
-              close (current);
-              return TRUE;
-            }
-          close (current);
-          return FALSE;
-        }
-      close (current);
-      current = next;
-    }
-
-  close (current);
+  close (fd);
   return TRUE;
 }
 
@@ -830,11 +761,6 @@ nuvashalauncher_fs_open_directory_nofollow (const char *path, GError **error)
     {
       if (parts[i][0] == '\0')
         continue;
-      if (g_str_equal (parts[i], ".") || g_str_equal (parts[i], ".."))
-        {
-          errno = EINVAL;
-          goto failed;
-        }
       int next = openat (current, parts[i],
                          O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
       if (next < 0)

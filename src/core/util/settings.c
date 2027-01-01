@@ -384,24 +384,6 @@ set_uint_setting (NuvashaLauncherSettings  *self,
   return FALSE;
 }
 
-static gboolean
-set_string_setting (NuvashaLauncherSettings *self, char **field,
-                    const char *key, const char *value, GError **error)
-{
-  char *previous = *field;
-
-  *field = g_strdup (value);
-  if (save_value (self, key, g_variant_new_string (value), error))
-    {
-      g_free (previous);
-      return TRUE;
-    }
-
-  g_free (*field);
-  *field = previous;
-  return FALSE;
-}
-
 NuvashaLauncherSettings *
 nuvashalauncher_settings_new (void)
 {
@@ -477,8 +459,6 @@ nuvashalauncher_settings_set_cache_expiration (NuvashaLauncherSettings *self,
                                    NuvashaLauncherSettingsCacheExpiration value,
                                    GError **error)
 {
-  NuvashaLauncherSettingsCacheExpiration previous;
-
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
@@ -489,13 +469,14 @@ nuvashalauncher_settings_set_cache_expiration (NuvashaLauncherSettings *self,
       return FALSE;
     }
 
-  previous = self->cache_expiration;
-  self->cache_expiration = value;
-  if (save_value (self, CACHE_EXPIRATION_KEY, g_variant_new_uint32 (value), error))
+  if (self->cache_expiration == value)
     return TRUE;
+  if (!save_value (self, CACHE_EXPIRATION_KEY, g_variant_new_uint32 (value), error))
+    return FALSE;
 
-  self->cache_expiration = previous;
-  return FALSE;
+  self->cache_expiration = value;
+  g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_CACHE_EXPIRATION]);
+  return TRUE;
 }
 
 guint
@@ -559,7 +540,14 @@ nuvashalauncher_settings_set_default_jvm_args (NuvashaLauncherSettings *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  return set_string_setting (self, &self->default_jvm_args, DEFAULT_JVM_ARGS_KEY, next, error);
+  if (g_strcmp0 (self->default_jvm_args, next) == 0)
+    return TRUE;
+  if (!save_value (self, DEFAULT_JVM_ARGS_KEY, g_variant_new_string (next), error))
+    return FALSE;
+
+  g_set_str (&self->default_jvm_args, next);
+  g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_JVM_ARGS]);
+  return TRUE;
 }
 
 guint

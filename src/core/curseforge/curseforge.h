@@ -161,25 +161,22 @@ void nuvashalauncher_curseforge_fingerprint_match_free (NuvashaLauncherCurseforg
  * ---------------------------------------------------------- */
 
 NuvashaLauncherCurseforgeSearchResult *nuvashalauncher_curseforge_parse_search (
-  const char *json, gssize length, GError **error);
+  JsonNode *root, GError **error);
 
 /* Parses /v1/mods/{id}/files or /v1/mods/files. When @mc_version and @loader
  * are non-NULL, applies CurseForge compatibility filtering (including < 1.14
  * Forge untagged-loader fallback). */
-GPtrArray *nuvashalauncher_curseforge_parse_files (const char *json,
-                                                   gssize      length,
+GPtrArray *nuvashalauncher_curseforge_parse_files (JsonNode *root,
                                                    const char *mc_version,
                                                    const char *loader,
                                                    GError    **error);
 
-GPtrArray *nuvashalauncher_curseforge_parse_categories (const char *json,
-                                                        gssize      length,
+GPtrArray *nuvashalauncher_curseforge_parse_categories (JsonNode *root,
                                                         guint       class_id,
                                                         GError    **error);
 
 /* Returns GPtrArray of NuvashaLauncherCurseforgeFingerprintMatch*. */
-GPtrArray *nuvashalauncher_curseforge_parse_fingerprints (const char *json,
-                                                          gssize      length,
+GPtrArray *nuvashalauncher_curseforge_parse_fingerprints (JsonNode *root,
                                                           GError    **error);
 
 /* Strips unsafe tags (script, style, iframe, object) from CurseForge HTML. */

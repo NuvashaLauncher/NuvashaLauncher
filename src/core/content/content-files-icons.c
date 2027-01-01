@@ -130,7 +130,7 @@ local_icon_extract_thread (GTask *task G_GNUC_UNUSED,
 
   nuvashalauncher_content_read_archive_members (
     extract->archive_path, (const char * const *) &extract->member,
-    1, TRUE, &icon);
+    1, &icon);
   if (icon == NULL)
     {
       nuvashalauncher_task_scope_return_error (scope,

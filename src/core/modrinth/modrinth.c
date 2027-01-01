@@ -236,8 +236,7 @@ static void
 on_dependency_versions (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                         gpointer user_data)
 {
-  g_autoptr (GTask) task = user_data;
-  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_peek_attached (task);
+  g_autoptr (NuvashaLauncherTaskScope) scope = user_data;
   g_autoptr (GError) error = NULL;
   GPtrArray *versions = nuvashalauncher_modrinth_versions_finish (result, &error);
 
@@ -251,9 +250,8 @@ static void
 on_dependency_project (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                        gpointer user_data)
 {
-  g_autoptr (GTask) task = user_data;
-  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_peek_attached (task);
-  InstanceAsk *ask = g_task_get_task_data (task);
+  g_autoptr (NuvashaLauncherTaskScope) scope = user_data;
+  InstanceAsk *ask = g_task_get_task_data (nuvashalauncher_task_scope_task (scope));
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherModrinthDetails) project =
     nuvashalauncher_modrinth_details_finish (result, &error);
@@ -268,7 +266,7 @@ on_dependency_project (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     nuvashalauncher_task_scope_release_when_done (
       nuvashalauncher_modrinth_versions_async (project->project_id, ask->type,
                                                ask->minecraft_version, ask->loader,
-                                               on_dependency_versions, g_object_ref (task)),
+                                               on_dependency_versions, nuvashalauncher_task_scope_ref (scope)),
       nuvashalauncher_task_scope_get_cancellable (scope));
 }
 
@@ -277,22 +275,15 @@ nuvashalauncher_modrinth_dependency_versions_async (
   const char *project_id, NuvashaLauncherContentType type, const char *minecraft_version,
   const char *loader, GAsyncReadyCallback callback, gpointer user_data)
 {
-  g_autoptr (GTask) task = nuvashalauncher_task_new (NULL, NULL, callback, user_data);
-  nuvashalauncher_task_scope_attach_task (task);
-  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_peek_attached (task);
+  NuvashaLauncherTaskScope *scope =
+    nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
+  GTask *task = nuvashalauncher_task_scope_task (scope);
   g_task_set_task_data (task, instance_ask_new (type, minecraft_version, loader), instance_ask_free);
 
   nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_modrinth_details_async (project_id, on_dependency_project, g_object_ref (task)),
+    nuvashalauncher_modrinth_details_async (project_id, on_dependency_project, nuvashalauncher_task_scope_ref (scope)),
     nuvashalauncher_task_scope_get_cancellable (scope));
-  return nuvashalauncher_task_scope_ref (scope);
-}
-
-static void
-modrinth_post_json_ready (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  g_autoptr (GTask) task = G_TASK (user_data);
-  nuvashalauncher_modrinth_json_ready (source, result, task);
+  return scope;
 }
 
 static JsonNode *cached_categories_root = NULL;
@@ -581,7 +572,6 @@ typedef struct {
   GHashTable *merged;
   GError *first_error;
   guint pending;
-  gboolean is_projects;
 } BatchMerge;
 
 static BatchMerge *
@@ -590,7 +580,6 @@ batch_merge_new (NuvashaLauncherTaskScope *scope, guint count, gboolean is_proje
   BatchMerge *merge = g_new0 (BatchMerge, 1);
   guint limit = is_projects ? MODRINTH_PROJECT_BATCH_MAX : MODRINTH_HASH_BATCH_MAX;
   merge->scope = nuvashalauncher_task_scope_ref (scope);
-  merge->is_projects = is_projects;
   merge->pending = 1 + (count - 1) / limit;
   merge->merged = g_hash_table_new_full (
     g_str_hash, g_str_equal, g_free,
@@ -625,11 +614,7 @@ on_batch_chunk_done (GObject *source G_GNUC_UNUSED,
 {
   BatchMerge *merge = user_data;
   g_autoptr (GError) error = NULL;
-  g_autoptr (GHashTable) part = NULL;
-
-  part = merge->is_projects
-           ? nuvashalauncher_modrinth_projects_by_ids_finish (result, &error)
-           : nuvashalauncher_modrinth_versions_by_hashes_finish (result, &error);
+  g_autoptr (GHashTable) part = finish_request (result, &error);
 
   if (part != NULL)
     {
@@ -795,7 +780,7 @@ request_hashes (const char *url, GPtrArray *hashes, const HashUpdateFilter *filt
       nuvashalauncher_downloads_get_service (),
       NUVASHALAUNCHER_CACHE_PROVIDER_MODRINTH, url, body,
       NUVASHALAUNCHER_MODRINTH_USER_AGENT, NULL, NULL,
-      modrinth_post_json_ready,
+      nuvashalauncher_modrinth_json_ready,
       g_object_ref (nuvashalauncher_task_scope_task (scope))),
     nuvashalauncher_task_scope_get_cancellable (scope));
 

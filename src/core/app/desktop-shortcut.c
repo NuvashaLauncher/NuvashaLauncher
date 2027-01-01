@@ -183,28 +183,6 @@ make_shortcut_filename (const char *shortcut_name,
   return g_strdup_printf ("nuvashalauncher-%s-%s-%s.desktop", clean, short_id, tag);
 }
 
-static gboolean
-write_desktop_file (const char *dir,
-                    const char *filename,
-                    const char *contents,
-                    char      **out_path,
-                    GError    **error)
-{
-  if (!nuvashalauncher_fs_make_directory (dir, 0755, error))
-    return FALSE;
-
-  g_autofree char *path = g_build_filename (dir, filename, NULL);
-  if (!nuvashalauncher_fs_replace_contents (path, contents, -1, 0644, error))
-    return FALSE;
-
-  if (out_path != NULL)
-    {
-      g_free (*out_path);
-      *out_path = g_steal_pointer (&path);
-    }
-  return TRUE;
-}
-
 static char *
 applications_directory (void)
 {
@@ -244,20 +222,16 @@ nuvashalauncher_desktop_shortcut_create (NuvashaLauncherInstance *instance,
     *out_path = NULL;
 
   g_autofree char *apps_dir = applications_directory ();
-  if (!write_desktop_file (apps_dir, filename, contents, out_path, error))
-    {
-      if (out_path != NULL)
-        g_clear_pointer (out_path, g_free);
-      return FALSE;
-    }
+  if (!nuvashalauncher_fs_make_directory (apps_dir, 0755, error))
+    return FALSE;
 
+  g_autofree char *path = g_build_filename (apps_dir, filename, NULL);
+  if (!nuvashalauncher_fs_replace_contents (path, contents, -1, 0644, error))
+    return FALSE;
+
+  if (out_path != NULL)
+    *out_path = g_steal_pointer (&path);
   return TRUE;
-}
-
-static int
-cmp_shortcut_key (gconstpointer a, gconstpointer b)
-{
-  return g_strcmp0 (*(const char * const *) a, *(const char * const *) b);
 }
 
 static GHashTable *
@@ -321,7 +295,7 @@ portal_shortcuts_save_map (const char *path, GHashTable *map)
   g_hash_table_iter_init (&iter, map);
   while (g_hash_table_iter_next (&iter, &k, &v))
     g_ptr_array_add (sorted_keys, k);
-  g_ptr_array_sort (sorted_keys, cmp_shortcut_key);
+  g_ptr_array_sort (sorted_keys, nuvashalauncher_str_ptr_compare);
 
   g_autoptr (JsonBuilder) builder = json_builder_new ();
   json_builder_begin_object (builder);

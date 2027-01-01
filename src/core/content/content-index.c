@@ -306,21 +306,13 @@ entry_to_builder (JsonBuilder *builder, const char *folder,
   json_builder_end_object (builder);
 }
 
-static gint
-compare_filenames (gconstpointer a, gconstpointer b)
-{
-  const char *sa = *(const char *const *) a;
-  const char *sb = *(const char *const *) b;
-  return g_strcmp0 (sa, sb);
-}
-
 static char *
 map_to_json (const char *folder, GHashTable *map, gsize *length)
 {
   g_autoptr (JsonBuilder) builder = json_builder_new ();
   g_autoptr (JsonGenerator) generator = json_generator_new ();
   g_autoptr (JsonNode) root = NULL;
-  g_autoptr (GPtrArray) keys = g_ptr_array_new ();
+  g_autoptr (GPtrArray) keys = g_hash_table_get_keys_as_ptr_array (map);
 
   json_builder_begin_object (builder);
   json_builder_set_member_name (builder, "schema_version");
@@ -328,23 +320,12 @@ map_to_json (const char *folder, GHashTable *map, gsize *length)
   json_builder_set_member_name (builder, "entries");
   json_builder_begin_object (builder);
 
-  GHashTableIter iter;
-  gpointer key = NULL;
-  gpointer value = NULL;
-  g_hash_table_iter_init (&iter, map);
-  while (g_hash_table_iter_next (&iter, &key, &value))
-    {
-      if (key != NULL && value != NULL)
-        g_ptr_array_add (keys, key);
-    }
-  g_ptr_array_sort (keys, compare_filenames);
+  g_ptr_array_sort (keys, nuvashalauncher_str_ptr_compare);
 
   for (guint i = 0; i < keys->len; i++)
     {
       const char *filename = g_ptr_array_index (keys, i);
       NuvashaLauncherContentIndexEntry *entry = g_hash_table_lookup (map, filename);
-      if (entry == NULL)
-        continue;
       json_builder_set_member_name (builder, filename);
       entry_to_builder (builder, folder, entry);
     }
@@ -718,7 +699,6 @@ typedef struct {
   FolderWriteQueue *queue;
   char *folder;
   GPtrArray *batch; /* IndexWriteOp* */
-  GError *error;
 } BatchRun;
 
 static GHashTable *folder_queues; /* folder -> FolderWriteQueue* (main thread only) */
@@ -743,7 +723,6 @@ batch_run_free (gpointer data)
     return;
   g_free (run->folder);
   g_clear_pointer (&run->batch, g_ptr_array_unref);
-  g_clear_error (&run->error);
   g_free (run);
 }
 
@@ -761,7 +740,6 @@ folder_batch_write_thread (GTask *task, gpointer source G_GNUC_UNUSED,
   if (!load_folder_map_locked (run->folder, &map, &error))
     {
       g_mutex_unlock (&index_io_mutex);
-      run->error = g_error_copy (error);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
@@ -772,16 +750,17 @@ folder_batch_write_thread (GTask *task, gpointer source G_GNUC_UNUSED,
       if (op->is_remove)
         g_hash_table_remove (map, op->filename);
       else if (op->entry != NULL && op->entry->filename != NULL)
-        g_hash_table_replace (map, g_strdup (op->entry->filename),
-                              entry_deep_copy (op->entry));
+        g_hash_table_replace (map, g_strdup (op->filename),
+                              g_steal_pointer (&op->entry));
     }
 
   write_map_sync (run->folder, map, &error);
   g_mutex_unlock (&index_io_mutex);
 
   if (error != NULL)
-    run->error = g_steal_pointer (&error);
-  g_task_return_boolean (task, run->error == NULL);
+    g_task_return_error (task, g_steal_pointer (&error));
+  else
+    g_task_return_boolean (task, TRUE);
 }
 
 static void
@@ -791,15 +770,17 @@ folder_batch_write_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   BatchRun *run = user_data;
   FolderWriteQueue *queue = run->queue;
 
-  g_task_propagate_boolean (G_TASK (result), NULL);
+  g_autoptr (GError) error = NULL;
+
+  g_task_propagate_boolean (G_TASK (result), &error);
 
   for (guint i = 0; i < run->batch->len; i++)
     {
       IndexWriteOp *op = g_ptr_array_index (run->batch, i);
-      if (run->error != NULL)
+      if (error != NULL)
         {
           if (!nuvashalauncher_task_scope_return_error_if_cancelled (op->scope))
-            nuvashalauncher_task_scope_return_error (op->scope, g_error_copy (run->error));
+            nuvashalauncher_task_scope_return_error (op->scope, g_error_copy (error));
         }
       else
         nuvashalauncher_task_scope_return_boolean (op->scope, TRUE);

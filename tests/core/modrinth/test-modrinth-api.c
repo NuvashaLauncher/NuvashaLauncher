@@ -247,6 +247,23 @@ test_search_without_hits (void)
 }
 
 static void
+test_negative_counts (void)
+{
+  const char *json =
+    "{\"total_hits\":-1,\"hits\":[{\"project_id\":\"abc\",\"slug\":\"abc\","
+    "\"downloads\":-1,\"follows\":-2}]}";
+  g_autoptr (GError) error = NULL;
+  g_autoptr (NuvashaLauncherModrinthResults) results =
+    nuvashalauncher_modrinth_results_from_json (json, -1, &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (results->total_hits, ==, 0);
+  g_assert_cmpuint (results->projects->len, ==, 1);
+  NuvashaLauncherCatalogProject *project = g_ptr_array_index (results->projects, 0);
+  g_assert_cmpuint (project->downloads, ==, 0);
+  g_assert_cmpuint (project->followers, ==, 0);
+}
+
+static void
 test_search_rejects_malformed_hit (void)
 {
   const char *json =
@@ -642,6 +659,7 @@ main (int argc, char **argv)
   g_test_add_func ("/modrinth/modpack_filters", test_modpack_filters_are_or_groups_and_sort);
   g_test_add_func ("/modrinth/search_results", test_search_results);
   g_test_add_func ("/modrinth/search_without_hits", test_search_without_hits);
+  g_test_add_func ("/modrinth/negative-counts", test_negative_counts);
   g_test_add_func ("/modrinth/search_rejects_malformed_hit", test_search_rejects_malformed_hit);
   g_test_add_func ("/modrinth/project_details", test_project_details);
   g_test_add_func ("/modrinth/project_details_patreon_donation", test_project_details_patreon_donation);

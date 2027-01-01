@@ -58,12 +58,12 @@ nuvashalauncher_browser_append_categories (GtkBox *box, GPtrArray *categories,
       else
         {
           NuvashaLauncherModrinthCategory *cat = g_ptr_array_index (categories, i);
-          if (g_strcmp0 (current, cat->header) != 0)
+          if (i == 0 || g_strcmp0 (current, cat->header) != 0)
             {
               g_autofree char *heading = cat->header != NULL
                 ? nuvashalauncher_modrinth_category_label (cat->header) : g_strdup (_("Other"));
               nuvashalauncher_browser_append_heading (box, heading);
-              current = cat->header != NULL ? cat->header : "other";
+              current = cat->header;
             }
           label = nuvashalauncher_modrinth_category_label (cat->name);
           id = g_strdup (cat->name);
@@ -315,7 +315,6 @@ typedef struct
   GtkLabel *title;
   GtkLabel *subtitle;
   GtkCheckButton *check;
-  GtkButton *versions_btn;
   NuvashaLauncherModrinthRowItem *item;
   gulong changed_handler;
   gulong check_handler;
@@ -329,11 +328,7 @@ modrinth_row_widgets_free (gpointer data)
 
   if (rw == NULL)
     return;
-  if (rw->icon_cancellable != NULL)
-    {
-      g_cancellable_cancel (rw->icon_cancellable);
-      g_clear_object (&rw->icon_cancellable);
-    }
+  nuvashalauncher_icon_cancel_load (&rw->icon_cancellable);
   g_clear_signal_handler (&rw->changed_handler, rw->item);
   g_clear_object (&rw->item);
   g_free (rw);
@@ -424,8 +419,8 @@ modrinth_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->check_handler = g_signal_connect (rw->check, "toggled",
                                         G_CALLBACK (on_row_check_toggled), rw);
 
-  rw->versions_btn = GTK_BUTTON (gtk_builder_get_object (builder, "versions_btn"));
-  g_signal_connect (rw->versions_btn, "clicked",
+  GtkButton *versions_btn = GTK_BUTTON (gtk_builder_get_object (builder, "versions_btn"));
+  g_signal_connect (versions_btn, "clicked",
                     G_CALLBACK (on_row_versions_clicked), rw);
 
   GtkWidget *details = GTK_WIDGET (gtk_builder_get_object (builder, "details_btn"));
@@ -480,8 +475,7 @@ modrinth_factory_bind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   gtk_check_button_set_active (rw->check, item->selected);
   g_signal_handler_unblock (rw->check, rw->check_handler);
 
-  g_cancellable_cancel (rw->icon_cancellable);
-  g_clear_object (&rw->icon_cancellable);
+  nuvashalauncher_icon_cancel_load (&rw->icon_cancellable);
   rw->icon_cancellable = g_cancellable_new ();
   nuvashalauncher_icon_widget_bind_url (rw->icon, item->project->icon_url,
                                         rw->icon_cancellable);
@@ -498,8 +492,7 @@ modrinth_factory_unbind (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   if (rw == NULL)
     return;
 
-  g_cancellable_cancel (rw->icon_cancellable);
-  g_clear_object (&rw->icon_cancellable);
+  nuvashalauncher_icon_cancel_load (&rw->icon_cancellable);
   nuvashalauncher_icon_widget_clear (rw->icon);
   g_clear_signal_handler (&rw->changed_handler, rw->item);
   g_clear_object (&rw->item);
@@ -775,8 +768,11 @@ nuvashalauncher_modrinth_version_picker_mark_installed (AdwDialog *dialog,
     {
       GtkListBoxRow *row = gtk_list_box_get_row_at_index (state->list, i);
       NuvashaLauncherCatalogVersion *version = g_ptr_array_index (state->versions, i);
-      gtk_widget_set_visible (g_object_get_data (G_OBJECT (row), "installed-label"),
-                              g_hash_table_contains (state->installed, version->version_id));
+      gboolean installed = g_hash_table_contains (state->installed, version->version_id);
+      GtkWidget *manual = g_object_get_data (G_OBJECT (row), "manual-label");
+      gtk_widget_set_visible (g_object_get_data (G_OBJECT (row), "installed-label"), installed);
+      if (manual != NULL)
+        gtk_widget_set_visible (manual, !installed);
     }
   picker_refresh_button (state);
 }
@@ -808,6 +804,7 @@ version_picker_append_batch (VersionPickerState *state)
               GtkWidget *manual = gtk_label_new (_("Manual download"));
               gtk_widget_add_css_class (manual, "dim-label");
               gtk_widget_set_visible (manual, !is_installed);
+              g_object_set_data (G_OBJECT (row), "manual-label", manual);
               adw_action_row_add_suffix (ADW_ACTION_ROW (row), manual);
             }
         }

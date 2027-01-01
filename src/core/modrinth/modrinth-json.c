@@ -130,8 +130,8 @@ project_from_hit (JsonNode *hit, GError **error)
   project->description = nuvashalauncher_json_string (hit, "description");
   project->author = nuvashalauncher_json_string (hit, "author");
   project->icon_url = nuvashalauncher_json_string (hit, "icon_url");
-  project->downloads = (guint64) nuvashalauncher_json_int (hit, "downloads", 0);
-  project->followers = (guint64) nuvashalauncher_json_int (hit, "follows", 0);
+  project->downloads = (guint64) MAX (0, nuvashalauncher_json_int (hit, "downloads", 0));
+  project->followers = (guint64) MAX (0, nuvashalauncher_json_int (hit, "follows", 0));
   project->versions = nuvashalauncher_json_string_array (hit, "versions");
   project->categories = nuvashalauncher_json_string_array (hit, "categories");
 
@@ -214,7 +214,7 @@ nuvashalauncher_modrinth_details_from_node (JsonNode *root,
           break;
         }
     }
-  details->downloads = (guint64) nuvashalauncher_json_int (root, "downloads", 0);
+  details->downloads = (guint64) MAX (0, nuvashalauncher_json_int (root, "downloads", 0));
   details->followers = (guint64) nuvashalauncher_json_int (root, "followers", 0);
   details->game_versions = nuvashalauncher_json_string_array (root, "game_versions");
   details->categories = nuvashalauncher_json_string_array (root, "categories");
@@ -495,7 +495,7 @@ nuvashalauncher_modrinth_results_from_node (JsonNode *root, GError **error)
   results = g_new0 (NuvashaLauncherModrinthResults, 1);
   results->projects =
     g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_catalog_project_free);
-  results->total_hits = (guint64) nuvashalauncher_json_int (root, "total_hits", 0);
+  results->total_hits = (guint64) MAX (0, nuvashalauncher_json_int (root, "total_hits", 0));
 
   {
     JsonArray *array = json_node_get_array (hits);

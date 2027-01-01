@@ -522,18 +522,11 @@ on_launch_state (NuvashaLauncher *launcher,
 
 static gboolean
 configure_headless_launch (NuvashaLauncher *launcher, const char *account_key,
-                           gboolean offline, const char *offline_username,
+                           const char *offline_username,
                            const char *world_name, const char *server_address, GError **error)
 {
-  if (offline || offline_username != NULL)
-    {
-      g_autofree char *trimmed = g_strdup (offline_username);
-      if (trimmed != NULL)
-        g_strstrip (trimmed);
-      const char *uname = (trimmed != NULL && trimmed[0] != '\0')
-        ? trimmed : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
-      nuvashalauncher_launcher_set_offline_username (launcher, uname);
-    }
+  if (offline_username != NULL)
+    nuvashalauncher_launcher_set_offline_username (launcher, offline_username);
   else if (account_key != NULL &&
            !nuvashalauncher_launcher_set_account (launcher, account_key, error))
     return FALSE;
@@ -545,7 +538,6 @@ configure_headless_launch (NuvashaLauncher *launcher, const char *account_key,
 int
 cli_launch_headless (const char *key,
                  const char *account_key,
-                 gboolean offline,
                  const char *offline_username,
                  const char *world_name,
                  const char *server_address,
@@ -605,7 +597,7 @@ cli_launch_headless (const char *key,
   if (min_ram_mib == 0)
     nuvashalauncher_launcher_disable_min_heap (launcher);
 
-  if (!configure_headless_launch (launcher, account_key, offline, offline_username,
+  if (!configure_headless_launch (launcher, account_key, offline_username,
                                   world_name, server_address, &error))
     {
       print_launch_error (nuvashalauncher_error_message (error));

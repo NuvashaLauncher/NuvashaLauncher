@@ -78,7 +78,6 @@ int cli_create_shortcut (const char *key,
                          const char *shortcut_name,
                          const char *world_name,
                          const char *server_address,
-                         gboolean offline,
                          const char *offline_username,
                          gboolean json_output);
 int cli_remove_instance (const char *key, gboolean keep_files);
@@ -93,7 +92,6 @@ int cli_sign_in_microsoft (void);
 int cli_download_java_headless (const char *major_str);
 int cli_launch_headless (const char *key,
                          const char *account_key,
-                         gboolean offline,
                          const char *offline_username,
                          const char *world_name,
                          const char *server_address,

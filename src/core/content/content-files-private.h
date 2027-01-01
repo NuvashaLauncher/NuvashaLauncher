@@ -40,7 +40,6 @@ char *nuvashalauncher_content_toml_string (const char *contents,
 void nuvashalauncher_content_read_archive_members (const char *path,
                                                    const char * const *members,
                                                    gsize count,
-                                                   gboolean stop_on_first,
                                                    GByteArray **out_results);
 char *nuvashalauncher_content_local_icon_cache_path (const char *key,
                                                      char **out_directory);

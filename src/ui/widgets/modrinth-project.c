@@ -1005,17 +1005,6 @@ project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer dat
     show_project (view);
 }
 
-static gboolean
-project_id_is_curseforge (const char *id)
-{
-  if (id == NULL || id[0] == '\0')
-    return FALSE;
-  for (const char *p = id; *p != '\0'; p++)
-    if (!g_ascii_isdigit (*p))
-      return FALSE;
-  return TRUE;
-}
-
 static void
 cf_project_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
 {
@@ -1103,13 +1092,12 @@ nuvashalauncher_modrinth_project_present (GtkWidget *parent,
       gtk_widget_set_visible (GTK_WIDGET (page->summary_label), TRUE);
     }
 
-  gboolean is_cf = (project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE) ||
-                   project_id_is_curseforge (project->project_id);
+  gboolean is_cf = project->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE;
   page->id = g_strdup (project->project_id);
   page->is_curseforge = is_cf;
 
   g_autofree char *url = nuvashalauncher_catalog_project_url (
-    is_cf ? NUVASHALAUNCHER_PROVIDER_CURSEFORGE : NUVASHALAUNCHER_PROVIDER_MODRINTH,
+    project->provider,
     project->project_id);
   GtkWidget *open = gtk_link_button_new_with_label (
     url, is_cf ? _("Open on CurseForge") : _("Open on Modrinth"));

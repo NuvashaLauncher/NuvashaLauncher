@@ -266,7 +266,7 @@ nuvashalauncher_content_apply_pack_metadata (NuvashaLauncherContentFile *file, N
         }
     }
 
-  nuvashalauncher_content_read_archive_members (file->path, members, query_count, FALSE, results);
+  nuvashalauncher_content_read_archive_members (file->path, members, query_count, results);
   metadata = results[0];
   icon = results[1];
 

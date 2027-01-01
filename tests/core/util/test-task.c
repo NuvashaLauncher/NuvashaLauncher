@@ -421,7 +421,9 @@ test_scope_reference_keeps_operation_alive (void)
   g_assert_true (g_cancellable_is_cancelled (cancellable) == FALSE);
   nuvashalauncher_task_scope_cancel (held);
   g_assert_true (g_cancellable_is_cancelled (cancellable));
+  g_autoptr (GTask) task = g_object_ref (nuvashalauncher_task_scope_task (held));
   nuvashalauncher_task_scope_unref (held);
+  g_assert_null (nuvashalauncher_task_scope_peek_attached (task));
 
   g_print ("ok - task scope references keep operation state alive\n");
 }

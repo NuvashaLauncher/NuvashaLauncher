@@ -291,21 +291,6 @@ manifest_implementation_version_from_bytes (const guint8 *data, gsize len)
   return NULL;
 }
 
-static char *
-manifest_implementation_version (const char *jar_path)
-{
-  static const char * const manifest_member[] = { "META-INF/MANIFEST.MF" };
-  GByteArray *results[1] = { NULL };
-  g_autoptr (GByteArray) data = NULL;
-
-  nuvashalauncher_content_read_archive_members (jar_path, manifest_member, 1, TRUE, results);
-  data = results[0];
-  if (data == NULL || data->len == 0)
-    return NULL;
-
-  return manifest_implementation_version_from_bytes (data->data, data->len);
-}
-
 static void
 local_dependencies_from_toml (const char *contents, const char *self_id,
                               GPtrArray *required, GPtrArray *incompatible)
@@ -408,12 +393,10 @@ nuvashalauncher_content_apply_toml (NuvashaLauncherContentFile *file, const guin
   name = nuvashalauncher_content_toml_string (lookup, "displayName");
   id = nuvashalauncher_content_toml_string (lookup, "modId");
   version = nuvashalauncher_content_toml_string (lookup, "version");
-  if (version != NULL && g_strcmp0 (version, "${file.jarVersion}") == 0 &&
-      file->path != NULL)
+  if (manifest_data != NULL && g_strcmp0 (version, "${file.jarVersion}") == 0)
     {
-      g_autofree char *manifest_ver = manifest_data != NULL
-        ? manifest_implementation_version_from_bytes (manifest_data->data, manifest_data->len)
-        : manifest_implementation_version (file->path);
+      g_autofree char *manifest_ver =
+        manifest_implementation_version_from_bytes (manifest_data->data, manifest_data->len);
       if (manifest_ver != NULL)
         {
           g_free (version);

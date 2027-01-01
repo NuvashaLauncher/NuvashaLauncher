@@ -114,6 +114,7 @@ import_mrpack (NuvashaLauncherInstanceManager *manager,
 
   if (sig != 0 || data.pack == NULL)
     {
+      g_clear_pointer (&data.pack, nuvashalauncher_modpack_free);
       cli_progress_finish (&data.progress);
       if (sig == 0 && data.error != NULL)
         g_printerr ("%s\n", nuvashalauncher_error_message (data.error));
@@ -142,6 +143,7 @@ import_mrpack (NuvashaLauncherInstanceManager *manager,
 
   if (sig != 0 || data.instance == NULL)
     {
+      g_clear_object (&data.instance);
       if (sig == 0 && data.error != NULL)
         g_printerr ("%s\n", nuvashalauncher_error_message (data.error));
       g_clear_error (&data.error);
@@ -186,7 +188,7 @@ on_cf_mods_batch_done (GObject *source G_GNUC_UNUSED, GAsyncResult *res, gpointe
 }
 
 static GHashTable *
-resolve_mod_classes (GMainLoop *loop, GPtrArray *files)
+resolve_mod_classes (GMainLoop *loop, GPtrArray *files, int *signal_received)
 {
   g_autoptr (GArray) ids = nuvashalauncher_curseforge_mod_ids (files);
   CfModsBatchStep step = { .loop = loop };
@@ -194,7 +196,7 @@ resolve_mod_classes (GMainLoop *loop, GPtrArray *files)
     {
       NuvashaLauncherTaskScope *scope = nuvashalauncher_curseforge_mods_by_ids_async (
         (const guint *) ids->data, ids->len, on_cf_mods_batch_done, &step);
-      cli_run_scope_loop (loop, &scope);
+      *signal_received = cli_run_scope_loop (loop, &scope);
     }
 
   /* Class lookup is optional. Unknown projects use the mods directory. */
@@ -312,7 +314,11 @@ static int
 download_cf_files (GMainLoop *loop, GPtrArray *dl_queue, const char *stage_dir,
                    GPtrArray *tracked_files, CliProgressBar *progress, GError **error)
 {
-  g_autoptr (GHashTable) mod_classes = resolve_mod_classes (loop, dl_queue);
+  int sig = 0;
+  g_autoptr (GHashTable) mod_classes = resolve_mod_classes (loop, dl_queue, &sig);
+  if (sig != 0)
+    return 128 + sig;
+
   NuvashaLauncherDownloadService *dl = nuvashalauncher_download_service_new ();
   g_autoptr (GPtrArray) active_scopes = g_ptr_array_new_with_free_func (
     (GDestroyNotify) nuvashalauncher_task_scope_unref);

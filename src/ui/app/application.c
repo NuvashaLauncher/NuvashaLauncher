@@ -168,8 +168,7 @@ on_window_close_request_after (GtkWindow *window G_GNUC_UNUSED,
   return FALSE;
 }
 
-static NuvashaLauncherMainWindow *create_main_window (NuvashaLauncherApplication *self,
-                                                      gboolean                    present);
+static NuvashaLauncherMainWindow *create_main_window (NuvashaLauncherApplication *self);
 static void try_flush_pending_work (NuvashaLauncherApplication *self);
 
 static void
@@ -182,7 +181,7 @@ on_launcher_state (NuvashaLauncher            *launcher,
   NuvashaLauncherMainWindow *window = find_main_window (self);
 
   if (window == NULL && state == NUVASHALAUNCHER_LAUNCH_CRASHED)
-    window = create_main_window (self, TRUE);
+    window = create_main_window (self);
 
   if (window != NULL)
     {
@@ -271,7 +270,7 @@ ensure_instances_loading (NuvashaLauncherApplication *self)
 }
 
 static NuvashaLauncherMainWindow *
-create_main_window (NuvashaLauncherApplication *self, gboolean present)
+create_main_window (NuvashaLauncherApplication *self)
 {
   NuvashaLauncherMainWindow *window;
 
@@ -282,26 +281,24 @@ create_main_window (NuvashaLauncherApplication *self, gboolean present)
                           G_CALLBACK (on_window_close_request_after), self);
   if (self->instances_loading)
     nuvashalauncher_main_window_set_loading (window, TRUE);
-  if (present)
-    gtk_window_present (GTK_WINDOW (window));
+  gtk_window_present (GTK_WINDOW (window));
 
   return window;
 }
 
 static NuvashaLauncherMainWindow *
-ensure_main_window (NuvashaLauncherApplication *self, gboolean present)
+ensure_main_window (NuvashaLauncherApplication *self)
 {
   NuvashaLauncherMainWindow *existing = find_main_window (self);
 
   if (existing != NULL)
     {
-      if (present)
-        gtk_window_present (GTK_WINDOW (existing));
+      gtk_window_present (GTK_WINDOW (existing));
       return existing;
     }
 
   ensure_instances_loading (self);
-  return create_main_window (self, present);
+  return create_main_window (self);
 }
 
 static void
@@ -313,7 +310,7 @@ try_flush_pending_work (NuvashaLauncherApplication *self)
   if (self->pending_imports != NULL && self->pending_imports->len > 0)
     {
       g_autoptr (GPtrArray) imports = g_steal_pointer (&self->pending_imports);
-      NuvashaLauncherMainWindow *window = ensure_main_window (self, TRUE);
+      NuvashaLauncherMainWindow *window = ensure_main_window (self);
       for (guint i = 0; i < imports->len; i++)
         nuvashalauncher_main_window_import_file (window, g_ptr_array_index (imports, i));
     }
@@ -337,7 +334,7 @@ try_flush_pending_work (NuvashaLauncherApplication *self)
           g_application_command_line_printerr (
             req->command_line, "%s\n", nuvashalauncher_error_message (error));
           g_application_command_line_set_exit_status (req->command_line, 1);
-          ensure_main_window (self, TRUE);
+          ensure_main_window (self);
         }
       else
         {
@@ -353,7 +350,7 @@ queue_import_file (NuvashaLauncherApplication *self, const char *path)
 {
   if (self->instances_loaded)
     {
-      NuvashaLauncherMainWindow *window = ensure_main_window (self, TRUE);
+      NuvashaLauncherMainWindow *window = ensure_main_window (self);
       nuvashalauncher_main_window_import_file (window, path);
       return;
     }
@@ -361,7 +358,7 @@ queue_import_file (NuvashaLauncherApplication *self, const char *path)
   if (self->pending_imports == NULL)
     self->pending_imports = g_ptr_array_new_with_free_func (g_free);
   g_ptr_array_add (self->pending_imports, g_strdup (path));
-  ensure_main_window (self, TRUE);
+  ensure_main_window (self);
 }
 
 static void
@@ -394,17 +391,7 @@ nuvashalauncher_application_startup (GApplication *app)
 static void
 nuvashalauncher_application_activate (GApplication *app)
 {
-  NuvashaLauncherApplication *self = NUVASHALAUNCHER_APPLICATION (app);
-  NuvashaLauncherMainWindow *existing = find_main_window (self);
-
-  if (existing != NULL)
-    {
-      gtk_window_present (GTK_WINDOW (existing));
-      return;
-    }
-
-  ensure_instances_loading (self);
-  create_main_window (self, TRUE);
+  ensure_main_window (NUVASHALAUNCHER_APPLICATION (app));
 }
 
 static void

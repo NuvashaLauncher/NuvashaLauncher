@@ -449,13 +449,8 @@ nuvashalauncher_curseforge_mod_classes (GPtrArray *projects)
 }
 
 static JsonObject *
-parse_response_object (const char *json, gssize length, const char *kind, GError **error)
+parse_response_object (JsonNode *root, const char *kind, GError **error)
 {
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, json, length, error))
-    return NULL;
-
-  JsonNode *root = json_parser_get_root (parser);
   if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
     {
       g_set_error (error, NUVASHALAUNCHER_CURSEFORGE_ERROR,
@@ -463,16 +458,15 @@ parse_response_object (const char *json, gssize length, const char *kind, GError
                    "CurseForge %s response must be a JSON object", kind);
       return NULL;
     }
-  return json_node_dup_object (root);
+  return json_node_get_object (root);
 }
 
 NuvashaLauncherCurseforgeSearchResult *
-nuvashalauncher_curseforge_parse_search (const char *json, gssize length, GError **error)
+nuvashalauncher_curseforge_parse_search (JsonNode *root, GError **error)
 {
-  g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autoptr (JsonObject) obj = parse_response_object (json, length, "search", error);
+  JsonObject *obj = parse_response_object (root, "search", error);
   if (obj == NULL)
     return NULL;
   g_autoptr (NuvashaLauncherCurseforgeSearchResult) res =
@@ -517,16 +511,14 @@ compare_files_newest_first (gconstpointer a, gconstpointer b)
 }
 
 GPtrArray *
-nuvashalauncher_curseforge_parse_files (const char *json,
-                                        gssize      length,
+nuvashalauncher_curseforge_parse_files (JsonNode *root,
                                         const char *mc_version,
                                         const char *loader,
                                         GError    **error)
 {
-  g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autoptr (JsonObject) obj = parse_response_object (json, length, "files", error);
+  JsonObject *obj = parse_response_object (root, "files", error);
   if (obj == NULL)
     return NULL;
   g_autoptr (GPtrArray) files = g_ptr_array_new_with_free_func (
@@ -559,15 +551,13 @@ compare_categories_by_name (gconstpointer a, gconstpointer b)
 }
 
 GPtrArray *
-nuvashalauncher_curseforge_parse_categories (const char *json,
-                                             gssize      length,
+nuvashalauncher_curseforge_parse_categories (JsonNode *root,
                                              guint       class_id,
                                              GError    **error)
 {
-  g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autoptr (JsonObject) obj = parse_response_object (json, length, "categories", error);
+  JsonObject *obj = parse_response_object (root, "categories", error);
   if (obj == NULL)
     return NULL;
   g_autoptr (GPtrArray) cats = g_ptr_array_new_with_free_func (
@@ -601,14 +591,12 @@ nuvashalauncher_curseforge_parse_categories (const char *json,
 }
 
 GPtrArray *
-nuvashalauncher_curseforge_parse_fingerprints (const char *json,
-                                               gssize      length,
+nuvashalauncher_curseforge_parse_fingerprints (JsonNode *root,
                                                GError    **error)
 {
-  g_return_val_if_fail (json != NULL, NULL);
   g_return_val_if_fail (error == NULL || *error == NULL, NULL);
 
-  g_autoptr (JsonObject) obj = parse_response_object (json, length, "fingerprints", error);
+  JsonObject *obj = parse_response_object (root, "fingerprints", error);
   if (obj == NULL)
     return NULL;
   g_autoptr (GPtrArray) matches = g_ptr_array_new_with_free_func (

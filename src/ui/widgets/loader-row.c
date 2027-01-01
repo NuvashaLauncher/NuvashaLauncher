@@ -24,9 +24,6 @@ struct _NuvashaLauncherLoaderRow
   AdwComboRow *version_row;
   GtkButton *retry;
 
-  /* Cancelled when a load replaces it or when the row goes away. */
-  GCancellable *cancellable;
-
   /* The load the row is waiting for. Borrowed from the VersionsAsk that
      started it: that one releases it when the answer arrives, and a newer
      load replaces it before an older answer can arrive. */
@@ -114,9 +111,7 @@ loader_at (guint position)
 {
   const NuvashaLauncherLoader *loaders = nuvashalauncher_loaders_supported ();
 
-  if (position == GTK_INVALID_LIST_POSITION ||
-      position >= nuvashalauncher_loaders_supported_count () ||
-      loaders[position] == NUVASHALAUNCHER_LOADER_VANILLA)
+  if (position >= nuvashalauncher_loaders_supported_count ())
     return NUVASHALAUNCHER_LOADER_VANILLA;
 
   return loaders[position];
@@ -380,10 +375,8 @@ start_versions (NuvashaLauncherLoaderRow *self, NuvashaLauncherLoader loader, co
 
   update_visibility (self);
 
-  self->operation = NULL;
-  g_cancellable_cancel (self->cancellable);
-  g_clear_object (&self->cancellable);
-  self->cancellable = g_cancellable_new ();
+  if (self->operation != NULL)
+    nuvashalauncher_task_scope_cancel (g_steal_pointer (&self->operation));
 
   if (loader == NUVASHALAUNCHER_LOADER_VANILLA ||
       loader == NUVASHALAUNCHER_LOADER_CUSTOM)
@@ -411,7 +404,6 @@ start_versions (NuvashaLauncherLoaderRow *self, NuvashaLauncherLoader loader, co
     ask->row = g_object_ref (self);
     ask->operation = nuvashalauncher_loaders_versions_async (loader, self->game_version,
                                                  versions_loaded, ask);
-    nuvashalauncher_task_scope_follow_cancellable (ask->operation, self->cancellable);
     self->operation = ask->operation;
   }
 }
@@ -570,9 +562,8 @@ nuvashalauncher_loader_row_dispose (GObject *object)
   /* A load still in flight only holds a reference on this object;
      cancelling it and dropping the settings stops it from writing into a
      row that is on its way out. */
-  self->operation = NULL;
-  g_cancellable_cancel (self->cancellable);
-  g_clear_object (&self->cancellable);
+  if (self->operation != NULL)
+    nuvashalauncher_task_scope_cancel (g_steal_pointer (&self->operation));
   g_clear_object (&self->settings);
 
   g_clear_object (&self->retry);

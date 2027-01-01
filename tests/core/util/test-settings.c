@@ -42,12 +42,29 @@ test_defaults (void)
 }
 
 static void
+count_change (GObject *object G_GNUC_UNUSED, GParamSpec *pspec G_GNUC_UNUSED, guint *count)
+{
+  (*count)++;
+}
+
+static void
 test_persistence (void)
 {
   g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
   g_autoptr (NuvashaLauncherSettings) loaded = NULL;
   g_autoptr (GError) error = NULL;
 
+  guint expiration_changes = 0;
+  guint args_changes = 0;
+  g_signal_connect (settings, "notify::cache-expiration", G_CALLBACK (count_change), &expiration_changes);
+  g_signal_connect (settings, "notify::default-jvm-args", G_CALLBACK (count_change), &args_changes);
+  for (guint i = 0; i < 2; i++)
+    {
+      g_object_set (settings, "default-jvm-args", "-ea", "cache-expiration",
+                    (guint) NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS, NULL);
+    }
+  g_assert_cmpuint (expiration_changes, ==, 1);
+  g_assert_cmpuint (args_changes, ==, 1);
   g_assert_true (nuvashalauncher_settings_set_cache_expiration (
     settings, NUVASHALAUNCHER_SETTINGS_CACHE_EXPIRATION_7_DAYS, &error));
   g_assert_no_error (error);

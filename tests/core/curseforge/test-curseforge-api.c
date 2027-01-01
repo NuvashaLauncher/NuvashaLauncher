@@ -63,8 +63,9 @@ test_search_parse_and_pagination_cap (void)
     "}";
 
   g_autoptr (GError) error = NULL;
+  g_autoptr (JsonNode) root = json_from_string (json, NULL);
   g_autoptr (NuvashaLauncherCurseforgeSearchResult) res =
-    nuvashalauncher_curseforge_parse_search (json, -1, &error);
+    nuvashalauncher_curseforge_parse_search (root, &error);
   g_assert_no_error (error);
   g_assert_nonnull (res);
   /* Capped at CurseForge's 10,000 result limit. */
@@ -120,8 +121,9 @@ test_legacy_forge_file_filtering_and_blocked_url (void)
     "}";
 
   g_autoptr (GError) error = NULL;
+  g_autoptr (JsonNode) root = json_from_string (json, NULL);
   g_autoptr (GPtrArray) files =
-    nuvashalauncher_curseforge_parse_files (json, -1, "1.12.2", "forge", &error);
+    nuvashalauncher_curseforge_parse_files (root, "1.12.2", "forge", &error);
   g_assert_no_error (error);
   g_assert_nonnull (files);
   /* Accepts untagged 1.12.2 (1001) and Forge 1.12.2 (1003), rejects Fabric (1002).
@@ -233,8 +235,9 @@ test_files_date_sort_and_loader_compat (void)
 
   g_autoptr (GError) error = NULL;
   /* Quilt accepts Fabric mods; control-char filename (3004) rejected; newest-first sort puts 3002 before 3001. */
+  g_autoptr (JsonNode) root = json_from_string (json, NULL);
   g_autoptr (GPtrArray) quilt_files =
-    nuvashalauncher_curseforge_parse_files (json, -1, "1.20.1", "quilt", &error);
+    nuvashalauncher_curseforge_parse_files (root, "1.20.1", "quilt", &error);
   g_assert_no_error (error);
   g_assert_nonnull (quilt_files);
   g_assert_cmpuint (quilt_files->len, ==, 2);
@@ -255,7 +258,7 @@ test_files_date_sort_and_loader_compat (void)
 
   /* NeoForge on 1.20.1 accepts Forge mods. */
   g_autoptr (GPtrArray) nf_files =
-    nuvashalauncher_curseforge_parse_files (json, -1, "1.20.1", "neoforge", &error);
+    nuvashalauncher_curseforge_parse_files (root, "1.20.1", "neoforge", &error);
   g_assert_no_error (error);
   g_assert_nonnull (nf_files);
   g_assert_cmpuint (nf_files->len, ==, 1);
@@ -295,8 +298,9 @@ test_file_to_modrinth_version_and_unsafe_filename (void)
     "}";
 
   g_autoptr (GError) error = NULL;
+  g_autoptr (JsonNode) root = json_from_string (json, NULL);
   g_autoptr (GPtrArray) files =
-    nuvashalauncher_curseforge_parse_files (json, -1, NULL, NULL, &error);
+    nuvashalauncher_curseforge_parse_files (root, NULL, NULL, &error);
   g_assert_no_error (error);
   g_assert_nonnull (files);
   /* Unsafe ../evil.jar must be skipped. */
@@ -333,8 +337,9 @@ test_parse_fingerprints (void)
     "{\"file\":false},{\"file\":{\"id\":1e100,\"fileName\":\"invalid.jar\"}},"
     "{\"file\":{\"id\":123,\"modId\":42,\"fileName\":\"mod.jar\",\"fileFingerprint\":99}}]}}";
   g_autoptr (GError) error = NULL;
+  g_autoptr (JsonNode) root = json_from_string (json, NULL);
   g_autoptr (GPtrArray) matches =
-    nuvashalauncher_curseforge_parse_fingerprints (json, -1, &error);
+    nuvashalauncher_curseforge_parse_fingerprints (root, &error);
 
   g_assert_no_error (error);
   g_assert_cmpuint (matches->len, ==, 1);
@@ -356,8 +361,9 @@ test_parse_categories (void)
     "    { \"id\": 999, \"name\": \"Other\", \"slug\": \"other\", \"classId\": 12 }"
     "  ]"
     "}";
+  g_autoptr (JsonNode) root = json_from_string (json, NULL);
   g_autoptr (GError) error = NULL;
-  g_autoptr (GPtrArray) cats = nuvashalauncher_curseforge_parse_categories (json, -1, 6, &error);
+  g_autoptr (GPtrArray) cats = nuvashalauncher_curseforge_parse_categories (root, 6, &error);
   g_assert_no_error (error);
   g_assert_nonnull (cats);
   g_assert_cmpuint (cats->len, ==, 2);

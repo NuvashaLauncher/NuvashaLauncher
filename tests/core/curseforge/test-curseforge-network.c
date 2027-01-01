@@ -196,7 +196,17 @@ test_mock_http_search_and_fingerprints (void)
   };
 
   stats.loader = "4";
+  AsyncWait cancelled = { .loop = g_main_loop_new (NULL, FALSE) };
+  g_autoptr (NuvashaLauncherTaskScope) first =
+    nuvashalauncher_curseforge_search_async (&q, on_search_done, &cancelled);
+  nuvashalauncher_task_scope_cancel (first);
   check_search (&q, &stats, 1);
+  if (cancelled.error == NULL && cancelled.result == NULL)
+    g_main_loop_run (cancelled.loop);
+  g_main_loop_unref (cancelled.loop);
+  g_assert_null (cancelled.result);
+  g_assert_error (cancelled.error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+  g_clear_error (&cancelled.error);
   check_search (&q, &stats, 1); /* Cache hit until the API key changes. */
   nuvashalauncher_curseforge_set_api_key ("test-cf-key-2");
   check_search (&q, &stats, 2);

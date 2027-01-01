@@ -159,7 +159,6 @@ probe_missing_java (NuvashaLauncherJavaRow *self)
   ask->row = g_object_ref (self);
   ask->operation = nuvashalauncher_java_probe_async (
     self->wanted, nuvashalauncher_java_row_custom_loaded, ask);
-  nuvashalauncher_task_scope_follow_cancellable (ask->operation, self->cancellable);
   self->operation = ask->operation;
 }
 
@@ -288,15 +287,15 @@ nuvashalauncher_java_row_load (NuvashaLauncherJavaRow *self, const char *wanted)
 {
   g_return_if_fail (NUVASHALAUNCHER_IS_JAVA_ROW (self));
 
-  g_cancellable_cancel (self->cancellable);
-  g_clear_object (&self->cancellable);
-  self->cancellable = g_cancellable_new ();
+  if (self->operation != NULL)
+    nuvashalauncher_task_scope_cancel (g_steal_pointer (&self->operation));
 
   g_set_str (&self->wanted, wanted);
   self->probe_started = FALSE;
   nuvashalauncher_java_free (self->probed);
   self->probed = NULL;
 
+  gtk_widget_set_tooltip_text (GTK_WIDGET (self), NULL);
   show_loading (self);
   {
     JavaAsk *ask = g_new0 (JavaAsk, 1);
@@ -304,7 +303,6 @@ nuvashalauncher_java_row_load (NuvashaLauncherJavaRow *self, const char *wanted)
     ask->row = g_object_ref (self);
     ask->operation = nuvashalauncher_java_detect_async (
       nuvashalauncher_java_row_detect_finished, ask);
-    nuvashalauncher_task_scope_follow_cancellable (ask->operation, self->cancellable);
     self->operation = ask->operation;
   }
 }
@@ -347,7 +345,7 @@ nuvashalauncher_java_row_get_selected_path (NuvashaLauncherJavaRow *self)
     return NULL;
 
   /* A NULL id marks the automatic choice. */
-  if (position < self->ids->len && self->ids->pdata[position] == NULL)
+  if (self->ids->pdata[position] == NULL)
     return "";
 
   return self->ids->pdata[position];
@@ -452,8 +450,8 @@ nuvashalauncher_java_row_dispose (GObject *object)
   NuvashaLauncherJavaRow *self = NUVASHALAUNCHER_JAVA_ROW (object);
 
   self->disposed = TRUE;
-  g_cancellable_cancel (self->cancellable);
-  g_clear_object (&self->cancellable);
+  if (self->operation != NULL)
+    nuvashalauncher_task_scope_cancel (g_steal_pointer (&self->operation));
   self->retry = NULL;
   self->add_button = NULL;
   gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_JAVA_ROW);

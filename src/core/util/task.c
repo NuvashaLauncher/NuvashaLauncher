@@ -25,7 +25,6 @@ struct _NuvashaLauncherTaskScope
   GMainContext *context;
   GMutex sources_lock;
   GArray *sources;
-  GArray *completions;
   GArray *followed;
   gboolean owns_task;
   gint unref_when_done;
@@ -44,7 +43,6 @@ nuvashalauncher_task_scope_alloc (void)
   scope->id = (guint64) g_atomic_int_add (&next_task_id, 1) + 1;
   scope->state = NUVASHALAUNCHER_TASK_STATE_QUEUED;
   scope->sources = g_array_new (FALSE, FALSE, sizeof (guint));
-  scope->completions = g_array_new (FALSE, FALSE, sizeof (guint));
   scope->followed = g_array_new (FALSE, FALSE, sizeof (FollowedCancellable));
 
   return scope;
@@ -159,9 +157,9 @@ nuvashalauncher_task_scope_new_tagged (GObject *source_object, GCancellable *can
                                                           : TASK_SCOPE_KEY));
   g_object_set_data (G_OBJECT (scope->task),
                      TASK_SCOPE_MARKER, scope->task);
-  /* Borrowed: the scope owns the task, so it outlives this pointer. */
+  /* Borrowed until the owning scope releases its reference to the task. */
   g_object_set_data (G_OBJECT (scope->task), TASK_SCOPE_KEY, scope);
-  nuvashalauncher_task_scope_take_task (scope);
+  scope->owns_task = TRUE;
   return scope;
 }
 
@@ -169,24 +167,6 @@ NuvashaLauncherTaskScope *
 nuvashalauncher_task_scope_peek_attached (GTask *task)
 {
   return g_object_get_data (G_OBJECT (task), TASK_SCOPE_KEY);
-}
-
-NuvashaLauncherTaskScope *
-nuvashalauncher_task_scope_from_task (GTask *task)
-{
-  NuvashaLauncherTaskScope *existing;
-  NuvashaLauncherTaskScope *scope;
-
-  g_return_val_if_fail (G_IS_TASK (task), NULL);
-
-  existing = nuvashalauncher_task_scope_peek_attached (task);
-  if (existing != NULL)
-    return nuvashalauncher_task_scope_ref (existing);
-
-  scope = nuvashalauncher_task_scope_alloc ();
-  scope->task = task;
-  scope->context = g_main_context_ref (g_task_get_context (task));
-  return scope;
 }
 
 NuvashaLauncherTaskScope *
@@ -207,7 +187,11 @@ nuvashalauncher_task_scope_unref (NuvashaLauncherTaskScope *scope)
 
   /* Drop the task first so borrower cleanup runs while the scope is valid. */
   if (scope->owns_task)
-    g_clear_object (&scope->task);
+    {
+      /* A result callback can keep the task alive beyond its scope. */
+      g_object_replace_data (G_OBJECT (scope->task), TASK_SCOPE_KEY, scope, NULL, NULL, NULL);
+      g_clear_object (&scope->task);
+    }
 
   for (guint i = 0; i < scope->sources->len; i++)
     {
@@ -216,15 +200,7 @@ nuvashalauncher_task_scope_unref (NuvashaLauncherTaskScope *scope)
       if (source != NULL)
         g_source_destroy (source);
     }
-  for (guint i = 0; i < scope->completions->len; i++)
-    {
-      guint source_id = g_array_index (scope->completions, guint, i);
-      GSource *source = g_main_context_find_source_by_id (scope->context, source_id);
-      if (source != NULL)
-        g_source_destroy (source);
-    }
   g_array_unref (scope->sources);
-  g_array_unref (scope->completions);
   g_array_unref (scope->followed);
   g_mutex_clear (&scope->sources_lock);
   g_main_context_unref (scope->context);
@@ -252,9 +228,13 @@ nuvashalauncher_task_scope_attach_task (GTask *task)
   g_object_set_data (G_OBJECT (task),
                      TASK_SCOPE_MARKER, task);
 
-  g_object_set_data_full (G_OBJECT (task), TASK_SCOPE_KEY,
-                          nuvashalauncher_task_scope_from_task (task),
-                          attached_task_destroyed);
+  if (nuvashalauncher_task_scope_peek_attached (task) != NULL)
+    return;
+
+  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_alloc ();
+  scope->task = task;
+  scope->context = g_main_context_ref (g_task_get_context (task));
+  g_object_set_data_full (G_OBJECT (task), TASK_SCOPE_KEY, scope, attached_task_destroyed);
 }
 
 GTask *
@@ -495,22 +475,6 @@ static gboolean
 deferred_completion_return (gpointer user_data)
 {
   DeferredCompletion *deferred = user_data;
-  GSource *current = g_main_current_source ();
-
-  if (current != NULL && deferred->scope != NULL)
-    {
-      guint current_id = g_source_get_id (current);
-      g_mutex_lock (&deferred->scope->sources_lock);
-      for (guint i = 0; i < deferred->scope->completions->len; i++)
-        {
-          if (g_array_index (deferred->scope->completions, guint, i) == current_id)
-            {
-              g_array_remove_index_fast (deferred->scope->completions, i);
-              break;
-            }
-        }
-      g_mutex_unlock (&deferred->scope->sources_lock);
-    }
 
   /* Cancelling does not drop an answer that is already on its way: the
      operation reports the cancellation instead, so whoever started it is
@@ -549,8 +513,6 @@ deferred_completion_return (gpointer user_data)
 static void
 defer_completion (NuvashaLauncherTaskScope *scope, DeferredCompletion *deferred)
 {
-  guint source_id;
-
   g_return_if_fail (scope != NULL);
 
   deferred->scope = nuvashalauncher_task_scope_ref (scope);
@@ -560,12 +522,8 @@ defer_completion (NuvashaLauncherTaskScope *scope, DeferredCompletion *deferred)
   g_source_set_priority (source, G_PRIORITY_DEFAULT);
   g_source_set_callback (source, deferred_completion_return, deferred,
                          deferred_completion_free);
-  g_mutex_lock (&scope->sources_lock);
-  source_id = g_source_attach (source, scope->context);
+  g_source_attach (source, scope->context);
   g_source_unref (source);
-  if (source_id != 0)
-    g_array_append_val (scope->completions, source_id);
-  g_mutex_unlock (&scope->sources_lock);
 }
 
 void
@@ -734,14 +692,6 @@ nuvashalauncher_task_scope_follow_cancellable (NuvashaLauncherTaskScope *scope, 
   g_mutex_lock (&scope->sources_lock);
   g_array_append_val (scope->followed, followed);
   g_mutex_unlock (&scope->sources_lock);
-}
-
-
-void
-nuvashalauncher_task_scope_take_task (NuvashaLauncherTaskScope *scope)
-{
-  g_return_if_fail (scope != NULL);
-  scope->owns_task = TRUE;
 }
 
 /* Thread entry for nuvashalauncher_task_scope_run_worker(). The worker

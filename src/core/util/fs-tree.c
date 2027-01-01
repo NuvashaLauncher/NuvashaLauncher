@@ -170,23 +170,7 @@ remove_tree_strict (const char *path, GCancellable *cancellable, GError **error)
 void
 nuvashalauncher_fs_remove_tree (const char *path)
 {
-  g_autofree char *parent = NULL;
-  g_autofree char *name = NULL;
-  int parent_fd = -1;
-
-  if (path == NULL || !g_path_is_absolute (path))
-    return;
-
-  parent = g_path_get_dirname (path);
-  name = g_path_get_basename (path);
-  if (!remove_name_is_safe (name))
-    return;
-  parent_fd = nuvashalauncher_fs_open_directory_nofollow (parent, NULL);
-  if (parent_fd >= 0)
-    {
-      (void) remove_tree_at (parent_fd, name, 0, NULL, NULL);
-      close (parent_fd);
-    }
+  (void) remove_tree_strict (path, NULL, NULL);
 }
 
 typedef struct {
@@ -222,8 +206,7 @@ remove_tree_thread (GTask *task G_GNUC_UNUSED,
       return;
     }
 
-  if (!nuvashalauncher_task_scope_return_error_if_cancelled (scope))
-    nuvashalauncher_task_scope_return_boolean (scope, TRUE);
+  nuvashalauncher_task_scope_return_boolean (scope, TRUE);
 }
 
 NuvashaLauncherTaskScope *

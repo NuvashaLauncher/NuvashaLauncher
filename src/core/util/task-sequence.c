@@ -103,22 +103,12 @@ nuvashalauncher_task_sequence_get_cancellable (const NuvashaLauncherTaskSequence
 NuvashaLauncherTaskScope *
 nuvashalauncher_task_sequence_scope (NuvashaLauncherTaskSequence *sequence)
 {
-  NuvashaLauncherTaskScope *scope;
-
   g_return_val_if_fail (sequence != NULL, NULL);
   if (sequence->task == NULL)
     return NULL;
 
-  /* A scope that takes over a reference of its own: the sequence keeps
-     the task running regardless, and this is the reference that lets the
-     handle outlive the caller that stored it. */
-  scope = nuvashalauncher_task_scope_peek_attached (sequence->task);
-  if (scope != NULL)
-    return nuvashalauncher_task_scope_ref (scope);
-
-  scope = nuvashalauncher_task_scope_from_task (g_object_ref (sequence->task));
-  nuvashalauncher_task_scope_take_task (scope);
-  return scope;
+  return nuvashalauncher_task_scope_ref (
+    nuvashalauncher_task_scope_peek_attached (sequence->task));
 }
 
 void
@@ -126,15 +116,7 @@ nuvashalauncher_task_sequence_start (NuvashaLauncherTaskSequence *sequence)
 {
   g_return_if_fail (sequence != NULL);
   g_return_if_fail (sequence->step != NULL);
-
-  if (g_task_return_error_if_cancelled (sequence->task))
-    {
-      sequence->finished = TRUE;
-      sequence_finish (sequence);
-      return;
-    }
-
-  sequence->step (sequence, sequence->user_data);
+  nuvashalauncher_task_sequence_next (sequence);
 }
 
 void

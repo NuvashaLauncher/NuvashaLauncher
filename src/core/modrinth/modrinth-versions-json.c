@@ -132,7 +132,7 @@ version_from_node (JsonNode *node)
           version->has_published_usec = TRUE;
         }
     }
-  version->downloads = (guint64) nuvashalauncher_json_int (node, "downloads", 0);
+  version->downloads = (guint64) MAX (0, nuvashalauncher_json_int (node, "downloads", 0));
   version->game_versions = nuvashalauncher_json_string_array (node, "game_versions");
   version->loaders = nuvashalauncher_json_string_array (node, "loaders");
 
@@ -341,7 +341,6 @@ nuvashalauncher_modrinth_versions_from_node (JsonNode *root,
   GPtrArray *versions = NULL;
   JsonArray *array = NULL;
   guint count = 0;
-  guint compatible = 0;
 
   if (root == NULL || !JSON_NODE_HOLDS_ARRAY (root))
     {
@@ -374,10 +373,9 @@ nuvashalauncher_modrinth_versions_from_node (JsonNode *root,
         }
 
       g_ptr_array_add (versions, version);
-      compatible++;
     }
 
-  if (compatible == 0)
+  if (versions->len == 0)
     {
       g_autofree char *message = nuvashalauncher_modrinth_no_compatible_message (
           type, minecraft_version, loader);

@@ -160,7 +160,6 @@ finish_duplicate (GObject *source, GAsyncResult *result, gpointer user_data)
   g_autoptr (GError) error = NULL;
   data->instance = nuvashalauncher_instance_manager_duplicate_finish (
     NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &error);
-  data->success = (data->instance != NULL);
   if (error != NULL)
     g_printerr ("%s\n", nuvashalauncher_error_message (error));
   g_main_loop_quit (data->loop);
@@ -212,7 +211,6 @@ cli_create_shortcut (const char *key,
                      const char *shortcut_name,
                      const char *world_name,
                      const char *server_address,
-                     gboolean offline,
                      const char *offline_username,
                      gboolean json_output)
 {
@@ -221,21 +219,11 @@ cli_create_shortcut (const char *key,
   if (instance == NULL)
     return 1;
 
-  g_autofree char *uname = NULL;
-  if (offline || offline_username != NULL)
-    {
-      g_autofree char *trimmed = offline_username != NULL ? g_strdup (offline_username) : NULL;
-      if (trimmed != NULL)
-        g_strstrip (trimmed);
-      uname = g_strdup ((trimmed != NULL && trimmed[0] != '\0')
-                          ? trimmed : NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME);
-    }
-
   g_autofree char *out_path = NULL;
   g_autoptr (GError) error = NULL;
   if (!nuvashalauncher_desktop_shortcut_create (instance, shortcut_name,
                                                 world_name, server_address,
-                                                uname, &out_path, &error))
+                                                offline_username, &out_path, &error))
     {
       g_printerr ("%s\n", nuvashalauncher_error_message (error));
       return 1;

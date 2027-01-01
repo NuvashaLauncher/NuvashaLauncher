@@ -162,14 +162,13 @@ nuvashalauncher_curseforge_get_base_url (void)
     nuvashalauncher_curseforge_client_get_default ());
 }
 
-typedef gpointer (*CfParseFunc) (const char *json, gssize length, gpointer ctx, GError **error);
+typedef gpointer (*CfParseFunc) (JsonNode *root, gpointer ctx, GError **error);
 
 typedef struct _CfInFlight CfInFlight;
 
 typedef struct {
   NuvashaLauncherTaskScope *scope;
-  GCancellable *cancellable;
-  gulong cancel_id;
+  guint cancel_id;
   CfInFlight *flight;
   CfParseFunc parse_func;
   GDestroyNotify result_destroy;
@@ -185,17 +184,18 @@ struct _CfInFlight {
   char *api_key;
   GPtrArray *waiters; /* CfRequest* */
   NuvashaLauncherTaskScope *download_scope;
-  gboolean finished;
 };
 
 static void
 cf_request_free (CfRequest *req)
 {
-  if (req == NULL)
-    return;
-  if (req->cancellable != NULL && req->cancel_id != 0)
-    g_cancellable_disconnect (req->cancellable, req->cancel_id);
-  g_clear_object (&req->cancellable);
+  if (req->cancel_id != 0)
+    {
+      GTask *task = nuvashalauncher_task_scope_task (req->scope);
+      GSource *source = g_main_context_find_source_by_id (g_task_get_context (task), req->cancel_id);
+      if (source != NULL)
+        g_source_destroy (source);
+    }
   if (req->parse_ctx_destroy != NULL && req->parse_ctx != NULL)
     req->parse_ctx_destroy (req->parse_ctx);
   g_clear_pointer (&req->scope, nuvashalauncher_task_scope_unref);
@@ -218,22 +218,31 @@ cf_flight_free (CfInFlight *flight)
 }
 
 static void
-on_cf_waiter_cancelled (GCancellable *cancellable G_GNUC_UNUSED, gpointer user_data)
+cf_flight_detach (CfInFlight *flight)
+{
+  if (g_hash_table_lookup (flight->client->in_flight, flight->key) == flight)
+    g_hash_table_remove (flight->client->in_flight, flight->key);
+}
+
+static gboolean
+on_cf_waiter_cancelled (gpointer user_data)
 {
   CfRequest *req = user_data;
   CfInFlight *flight = req->flight;
 
-  if (flight == NULL || flight->finished || flight->download_scope == NULL)
-    return;
-
-  for (guint i = 0; i < flight->waiters->len; i++)
+  req->cancel_id = 0;
+  if (flight->waiters == NULL)
+    return G_SOURCE_REMOVE;
+  g_autoptr (NuvashaLauncherTaskScope) scope = nuvashalauncher_task_scope_ref (req->scope);
+  g_ptr_array_remove (flight->waiters, req);
+  if (flight->waiters->len == 0)
     {
-      CfRequest *w = g_ptr_array_index (flight->waiters, i);
-      if (!g_cancellable_is_cancelled (w->cancellable))
-        return;
+      cf_flight_detach (flight);
+      nuvashalauncher_task_scope_cancel (flight->download_scope);
     }
 
-  nuvashalauncher_task_scope_cancel (flight->download_scope);
+  nuvashalauncher_task_scope_return_error_if_cancelled (scope);
+  return G_SOURCE_REMOVE;
 }
 
 static GError *
@@ -285,48 +294,24 @@ on_cf_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
   CfInFlight *flight = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (JsonParser) parser = nuvashalauncher_download_json_finish (result, &error);
-  g_autofree char *json_str = NULL;
-  gsize json_len = 0;
+  JsonNode *root = parser != NULL ? json_parser_get_root (parser) : NULL;
   gboolean discard_cache = FALSE;
 
-  flight->finished = TRUE;
-  if (flight->client->in_flight != NULL &&
-      g_hash_table_lookup (flight->client->in_flight, flight->key) == flight)
-    g_hash_table_remove (flight->client->in_flight, flight->key);
-
-  if (parser != NULL)
+  cf_flight_detach (flight);
+  g_autoptr (GPtrArray) waiters = g_steal_pointer (&flight->waiters);
+  for (guint i = 0; i < waiters->len; i++)
     {
-      JsonNode *root = json_parser_get_root (parser);
-      if (root != NULL)
-        {
-          json_str = json_to_string (root, FALSE);
-          if (json_str != NULL)
-            json_len = strlen (json_str);
-        }
-    }
-
-  for (guint i = 0; i < flight->waiters->len; i++)
-    {
-      CfRequest *req = g_ptr_array_index (flight->waiters, i);
-      req->flight = NULL;
-
-      if (g_cancellable_is_cancelled (req->cancellable))
-        {
-          nuvashalauncher_task_scope_return_error (
-            req->scope, g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED,
-                                             "Operation was cancelled"));
-          cf_request_free (req);
-          continue;
-        }
+      CfRequest *req = g_ptr_array_index (waiters, i);
+      if (nuvashalauncher_task_scope_return_error_if_cancelled (req->scope))
+        continue;
 
       if (parser == NULL)
         {
           nuvashalauncher_task_scope_return_error (req->scope, cf_wrap_download_error (error));
-          cf_request_free (req);
           continue;
         }
 
-      if (json_str == NULL)
+      if (root == NULL)
         {
           discard_cache = TRUE;
           nuvashalauncher_task_scope_return_error (
@@ -334,12 +319,11 @@ on_cf_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
             g_error_new_literal (NUVASHALAUNCHER_CURSEFORGE_ERROR,
                                  NUVASHALAUNCHER_CURSEFORGE_ERROR_PARSE,
                                  "CurseForge response holds no JSON"));
-          cf_request_free (req);
           continue;
         }
 
       g_autoptr (GError) parse_err = NULL;
-      gpointer parsed = req->parse_func (json_str, (gssize) json_len, req->parse_ctx, &parse_err);
+      gpointer parsed = req->parse_func (root, req->parse_ctx, &parse_err);
       if (parsed == NULL)
         {
           discard_cache = TRUE;
@@ -356,7 +340,6 @@ on_cf_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
           nuvashalauncher_task_scope_return_pointer (req->scope, parsed, req->result_destroy);
         }
 
-      cf_request_free (req);
     }
 
   if (discard_cache)
@@ -364,6 +347,7 @@ on_cf_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
       NUVASHALAUNCHER_CACHE_PROVIDER_CURSEFORGE, flight->url, flight->json_body,
       NUVASHALAUNCHER_CURSEFORGE_API_KEY_HEADER, flight->api_key);
 
+  g_clear_pointer (&waiters, g_ptr_array_unref);
   cf_flight_free (flight);
 }
 
@@ -408,7 +392,8 @@ start_cf_request_with_client (NuvashaLauncherCurseforgeClient *client,
 
   CfRequest *req = g_new0 (CfRequest, 1);
   req->scope = nuvashalauncher_task_scope_ref (scope);
-  req->cancellable = g_object_ref (nuvashalauncher_task_scope_get_cancellable (scope));
+  req->cancel_id = nuvashalauncher_cancellable_watch (
+    nuvashalauncher_task_scope_get_cancellable (scope), on_cf_waiter_cancelled, req, NULL);
   req->parse_func = parse_func;
   req->result_destroy = result_destroy;
   req->parse_ctx = parse_ctx;
@@ -423,8 +408,6 @@ start_cf_request_with_client (NuvashaLauncherCurseforgeClient *client,
   if (existing != NULL)
     {
       req->flight = existing;
-      req->cancel_id = g_cancellable_connect (
-        req->cancellable, G_CALLBACK (on_cf_waiter_cancelled), req, NULL);
       g_ptr_array_add (existing->waiters, req);
       return scope;
     }
@@ -435,11 +418,9 @@ start_cf_request_with_client (NuvashaLauncherCurseforgeClient *client,
   flight->url = g_strdup (url);
   flight->json_body = g_strdup (json_body);
   flight->api_key = g_strdup (api_key);
-  flight->waiters = g_ptr_array_new ();
+  flight->waiters = g_ptr_array_new_with_free_func ((GDestroyNotify) cf_request_free);
 
   req->flight = flight;
-  req->cancel_id = g_cancellable_connect (
-    req->cancellable, G_CALLBACK (on_cf_waiter_cancelled), req, NULL);
   g_ptr_array_add (flight->waiters, req);
 
   g_hash_table_insert (client->in_flight, flight->key, flight);
@@ -469,9 +450,9 @@ start_cf_request (const char         *method,
 }
 
 static gpointer
-parse_search_cb (const char *json, gssize length, gpointer ctx G_GNUC_UNUSED, GError **error)
+parse_search_cb (JsonNode *root, gpointer ctx G_GNUC_UNUSED, GError **error)
 {
-  return nuvashalauncher_curseforge_parse_search (json, length, error);
+  return nuvashalauncher_curseforge_parse_search (root, error);
 }
 
 static void
@@ -603,10 +584,10 @@ files_ctx_free (gpointer data)
 }
 
 static gpointer
-parse_files_cb (const char *json, gssize length, gpointer ctx, GError **error)
+parse_files_cb (JsonNode *root, gpointer ctx, GError **error)
 {
   FilesCtx *c = ctx;
-  return nuvashalauncher_curseforge_parse_files (json, length,
+  return nuvashalauncher_curseforge_parse_files (root,
                                                  c != NULL ? c->mc_version : NULL,
                                                  c != NULL ? c->loader : NULL,
                                                  error);
@@ -641,10 +622,10 @@ nuvashalauncher_curseforge_files_finish (GAsyncResult *result, GError **error)
 }
 
 static gpointer
-parse_categories_cb (const char *json, gssize length, gpointer ctx, GError **error)
+parse_categories_cb (JsonNode *root, gpointer ctx, GError **error)
 {
   guint class_id = GPOINTER_TO_UINT (ctx);
-  return nuvashalauncher_curseforge_parse_categories (json, length, class_id, error);
+  return nuvashalauncher_curseforge_parse_categories (root, class_id, error);
 }
 
 NuvashaLauncherTaskScope *
@@ -807,9 +788,9 @@ start_cf_chunked_batch (const char         *url,
 }
 
 static gpointer
-parse_fingerprints_cb (const char *json, gssize length, gpointer ctx G_GNUC_UNUSED, GError **error)
+parse_fingerprints_cb (JsonNode *root, gpointer ctx G_GNUC_UNUSED, GError **error)
 {
-  return nuvashalauncher_curseforge_parse_fingerprints (json, length, error);
+  return nuvashalauncher_curseforge_parse_fingerprints (root, error);
 }
 
 NuvashaLauncherTaskScope *
@@ -854,10 +835,10 @@ nuvashalauncher_curseforge_get_files_batch_finish (GAsyncResult *result, GError 
 }
 
 static gpointer
-parse_mods_batch_cb (const char *json, gssize length, gpointer ctx G_GNUC_UNUSED, GError **error)
+parse_mods_batch_cb (JsonNode *root, gpointer ctx G_GNUC_UNUSED, GError **error)
 {
   g_autoptr (NuvashaLauncherCurseforgeSearchResult) res =
-    nuvashalauncher_curseforge_parse_search (json, length, error);
+    nuvashalauncher_curseforge_parse_search (root, error);
   if (res == NULL)
     return NULL;
   return g_steal_pointer (&res->projects);
@@ -884,13 +865,9 @@ nuvashalauncher_curseforge_mods_by_ids_finish (GAsyncResult *result, GError **er
 }
 
 static gpointer
-parse_description_cb (const char *json, gssize length, gpointer ctx G_GNUC_UNUSED, GError **error)
+parse_description_cb (JsonNode *root, gpointer ctx G_GNUC_UNUSED, GError **error G_GNUC_UNUSED)
 {
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  if (!json_parser_load_from_data (parser, json, length, error))
-    return NULL;
-
-  JsonObject *obj = nuvashalauncher_json_object_of (json_parser_get_root (parser));
+  JsonObject *obj = nuvashalauncher_json_object_of (root);
   return nuvashalauncher_curseforge_sanitize_html (
     nuvashalauncher_json_object_get_string (obj, "data"));
 }

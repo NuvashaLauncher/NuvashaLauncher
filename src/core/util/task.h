@@ -135,11 +135,9 @@ void nuvashalauncher_task_scope_follow_cancellable (NuvashaLauncherTaskScope *sc
  * Public callers own NuvashaLauncherTaskScope; the task keeps its own reference. */
 /* Borrowed, or NULL when no scope is attached. */
 NuvashaLauncherTaskScope *nuvashalauncher_task_scope_peek_attached (GTask *task);
-NuvashaLauncherTaskScope *nuvashalauncher_task_scope_from_task (GTask *task);
 void nuvashalauncher_task_scope_attach_task (GTask *task);
 void nuvashalauncher_task_scope_release_attached (GTask *task);
 GTask *nuvashalauncher_task_scope_task (const NuvashaLauncherTaskScope *scope);
-void nuvashalauncher_task_scope_take_task (NuvashaLauncherTaskScope *scope);
 
 /* Centralized GTask creation and thread dispatch helpers for callers that
  * expose GAsyncResult directly without returning NuvashaLauncherTaskScope. */

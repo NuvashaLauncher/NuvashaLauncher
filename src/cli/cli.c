@@ -378,6 +378,10 @@ validate_action (const CliOptions *opts, char **args, gboolean saw_double_dash, 
 static int
 run_command (const CliOptions *opts, int ram_mib, int min_ram_mib)
 {
+  const char *username = opts->offline_username;
+  if (opts->offline && username == NULL)
+    username = NUVASHALAUNCHER_LAUNCH_OFFLINE_NAME;
+
   if (opts->show_version)
     {
       g_print ("Nuvasha Launcher %s\n", NUVASHALAUNCHER_VERSION);
@@ -402,7 +406,7 @@ run_command (const CliOptions *opts, int ram_mib, int min_ram_mib)
     return cli_duplicate_instance (opts->duplicate_instance, opts->custom_name, opts->json_output);
   if (opts->create_shortcut)
     return cli_create_shortcut (opts->create_shortcut, opts->custom_name, opts->world_name,
-                                opts->server_address, opts->offline, opts->offline_username,
+                                opts->server_address, username,
                                 opts->json_output);
   if (opts->import_path)
     return cli_import_modpack (opts->import_path, opts->custom_name, opts->json_output);
@@ -413,8 +417,8 @@ run_command (const CliOptions *opts, int ram_mib, int min_ram_mib)
   if (opts->clear_cache)
     return cli_clear_cache ();
   if (opts->launch_key)
-    return cli_launch_headless (opts->launch_key, opts->account_key, opts->offline,
-                                opts->offline_username, opts->world_name, opts->server_address,
+    return cli_launch_headless (opts->launch_key, opts->account_key, username,
+                                opts->world_name, opts->server_address,
                                 ram_mib, min_ram_mib, opts->jvm_args, opts->quiet);
   g_assert_not_reached ();
 }

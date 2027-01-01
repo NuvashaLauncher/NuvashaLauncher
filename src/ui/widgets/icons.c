@@ -348,10 +348,6 @@ cache_path_for (const char *url, gboolean project_image)
 
 typedef struct
 {
-  GTask *task;
-
-  /* Borrowed from the operation the caller owns, except while the load
-     waits in the queue: the caller's reference is what keeps it alive. */
   NuvashaLauncherTaskScope *scope;
   char *url;
   char *path;
@@ -396,7 +392,6 @@ static void
 icon_load_free (IconLoad *load)
 {
   g_clear_pointer (&load->scope, nuvashalauncher_task_scope_unref);
-  g_clear_object (&load->task);
   g_free (load->url);
   g_free (load->path);
   g_free (load);
@@ -489,7 +484,7 @@ icon_scale_worker_done (GObject *source G_GNUC_UNUSED,
   gboolean downloaded = req->downloaded;
   gboolean scaled = g_task_propagate_boolean (G_TASK (result), NULL);
 
-  if (g_cancellable_is_cancelled (g_task_get_cancellable (load->task)))
+  if (g_cancellable_is_cancelled (nuvashalauncher_task_scope_get_cancellable (load->scope)))
     {
       nuvashalauncher_task_scope_return_error (
         load->scope,
@@ -537,7 +532,7 @@ run_icon_scale_worker (IconLoad *load, gboolean downloaded)
   req->load = load;
   req->downloaded = downloaded;
   nuvashalauncher_task_scope_run_worker (
-    nuvashalauncher_task_scope_new (NULL, g_task_get_cancellable (load->task), icon_scale_worker_done, req),
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (load->scope), icon_scale_worker_done, req),
     icon_scale_worker_thread, req, icon_scale_request_free);
 }
 
@@ -571,18 +566,8 @@ icon_pump (void)
   while (active < ICONS_AT_ONCE && !g_queue_is_empty (&pending))
     {
       IconLoad *load = g_queue_pop_head (&pending);
-      GTask *task = load->task;
-
-      /* A load whose row went away before its turn has nothing to draw
-         into; its task is answered as cancelled and it is dropped. The
-         one reference the task has is the one held here, so it is given
-         back once, by icon_load_free(), and not by hand first. */
-      if (g_cancellable_is_cancelled (g_task_get_cancellable (task)))
+      if (nuvashalauncher_task_scope_return_error_if_cancelled (load->scope))
         {
-          nuvashalauncher_task_scope_return_error (
-            load->scope,
-            g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED,
-                                 "the icon is no longer wanted"));
           icon_load_free (load);
           continue;
         }
@@ -624,10 +609,9 @@ load_cached_image (const char *url, gboolean project_image,
 {
   g_autoptr (NuvashaLauncherTaskScope) scope =
     nuvashalauncher_task_scope_new (NULL, NULL, callback, user_data);
-  GTask *task = nuvashalauncher_task_scope_task (scope);
   IconLoad *load = NULL;
 
-  g_task_set_check_cancellable (task, FALSE);
+  nuvashalauncher_task_scope_set_check_cancellable (scope, FALSE);
 
   if (url == NULL || *url == '\0')
     {
@@ -638,7 +622,6 @@ load_cached_image (const char *url, gboolean project_image,
     }
 
   load = g_new0 (IconLoad, 1);
-  load->task = g_object_ref (task);
 
   /* Held: keeps the scope alive until loading completes. */
   load->scope = nuvashalauncher_task_scope_ref (scope);
@@ -776,8 +759,7 @@ icon_scale_file_internal (const char *path, GdkPixbuf **out_pixbuf)
   int fd;
   gboolean saved;
 
-  if (out_pixbuf != NULL)
-    *out_pixbuf = NULL;
+  *out_pixbuf = NULL;
 
   if (path == NULL)
     return FALSE;
@@ -792,14 +774,9 @@ icon_scale_file_internal (const char *path, GdkPixbuf **out_pixbuf)
           info_width <= ICON_DECODE_PIXEL_SIZE &&
           info_height <= ICON_DECODE_PIXEL_SIZE)
         {
-          if (out_pixbuf != NULL)
-            {
-              *out_pixbuf = gdk_pixbuf_new_from_file_at_scale (
-                path, ICON_DECODE_PIXEL_SIZE,
-                ICON_DECODE_PIXEL_SIZE, TRUE, NULL);
-              return *out_pixbuf != NULL;
-            }
-          return TRUE;
+          *out_pixbuf = gdk_pixbuf_new_from_file_at_scale (
+            path, ICON_DECODE_PIXEL_SIZE, ICON_DECODE_PIXEL_SIZE, TRUE, NULL);
+          return *out_pixbuf != NULL;
         }
     }
 
@@ -827,7 +804,7 @@ icon_scale_file_internal (const char *path, GdkPixbuf **out_pixbuf)
 
   if (!saved)
     nuvashalauncher_fs_unlink_at (parent_fd, temporary_name, NULL);
-  else if (out_pixbuf != NULL)
+  else
     *out_pixbuf = g_steal_pointer (&pixbuf);
 
   close (parent_fd);

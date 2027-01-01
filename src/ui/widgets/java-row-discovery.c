@@ -160,7 +160,6 @@ probe_custom_path (NuvashaLauncherJavaRow *self, const char *path)
 
   ask->row = g_object_ref (self);
   ask->operation = nuvashalauncher_java_probe_async (path, add_probed, ask);
-  nuvashalauncher_task_scope_follow_cancellable (ask->operation, self->cancellable);
   self->operation = ask->operation;
 }
 

@@ -19,9 +19,6 @@ struct _NuvashaLauncherVersionRow
 
   NuvashaLauncherSettings *settings;
 
-  /* Cancelled when a load replaces it or when the row goes away. */
-  GCancellable *cancellable;
-
   /* The load the row is waiting for. Borrowed from the ManifestAsk that
      started it: that one releases it when the answer arrives, and a newer
      load replaces it before an older answer can arrive. */
@@ -214,10 +211,8 @@ nuvashalauncher_version_row_load (NuvashaLauncherVersionRow *self,
   g_return_if_fail (NUVASHALAUNCHER_IS_VERSION_ROW (self));
   g_return_if_fail (NUVASHALAUNCHER_IS_SETTINGS (settings));
 
-  self->operation = NULL;
-  g_cancellable_cancel (self->cancellable);
-  g_clear_object (&self->cancellable);
-  self->cancellable = g_cancellable_new ();
+  if (self->operation != NULL)
+    nuvashalauncher_task_scope_cancel (g_steal_pointer (&self->operation));
 
   g_set_object (&self->settings, settings);
   g_set_str (&self->wanted, selected);
@@ -230,7 +225,6 @@ nuvashalauncher_version_row_load (NuvashaLauncherVersionRow *self,
     ask->row = g_object_ref (self);
     ask->operation = nuvashalauncher_version_manifest_fetch_async (NUVASHALAUNCHER_VERSION_MANIFEST_URL,
                                                        manifest_loaded, ask);
-    nuvashalauncher_task_scope_follow_cancellable (ask->operation, self->cancellable);
     self->operation = ask->operation;
   }
 }
@@ -280,9 +274,8 @@ nuvashalauncher_version_row_dispose (GObject *object)
   /* A load still in flight only holds a reference on this row;
    * cancelling it and dropping the settings stops it from writing
    * into a row that is on its way out. */
-  self->operation = NULL;
-  g_cancellable_cancel (self->cancellable);
-  g_clear_object (&self->cancellable);
+  if (self->operation != NULL)
+    nuvashalauncher_task_scope_cancel (g_steal_pointer (&self->operation));
   g_clear_object (&self->settings);
   self->retry = NULL;
   gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_VERSION_ROW);

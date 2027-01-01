@@ -421,8 +421,8 @@ serve_catalog (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *msg,
            "\"game_versions\":[\"1.21.1\"],\"loaders\":[\"fabric\"],"
            "\"files\":[{\"url\":\"https://example.invalid/p.mrpack\","
            "\"filename\":\"p.mrpack\",\"primary\":true,\"hashes\":{\"sha1\":\"abc\"}}]}]";
-  else if (g_str_has_suffix (path, "/project/localmod/version"))
-    json = "[{\"id\":\"v2\",\"project_id\":\"localmod\",\"name\":\"Stable & ready\","
+  else if (g_str_has_suffix (path, "/project/12345678/version"))
+    json = "[{\"id\":\"v2\",\"project_id\":\"12345678\",\"name\":\"Stable & ready\","
            "\"version_number\":\"2.0\",\"version_type\":\"release\","
            "\"date_published\":\"2026-01-01T01:00:00Z\",\"game_versions\":[\"1.21.1\"],"
            "\"loaders\":[\"fabric\"],\"files\":[{\"url\":\"https://example.invalid/mod.jar\","
@@ -435,15 +435,15 @@ serve_catalog (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *msg,
         return;
     }
   else if (g_str_has_suffix (path, "/search"))
-    json = "{\"hits\":[{\"slug\":\"local\",\"project_id\":\"localmod\",\"title\":\"A & B\","
+    json = "{\"hits\":[{\"slug\":\"local\",\"project_id\":\"12345678\",\"title\":\"A & B\","
            "\"project_type\":\"mod\",\"description\":\"Local\"}],\"total_hits\":1}";
   else
     {
-      g_assert_true (g_str_has_suffix (path, "/project/localmod"));
+      g_assert_true (g_str_has_suffix (path, "/project/12345678"));
       if (++fixture->details_attempts == 1)
         json = "[]";
       else
-        json = "{\"id\":\"localmod\",\"body\":\"# Local heading\\n\\n"
+        json = "{\"id\":\"12345678\",\"body\":\"# Local heading\\n\\n"
                "**Bold** and *italic* with `code` & [docs](https://example.org)\\n\\n"
                "- one\\n- two\\n\\n> quote\\n\\n---\\n\\n"
                "```text\\nexample\\n```\\n\\nEnd of description\","
@@ -580,7 +580,7 @@ test_file_replacement (NuvashaLauncherContentPage *page, const char *base)
   g_autoptr (GPtrArray) artifacts = g_ptr_array_new ();
   g_ptr_array_add (artifacts, &file);
   NuvashaLauncherCatalogVersion version = {
-    .files = artifacts, .name = "New version", .version_id = "v2", .project_id = "localmod"
+    .files = artifacts, .name = "New version", .version_id = "v2", .project_id = "12345678"
   };
   for (guint pass = 0; pass < 3; pass++)
     {
@@ -643,7 +643,9 @@ test_curseforge_details (AdwNavigationView *nav, GtkWidget *parent, const char *
   nuvashalauncher_curseforge_client_set_base_url (
     nuvashalauncher_curseforge_client_get_default (), base);
   nuvashalauncher_curseforge_set_api_key ("test-only");
-  NuvashaLauncherCatalogProject project = { .project_id = "123", .title = "Local" };
+  NuvashaLauncherCatalogProject project = {
+    .project_id = "123", .title = "Local", .provider = NUVASHALAUNCHER_PROVIDER_CURSEFORGE
+  };
   nuvashalauncher_modrinth_project_present (parent, &project);
   GtkWidget *details = GTK_WIDGET (adw_navigation_view_get_visible_page (nav));
   GtkWidget *last = wait_for_text (details, "Last paragraph");
@@ -792,7 +794,7 @@ test_catalog_navigation (NuvashaLauncherContentPage *page, NuvashaLauncherInstan
   g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (page->browse.store)), ==, 1);
 
   NuvashaLauncherCatalogProject project = {
-    .project_id = "localmod", .title = "A & B", .description = "Summary <literal>"
+    .project_id = "12345678", .title = "A & B", .description = "Summary <literal>"
   };
   nuvashalauncher_modrinth_project_present (GTK_WIDGET (page), &project);
   GtkWidget *details = GTK_WIDGET (adw_navigation_view_get_visible_page (nav));

@@ -11,9 +11,6 @@ struct _NuvashaLauncherJavaRow
 {
   AdwComboRow parent_instance;
 
-  /* Cancelled on reload and on dispose. */
-  GCancellable *cancellable;
-
   /* The detected installations, GPtrArray<NuvashaLauncherJava*> owned by the row. */
   GPtrArray *javas;
 

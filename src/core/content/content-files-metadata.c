@@ -376,7 +376,6 @@ void
 nuvashalauncher_content_read_archive_members (const char *path,
                                               const char * const *members,
                                               gsize count,
-                                              gboolean stop_on_first,
                                               GByteArray **out_results)
 {
   struct archive *archive = NULL;
@@ -414,8 +413,8 @@ nuvashalauncher_content_read_archive_members (const char *path,
         ? pending_member_index (name, members, out_results, count) : count;
       if (index == count)
         archive_read_data_skip (archive);
-      else if (archive_entry_bytes (archive, header, &out_results[index]) && out_results[index])
-        remaining = stop_on_first ? 0 : remaining - 1;
+      else if (archive_entry_bytes (archive, header, &out_results[index]))
+        remaining--;
     }
 
   if (status != ARCHIVE_EOF && status != ARCHIVE_OK && status != ARCHIVE_WARN)
@@ -568,7 +567,7 @@ read_declared_jars (NuvashaLauncherContentFile *file, JsonObject *object, const 
   /* Use the same bounded archive reader, with no extraction to disk. */
   g_autofree GByteArray **members = g_new0 (GByteArray *, paths->len);
   nuvashalauncher_content_read_archive_members (file->path, (const char * const *) paths->pdata,
-                                                paths->len, FALSE, members);
+                                                paths->len, members);
   for (guint i = 0; i < paths->len; i++)
     if (members[i])
       {
@@ -783,7 +782,7 @@ nuvashalauncher_content_apply_local_metadata (NuvashaLauncherContentFile *file, 
 
   /* Single pass over archive headers to avoid re-scanning for MANIFEST.MF. */
   nuvashalauncher_content_read_archive_members (
-    file->path, mod_members, G_N_ELEMENTS (mod_members), FALSE, results);
+    file->path, mod_members, G_N_ELEMENTS (mod_members), results);
 
   GByteArray *toml = results[MOD_FORGE] != NULL ? results[MOD_FORGE] : results[MOD_NEOFORGE];
   if (results[MOD_FABRIC] != NULL)
