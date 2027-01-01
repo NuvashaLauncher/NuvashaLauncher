@@ -53,6 +53,20 @@ test_cf_manifest_loader_normalization (void)
   g_assert_cmpuint (forge->recommended_ram, ==, 4096);
   g_assert_cmpuint (forge->files->len, ==, 2);
 
+  g_autoptr (GPtrArray) available = g_ptr_array_new ();
+  guint optional = 0;
+  g_assert_false (nuvashalauncher_cf_modpack_check_files (forge, available, &optional, &error));
+  g_assert_nonnull (strstr (error->message, "5101366"));
+  g_clear_error (&error);
+  NuvashaLauncherCurseforgeFile required = {
+    .file_id = 5101366, .mod_id = 238222, .file_name = "mod.jar", .download_url = "https://example.org/mod.jar"
+  };
+  g_ptr_array_add (available, &required);
+  optional = 0;
+  g_assert_true (nuvashalauncher_cf_modpack_check_files (forge, available, &optional, &error));
+  g_assert_cmpuint (optional, ==, 1);
+  g_assert_cmpuint (available->len, ==, 1);
+
   NuvashaLauncherCfModpackFile *f0 = g_ptr_array_index (forge->files, 0);
   g_assert_cmpuint (f0->project_id, ==, 238222);
   g_assert_cmpuint (f0->file_id, ==, 5101366);
@@ -250,6 +264,19 @@ test_prism_zip_import (gconstpointer data)
 
   g_assert_true (nuvashalauncher_modpack_is_prism_zip (zip_path));
   g_assert_false (nuvashalauncher_modpack_is_curseforge_zip (zip_path));
+
+  g_autofree char *sentinel = g_build_filename (instances_root, "keep.txt", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (instances_root, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (sentinel, "existing", -1, &error));
+  nuvashalauncher_modpack_set_content_limit (1);
+  g_assert_null (nuvashalauncher_modpack_import_prism_zip (manager, zip_path, instances_root, &error));
+  nuvashalauncher_modpack_set_content_limit (0);
+  g_assert_nonnull (strstr (error->message, "limit"));
+  g_clear_error (&error);
+  g_assert_cmpuint (manager_count (manager), ==, 0);
+  g_autoptr (GDir) remaining = g_dir_open (instances_root, 0, &error);
+  g_assert_cmpstr (g_dir_read_name (remaining), ==, "keep.txt");
+  g_assert_null (g_dir_read_name (remaining));
 
   g_autoptr (NuvashaLauncherInstance) inst = NULL;
   if (GPOINTER_TO_INT (data) & PRISM_TEST_ASYNC)
@@ -493,7 +520,7 @@ test_cf_owned_paths (void)
   g_assert_false (nuvashalauncher_cf_modpack_can_download (&mod, &blocked));
   NuvashaLauncherCurseforgeFile unnamed = { .download_url = "https://example.org/mod" };
   g_assert_false (nuvashalauncher_cf_modpack_can_download (&unnamed, &blocked));
-  g_assert_cmpuint (blocked, ==, 1);
+  g_assert_cmpuint (blocked, ==, 2);
 
   g_autoptr (GPtrArray) files = g_ptr_array_new ();
   g_ptr_array_add (files, &mod);
@@ -512,10 +539,57 @@ test_cf_owned_paths (void)
   g_assert_cmpstr (g_ptr_array_index (paths, 2), ==, "config/example.txt");
 }
 
+static void
+manual_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
+{
+  GAsyncResult **out = data;
+  *out = g_object_ref (result);
+}
+
+static void
+test_manual_file (void)
+{
+  g_autofree char *root = nuvashalauncher_data_get_root_directory ();
+  g_autofree char *dir = g_build_filename (root, "curseforge", NULL);
+  g_autofree char *path = g_build_filename (dir, "example.jar", NULL);
+  g_autofree char *dest = g_build_filename (root, "mods", "example.jar", NULL);
+  g_autofree char *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "right", -1);
+  NuvashaLauncherCurseforgeFile file = { .file_name = "example.jar", .sha1 = hash };
+  g_assert_cmpint (g_mkdir_with_parents (dir, 0700), ==, 0);
+  guint blocked = 0;
+  for (int i = 0; i < 2; i++)
+    {
+      g_assert_true (g_file_set_contents (path, i ? "right" : "wrong", -1, NULL));
+      g_assert_true (nuvashalauncher_cf_modpack_can_download (&file, &blocked));
+      GAsyncResult *result = NULL;
+      NuvashaLauncherTaskScope *scope = nuvashalauncher_cf_modpack_fetch_async (
+        NULL, &file, dest, 10, manual_ready, &result);
+      while (!result)
+        g_main_context_iteration (NULL, TRUE);
+      g_autoptr (GError) error = NULL;
+      gboolean ok = nuvashalauncher_download_file_finish (result, &error);
+      g_object_unref (result);
+      nuvashalauncher_task_scope_unref (scope);
+      if (i)
+        {
+          g_assert_no_error (error);
+          g_assert_true (ok);
+          g_assert_true (nuvashalauncher_fs_file_matches_sha1 (dest, hash));
+        }
+      else
+        {
+          g_assert_false (ok);
+          g_assert_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA);
+          g_assert_false (g_file_test (dest, G_FILE_TEST_EXISTS));
+        }
+    }
+}
+
 int
 main (int argc, char **argv)
 {
-  g_test_init (&argc, &argv, NULL);
+  g_test_init (&argc, &argv, G_TEST_OPTION_ISOLATE_DIRS, NULL);
+  g_test_add_func ("/modpack/curseforge/manual-file", test_manual_file);
   g_test_add_func ("/modpack/curseforge/owned-paths", test_cf_owned_paths);
   g_test_add_func ("/modpack/curseforge/manifest-loader-normalization",
                    test_cf_manifest_loader_normalization);

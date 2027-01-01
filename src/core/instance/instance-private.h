@@ -32,6 +32,8 @@ struct _NuvashaLauncherInstance
   NuvashaLauncherLoader loader;
   char *loader_version;
   char *icon;
+  gboolean unavailable;
+  gboolean unknown_identity;
   gboolean pending_default_icon;
   char *java_path;
   char *jvm_args;

@@ -381,6 +381,7 @@ nuvashalauncher_fs_rename_new (const char *source, const char *destination, GErr
   g_set_error (error, G_FILE_ERROR, g_file_error_from_errno (saved_errno),
                "cannot rename \"%s\" to \"%s\": %s",
                source, destination, g_strerror (saved_errno));
+  errno = saved_errno;
   return FALSE;
 }
 
@@ -1037,4 +1038,49 @@ nuvashalauncher_data_get_portal_shortcuts_file (void)
 {
   return g_build_filename (g_get_user_data_dir (), "nuvashalauncher",
                            "portal-shortcuts.json", NULL);
+}
+
+/* Input already has its natural order. Stable sorting keeps newly discovered
+ * entries in that order after the saved ones. */
+typedef struct
+{
+  GHashTable *positions;
+  NuvashaLauncherOrderKey key;
+} SavedOrder;
+
+static gint
+compare_positions (gconstpointer a, gconstpointer b, gpointer user_data)
+{
+  SavedOrder *order = user_data;
+  const char *left = order->key (*(gpointer const *) a);
+  const char *right = order->key (*(gpointer const *) b);
+  guint x = GPOINTER_TO_UINT (g_hash_table_lookup (order->positions, left));
+  guint y = GPOINTER_TO_UINT (g_hash_table_lookup (order->positions, right));
+  if (x == y)
+    return 0;
+  return y == 0 || (x != 0 && x < y) ? -1 : 1;
+}
+
+void
+nuvashalauncher_restore_order (const char *path, GPtrArray *items, NuvashaLauncherOrderKey key)
+{
+  g_autofree char *contents = NULL;
+  if (!nuvashalauncher_fs_get_contents_within (path, NUVASHALAUNCHER_FS_MAX_INSTANCE_METADATA_SIZE,
+                                               &contents, NULL, NULL))
+    return;
+  g_auto (GStrv) ids = g_strsplit (contents, "\n", -1);
+  g_autoptr (GHashTable) positions = g_hash_table_new (g_str_hash, g_str_equal);
+  for (guint i = 0; ids[i] != NULL; i++)
+    g_hash_table_insert (positions, ids[i], GUINT_TO_POINTER (i + 1));
+  SavedOrder order = { positions, key };
+  g_ptr_array_sort_with_data (items, compare_positions, &order);
+}
+
+gboolean
+nuvashalauncher_save_order (const char *path, const char *const *keys, GError **error)
+{
+  g_autofree char *dir = g_path_get_dirname (path);
+  g_autofree char *contents = g_strjoinv ("\n", (char **) keys);
+  return nuvashalauncher_fs_make_directory (dir, 0700, error) &&
+         nuvashalauncher_fs_replace_contents (path, contents, -1, 0600, error);
 }

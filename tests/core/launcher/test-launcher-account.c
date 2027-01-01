@@ -187,6 +187,9 @@ test_no_account_is_refused (void)
         g_autoptr (NuvashaLauncher) other =
           nuvashalauncher_launcher_new (instance, NULL, offline_only);
 
+        g_assert_false (nuvashalauncher_launcher_set_account (other, offline->uuid, &error));
+        g_assert_error (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED);
+        g_clear_error (&error);
         nuvashalauncher_launcher_start (other);
         g_assert_cmpint (nuvashalauncher_launcher_get_state (other), ==, NUVASHALAUNCHER_LAUNCH_NEEDS_SIGN_IN);
         assert_log_lacks (other, "Minecraft:");

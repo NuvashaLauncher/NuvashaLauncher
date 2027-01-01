@@ -9,6 +9,7 @@
 #include "download/downloads.h"
 #include "util/fs.h"
 #include "util/i18n.h"
+#include "widgets/ui-feedback.h"
 #include "modrinth/modrinth.h"
 #include "util/task.h"
 
@@ -31,7 +32,11 @@ content_install_file_free (InstallFile *file)
   g_free (file->project_id);
   g_free (file->project_name);
   g_free (file->version_id);
+  g_free (file->version_number);
   g_free (file->version_name);
+  g_free (file->release_type);
+  g_free (file->changelog);
+  g_clear_pointer (&file->requirements, g_ptr_array_unref);
   g_clear_pointer (&file->required_dependencies, g_ptr_array_unref);
   g_clear_pointer (&file->optional_dependencies, g_ptr_array_unref);
   g_clear_pointer (&file->incompatible_dependencies, g_ptr_array_unref);
@@ -58,7 +63,12 @@ content_install_file_of (NuvashaLauncherCatalogVersion *version, const char *rep
   install->project_id = g_strdup (version->project_id);
   install->project_name = g_strdup (project_name);
   install->version_id = g_strdup (version->version_id);
+  install->version_number = g_strdup (version->version_number);
   install->version_name = g_strdup (version->name);
+  install->release_type = g_strdup (version->version_type);
+  install->changelog = g_strdup (version->changelog);
+  install->requirements = g_ptr_array_new_with_free_func (
+    (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
   install->is_curseforge = (version->provider == NUVASHALAUNCHER_PROVIDER_CURSEFORGE);
   install->required_dependencies = g_ptr_array_new_with_free_func (g_free);
   install->optional_dependencies = g_ptr_array_new_with_free_func (g_free);
@@ -74,6 +84,8 @@ content_install_file_of (NuvashaLauncherCatalogVersion *version, const char *rep
                                 ? install->optional_dependencies
                                 : dependency->type == NUVASHALAUNCHER_DEPENDENCY_INCOMPATIBLE
                                     ? install->incompatible_dependencies : NULL;
+      if (dependency->type == NUVASHALAUNCHER_DEPENDENCY_REQUIRED)
+        g_ptr_array_add (install->requirements, nuvashalauncher_catalog_dependency_copy (dependency));
       if (target != NULL && dependency->project_id != NULL)
         g_ptr_array_add (target, g_strdup (dependency->project_id));
     }
@@ -88,14 +100,15 @@ content_install_file_of (NuvashaLauncherCatalogVersion *version, const char *rep
     {
       old_name = g_path_get_basename (replaces);
 
-      if (g_strcmp0 (old_name, install->filename) != 0)
+      install->selected_target = g_strcmp0 (old_name, install->filename) == 0;
+      if (!install->selected_target)
         install->replaces = g_strdup (replaces);
     }
 
   return install;
 }
 
- NuvashaLauncherContentFile *
+NuvashaLauncherContentFile *
 installed_project_file (NuvashaLauncherContentPage *self, const char *project_id)
 {
   if (self == NULL || project_id == NULL || self->installed.files == NULL)
@@ -110,41 +123,6 @@ installed_project_file (NuvashaLauncherContentPage *self, const char *project_id
     }
 
   return NULL;
-}
-
-static void
-remove_duplicate_project_files (NuvashaLauncherContentPage *self, const char *project_id,
-                                const char *keep_path)
-{
-  if (self == NULL || project_id == NULL || self->installed.files == NULL)
-    return;
-
-  for (guint i = 0; i < self->installed.files->len; i++)
-    {
-      NuvashaLauncherContentFile *installed = g_ptr_array_index (self->installed.files, i);
-      g_autoptr (GError) error = NULL;
-
-      if (g_strcmp0 (installed->project_id, project_id) != 0 ||
-          g_strcmp0 (installed->path, keep_path) == 0)
-        continue;
-
-       if (!nuvashalauncher_fs_unlink (installed->path, &error) &&
-          !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
-         {
-           g_autofree char *message = g_strdup_printf (
-             _("The duplicate file “%s” could not be removed: %s"),
-             installed->path, nuvashalauncher_error_message (error));
-           show_error (self, message, error);
-         }
-      else
-        {
-          g_autofree char *directory = content_page_base_directory (self);
-          g_autofree char *filename = g_path_get_basename (installed->path);
-          nuvashalauncher_task_scope_release_when_done (
-            nuvashalauncher_content_index_remove_async (directory, self->type, filename,
-                                            NULL, NULL), NULL);
-        }
-    }
 }
 
 /* Updates retain the page until their batch finishes. Other downloads
@@ -282,7 +260,6 @@ index_fetched_file (FetchRun *run, InstallFile *file)
   g_autofree char *keep = g_build_filename (run->folder, file->filename,
                                              NULL);
 
-  remove_duplicate_project_files (run->page, file->project_id, keep);
   g_autofree char *instance_directory = content_page_base_directory (run->page);
   g_autofree char *plain_name = nuvashalauncher_content_disabled_name (file->filename, TRUE);
   NuvashaLauncherContentIndexEntry entry = { 0 };
@@ -445,6 +422,41 @@ show_blocked_downloads (NuvashaLauncherContentPage *self, GPtrArray *blocked_nam
   adw_dialog_present (alert, GTK_WIDGET (self));
 }
 
+static gboolean
+fetch_targets_ready (FetchRun *run)
+{
+  NuvashaLauncherContentPage *self = run->page;
+  g_autoptr (GPtrArray) blocked_names = g_ptr_array_new ();
+  for (guint i = 0; i < run->files->len; i++)
+    {
+      InstallFile *file = g_ptr_array_index (run->files, i);
+      if (!file->url || !*file->url)
+        g_ptr_array_add (blocked_names, file->project_name ? file->project_name : file->filename);
+    }
+  if (blocked_names->len)
+    {
+      if (self)
+        show_blocked_downloads (self, blocked_names);
+      return FALSE;
+    }
+
+  g_autoptr (GHashTable) targets = g_hash_table_new (g_str_hash, g_str_equal);
+  for (guint i = 0; i < run->files->len; i++)
+    {
+      InstallFile *file = g_ptr_array_index (run->files, i);
+      g_autofree char *path = g_build_filename (run->folder, file->filename, NULL);
+      if (!g_hash_table_add (targets, file->filename) ||
+          (!file->selected_target && g_file_test (path, G_FILE_TEST_EXISTS)))
+        {
+          run->first_error = g_error_new (G_IO_ERROR, G_IO_ERROR_EXISTS,
+                                           _("“%s” would overwrite another file. Review the selection."), file->filename);
+          return FALSE;
+        }
+    }
+
+  return TRUE;
+}
+
 static void
 fetch_start_all (FetchRun *run)
 {
@@ -481,21 +493,19 @@ fetch_start_all (FetchRun *run)
       }
   }
 
-  connect_fetch_cancellation (run);
+  if (!fetch_targets_ready (run))
+    {
+      run->failed = TRUE;
+      fetch_finish_all (run);
+      return;
+    }
 
-  g_autoptr (GPtrArray) blocked_names = g_ptr_array_new ();
+  connect_fetch_cancellation (run);
 
   for (guint i = 0; i < run->files->len; i++)
     {
       InstallFile *file = g_ptr_array_index (run->files, i);
       g_autofree char *path = g_build_filename (run->folder, file->filename, NULL);
-
-      if (file->url == NULL || file->url[0] == '\0')
-        {
-          g_ptr_array_add (blocked_names,
-                           file->project_name != NULL ? file->project_name : file->filename);
-          continue;
-        }
 
       FetchFileOp *op = g_new0 (FetchFileOp, 1);
       op->run = run;
@@ -508,9 +518,6 @@ fetch_start_all (FetchRun *run)
           file->sha1, G_CHECKSUM_SHA1, NULL, fetch_ready, op),
         run->children_cancellable);
     }
-
-  if (blocked_names->len > 0 && self != NULL)
-    show_blocked_downloads (self, blocked_names);
 
   if (run->in_flight == 0)
     fetch_finish_all (run);

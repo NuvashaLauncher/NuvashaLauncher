@@ -342,7 +342,7 @@ add_file (GPtrArray *files, GHashTable *seen_paths, GHashTable *by_identity,
   if (path == NULL)
     return;
 
-  if (!has_url && !g_file_test (path, G_FILE_TEST_IS_REGULAR))
+  if (!has_url && info->local_path == NULL && !g_file_test (path, G_FILE_TEST_IS_REGULAR))
     return;
 
   if (g_hash_table_contains (seen_paths, path))

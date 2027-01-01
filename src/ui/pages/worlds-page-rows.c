@@ -8,7 +8,7 @@
 #include "app/desktop-shortcut.h"
 #include "util/i18n.h"
 #include "widgets/icons.h"
-#include "minecraft/nbt.h"
+#include "util/fs.h"
 #include "widgets/reorder-list.h"
 #include "widgets/ui-feedback.h"
 
@@ -22,30 +22,9 @@ reorder_worlds_thread (GTask *task,
                        gpointer task_data,
                        GCancellable *cancellable G_GNUC_UNUSED)
 {
-  GHashTableIter iter;
-  gpointer path, timestamp;
+  char **updates = task_data;
   g_autoptr (GError) first_error = NULL;
-
-  g_hash_table_iter_init (&iter, task_data);
-  while (g_hash_table_iter_next (&iter, &path, &timestamp))
-    {
-      GError **error = first_error == NULL ? &first_error : NULL;
-      g_autoptr (NuvashaLauncherNbtTag) root = nuvashalauncher_nbt_parse_file (path, error);
-      if (root == NULL)
-        continue;
-
-      NuvashaLauncherNbtTag *data = nuvashalauncher_nbt_compound_get (root, "Data");
-      if (data == NULL || data->type != NUVASHALAUNCHER_NBT_COMPOUND)
-        {
-          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Missing world data");
-          continue;
-        }
-
-      nuvashalauncher_nbt_compound_set (
-        data, nuvashalauncher_nbt_new_long ("LastPlayed", *(gint64 *) timestamp));
-      nuvashalauncher_nbt_write_file (root, path, TRUE, error);
-    }
-
+  nuvashalauncher_save_order (updates[0], (const char *const *) &updates[1], &first_error);
   if (first_error != NULL)
     g_task_return_error (task, g_steal_pointer (&first_error));
   else
@@ -78,20 +57,20 @@ on_reorder_worlds_done (GObject *source,
 static void
 start_reorder_batch (NuvashaLauncherWorldsPage *self)
 {
-  GHashTable *updates = g_steal_pointer (&self->pending_reorder_updates);
+  GStrv updates = g_steal_pointer (&self->pending_reorder_updates);
   if (!self->reorder_in_flight && self->instance != NULL)
     nuvashalauncher_instance_track_file_change (self->instance, TRUE);
   self->reorder_in_flight = TRUE;
   nuvashalauncher_task_scope_run_worker (
     nuvashalauncher_task_scope_new (self, NULL, on_reorder_worlds_done, NULL),
-    reorder_worlds_thread, updates, (GDestroyNotify) g_hash_table_unref);
+    reorder_worlds_thread, updates, (GDestroyNotify) g_strfreev);
 }
 
 static void
 reorder_world (NuvashaLauncherWorldsPage *self, guint from_index, guint to_index)
 {
   gpointer item;
-  gint64 max_ts = g_get_real_time () / 1000;
+
 
   if (!worlds_page_can_modify (self) ||
       self->worlds == NULL || self->store == NULL ||
@@ -103,26 +82,13 @@ reorder_world (NuvashaLauncherWorldsPage *self, guint from_index, guint to_index
   item = g_ptr_array_steal_index (self->worlds, from_index);
   g_ptr_array_insert (self->worlds, (gint) to_index, item);
 
+  g_strfreev (self->pending_reorder_updates);
+  self->pending_reorder_updates = g_new0 (char *, self->worlds->len + 2);
+  self->pending_reorder_updates[0] = worlds_page_order_path (self);
   for (guint i = 0; i < self->worlds->len; i++)
     {
       WorldEntry *w = g_ptr_array_index (self->worlds, i);
-      if (w->last_played > max_ts)
-        max_ts = w->last_played;
-    }
-
-  for (guint i = 0; i < self->worlds->len; i++)
-    {
-      WorldEntry *w = g_ptr_array_index (self->worlds, i);
-      gint64 desired = max_ts - (gint64) i * 1000;
-      if (w->last_played != desired)
-        {
-          w->last_played = desired;
-          if (self->pending_reorder_updates == NULL)
-            self->pending_reorder_updates =
-              g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
-          g_hash_table_replace (self->pending_reorder_updates, g_strdup (w->level_dat_path),
-                                g_memdup2 (&desired, sizeof desired));
-        }
+      self->pending_reorder_updates[i + 1] = g_strdup (w->folder_name);
     }
 
   worlds_page_rebuild_rows (self);
@@ -246,6 +212,17 @@ on_row_join_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data)
 }
 
 static void
+on_row_move (GSimpleAction *action, GVariant *parameter G_GNUC_UNUSED, gpointer user_data)
+{
+  WorldRowWidgets *rw = user_data;
+  if (rw->page == NULL || rw->item == NULL)
+    return;
+  guint from = rw->item->index;
+  gboolean up = g_str_equal (g_action_get_name (G_ACTION (action)), "move-up");
+  reorder_world (rw->page, from, up ? from - 1 : from + 1);
+}
+
+static void
 on_row_rename (GSimpleAction *action G_GNUC_UNUSED,
                GVariant      *parameter G_GNUC_UNUSED,
                gpointer       user_data)
@@ -362,6 +339,8 @@ world_factory_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->menu_button = GTK_MENU_BUTTON (gtk_builder_get_object (builder, "menu_button"));
 
   static const GActionEntry world_entries[] = {
+    { .name = "move-up", .activate = on_row_move },
+    { .name = "move-down", .activate = on_row_move },
     { .name = "rename", .activate = on_row_rename },
     { .name = "duplicate", .activate = on_row_duplicate },
     { .name = "datapacks", .activate = on_row_datapacks },

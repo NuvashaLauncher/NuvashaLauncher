@@ -71,11 +71,8 @@ nuvashalauncher_java_row_custom_loaded (GObject      *source G_GNUC_UNUSED,
     }
   else
     {
-      /* Probing failed because the configured runtime was removed or is
-       * no longer usable: clear the selection back to automatic. */
       nuvashalauncher_java_free (self->probed);
       self->probed = NULL;
-      g_clear_pointer (&self->wanted, g_free);
     }
 
   nuvashalauncher_java_row_fill (self);

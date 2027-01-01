@@ -11,6 +11,10 @@
 
 G_BEGIN_DECLS
 
+typedef const char *(*NuvashaLauncherOrderKey) (gpointer item);
+void nuvashalauncher_restore_order (const char *path, GPtrArray *items, NuvashaLauncherOrderKey key);
+gboolean nuvashalauncher_save_order (const char *path, const char *const *keys, GError **error);
+
 /* Bounded local-document policies. These prevent malformed/corrupt local
  * metadata from forcing unbounded parser allocations.
  *

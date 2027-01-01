@@ -4,6 +4,7 @@
 
 #include "config.h"
 #include "util/task.h"
+#include "util/fs.h"
 #include "worlds-page-private.h"
 #include "util/i18n.h"
 #include "widgets/reorder-list.h"
@@ -39,13 +40,30 @@ on_world_search_key (GtkEventControllerKey *controller G_GNUC_UNUSED,
     GTK_WIDGET (self), self->search_bar, self->header_search_clamp, keyval, state);
 }
 
+char *
+worlds_page_order_path (NuvashaLauncherWorldsPage *self)
+{
+  g_autofree char *root = nuvashalauncher_data_get_root_directory ();
+  const char *id = self->instance ? nuvashalauncher_instance_get_id (self->instance) : self->saves_dir;
+  g_autofree char *key = g_compute_checksum_for_string (G_CHECKSUM_SHA256, id, -1);
+  return g_build_filename (root, "world-order", key, NULL);
+}
+
+static const char *
+world_order_key (gpointer item)
+{
+  WorldEntry *world = item;
+  return world->folder_name;
+}
+
 static void
 worlds_reload_thread (GTask *task,
                       gpointer source_object G_GNUC_UNUSED,
                       gpointer task_data,
                       GCancellable *cancellable)
 {
-  g_autoptr (GPtrArray) worlds = nuvashalauncher_read_worlds (task_data, FALSE, cancellable);
+  char **paths = task_data;
+  g_autoptr (GPtrArray) worlds = nuvashalauncher_read_worlds (paths[0], FALSE, cancellable);
   for (guint i = 0; i < worlds->len; i++)
     {
       WorldEntry *w = g_ptr_array_index (worlds, i);
@@ -60,6 +78,7 @@ worlds_reload_thread (GTask *task,
     }
 
   g_ptr_array_sort (worlds, worlds_page_compare_worlds);
+  nuvashalauncher_restore_order (paths[1], worlds, world_order_key);
   g_task_return_pointer (task, g_steal_pointer (&worlds),
                          (GDestroyNotify) g_ptr_array_unref);
 }
@@ -105,10 +124,13 @@ nuvashalauncher_worlds_page_reload (NuvashaLauncherWorldsPage *self)
       return;
     }
 
+  char **paths = g_new0 (char *, 3);
+  paths[0] = g_strdup (self->saves_dir);
+  paths[1] = worlds_page_order_path (self);
   self->reload_cancellable = g_cancellable_new ();
   nuvashalauncher_task_scope_run_worker (
     nuvashalauncher_task_scope_new (self, self->reload_cancellable, on_worlds_reload_done, NULL),
-    worlds_reload_thread, g_strdup (self->saves_dir), g_free);
+    worlds_reload_thread, paths, (GDestroyNotify) g_strfreev);
 }
 
 static void
@@ -133,7 +155,7 @@ nuvashalauncher_worlds_page_dispose (GObject *object)
   g_clear_object (&self->instance);
   g_clear_object (&self->launcher);
   g_clear_pointer (&self->saves_dir, g_free);
-  g_clear_pointer (&self->pending_reorder_updates, g_hash_table_unref);
+  g_clear_pointer (&self->pending_reorder_updates, g_strfreev);
   if (self->filter != NULL)
     gtk_custom_filter_set_filter_func (self->filter, NULL, NULL, NULL);
   worlds_page_clear_items (self);

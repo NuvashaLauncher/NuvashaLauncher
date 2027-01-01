@@ -176,6 +176,17 @@ test_resolve_modern (void)
 }
 
 static void
+repair_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
+{
+  AsyncRun *run = data;
+  g_autoptr (GError) error = NULL;
+  g_assert_true (nuvashalauncher_repair_finish (result, &error));
+  g_assert_no_error (error);
+  run->pending--;
+  g_main_loop_quit (run->loop);
+}
+
+static void
 test_resolve_legacy_assets (void)
 {
   g_autofree char *dir = make_test_dir ();
@@ -229,6 +240,21 @@ test_resolve_legacy_assets (void)
 
     g_assert_true (g_file_test (object, G_FILE_TEST_EXISTS));
   }
+
+  g_assert_true (g_file_set_contents (copy, "personal copy", -1, NULL));
+  g_clear_pointer (&call.resolved, nuvashalauncher_resolved_version_free);
+  start_resolve (&run, &call, call.manifest, "test-legacy", data_dir, natives_dir, assets_url);
+  async_run_wait (&run);
+  g_assert_error (call.error, NUVASHALAUNCHER_REPAIR_ERROR, NUVASHALAUNCHER_REPAIR_ASSETS);
+  g_assert_nonnull (strstr (call.error->message, "step.ogg"));
+  g_autofree char *personal = read_text_file (copy);
+  g_assert_cmpstr (personal, ==, "personal copy");
+  run.pending++;
+  nuvashalauncher_repair_async (call.error, NULL, repair_ready, &run);
+  g_clear_error (&call.error);
+  async_run_wait (&run);
+  g_autofree char *restored = read_text_file (copy);
+  g_assert_cmpstr (restored, ==, served.objects[0]->str);
 
   g_clear_object (&call.manifest);
   g_clear_pointer (&call.resolved, nuvashalauncher_resolved_version_free);

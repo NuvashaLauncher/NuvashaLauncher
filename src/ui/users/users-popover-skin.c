@@ -15,6 +15,7 @@ typedef struct
   GWeakRef owner_ref;            /* NuvashaLauncherUsersPopover */
   GWeakRef overlay_ref;          /* main window AdwToastOverlay */
   char *account_key;
+  char *reset_account;
 } SkinCallbackCtx;
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherSkinMenu, nuvashalauncher_skin_menu, G_TYPE_OBJECT)
@@ -31,6 +32,7 @@ skin_callback_ctx_free (gpointer data)
   g_weak_ref_clear (&ctx->owner_ref);
   g_weak_ref_clear (&ctx->overlay_ref);
   g_free (ctx->account_key);
+  g_free (ctx->reset_account);
   g_free (ctx);
 }
 
@@ -152,7 +154,9 @@ on_skin_dialog_closed (AdwDialog *dialog G_GNUC_UNUSED, gpointer user_data)
         g_strcmp0 (cur_url, menu->initial_skin_url) != 0 ||
         g_ascii_strcasecmp (cur_model, init_model) != 0;
 
-      if (skin_changed && cur_url != NULL && *cur_url != '\0')
+      /* Closing the dialog must not undo a reset still awaiting the service. */
+      SkinCallbackCtx *ctx = menu->callback_ctx;
+      if ((!ctx || !ctx->reset_account) && menu->skin_dirty && skin_changed && cur_url != NULL && *cur_url != '\0')
         nuvashalauncher_skin_service_upload_skin (menu->service, cur_url, cur_model);
 
       if (g_strcmp0 (menu->account->cape_id, menu->initial_cape_id) != 0)
@@ -197,6 +201,35 @@ on_skin_service_upload_succeeded (NuvashaLauncherSkinService *service G_GNUC_UNU
 }
 
 static void
+on_reset_response (AdwAlertDialog *dialog G_GNUC_UNUSED, const char *response,
+                   NuvashaLauncherSkinMenu *menu)
+{
+  if (menu->closed || !g_str_equal (response, "reset"))
+    return;
+  SkinCallbackCtx *ctx = menu->callback_ctx;
+  if (!ctx || ctx->reset_account || !menu->account)
+    return;
+  if (!nuvashalauncher_account_token_is_valid (menu->account, g_get_real_time () / G_USEC_PER_SEC))
+    {
+      gtk_label_set_text (menu->operation_status, _("Your saved sign-in is no longer valid. Sign in again."));
+      gtk_widget_set_visible (GTK_WIDGET (menu->operation_status), TRUE);
+      return;
+    }
+  ctx->reset_account = g_strdup (menu->account->id);
+  nuvashalauncher_skin_service_delete_active_skin (menu->service, NULL);
+}
+
+static void
+on_reset_clicked (GtkButton *button, NuvashaLauncherSkinMenu *menu)
+{
+  AdwAlertDialog *alert = nuvashalauncher_ui_action_dialog (
+    _("Reset Online Skin?"), _("Your Minecraft account will use its default skin. Skins in your library will be kept."),
+    "reset", _("Reset"), ADW_RESPONSE_DESTRUCTIVE);
+  g_signal_connect_object (alert, "response", G_CALLBACK (on_reset_response), menu, 0);
+  adw_dialog_present (ADW_DIALOG (alert), GTK_WIDGET (button));
+}
+
+static void
 on_skin_service_delete_succeeded (NuvashaLauncherSkinService *service G_GNUC_UNUSED,
                                   gpointer                    user_data)
 {
@@ -204,7 +237,35 @@ on_skin_service_delete_succeeded (NuvashaLauncherSkinService *service G_GNUC_UNU
 
   if (ctx == NULL)
     return;
+  if (ctx->menu != NULL && !ctx->menu->closed)
+    {
+      ctx->menu->skin_dirty = FALSE;
+      nuvashalauncher_ui_clear_error_label (ctx->menu->operation_status);
+      g_clear_pointer (&ctx->menu->account->avatar_url, g_free);
+      g_clear_pointer (&ctx->menu->account->skin_model, g_free);
+      g_clear_pointer (&ctx->menu->initial_skin_url, g_free);
+      gtk_single_selection_set_selected (ctx->menu->skin_selection, GTK_INVALID_LIST_POSITION);
+    }
   skin_callback_ctx_invalidate_profile_cache (ctx);
+  g_autofree char *id = g_steal_pointer (&ctx->reset_account);
+  g_autoptr (NuvashaLauncherUsersPopover) owner = g_weak_ref_get (&ctx->owner_ref);
+  if (!id || !owner || !owner->accounts)
+    return;
+  const NuvashaLauncherAccount *current = nuvashalauncher_accounts_find (owner->accounts, id);
+  if (!current)
+    return;
+  NuvashaLauncherAccount appearance = *current;
+  appearance.avatar_url = NULL;
+  appearance.skin_model = NULL;
+  g_autoptr (GError) error = NULL;
+  if (!nuvashalauncher_accounts_update_appearance (owner->accounts, &appearance, &error))
+    {
+      g_autoptr (GtkWidget) overlay = skin_callback_ctx_get_overlay (ctx);
+      if (ctx->menu && !ctx->menu->closed)
+        skin_menu_show_error (ctx->menu, error);
+      else if (overlay)
+        nuvashalauncher_ui_error_toast (overlay, overlay, error);
+    }
 }
 
 static void
@@ -216,6 +277,15 @@ on_skin_service_error (NuvashaLauncherSkinService *service G_GNUC_UNUSED,
 
   if (ctx == NULL || nuvashalauncher_error_is_cancelled (error))
     return;
+  if (ctx->reset_account)
+    {
+      g_clear_pointer (&ctx->reset_account, g_free);
+      if (ctx->menu && !ctx->menu->closed)
+        {
+          skin_menu_show_error (ctx->menu, error);
+          return;
+        }
+    }
   if (g_error_matches (error, NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR,
                         NUVASHALAUNCHER_MINECRAFT_SERVICES_ERROR_RATE_LIMITED))
     return;
@@ -253,6 +323,9 @@ struct _NuvashaLauncherSkinContent
   GtkButton *import;
   GtkButton *open_skins;
   GtkButton *remove;
+  GtkButton *reset;
+  GtkLabel *operation_status;
+  GtkLabel *preview_error;
 };
 
 G_DEFINE_FINAL_TYPE (NuvashaLauncherSkinContent, nuvashalauncher_skin_content, GTK_TYPE_BOX)
@@ -292,6 +365,9 @@ nuvashalauncher_skin_content_class_init (NuvashaLauncherSkinContentClass *klass)
   gtk_widget_class_bind_template_child_full (
     widget_class, "open-skins", FALSE, G_STRUCT_OFFSET (NuvashaLauncherSkinContent, open_skins));
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, remove);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, reset);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, operation_status);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherSkinContent, preview_error);
 }
 
 static void
@@ -311,7 +387,6 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   NuvashaLauncherSkinContent *content =
     g_object_new (NUVASHALAUNCHER_TYPE_SKIN_CONTENT, NULL);
   GtkBox *left = content->left;
-  GtkBox *right = content->right;
   GtkScrolledWindow *scroller = content->scroller;
   GtkWidget *empty = content->empty_skins;
   GtkButton *add = content->add_skin;
@@ -407,15 +482,10 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   }
   data->remove_button = remove;
   gtk_widget_set_sensitive (GTK_WIDGET (remove), FALSE);
-  data->operation_status = GTK_LABEL (g_object_ref_sink (gtk_label_new (NULL)));
-  gtk_label_set_wrap (data->operation_status, TRUE);
-  gtk_label_set_selectable (data->operation_status, TRUE);
-  gtk_widget_set_visible (GTK_WIDGET (data->operation_status), FALSE);
-  gtk_box_append (right, GTK_WIDGET (data->operation_status));
-  GtkWidget *preview_error = gtk_label_new (NULL);
-  gtk_label_set_wrap (GTK_LABEL (preview_error), TRUE);
-  gtk_widget_set_visible (preview_error, FALSE);
-  gtk_box_append (right, preview_error);
+  data->operation_status = g_object_ref (content->operation_status);
+  GtkLabel *preview_error = content->preview_error;
+  g_object_bind_property (data->service, "busy", content, "sensitive",
+                          G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);
   g_object_set_data_full (G_OBJECT (preview), "preview-error",
                           g_object_ref (preview_error), g_object_unref);
   data->default_model = default_model;
@@ -424,6 +494,10 @@ nuvashalauncher_users_skin_menu_new (NuvashaLauncherUsersPopover *owner,
   g_signal_connect_object (import, "clicked", G_CALLBACK (skin_menu_on_import_clicked), data, 0);
   g_signal_connect_object (add, "clicked", G_CALLBACK (skin_menu_on_import_clicked), data, 0);
   g_signal_connect_object (open_skins, "clicked", G_CALLBACK (skin_menu_on_open_skins_clicked), data, 0);
+  gtk_widget_set_visible (GTK_WIDGET (content->reset), data->service != NULL &&
+                          data->account != NULL && data->account->type == NUVASHALAUNCHER_ACCOUNT_MICROSOFT &&
+                          data->account->access_token != NULL);
+  g_signal_connect_object (content->reset, "clicked", G_CALLBACK (on_reset_clicked), data, 0);
   g_signal_connect_object (remove, "clicked", G_CALLBACK (skin_menu_on_remove_clicked), data, 0);
   data->selection_handler =
     g_signal_connect_object (data->skin_selection, "notify::selected-item",

@@ -51,6 +51,7 @@ void on_downloads_popover_closed (GtkWidget *popover, gpointer user_data);
 void nuvashalauncher_main_window_build_ui (NuvashaLauncherMainWindow *self);
 NuvashaLauncher *window_launcher (NuvashaLauncherMainWindow *self, const char *instance_id);
 void update_visible_page (NuvashaLauncherMainWindow *self);
+gboolean window_offer_repair (NuvashaLauncherMainWindow *self, NuvashaLauncher *launcher);
 void window_toggle_instance_launch (NuvashaLauncherMainWindow *self,
                                     NuvashaLauncherInstance   *instance);
 void window_open_instance_logs (NuvashaLauncherMainWindow *self,

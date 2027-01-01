@@ -87,6 +87,22 @@ planned_file (PlanRun *plan, const char *project)
 }
 
 static void
+single_review_finished (gboolean accepted, gpointer data)
+{
+  PlanRun *plan = data;
+  if (accepted && plan->page && !g_cancellable_is_cancelled (plan->children_cancellable))
+    {
+      ContentInstallFinishedFunc callback = plan->on_finished;
+      plan->on_finished = NULL;
+      content_install_start_fetch (plan->page, g_steal_pointer (&plan->files), FALSE,
+                                   plan->cancellable, callback, g_steal_pointer (&plan->on_finished_data),
+                                   plan->on_finished_destroy);
+      plan->on_finished_destroy = NULL;
+    }
+  plan_free (plan);
+}
+
+static void
 plan_next (PlanRun *plan)
 {
   NuvashaLauncherContentPage *self = plan->page;
@@ -145,8 +161,13 @@ plan_next (PlanRun *plan)
       InstallFile *own = content_install_file_of (plan->version, plan->replaces,
                                           plan->stays_disabled, plan->title);
 
-      if (own != NULL)
-        g_ptr_array_add (plan->files, own);
+      if (!own)
+        {
+          plan->error_heading = g_strdup (_("The selected version has no downloadable file."));
+          plan_finish_failure (plan);
+          return;
+        }
+      g_ptr_array_add (plan->files, own);
 
       GHashTableIter iter;
       gpointer project, required;
@@ -158,7 +179,8 @@ plan_next (PlanRun *plan)
           InstallFile *file = planned_file (plan, project);
           if (file != NULL)
             actual = file->version_id;
-          if (g_strcmp0 (actual, required) != 0)
+          const char *number = file ? file->version_number : installed ? installed->version_number : NULL;
+          if (g_strcmp0 (actual, required) != 0 && g_strcmp0 (number, required) != 0)
             {
               plan->error_heading = g_strdup (_("The requested dependency versions conflict."));
               plan_finish_failure (plan);
@@ -166,13 +188,7 @@ plan_next (PlanRun *plan)
             }
         }
 
-      ContentInstallFinishedFunc callback = plan->on_finished;
-      plan->on_finished = NULL;
-      content_install_start_fetch (
-        self, g_steal_pointer (&plan->files), FALSE, plan->cancellable, callback,
-        g_steal_pointer (&plan->on_finished_data), plan->on_finished_destroy);
-      plan->on_finished_destroy = NULL;
-      plan_free (plan);
+      content_review_files (self, plan->files, FALSE, FALSE, single_review_finished, plan);
     }
 }
 
@@ -306,12 +322,15 @@ content_pick_version (GPtrArray *versions, const char *required)
 {
   if (versions == NULL || versions->len == 0)
     return NULL;
+  NuvashaLauncherCatalogVersion *number = NULL;
   NuvashaLauncherCatalogVersion *best_dl = NULL;
   for (guint i = 0; i < versions->len; i++)
     {
       NuvashaLauncherCatalogVersion *cand = g_ptr_array_index (versions, i);
       if (required != NULL)
         {
+          if (g_strcmp0 (cand->version_number, required) == 0 && !number)
+            number = cand;
           if (g_strcmp0 (cand->version_id, required) == 0)
             return cand;
           continue;
@@ -326,7 +345,7 @@ content_pick_version (GPtrArray *versions, const char *required)
         }
     }
   if (required != NULL)
-    return NULL;
+    return number;
   return best_dl != NULL ? best_dl : g_ptr_array_index (versions, 0);
 }
 
@@ -353,10 +372,13 @@ plan_add_dependency (PlanRun *plan, NuvashaLauncherCatalogVersion *version,
 
   const char *title = self->browse.model != NULL
     ? g_hash_table_lookup (self->browse.model->project_titles, project) : NULL;
-  InstallFile *file = content_install_file_of (version, installed != NULL ? installed->path : NULL,
+  InstallFile *file = content_install_file_of (version, NULL,
                                   installed != NULL && !installed->enabled, title);
   if (file != NULL)
-    g_ptr_array_add (plan->files, file);
+    {
+      file->dependency = TRUE;
+      g_ptr_array_add (plan->files, file);
+    }
 
   if (!plan_take (plan, version))
     {

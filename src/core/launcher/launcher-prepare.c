@@ -62,6 +62,14 @@ set_log_private_values (NuvashaLauncher *self, const NuvashaLauncherLaunchSessio
     self->log_uuid = g_steal_pointer (&undashed_uuid);
 }
 
+static void
+selected_java_failed (NuvashaLauncher *self)
+{
+  launch_finished_with_error (self, g_error_new_literal (
+    NUVASHALAUNCHER_LAUNCH_ERROR, NUVASHALAUNCHER_LAUNCH_ERROR_JAVA_UNAVAILABLE,
+    _("The selected Java runtime could not start. Check Java settings.")));
+}
+
 /* The Java a launch runs with: the one the instance asks for, or the
  * closest compatible one when it asks for none.
  *
@@ -74,10 +82,13 @@ choose_java (NuvashaLauncher *self, GPtrArray *javas, int required)
   const NuvashaLauncherJava *java = NULL;
 
   g_object_get (self->instance, "java-path", &instance_java, NULL);
-  if (self->preparation.ignore_custom_java ||
-      (instance_java != NULL && *instance_java != '\0' &&
-       !nuvashalauncher_java_is_executable (instance_java)))
+  if (self->preparation.ignore_custom_java || (instance_java && !*instance_java))
     g_clear_pointer (&instance_java, g_free);
+  else if (instance_java && *instance_java && !nuvashalauncher_java_is_executable (instance_java))
+    {
+      selected_java_failed (self);
+      return NULL;
+    }
 
   java = nuvashalauncher_java_select (javas, instance_java, required);
 
@@ -86,7 +97,11 @@ choose_java (NuvashaLauncher *self, GPtrArray *javas, int required)
       g_autofree char *reason = required > 0
         ? g_strdup_printf (_("No compatible Java %d runtime was found."), required)
         : g_strdup (_("No compatible Java runtime was found."));
-      launcher_failed (self, reason);
+      if (instance_java)
+        selected_java_failed (self);
+      else
+        launch_finished_with_error (self, g_error_new_literal (
+          NUVASHALAUNCHER_LAUNCH_ERROR, NUVASHALAUNCHER_LAUNCH_ERROR_JAVA_MISSING, reason));
       return NULL;
     }
 
@@ -94,8 +109,12 @@ choose_java (NuvashaLauncher *self, GPtrArray *javas, int required)
      draws in, so this is worth refusing before the game starts. */
   if (java->headless)
     {
-      launcher_failed (self,
-                       _("Select a Java runtime with desktop support, not a headless installation."));
+      if (instance_java)
+        selected_java_failed (self);
+      else
+        launch_finished_with_error (self, g_error_new_literal (
+          NUVASHALAUNCHER_LAUNCH_ERROR, NUVASHALAUNCHER_LAUNCH_ERROR_JAVA_MISSING,
+          _("Minecraft requires a Java runtime with desktop support.")));
       return NULL;
     }
 
@@ -163,12 +182,15 @@ append_window_arguments (GPtrArray *argv, guint width, guint height, gboolean fu
       if (!g_ptr_array_find_with_equal_func (argv, "--fullscreen", g_str_equal, NULL))
         g_ptr_array_add (argv, g_strdup ("--fullscreen"));
     }
-  else if (width > 0 && height > 0 &&
-           !g_ptr_array_find_with_equal_func (argv, "--width", g_str_equal, NULL) &&
-           !g_ptr_array_find_with_equal_func (argv, "--height", g_str_equal, NULL))
+  if (!fullscreen && width > 0 &&
+      !g_ptr_array_find_with_equal_func (argv, "--width", g_str_equal, NULL))
     {
       g_ptr_array_add (argv, g_strdup ("--width"));
       g_ptr_array_add (argv, g_strdup_printf ("%u", width));
+    }
+  if (!fullscreen && height > 0 &&
+      !g_ptr_array_find_with_equal_func (argv, "--height", g_str_equal, NULL))
+    {
       g_ptr_array_add (argv, g_strdup ("--height"));
       g_ptr_array_add (argv, g_strdup_printf ("%u", height));
     }
@@ -253,7 +275,8 @@ finish_run_the_game (const LaunchGamePlan *plan)
     self->game_directory, plan->jvm_args,
     plan->memory_mib, plan->min_memory_mib, plan->permgen_mib,
     self->preparation.java_major_version,
-    FALSE, plan->has_xrandr, &main_class_index, &error);
+    FALSE, plan->has_xrandr, plan->effective_width, plan->effective_height,
+    &main_class_index, &error);
 
   if (argv == NULL)
     {
@@ -549,12 +572,8 @@ on_resolve_custom_java_probed_cb (GObject *source G_GNUC_UNUSED,
 
   if (custom == NULL)
     {
-      self->preparation.ignore_custom_java = TRUE;
-      g_clear_pointer (&resolve->operation, nuvashalauncher_task_scope_unref);
-      resolve->operation = nuvashalauncher_java_detect_async (
-        on_resolve_java_detected_cb, resolve);
-      nuvashalauncher_task_scope_follow_cancellable (
-        resolve->operation, self->preparation.cancellable);
+      selected_java_failed (self);
+      launcher_java_resolve_free (resolve);
       return;
     }
 
@@ -592,9 +611,9 @@ launcher_resolve_java_async (NuvashaLauncher          *self,
         }
       else
         {
-          self->preparation.ignore_custom_java = TRUE;
-          resolve->operation = nuvashalauncher_java_detect_async (
-            on_resolve_java_detected_cb, resolve);
+          selected_java_failed (self);
+          launcher_java_resolve_free (resolve);
+          return;
         }
     }
   else
@@ -672,7 +691,8 @@ on_resolved (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
 
   set_state (self, NUVASHALAUNCHER_LAUNCH_LAUNCHING, "choosing Java");
 
-  launcher_resolve_java_async (self, on_launch_java_resolved, NULL, NULL);
+  if (call->generation == self->launch_generation && !self->process.stop_requested)
+    launcher_resolve_java_async (self, on_launch_java_resolved, NULL, NULL);
 }
 
 /* The resolve reports what it is fetching as it goes, which is where

@@ -19,6 +19,7 @@
     <file>ui/instance-row.ui</file>
     <file>ui/installed-content-row.ui</file>
     <file>ui/catalog-row.ui</file>
+    <file>ui/file-choices.ui</file>
     <file>ui/world-row.ui</file>
     <file>ui/server-row.ui</file>
     <file>ui/main-shell.ui</file>
@@ -33,6 +34,8 @@
     <file>ui/modpack-picker-footer.ui</file>
     <file>ui/content-page.ui</file>
     <file>ui/content-page-views.ui</file>
+    <file>ui/content-review.ui</file>
+    <file>ui/content-review-row.ui</file>
     <file>ui/users-popover.ui</file>
     <file>ui/server-dialog.ui</file>
     <file>ui/export-modpack-dialog.ui</file>

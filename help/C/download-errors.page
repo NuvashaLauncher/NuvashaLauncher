@@ -8,6 +8,7 @@
   <p>If Nuvasha cannot read a pack, check that you downloaded the <link xref="modpacks">modpack archive</link>. A ZIP of the project’s source code may lack the file that lists the mods.</p>
   <p>If a pack exceeds a size limit, check the size and available space before changing <gui>Preferences</gui>. <gui>Per-file limit (GiB)</gui> applies to one file. <gui>Extraction limit (GiB)</gui> applies to the unpacked archive.</p>
   <p>If the loader fails to install, check that it supports your Minecraft version. Forge and NeoForge may need <link xref="java">Java</link> during installation.</p>
-  <p>Some CurseForge authors restrict downloads through launchers. If Nuvasha lists mods to download by hand, get those versions from CurseForge and put the files in the instance’s <file>mods</file> folder.</p>
+  <p>Some CurseForge authors restrict downloads through launchers. If the launcher lists filenames and a folder, download those exact versions from CurseForge. Save them in the indicated folder without renaming them and choose <gui>Retry</gui>. The launcher verifies the files before installing them. If only project and file numbers are available, try again later or choose another pack version. Missing optional files allow installation to continue.</p>
+  <p>When the launcher offers <gui>Locate File</gui> for a local library, choose the JAR supplied by the add-on author. Once the file is in place, start Minecraft again.</p>
   <p>If a project still shows old results, check <gui>Cache expiration</gui> in <gui>Preferences</gui>. <gui>Clear cache</gui> removes cached responses, images and downloads. Your instances stay in place, but Nuvasha may need to download files again.</p>
 </page>

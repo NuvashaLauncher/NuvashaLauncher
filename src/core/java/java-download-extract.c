@@ -483,7 +483,7 @@ extract_worker (GTask *task,
       {
         backup_dir = g_strdup_printf ("%s.old-%" G_GINT64_FORMAT,
                                       final_dir, g_get_monotonic_time ());
-        if (!nuvashalauncher_fs_rename (final_dir, backup_dir, &error))
+        if (!nuvashalauncher_fs_rename_new (final_dir, backup_dir, &error))
           {
             nuvashalauncher_fs_remove_tree (temp_dir);
             g_task_return_error (task, g_steal_pointer (&error));
@@ -492,26 +492,33 @@ extract_worker (GTask *task,
       }
   }
 
-  if (!nuvashalauncher_fs_rename (temp_dir, final_dir, &error))
+  gboolean installed = nuvashalauncher_fs_rename_new (temp_dir, final_dir, &error);
+  if (installed)
     {
-      if (backup_dir != NULL)
-        nuvashalauncher_fs_rename (backup_dir, final_dir, NULL);
-      nuvashalauncher_fs_remove_tree (temp_dir);
+      final_java = java_find_executable_in_dir (final_dir);
+      if (final_java == NULL)
+        g_set_error_literal (&error, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
+                             NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
+                             "installed Java executable could not be found");
+    }
+
+  if (error != NULL)
+    {
+      g_autoptr (GError) recovery = NULL;
+      if ((!installed || nuvashalauncher_fs_rename_new (final_dir, temp_dir, &recovery)) &&
+          backup_dir != NULL)
+        nuvashalauncher_fs_rename_new (backup_dir, final_dir, &recovery);
+      if (recovery != NULL && backup_dir != NULL)
+        g_prefix_error (&error, "Restore Java from “%s” to “%s” (%s). ",
+                        backup_dir, final_dir, recovery->message);
+      if (!installed || !recovery)
+        nuvashalauncher_fs_remove_tree (temp_dir);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
 
   if (backup_dir != NULL)
     nuvashalauncher_fs_remove_tree (backup_dir);
-
-  final_java = java_find_executable_in_dir (final_dir);
-  if (final_java == NULL)
-    {
-      g_task_return_new_error (task, NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR,
-                               NUVASHALAUNCHER_JAVA_DOWNLOAD_ERROR_IO,
-                               "installed Java executable could not be found");
-      return;
-    }
 
   g_task_return_pointer (task, g_steal_pointer (&final_java), g_free);
 }

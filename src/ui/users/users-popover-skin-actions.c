@@ -239,28 +239,17 @@ remove_skin_item (NuvashaLauncherSkinMenu *menu, NuvashaLauncherSkinItem *item)
   if (url != NULL)
     g_hash_table_add (menu->deleted_skin_ids, skin_name_for_url (url));
 
-  menu->skin_dirty = TRUE;
-
+  /* Removing a library item must not select another skin to upload on close. */
+  menu->applying_profile = TRUE;
   if (g_list_store_find (menu->skin_store, item, &pos))
     g_list_store_remove (menu->skin_store, pos);
-
-  {
-    guint n_items = g_list_model_get_n_items (G_LIST_MODEL (menu->skin_store));
-
-    if (n_items > 0)
-      gtk_single_selection_set_selected (menu->skin_selection,
-                                         pos < n_items ? pos : n_items - 1);
-    else
-      {
-        gtk_single_selection_set_selected (menu->skin_selection,
-                                           GTK_INVALID_LIST_POSITION);
-        if (menu->account != NULL)
-          g_clear_pointer (&menu->account->avatar_url, g_free);
-        if (menu->remove_button != NULL)
-          gtk_widget_set_sensitive (GTK_WIDGET (menu->remove_button), FALSE);
-        nuvashalauncher_users_set_avatar_icon (menu->image);
-      }
-  }
+  gtk_single_selection_set_selected (menu->skin_selection, GTK_INVALID_LIST_POSITION);
+  menu->applying_profile = FALSE;
+  menu->skin_dirty = FALSE;
+  if (menu->account != NULL)
+    g_set_str (&menu->account->avatar_url, menu->initial_skin_url);
+  if (menu->remove_button != NULL)
+    gtk_widget_set_sensitive (GTK_WIDGET (menu->remove_button), FALSE);
 }
 
 static void
@@ -274,10 +263,6 @@ on_remove_skin_confirmed (GObject *source, GAsyncResult *result, gpointer user_d
 
   if (!menu->closed && g_str_equal (response, "remove") && item != NULL)
     {
-      const char *url = nuvashalauncher_skin_item_get_url (item);
-      if (url != NULL && menu->account != NULL &&
-          g_strcmp0 (url, menu->account->avatar_url) == 0)
-        nuvashalauncher_skin_service_delete_active_skin (menu->service, NULL);
       remove_skin_item (menu, item);
     }
   g_object_unref (menu);
@@ -293,9 +278,11 @@ skin_menu_on_remove_clicked (GtkButton *button G_GNUC_UNUSED, gpointer user_data
     return;
 
   {
+    g_autofree char *body = g_strdup_printf (
+      _("“%s” will be permanently removed from your library. Your online skin will stay the same."),
+      nuvashalauncher_skin_item_get_title (item));
     AdwAlertDialog *alert = nuvashalauncher_ui_action_dialog (
-      _("Delete skin?"),
-                            _("This skin will be removed from the skin library."),
+      _("Delete Skin?"), body,
       "remove", _("Delete"), ADW_RESPONSE_DESTRUCTIVE);
     g_object_set_data_full (G_OBJECT (alert), "nuvashalauncher-skin-item",
                             g_object_ref (item), g_object_unref);

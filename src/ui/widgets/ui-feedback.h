@@ -11,6 +11,11 @@
 
 G_BEGIN_DECLS
 
+GtkBox *nuvashalauncher_ui_file_choices (AdwAlertDialog *dialog);
+GtkCheckButton *nuvashalauncher_ui_add_file_choice (GtkBox *box, const char *name);
+
+GtkWidget *nuvashalauncher_ui_offline_banner_new (void);
+
 AdwAlertDialog *nuvashalauncher_ui_delete_dialog_new (const char *heading, const char *body);
 
 /* Shows a plain-text toast while @page is still attached to a window. */

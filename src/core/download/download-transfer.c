@@ -706,7 +706,12 @@ stale_json_parse_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpo
   if (nuvashalauncher_error_is_cancelled (parse_error))
     nuvashalauncher_download_request_fail (request, g_steal_pointer (&parse_error));
   else if (parser != NULL)
-    nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&parser));
+    {
+      gint64 *mtime = g_new (gint64, 1);
+      *mtime = request->stale_mtime;
+      g_object_set_data_full (G_OBJECT (parser), "nuvasha-stale-mtime", mtime, g_free);
+      nuvashalauncher_download_request_succeed_json (request, g_steal_pointer (&parser));
+    }
   else
     nuvashalauncher_download_request_fail (request, g_steal_pointer (&data->fallback_error));
 }

@@ -73,6 +73,9 @@ search_answer (GTask *task, JsonNode *root)
 {
   GError *error = NULL;
   NuvashaLauncherModrinthResults *results = nuvashalauncher_modrinth_results_from_node (root, &error);
+  JsonParser *parser = g_object_get_data (G_OBJECT (task), "search-parser");
+  if (parser && results)
+    results->saved_at = nuvashalauncher_download_stale_mtime (parser);
   return_parsed (task, results, (GDestroyNotify) nuvashalauncher_modrinth_results_free, error);
 }
 

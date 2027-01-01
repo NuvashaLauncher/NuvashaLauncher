@@ -61,7 +61,27 @@
             <child><object class="GtkBox"><property name="hexpand">True</property></object></child>
             <child><object class="GtkButton" id="import"><property name="icon-name">import-symbolic</property><property name="tooltip-text" translatable="yes">Import skin…</property><accessibility><property name="label" translatable="yes">Import skin…</property></accessibility></object></child>
             <child><object class="GtkButton" id="open-skins"><property name="icon-name">folder-symbolic</property><property name="tooltip-text" translatable="yes">Open Folder</property><accessibility><property name="label" translatable="yes">Open Folder</property></accessibility></object></child>
-            <child><object class="GtkButton" id="remove"><property name="icon-name">user-trash-symbolic</property><property name="tooltip-text" translatable="yes">Delete</property><accessibility><property name="label" translatable="yes">Delete</property></accessibility><property name="css-classes">destructive-action</property></object></child>
+            <child>
+              <object class="GtkButton" id="reset">
+                <property name="icon-name">edit-undo-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Reset Online Skin</property>
+                <accessibility><property name="label" translatable="yes">Reset Online Skin</property></accessibility>
+              </object>
+            </child>
+            <child><object class="GtkButton" id="remove"><property name="icon-name">user-trash-symbolic</property><property name="tooltip-text" translatable="yes">Delete from Library</property><accessibility><property name="label" translatable="yes">Delete from Library</property></accessibility><property name="css-classes">destructive-action</property></object></child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="operation_status">
+            <property name="visible">false</property>
+            <property name="wrap">true</property>
+            <property name="selectable">true</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkLabel" id="preview_error">
+            <property name="visible">false</property>
+            <property name="wrap">true</property>
           </object>
         </child>
       </object>

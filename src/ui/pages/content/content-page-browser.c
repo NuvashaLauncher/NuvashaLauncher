@@ -60,7 +60,7 @@ nuvashalauncher_content_page_on_retry_page_clicked (GtkButton *button G_GNUC_UNU
   if (self->browse.model->loading_page || self->browse.filter_dirty)
     return;
 
-  nuvashalauncher_content_page_run_search (self, TRUE);
+  nuvashalauncher_content_page_run_search (self, !self->browse.stale_results);
 }
 
 static char *
@@ -257,9 +257,20 @@ search_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user
       gboolean append = nuvashalauncher_content_browser_model_finish_page (
         self->browse.model, results->total_hits);
       results_arrived (self, results, append);
+      self->browse.stale_results = results->saved_at > 0;
+      if (self->browse.stale_results)
+        {
+          g_autoptr (GDateTime) date = g_date_time_new_from_unix_local (results->saved_at);
+          g_autofree char *when = g_date_time_format (date, "%x %X");
+          g_autofree char *saved = g_strdup_printf (_("Showing results saved on %s. Retry to refresh."), when);
+          gtk_label_set_text (self->browse.retry_label, saved);
+          gtk_widget_set_tooltip_text (GTK_WIDGET (self->browse.retry_label), saved);
+          gtk_widget_set_visible (GTK_WIDGET (self->browse.retry_row), TRUE);
+        }
       return;
     }
 
+  self->browse.stale_results = FALSE;
   gboolean append = nuvashalauncher_content_browser_model_fail_page (self->browse.model);
   if (nuvashalauncher_error_is_cancelled (error))
     return;

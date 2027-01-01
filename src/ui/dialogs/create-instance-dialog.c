@@ -7,6 +7,7 @@
  * NuvashaLauncherInstanceManager; a failure is reported inline in the dialog. */
 
 #include "config.h"
+#include <unistd.h>
 #include "create-instance-dialog.h"
 #include "util/fs.h"
 #include "util/i18n.h"
@@ -176,8 +177,17 @@ on_folder_selected (GObject *source, GAsyncResult *result, gpointer user_data)
   if (self->directory_row == NULL)
     return;
 
-  g_free (self->directory);
-  self->directory = g_file_get_path (file);
+  g_autofree char *path = g_file_get_path (file);
+  if (path == NULL || !g_file_test (path, G_FILE_TEST_IS_DIR) ||
+      access (path, W_OK | X_OK) != 0)
+    {
+      adw_action_row_set_subtitle (ADW_ACTION_ROW (self->directory_row),
+                                   _("Cannot use this folder. Choose a writable folder."));
+      gtk_widget_add_css_class (GTK_WIDGET (self->directory_row), "error");
+      return;
+    }
+  gtk_widget_remove_css_class (GTK_WIDGET (self->directory_row), "error");
+  g_set_str (&self->directory, path);
 
   adw_action_row_set_subtitle (ADW_ACTION_ROW (self->directory_row),
                                self->directory);

@@ -86,4 +86,6 @@ void     logs_page_clear_query              (GtkButton               *button,
 void     logs_page_on_search_button_clicked (GtkButton               *button,
                                              gpointer                 user_data);
 
+char *logs_page_visible_text (NuvashaLauncherLogsPage *self, gboolean upload);
+
 #endif /* NUVASHALAUNCHER_LOGS_PAGE_PRIVATE_H */

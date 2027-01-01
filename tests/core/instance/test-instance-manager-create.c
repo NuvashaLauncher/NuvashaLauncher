@@ -467,6 +467,13 @@ test_corrupt_file (void)
 }
 
 static void
+review_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
+{
+  GAsyncResult **completed = data;
+  *completed = g_object_ref (result);
+}
+
+static void
 test_corrupt_recovers_from_backup (void)
 {
   g_autofree char *data_dir = make_tmp_dir ();
@@ -491,6 +498,16 @@ test_corrupt_recovers_from_backup (void)
 
   /* Corrupt instance.json and reload: must quarantine .corrupt and recover from .bak. */
   write_file (meta_path, "{corrupt json");
+  g_autoptr (GAsyncResult) review = NULL;
+  g_autoptr (NuvashaLauncherInstanceManager) preview = nuvashalauncher_instance_manager_new (data_dir);
+  nuvashalauncher_instance_manager_load_review_async (preview, review_ready, &review);
+  while (!review)
+    g_main_context_iteration (NULL, TRUE);
+  g_assert_true (nuvashalauncher_instance_manager_load_finish (preview, review, &error));
+  g_assert_nonnull (strstr (nuvashalauncher_instance_manager_recovery_offer (review), meta_path));
+  g_autofree char *damaged = read_file (meta_path);
+  g_assert_cmpstr (damaged, ==, "{corrupt json");
+  g_assert_false (g_file_test (corrupt_path, G_FILE_TEST_EXISTS));
   g_autoptr (NuvashaLauncherInstanceManager) reloaded =
     nuvashalauncher_instance_manager_new (data_dir);
   g_assert_true (nuvashalauncher_instance_manager_load (reloaded, &error));
@@ -761,6 +778,33 @@ test_relative_instance_directory (void)
   g_assert_cmpstr (loaded_dir, ==, ext_dir);
   g_object_unref (instance);
 
+  g_assert_true (nuvashalauncher_instance_manager_save (manager, &error));
+  g_assert_true (nuvashalauncher_instance_manager_flush_sync (manager, &error));
+  g_autofree char *away = g_build_filename (data_dir, "detached", NULL);
+  g_assert_cmpint (g_rename (ext_dir, away), ==, 0);
+  g_autoptr (NuvashaLauncherInstanceManager) fresh = nuvashalauncher_instance_manager_new (data_dir);
+  g_assert_true (nuvashalauncher_instance_manager_load (fresh, &error));
+  g_autoptr (NuvashaLauncherInstance) missing =
+    g_list_model_get_item (G_LIST_MODEL (nuvashalauncher_instance_manager_get_instances (fresh)), 0);
+  g_assert_nonnull (missing);
+  g_assert_true (nuvashalauncher_instance_is_unavailable (missing));
+  g_assert_true (nuvashalauncher_instance_manager_save (fresh, &error));
+  g_assert_true (nuvashalauncher_instance_manager_flush_sync (fresh, &error));
+  g_assert_false (g_file_test (ext_dir, G_FILE_TEST_EXISTS));
+  g_assert_false (nuvashalauncher_instance_manager_reconnect (fresh, missing, NULL, &error));
+  g_clear_error (&error);
+  g_assert_cmpint (g_mkdir (ext_dir, 0700), ==, 0);
+  g_autofree char *unrelated = g_strdup (inst_json);
+  *strstr (unrelated, "5f73f8ad") = '6';
+  write_file (inst_meta, unrelated);
+  g_assert_false (nuvashalauncher_instance_manager_reconnect (fresh, missing, NULL, &error));
+  g_clear_error (&error);
+  g_assert_true (nuvashalauncher_instance_manager_reconnect (fresh, missing, away, &error));
+  g_autofree char *kept = read_file (inst_meta);
+  g_assert_cmpstr (kept, ==, unrelated);
+  g_assert_no_error (error);
+  g_assert_false (nuvashalauncher_instance_is_unavailable (
+    nuvashalauncher_instance_manager_get_by_id (fresh, nuvashalauncher_instance_get_id (missing))));
   remove_recursive (data_dir);
   g_print ("ok - external instance directory in external-instances.json loads properly\n");
 }

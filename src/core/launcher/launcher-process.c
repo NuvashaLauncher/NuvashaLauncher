@@ -201,6 +201,7 @@ on_process_exited (GObject *source, GAsyncResult *result, gpointer user_data)
   g_subprocess_wait_finish (G_SUBPROCESS (source), result, NULL);
 
   self->process.exited = TRUE;
+  g_signal_emit_by_name (self, "process-exited");
   self->process.exited_normally = g_subprocess_get_if_exited (self->process.process);
   self->process.terminated_by_signal = g_subprocess_get_if_signaled (self->process.process);
 
@@ -545,6 +546,7 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
   g_subprocess_launcher_set_cwd (launcher, self->game_directory);
 
   self->process.stop_requested = FALSE;
+  self->process.exited = FALSE;
   guint64 gen = self->launch_generation;
   set_state (self, NUVASHALAUNCHER_LAUNCH_LAUNCHING, "starting the game");
   if (self->process.stop_requested || self->launch_generation != gen)
@@ -555,6 +557,11 @@ nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self, GPtrArray *argv,
     }
 
   log_game_arguments (self, argv, main_class_index);
+  if (self->process.stop_requested || self->launch_generation != gen)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_CANCELLED, "launch was cancelled");
+      return FALSE;
+    }
 
   /* Capture the start boundary before spawning: a very short-lived process
    * can create its crash report before spawnv() returns to this thread. */

@@ -116,6 +116,20 @@ on_resolve_java_resolved (NuvashaLauncher *self,
   int required = check->merged->java_version != NULL
                    ? check->merged->java_version->major_version
                    : 0;
+  GArray *choices = check->merged->compatible_java_majors;
+  g_autoptr (GPtrArray) compatible = g_ptr_array_new ();
+  if (choices != NULL)
+    {
+      for (guint i = 0; i < choices->len; i++)
+        for (guint j = 0; j < javas->len; j++)
+          {
+            NuvashaLauncherJava *candidate = g_ptr_array_index (javas, j);
+            if (candidate->major_version == g_array_index (choices, int, i))
+              g_ptr_array_add (compatible, candidate);
+          }
+      javas = compatible;
+      required = 0;
+    }
   const NuvashaLauncherJava *java = choose_java (self, javas, required);
 
   if (java == NULL)
@@ -132,7 +146,7 @@ start_description_resolve (NuvashaLauncher                   *self,
 {
   /* If Java was already selected (e.g. before a Forge/NeoForge installer),
    * go straight to resolving and downloading game files. */
-  if (self->preparation.java_executable != NULL)
+  if (self->preparation.java_executable != NULL && merged->compatible_java_majors == NULL)
     {
       begin_description_resolve (self, merged, client_jar);
       return;

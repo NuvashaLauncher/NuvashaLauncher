@@ -870,3 +870,10 @@ nuvashalauncher_download_json_api_cached_async (NuvashaLauncherDownloadService *
   return download_json (service, url, FALSE, provider, body, user_agent,
                         auth_header_name, auth_header_value, callback, user_data);
 }
+
+gint64
+nuvashalauncher_download_stale_mtime (JsonParser *parser)
+{
+  const gint64 *mtime = g_object_get_data (G_OBJECT (parser), "nuvasha-stale-mtime");
+  return mtime != NULL ? *mtime : 0;
+}

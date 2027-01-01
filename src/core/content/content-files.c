@@ -331,7 +331,8 @@ metadata_run_finish_on_main (gpointer user_data)
               merge_local_metadata_on_main (file, scratch);
               file->metadata_dirty = TRUE;
             }
-          file->metadata_checked = TRUE;
+          file->scan_incomplete = scratch != NULL && scratch->scan_incomplete;
+          file->metadata_checked = !file->scan_incomplete;
           nuvashalauncher_content_file_refresh_search_key (file);
         }
 
@@ -516,7 +517,17 @@ apply_index_entry (ScanRun *run, NuvashaLauncherContentFile *file)
   file->update_locked = entry->update_locked;
   file->metadata_checked = entry->metadata_checked;
   copy_index_text (&file->local_icon_member, entry->local_icon_member);
-  copy_index_text (&file->local_icon_path, entry->local_icon_path);
+  /* Reconstruct image locations from installed content. Index paths are
+   * portable hints and cannot authorize reading another local file. */
+  if (entry->local_icon_path && *entry->local_icon_path)
+    {
+      g_autofree char *path = g_build_filename (file->path, "pack.png", NULL);
+      if (g_str_equal (path, entry->local_icon_path) && g_file_test (path, G_FILE_TEST_IS_REGULAR) &&
+          !g_file_test (path, G_FILE_TEST_IS_SYMLINK))
+        copy_index_text (&file->local_icon_path, path);
+      else
+        file->metadata_checked = FALSE;
+    }
   copy_index_text (&file->version_id, entry->version_id);
   copy_index_text (&file->version_name, entry->version_name);
   if (entry->metadata_checked)
@@ -694,7 +705,9 @@ scan_index_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
    * can determine and keep the folder usable offline. */
   if (entries == NULL)
     {
-      g_clear_error (&error);
+      if (error)
+        g_object_set_data_full (G_OBJECT (nuvashalauncher_task_scope_task (run->scope)),
+                                "index-error", g_steal_pointer (&error), (GDestroyNotify) g_error_free);
       entries = g_ptr_array_new_with_free_func (
         (GDestroyNotify) nuvashalauncher_content_index_entry_free);
     }
@@ -705,6 +718,13 @@ scan_index_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       NuvashaLauncherContentIndexEntry *entry =
         g_ptr_array_index (run->index_entries, i);
 
+      if (entry->needs_rescan)
+        {
+          GObject *task = G_OBJECT (nuvashalauncher_task_scope_task (run->scope));
+          if (!g_object_get_data (task, "unverified-entry"))
+            g_object_set_data_full (task, "unverified-entry", g_strdup (entry->filename), g_free);
+          continue;
+        }
       if (entry->filename != NULL &&
           !g_hash_table_contains (run->index_by_name, entry->filename))
         g_hash_table_insert (run->index_by_name, entry->filename, entry);
@@ -832,4 +852,16 @@ nuvashalauncher_content_scan_finish (GAsyncResult *result, GError **error)
   g_return_val_if_fail (nuvashalauncher_task_result_is_valid (result, NULL), NULL);
 
   return g_task_propagate_pointer (G_TASK (result), error);
+}
+
+const GError *
+nuvashalauncher_content_scan_index_error (GAsyncResult *result)
+{
+  return g_object_get_data (G_OBJECT (result), "index-error");
+}
+
+const char *
+nuvashalauncher_content_scan_unverified_entry (GAsyncResult *result)
+{
+  return g_object_get_data (G_OBJECT (result), "unverified-entry");
 }

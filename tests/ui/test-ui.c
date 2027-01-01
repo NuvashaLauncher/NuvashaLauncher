@@ -305,6 +305,7 @@ count_by_type (GtkWidget *w, GType type)
 }
 
 typedef struct {
+  guint changelog_requests;
   guint details_attempts;
   guint page_attempts;
   guint empty_pages;
@@ -387,6 +388,11 @@ serve_catalog (SoupServer *server G_GNUC_UNUSED, SoupServerMessage *msg,
     {
       version = catalog_search_result (query);
       json = version;
+    }
+  else if (g_str_has_suffix (path, "/mods/123/files/456/changelog"))
+    {
+      fixture->changelog_requests++;
+      json = "{\"data\":\"<h3>CF notes</h3><script>Ignore this</script><ul><li>A &amp; B</li></ul>\"}";
     }
   else if (g_str_has_suffix (path, "/mods/123/description"))
     json =
@@ -484,6 +490,109 @@ wait_for_text (GtkWidget *root, const char *text)
 }
 
 static void
+review_result (gboolean accepted, gpointer data)
+{
+  *(int *) data = accepted;
+}
+
+static GtkCheckButton *
+review_check (GtkWidget *dialog, const char *title)
+{
+  GtkWidget *label = wait_for_text (dialog, title);
+  GtkWidget *row = gtk_widget_get_ancestor (label, ADW_TYPE_EXPANDER_ROW);
+  g_assert_nonnull (row);
+  return GTK_CHECK_BUTTON (find_by_type (row, GTK_TYPE_CHECK_BUTTON));
+}
+
+static void
+test_release_notes (GtkWidget *dialog, GtkCheckButton *first)
+{
+  AdwExpanderRow *row = ADW_EXPANDER_ROW (gtk_widget_get_ancestor (GTK_WIDGET (first), ADW_TYPE_EXPANDER_ROW));
+  g_assert_null (find_text (dialog, "Minecraft 26.3"));
+  adw_expander_row_set_expanded (row, TRUE);
+  GtkWidget *heading = wait_for_text (dialog, "Minecraft 26.3");
+  g_assert_true (gtk_widget_has_css_class (heading, "title-2"));
+  g_assert_nonnull (strstr (gtk_label_get_label (GTK_LABEL (heading)), "<i>"));
+  g_assert_nonnull (find_text (dialog, "🗒️ Changelog:"));
+  g_assert_nonnull (find_text (dialog, "•"));
+  GtkWidget *link = wait_for_text (dialog, "Fixed lighting (#145).");
+  g_assert_nonnull (strstr (gtk_label_get_label (GTK_LABEL (link)), "href=\"https://example.org/145\""));
+  g_assert_null (find_text (dialog, "Changelog"));
+  GtkCheckButton *second = review_check (dialog, "Second");
+  row = ADW_EXPANDER_ROW (gtk_widget_get_ancestor (GTK_WIDGET (second), ADW_TYPE_EXPANDER_ROW));
+  adw_expander_row_set_expanded (row, TRUE);
+  wait_for_text (dialog, "CF notes");
+  g_assert_nonnull (find_text (GTK_WIDGET (row), "A & B"));
+  g_assert_null (find_text (dialog, "Ignore this"));
+  adw_expander_row_set_expanded (row, FALSE);
+  adw_expander_row_set_expanded (row, TRUE);
+  g_assert_nonnull (find_text (GTK_WIDGET (row), "CF notes"));
+}
+
+static void
+test_selective_update (NuvashaLauncherContentPage *page, AdwWindow *window)
+{
+  g_autoptr (GPtrArray) files = g_ptr_array_new_with_free_func ((GDestroyNotify) content_install_file_free);
+  GPtrArray *updates = g_ptr_array_new_with_free_func (g_free);
+  const char *names[] = { "First", "Second", "Library", "Other" };
+  for (guint i = 0; i < G_N_ELEMENTS (names); i++)
+    {
+      InstallFile *file = g_new0 (InstallFile, 1);
+      file->project_id = g_strdup (i == 1 ? "123" : names[i]);
+      file->is_curseforge = i == 1 || i == 3;
+      if (i == 1)
+        file->version_id = g_strdup ("456");
+      if (i == 0)
+        file->changelog = g_strdup ("## *Minecraft 26.3*\n### 🗒️ Changelog:\n"
+                                    "- Fixed lighting ([#145](https://example.org/145)).");
+      file->project_name = g_strdup (names[i]);
+      file->filename = g_strdup_printf ("%s-2.jar", i == 2 ? "Installed" : names[i]);
+      file->version_number = g_strdup ("2.0");
+      file->dependency = i >= 2;
+      if (!file->dependency)
+        {
+          g_ptr_array_add (updates, g_new0 (ContentUpdateItem, 1));
+          file->requirements = g_ptr_array_new_with_free_func (
+            (GDestroyNotify) nuvashalauncher_catalog_dependency_free);
+          NuvashaLauncherCatalogDependency *dep = g_new0 (NuvashaLauncherCatalogDependency, 1);
+          dep->project_id = g_strdup (names[i + 2]);
+          g_ptr_array_add (file->requirements, dep);
+        }
+      g_ptr_array_add (files, file);
+    }
+  nuvashalauncher_content_install_model_start_updates (page->install_model, updates);
+  int result = -1;
+  content_review_files (page, files, TRUE, TRUE, review_result, &result);
+  GtkWidget *dialog = GTK_WIDGET (adw_window_get_visible_dialog (window));
+  GtkCheckButton *first = review_check (dialog, "First");
+  GtkCheckButton *library = review_check (dialog, "Library");
+  GtkCheckButton *other = review_check (dialog, "Other");
+  GtkWidget *apply = gtk_widget_get_ancestor (wait_for_text (dialog, "Update"), GTK_TYPE_BUTTON);
+  GtkCheckButton *all = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (
+    wait_for_text (dialog, "Select All"), GTK_TYPE_CHECK_BUTTON));
+  test_release_notes (dialog, first);
+  g_assert_true (gtk_check_button_get_active (first));
+  g_assert_false (gtk_check_button_get_active (library));
+  g_assert_nonnull (find_text (dialog, "2.0\nMay already be installed\nRequired by First"));
+  gtk_check_button_set_active (all, TRUE);
+  gtk_check_button_set_active (all, FALSE);
+  g_assert_false (gtk_widget_get_sensitive (apply));
+  gtk_check_button_set_active (all, TRUE);
+  gtk_check_button_set_active (review_check (dialog, "Second"), FALSE);
+  g_assert_false (gtk_widget_is_sensitive (GTK_WIDGET (other)));
+  g_assert_false (gtk_check_button_get_active (other));
+  g_signal_emit_by_name (apply, "clicked");
+  gint64 until = g_get_monotonic_time () + 3 * G_TIME_SPAN_SECOND;
+  while (result == -1 && g_get_monotonic_time () < until)
+    g_main_context_iteration (NULL, FALSE);
+  g_assert_cmpint (result, ==, TRUE);
+  g_assert_cmpuint (files->len, ==, 2);
+  g_assert_cmpstr (((InstallFile *) g_ptr_array_index (files, 0))->project_id, ==, "First");
+  g_assert_cmpstr (((InstallFile *) g_ptr_array_index (files, 1))->project_id, ==, "Library");
+  g_assert_cmpuint (nuvashalauncher_content_install_model_finish_updates (page->install_model), ==, 1);
+}
+
+static void
 test_update_confirmation (NuvashaLauncherContentPage *page, AdwWindow *window)
 {
   if (!page->installed.files)
@@ -508,16 +617,17 @@ test_update_confirmation (NuvashaLauncherContentPage *page, AdwWindow *window)
   g_assert_nonnull (pending);
   nuvashalauncher_content_page_on_update_all_clicked (NULL, page);
   g_assert_true (pending == page->installed.update_run);
-  wait_for_text (GTK_WIDGET (window), "Update the following mod?");
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_window_get_visible_dialog (window));
-  g_assert_cmpstr (adw_alert_dialog_get_body (dialog), ==, "installed.jar");
-  g_assert_cmpstr (adw_alert_dialog_get_default_response (dialog), ==, "cancel");
-  adw_dialog_force_close (ADW_DIALOG (dialog));
+  wait_for_text (GTK_WIDGET (window), "Review Updates");
+  AdwDialog *dialog = adw_window_get_visible_dialog (window);
+  g_assert_nonnull (find_text (GTK_WIDGET (dialog), "installed.jar"));
+  g_assert_null (find_text (GTK_WIDGET (dialog), "locked.jar"));
+  adw_dialog_force_close (dialog);
   while (g_main_context_iteration (NULL, FALSE))
     ;
   g_assert_null (page->installed.update_run);
   g_assert_false (page->install_model->updating);
   g_assert_cmpuint (page->installed.files->len, ==, 2);
+  test_selective_update (page, window);
 
   nuvashalauncher_content_page_populate_installed_items (page);
   NuvashaLauncherContentFile *target = g_ptr_array_index (page->installed.files, 0);
@@ -711,7 +821,7 @@ test_pack_filters (NuvashaLauncherDownloadModpackDialog *packs, const char *base
   g_assert_null (find_text (popup, "CF tools"));
   button = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (category, GTK_TYPE_CHECK_BUTTON));
   gtk_check_button_set_active (button, TRUE);
-  gtk_drop_down_set_selected (GTK_DROP_DOWN (gtk_widget_get_next_sibling (versions)), 2);
+  gtk_drop_down_set_selected (GTK_DROP_DOWN (gtk_widget_get_next_sibling (versions)), 3);
   wait_for_text (GTK_WIDGET (packs), "Filtered pack");
   g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (packs->results_store)), ==, 1);
   gtk_drop_down_set_selected (provider, 0);
@@ -819,10 +929,10 @@ test_catalog_navigation (NuvashaLauncherContentPage *page, NuvashaLauncherInstan
     (GDestroyNotify) nuvashalauncher_catalog_project_free);
   g_ptr_array_add (projects, nuvashalauncher_catalog_project_copy (&project));
   nuvashalauncher_content_page_start_batch_plan (page, projects);
-  wait_for_text (GTK_WIDGET (window), "Install the following mod?");
-  AdwAlertDialog *confirm = ADW_ALERT_DIALOG (adw_window_get_visible_dialog (ADW_WINDOW (window)));
-  g_assert_nonnull (strstr (adw_alert_dialog_get_body (confirm), project.title));
-  adw_dialog_force_close (ADW_DIALOG (confirm));
+  wait_for_text (GTK_WIDGET (window), "Review Installation");
+  AdwDialog *confirm = adw_window_get_visible_dialog (ADW_WINDOW (window));
+  g_assert_nonnull (find_text (GTK_WIDGET (confirm), project.title));
+  adw_dialog_force_close (confirm);
 
   NuvashaLauncherDownloadModpackDialog *packs =
     nuvashalauncher_download_modpack_dialog_new (manager);
@@ -834,7 +944,14 @@ test_catalog_navigation (NuvashaLauncherContentPage *page, NuvashaLauncherInstan
   wait_for_text (GTK_WIDGET (packs->version_picker), "Pack release");
   adw_dialog_force_close (packs->version_picker);
   adw_dialog_force_close (ADW_DIALOG (packs));
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), base);
+  nuvashalauncher_curseforge_set_api_key ("test-only");
   test_update_confirmation (page, ADW_WINDOW (window));
+  g_assert_cmpuint (fixture.changelog_requests, ==, 1);
+  nuvashalauncher_curseforge_set_api_key (NULL);
+  nuvashalauncher_curseforge_client_set_base_url (
+    nuvashalauncher_curseforge_client_get_default (), NULL);
   nuvashalauncher_content_page_on_filter_clicked (NULL, page);
   GtkWidget *category = wait_for_text (GTK_WIDGET (page->browse.filter_box), "Adventure");
   GtkCheckButton *check = GTK_CHECK_BUTTON (gtk_widget_get_ancestor (category, GTK_TYPE_CHECK_BUTTON));

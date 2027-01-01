@@ -22,6 +22,7 @@ typedef enum {
 } NuvashaLauncherContentIndexError;
 
 typedef struct {
+  gboolean needs_rescan;
   char *filename;
   guint64 size;
   gint64 mtime_usec;

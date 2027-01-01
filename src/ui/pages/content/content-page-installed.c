@@ -589,6 +589,8 @@ static void
 add_file_metadata (AdwPreferencesGroup *info_group, NuvashaLauncherContentFile *file,
                    const char *provider)
 {
+  if (file->scan_incomplete)
+    add_detail_info_row (info_group, _("Bundled Mods"), _("Scan incomplete. Some dependencies may be unavailable."));
   add_detail_info_row (info_group, _("Provider"), provider);
   add_detail_info_row (info_group, _("Version"),
                        (file->version_name != NULL && *file->version_name != '\0')

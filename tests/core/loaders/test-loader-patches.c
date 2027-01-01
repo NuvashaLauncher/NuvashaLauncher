@@ -132,7 +132,22 @@ test_prism_patch_parse_and_apply (void)
   g_assert_cmpstr (g_ptr_array_index (jvm_args, 0), ==, "-Dstandard=true");
   g_assert_cmpstr (g_ptr_array_index (jvm_args, 1), ==, "-Dcleanroom.test=true");
 
-  /* Cleanup */
+  g_autofree char *second = g_build_filename (patches_dir, "second.json", NULL);
+  g_assert_true (g_file_set_contents (second,
+    "{\"uid\":\"second\",\"name\":\"Second\",\"compatibleJavaMajors\":[22,23]}", -1, &error));
+  g_autoptr (NuvashaLauncherVersionDescription) common =
+    nuvashalauncher_loader_patches_apply (vanilla, tmp_dir, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (common);
+  g_assert_cmpint (common->java_version->major_version, ==, 22);
+  g_assert_true (g_file_set_contents (second,
+    "{\"uid\":\"second\",\"name\":\"Second\",\"compatibleJavaMajors\":[17]}", -1, &error));
+  g_assert_null (nuvashalauncher_loader_patches_apply (vanilla, tmp_dir, &error));
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED);
+  g_assert_nonnull (strstr (error->message, "Cleanroom"));
+  g_assert_nonnull (strstr (error->message, "Second"));
+  g_clear_error (&error);
+  g_remove (second);
   g_remove (patch_path);
   g_autofree char *mixed = g_build_filename (patches_dir, "my.patch.JsON", NULL);
   g_assert_true (g_file_set_contents (mixed, "{}", -1, &error));

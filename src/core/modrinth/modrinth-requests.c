@@ -303,7 +303,10 @@ json_flight_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     {
       FlightWaiter *waiter = g_ptr_array_index (waiters, i);
       GTask *task = waiter->task;
+      if (parser)
+        g_object_set_data (G_OBJECT (task), "search-parser", parser);
       answer_json (task, root, error);
+      g_object_set_data (G_OBJECT (task), "search-parser", NULL);
       if (root != NULL && g_task_had_error (task) &&
           !g_cancellable_is_cancelled (g_task_get_cancellable (task)))
         discard_cache = TRUE;
@@ -323,7 +326,9 @@ nuvashalauncher_modrinth_json_ready (GObject *source G_GNUC_UNUSED,
   g_autoptr (GTask) task = user_data;
   g_autoptr (GError) error = NULL;
   g_autoptr (JsonParser) parser = nuvashalauncher_download_json_finish (result, &error);
+  g_object_set_data (G_OBJECT (task), "search-parser", parser);
   answer_json (task, parser != NULL ? json_parser_get_root (parser) : NULL, error);
+  g_object_set_data (G_OBJECT (task), "search-parser", NULL);
 }
 
 NuvashaLauncherTaskScope *

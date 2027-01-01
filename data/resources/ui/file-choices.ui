@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="GtkScrolledWindow" id="scroll">
+    <property name="hscrollbar-policy">never</property>
+    <property name="max-content-height">320</property>
+    <property name="propagate-natural-height">true</property>
+    <child>
+      <object class="GtkBox" id="choices">
+        <property name="orientation">vertical</property>
+        <property name="spacing">6</property>
+      </object>
+    </child>
+  </object>
+</interface>

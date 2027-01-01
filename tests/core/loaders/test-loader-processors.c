@@ -320,7 +320,8 @@ static void
 check_transfer_progress (const char *stage G_GNUC_UNUSED, guint done, guint total, gpointer data)
 {
   guint *completed = data;
-  g_assert_cmpuint (total, ==, 2);
+  /* Two files followed by verified installation completion. */
+  g_assert_cmpuint (total, ==, 3);
   g_assert_cmpuint (done, ==, *completed + 1);
   *completed = done;
 }
@@ -381,7 +382,7 @@ test_unpack_completion (gconstpointer data)
   g_main_loop_run (wait.loop);
   g_main_loop_unref (wait.loop);
   if (cached)
-    g_assert_cmpuint (completed, ==, 2);
+    g_assert_cmpuint (completed, ==, 3);
   if (missing || corrupt || cancelled)
     {
       g_assert_null (wait.install);

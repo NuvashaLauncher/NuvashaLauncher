@@ -117,15 +117,29 @@ nuvashalauncher_read_worlds (const char *saves_dir, gboolean folders_only,
 GPtrArray *
 nuvashalauncher_read_servers (const char *path, GCancellable *cancellable)
 {
-  GPtrArray *servers =
+  GPtrArray *servers = nuvashalauncher_read_servers_checked (path, cancellable, NULL);
+  return servers ? servers : g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_server_entry_free);
+}
+
+GPtrArray *
+nuvashalauncher_read_servers_checked (const char *path, GCancellable *cancellable, GError **error)
+{
+  g_autoptr (GPtrArray) servers =
     g_ptr_array_new_with_free_func ((GDestroyNotify) nuvashalauncher_server_entry_free);
 
-  if (path != NULL && g_file_test (path, G_FILE_TEST_IS_REGULAR))
+  if (path != NULL && (g_file_test (path, G_FILE_TEST_EXISTS) || errno != ENOENT))
     {
       g_autoptr (NuvashaLauncherNbtTag) root =
-        nuvashalauncher_nbt_parse_file (path, NULL);
+        nuvashalauncher_nbt_parse_file (path, error);
+      if (root == NULL)
+        return NULL;
       GPtrArray *items = nuvashalauncher_nbt_compound_get_list (root, "servers");
-      for (guint i = 0; items && i < items->len; i++)
+      if (items == NULL)
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Missing server list");
+          return NULL;
+        }
+      for (guint i = 0; i < items->len; i++)
         {
           NuvashaLauncherNbtTag *c = g_ptr_array_index (items, i);
           if (g_cancellable_is_cancelled (cancellable))
@@ -147,5 +161,5 @@ nuvashalauncher_read_servers (const char *path, GCancellable *cancellable)
         }
     }
 
-  return servers;
+  return g_steal_pointer (&servers);
 }

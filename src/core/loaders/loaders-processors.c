@@ -66,6 +66,12 @@ what_a_processor_said (const char *output, guint count)
   return g_string_free_and_steal (g_steal_pointer (&kept));
 }
 
+typedef struct
+{
+  char *path;
+  char *sha1;
+} ProcessorOutput;
+
 #define PROCESSOR_OUTPUT_TAIL_BYTES (64 * 1024)
 
 static void
@@ -96,6 +102,18 @@ read_processor_output (GTask *task,
       return;
     }
 
+  GPtrArray *outputs = task_data;
+  for (guint i = 0; outputs != NULL && i < outputs->len && g_subprocess_get_successful (process); i++)
+    {
+      ProcessorOutput *out = g_ptr_array_index (outputs, i);
+      if (!nuvashalauncher_fs_file_matches_sha1 (out->path, out->sha1))
+        {
+          g_task_return_new_error (task, NUVASHALAUNCHER_LOADERS_ERROR,
+                                   NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                                   "Cannot verify processor output “%s”", out->path);
+          return;
+        }
+    }
   g_task_return_pointer (task, g_utf8_make_valid (tail->str, (gssize) tail->len), g_free);
 }
 
@@ -205,7 +223,7 @@ installer_data (InstallRequest *request, const char *name)
 
 static char *
 resolve_bracket_artifact (InstallRequest *request, const char *value,
-                          gsize length, GError **error)
+                          gsize length, gboolean inputs, GError **error)
 {
   g_autofree char *coordinate = g_strndup (value + 1, length - 2);
   g_autofree char *path = artifact_path (request, coordinate);
@@ -220,13 +238,14 @@ resolve_bracket_artifact (InstallRequest *request, const char *value,
       return NULL;
     }
 
-  queue_artifact (request, coordinate, TRUE);
+  if (inputs)
+    queue_artifact (request, coordinate, TRUE);
 
   return g_steal_pointer (&path);
 }
 
 static gboolean
-resolve_variable (InstallRequest *request, const char *name, GError **error)
+resolve_variable (InstallRequest *request, const char *name, gboolean inputs, GError **error)
 {
   const char *value = NULL;
   gsize length = 0;
@@ -263,7 +282,7 @@ resolve_variable (InstallRequest *request, const char *name, GError **error)
   if (length > 2 && value[0] == '[' && value[length - 1] == ']')
     {
       g_autofree char *path =
-        resolve_bracket_artifact (request, value, length, error);
+        resolve_bracket_artifact (request, value, length, inputs, error);
 
       if (path == NULL)
         return FALSE;
@@ -298,7 +317,8 @@ resolve_variable (InstallRequest *request, const char *name, GError **error)
           return FALSE;
         }
 
-      queue_unpacked (request, entry);
+      if (inputs)
+        queue_unpacked (request, entry);
       path = g_build_filename (request->root, entry, NULL);
 
       g_hash_table_insert (request->variables, g_strdup (name),
@@ -325,7 +345,7 @@ resolve_variable (InstallRequest *request, const char *name, GError **error)
  * the name stands for. */
 static char *
 substitute_argument (InstallRequest *request, const char *argument,
-                     GError **error)
+                     gboolean inputs, GError **error)
 {
   g_autoptr (GString) result = g_string_new (NULL);
 
@@ -351,7 +371,7 @@ substitute_argument (InstallRequest *request, const char *argument,
 
       g_autofree char *name = g_strndup (p + 1, end - p - 1);
 
-      if (!resolve_variable (request, name, error))
+      if (!resolve_variable (request, name, inputs, error))
         return NULL;
 
       value = g_hash_table_lookup (request->variables, name);
@@ -364,7 +384,7 @@ substitute_argument (InstallRequest *request, const char *argument,
      artifact path as a data variable of that form. */
   if (result->len > 2 && result->str[0] == '[' &&
       result->str[result->len - 1] == ']')
-    return resolve_bracket_artifact (request, result->str, result->len, error);
+    return resolve_bracket_artifact (request, result->str, result->len, inputs, error);
 
   return g_string_free_and_steal (g_steal_pointer (&result));
 }
@@ -391,7 +411,7 @@ resolve_processor_args (InstallRequest *request, JsonObject *processor,
         continue;
 
       argument = substitute_argument (
-        request, json_node_get_string (element), error);
+        request, json_node_get_string (element), TRUE, error);
       if (argument == NULL)
         return FALSE;
 
@@ -466,12 +486,6 @@ stage_processor (InstallRequest *request)
 
   drain_pending (request);
 }
-
-typedef struct
-{
-  char *path;
-  char *sha1;
-} ProcessorOutput;
 
 static void
 processor_output_free (gpointer data)
@@ -657,10 +671,12 @@ processor_main_class_ready (GObject      *source G_GNUC_UNUSED,
         return;
       }
 
+    if (prep->outputs == NULL)
+      prep->outputs = g_ptr_array_new_with_free_func (processor_output_free);
     nuvashalauncher_task_scope_run_worker (
       nuvashalauncher_task_scope_new (process, nuvashalauncher_task_scope_get_cancellable (request->scope),
                                       processor_finished, request),
-      read_processor_output, NULL, NULL);
+      read_processor_output, g_steal_pointer (&prep->outputs), (GDestroyNotify) g_ptr_array_unref);
   }
 }
 
@@ -734,7 +750,7 @@ stage_run (InstallRequest *request)
               break;
             }
 
-          out_path = substitute_argument (request, key, &out_err);
+          out_path = substitute_argument (request, key, FALSE, &out_err);
           if (out_path == NULL)
             {
               outputs_ok = FALSE;
@@ -742,7 +758,7 @@ stage_run (InstallRequest *request)
             }
 
           out_sha1 = substitute_argument (
-            request, json_node_get_string (val_node), &out_err);
+            request, json_node_get_string (val_node), FALSE, &out_err);
           if (out_sha1 == NULL)
             {
               outputs_ok = FALSE;
@@ -766,7 +782,15 @@ stage_run (InstallRequest *request)
           g_ptr_array_add (outputs, out);
         }
 
-      if (outputs_ok && outputs->len > 0)
+      if (!outputs_ok)
+        {
+          processor_run_prep_free (prep);
+          install_failed (request, g_error_new_literal (NUVASHALAUNCHER_LOADERS_ERROR,
+                                                       NUVASHALAUNCHER_LOADERS_ERROR_INSTALLER,
+                                                       "Cannot determine processor outputs"));
+          return;
+        }
+      if (outputs->len > 0)
         prep->outputs = g_steal_pointer (&outputs);
     }
 

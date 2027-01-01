@@ -39,4 +39,5 @@ void nuvashalauncher_server_entry_free (NuvashaLauncherServerEntry *server);
 /* Folder completion skips the potentially expensive level.dat parse. */
 GPtrArray *nuvashalauncher_read_worlds (const char *saves_dir, gboolean folders_only,
                                       GCancellable *cancellable);
+GPtrArray *nuvashalauncher_read_servers_checked (const char *path, GCancellable *cancellable, GError **error);
 GPtrArray *nuvashalauncher_read_servers (const char *path, GCancellable *cancellable);

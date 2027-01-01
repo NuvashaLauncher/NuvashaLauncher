@@ -443,6 +443,8 @@ nuvashalauncher_instance_manager_class_init (NuvashaLauncherInstanceManagerClass
   object_class->dispose = nuvashalauncher_instance_manager_dispose;
   object_class->finalize = nuvashalauncher_instance_manager_finalize;
 
+  g_signal_new ("save-failed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
+                NULL, NULL, NULL, G_TYPE_NONE, 0);
   nuvashalauncher_instance_manager_signals[NUVASHALAUNCHER_INSTANCE_MANAGER_SIGNAL_SAVES_IDLE] =
     g_signal_new ("saves-idle", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
                   NULL, NULL, NULL, G_TYPE_NONE, 0);
@@ -734,7 +736,11 @@ remove_instance_and_save (NuvashaLauncherInstanceManager *self,
       nuvashalauncher_fs_unlink (inst_json, NULL);
     }
 
-  nuvashalauncher_desktop_shortcut_remove_for_instance (id);
+  if (!nuvashalauncher_desktop_shortcut_cleanup (id))
+    {
+      g_message ("Some desktop shortcuts could not be removed");
+      g_object_set_data (G_OBJECT (instance), "shortcuts-pending", GINT_TO_POINTER (TRUE));
+    }
 
   return TRUE;
 }
@@ -742,6 +748,7 @@ remove_instance_and_save (NuvashaLauncherInstanceManager *self,
 typedef enum {
   DIR_ACTION_KEEP,
   DIR_ACTION_MIGRATE,
+  DIR_ACTION_UNAVAILABLE,
   DIR_ACTION_REMOVE,
 } DirCheckAction;
 
@@ -782,6 +789,26 @@ dir_check_work_free (gpointer ptr)
   g_free (work);
 }
 
+static char *
+unique_instance_directory (const char *parent, const char *id)
+{
+  g_autoptr (GDir) dir = g_dir_open (parent, 0, NULL);
+  g_autofree char *match = NULL;
+  const char *name;
+  while (dir && (name = g_dir_read_name (dir)))
+    {
+      if (*name == '.')
+        continue;
+      g_autofree char *path = g_build_filename (parent, name, NULL);
+      if (!instance_directory_matches_id (path, id))
+        continue;
+      if (match)
+        return NULL;
+      match = g_steal_pointer (&path);
+    }
+  return g_steal_pointer (&match);
+}
+
 static void
 dir_check_worker_thread (GTask        *task,
                          gpointer      source_object G_GNUC_UNUSED,
@@ -800,9 +827,8 @@ dir_check_worker_thread (GTask        *task,
           continue;
         }
 
-      g_autofree char *basename = g_path_get_basename (entry->orig_directory);
-      g_autofree char *candidate = g_build_filename (work->instances_dir, basename, NULL);
-      if (g_file_test (candidate, G_FILE_TEST_IS_DIR))
+      g_autofree char *candidate = unique_instance_directory (work->instances_dir, entry->id);
+      if (candidate)
         {
           entry->action = DIR_ACTION_MIGRATE;
           entry->new_directory = g_steal_pointer (&candidate);
@@ -813,11 +839,25 @@ dir_check_worker_thread (GTask        *task,
         }
       else
         {
-          entry->action = DIR_ACTION_KEEP;
+          entry->action = DIR_ACTION_UNAVAILABLE;
         }
     }
 
   g_task_return_boolean (task, TRUE);
+}
+
+static void
+mark_disconnected (NuvashaLauncherInstanceManager *self, NuvashaLauncherInstance *instance)
+{
+  if (instance->unavailable || nuvashalauncher_instance_has_file_changes (instance) ||
+      nuvashalauncher_instance_is_updating_modpack (instance))
+    return;
+  g_autofd int lock = nuvashalauncher_instance_lock_directory (instance, NULL);
+  guint position;
+  if (lock < 0 || !g_list_store_find (self->instances, instance, &position))
+    return;
+  instance->unavailable = TRUE;
+  g_list_model_items_changed (G_LIST_MODEL (self->instances), position, 1, 1);
 }
 
 static void
@@ -850,7 +890,9 @@ on_dir_check_done (GObject      *source,
           if (g_strcmp0 (current_dir, entry->orig_directory) != 0)
             continue;
 
-          if (entry->action == DIR_ACTION_MIGRATE)
+          if (entry->action == DIR_ACTION_UNAVAILABLE)
+            mark_disconnected (self, instance);
+          else if (entry->action == DIR_ACTION_MIGRATE)
             {
               g_autoptr (GError) error = NULL;
               if (!instance_directory_is_used (self, instance, entry->new_directory) &&
@@ -865,7 +907,7 @@ on_dir_check_done (GObject      *source,
               guint position = 0;
               if (g_list_store_find (self->instances, instance, &position))
                 {
-                                  g_list_store_remove (self->instances, position);
+                  g_list_store_remove (self->instances, position);
                   changed = TRUE;
                   g_debug ("removed instance whose directory disappeared: %s",
                            entry->orig_directory);
@@ -915,6 +957,8 @@ check_instance_directories_async (NuvashaLauncherInstanceManager *self)
     {
       g_autoptr (NuvashaLauncherInstance) instance =
         g_list_model_get_item (G_LIST_MODEL (self->instances), i);
+      if (instance->unavailable)
+        continue;
       DirCheckEntry *entry = g_new0 (DirCheckEntry, 1);
       entry->id = g_strdup (nuvashalauncher_instance_get_id (instance));
       entry->orig_directory = instance_directory (instance);

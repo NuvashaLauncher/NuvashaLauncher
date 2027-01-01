@@ -72,6 +72,8 @@ G_BEGIN_DECLS
 typedef enum {
   NUVASHALAUNCHER_LAUNCH_ERROR_NO_MAIN_CLASS, /* the document says no main class */
   NUVASHALAUNCHER_LAUNCH_ERROR_ARGUMENTS,     /* the command line cannot be built */
+  NUVASHALAUNCHER_LAUNCH_ERROR_JAVA_UNAVAILABLE,
+  NUVASHALAUNCHER_LAUNCH_ERROR_JAVA_MISSING,
   NUVASHALAUNCHER_LAUNCH_ERROR_ALREADY_RUNNING /* the game is already up */
 } NuvashaLauncherLaunchError;
 
@@ -210,6 +212,7 @@ char *nuvashalauncher_launcher_get_crash_report_directory (NuvashaLauncher *self
  * the reason in the log, never with an error, so a caller has nothing
  * to do but watch the state. */
 void nuvashalauncher_launcher_start (NuvashaLauncher *self);
+void nuvashalauncher_launcher_start_automatic_once (NuvashaLauncher *self);
 
 /* Sets a one-shot QuickPlay target (world folder name or server address)
  * for the next launch of @self. */
@@ -223,6 +226,7 @@ const char *nuvashalauncher_launcher_get_quick_play_server (NuvashaLauncher *sel
  * after NUVASHALAUNCHER_LAUNCH_STOP_TIMEOUT seconds it is stopped for good. A
  * launch that did not reach the process yet is cancelled where it is.
  * A launcher that is not busy does nothing. */
+gboolean nuvashalauncher_launcher_can_stop (NuvashaLauncher *self);
 void nuvashalauncher_launcher_stop (NuvashaLauncher *self);
 
 /* Maximum number of retained log lines. */

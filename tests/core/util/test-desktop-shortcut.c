@@ -66,6 +66,29 @@ test_format_basic_and_default_icon (void)
 }
 
 static void
+test_icon_bounds (void)
+{
+  g_autofree char *path = g_build_filename (tmp_root, "icon.png", NULL);
+  g_autofree char *link = g_build_filename (tmp_root, "link.png", NULL);
+  g_autofree char *bytes = g_malloc0 (1024 * 1024 + 1);
+  g_assert_true (g_file_set_contents (path, bytes, 1024 * 1024, NULL));
+  g_autoptr (GFile) alias = g_file_new_for_path (link);
+  g_assert_true (g_file_make_symbolic_link (alias, path, NULL, NULL));
+  g_autoptr (NuvashaLauncherInstance) item = make_test_instance (NULL, "Icons", path);
+  for (int i = 0; i < 3; i++)
+    {
+      if (i == 2)
+        g_assert_true (g_file_set_contents (path, bytes, 1024 * 1024 + 1, NULL));
+      g_object_set (item, "icon", i == 1 ? link : path, NULL);
+      g_autofree char *data = nuvashalauncher_desktop_shortcut_format (item, NULL, NULL, NULL, NULL);
+      g_autoptr (GKeyFile) kf = g_key_file_new ();
+      g_assert_true (g_key_file_load_from_data (kf, data, -1, G_KEY_FILE_NONE, NULL));
+      g_autofree char *icon = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP, G_KEY_FILE_DESKTOP_KEY_ICON, NULL);
+      g_assert_cmpstr (icon, ==, i == 0 ? path : "io.github.nuvashalauncher.nuvashalauncher");
+    }
+}
+
+static void
 test_format_targets_precedence_and_escaping (void)
 {
   g_autoptr (NuvashaLauncherInstance) inst =
@@ -95,7 +118,7 @@ test_format_targets_precedence_and_escaping (void)
   g_autofree char *icon = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
                                                  G_KEY_FILE_DESKTOP_KEY_ICON, &error);
   g_assert_no_error (error);
-  g_assert_cmpstr (icon, ==, "/tmp/my icon.png");
+  g_assert_cmpstr (icon, ==, "io.github.nuvashalauncher.nuvashalauncher");
 
   g_autofree char *exec = g_key_file_get_string (kf, G_KEY_FILE_DESKTOP_GROUP,
                                                  G_KEY_FILE_DESKTOP_KEY_EXEC, &error);
@@ -223,6 +246,7 @@ main (int argc, char **argv)
   g_assert_cmpint (g_mkdir_with_parents (data_home, 0755), ==, 0);
   g_setenv ("XDG_DATA_HOME", data_home, TRUE);
 
+  g_test_add_func ("/desktop-shortcut/icon-bounds", test_icon_bounds);
   g_test_add_func ("/desktop-shortcut/format-basic", test_format_basic_and_default_icon);
   g_test_add_func ("/desktop-shortcut/format-targets-and-escaping",
                    test_format_targets_precedence_and_escaping);

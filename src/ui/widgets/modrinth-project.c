@@ -33,7 +33,6 @@ struct _NuvashaLauncherProjectPage
   GtkBox *links_bar;
   GCancellable *cancel;
   guint pending_images;
-  AdwWrapBox *image_row;
 };
 
 typedef NuvashaLauncherProjectPage ProjectView;
@@ -51,7 +50,6 @@ nuvashalauncher_project_page_dispose (GObject *object)
     g_cancellable_cancel (self->cancel);
   g_clear_object (&self->cancel);
   g_clear_pointer (&self->id, g_free);
-  self->image_row = NULL;
   gtk_widget_dispose_template (GTK_WIDGET (self), NUVASHALAUNCHER_TYPE_PROJECT_PAGE);
 
   G_OBJECT_CLASS (nuvashalauncher_project_page_parent_class)->dispose (object);
@@ -412,10 +410,23 @@ image_button (xmlNode *node, const char *url, const char *alt, const char *link)
   return button;
 }
 
+typedef struct {
+  GtkBox *body;
+  AdwWrapBox *image_row;
+  ProjectView *page;
+} Document;
+
 static void
-append_image (ProjectView *view, xmlNode *node, const char *url, const char *alt, const char *link,
+append_image (Document *view, xmlNode *node, const char *url, const char *alt, const char *link,
               GtkAlign alignment, GtkBox *summary, const char *fallback_url)
 {
+  /* Release notes do not trigger automatic third-party image requests. */
+  if (!view->page)
+    {
+      if (alt && *alt)
+        gtk_box_append (view->body, wrapped_label (alt));
+      return;
+    }
   if (!web_url (url))
     return;
   GtkWidget *button = image_button (node, url, alt, link);
@@ -473,24 +484,24 @@ append_image (ProjectView *view, xmlNode *node, const char *url, const char *alt
         }
     }
 
-  if (view->pending_images >= 24 || !g_str_has_prefix (url, "https://"))
+  if (view->page->pending_images >= 24 || !g_str_has_prefix (url, "https://"))
     return;
 
   ImageLoad *load = g_new (ImageLoad, 1);
-  load->page = g_object_ref (view);
+  load->page = g_object_ref (view->page);
   load->button = GTK_BUTTON (button);
   load->fallback_url = g_strdup (fallback_url);
-  view->pending_images++;
+  view->page->pending_images++;
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_project_image_load_async (url, image_ready, load),
-    view->cancel);
+    view->page->cancel);
 }
 
 #define MAX_HTML_RENDER_DEPTH 64u
 
 typedef struct
 {
-  ProjectView *view;
+  Document *view;
   GString *markup;
   const char *link;
   gboolean bold, italic, code, strike, pre;
@@ -671,7 +682,7 @@ static void
 render_details (Paragraph style, xmlNode *node)
 {
   flush_text (&style);
-  ProjectView *view = style.view;
+  Document *view = style.view;
   GtkBox *parent = view->body;
   GtkExpander *expander = GTK_EXPANDER (gtk_expander_new (_("Details")));
   gtk_widget_add_css_class (GTK_WIDGET (expander), "card");
@@ -718,7 +729,7 @@ static void
 render_list (Paragraph style, xmlNode *node)
 {
   flush_text (&style);
-  ProjectView *view = style.view;
+  Document *view = style.view;
   GtkBox *parent = view->body;
   GtkBox *list = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
   gtk_box_append (parent, GTK_WIDGET (list));
@@ -916,7 +927,7 @@ collect_html (const char *part, MD_SIZE length, void *data)
 }
 
 static void
-render_description (ProjectView *view, const char *body, gboolean markdown)
+render_document (Document *view, const char *body, gboolean markdown)
 {
   if (body == NULL || !*body)
     return;
@@ -940,6 +951,20 @@ render_description (ProjectView *view, const char *body, gboolean markdown)
   render_nodes (paragraph, xmlDocGetRootElement (doc));
   flush_text (&paragraph);
   xmlFreeDoc (doc);
+}
+
+static void
+render_description (ProjectView *page, const char *body, gboolean markdown)
+{
+  Document document = { .body = page->body, .page = page };
+  render_document (&document, body, markdown);
+}
+
+void
+nuvashalauncher_render_release_notes (GtkBox *box, const char *body, gboolean markdown)
+{
+  Document document = { .body = box };
+  render_document (&document, body, markdown);
 }
 
 static void load_project (ProjectView *view);

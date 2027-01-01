@@ -113,6 +113,7 @@ on_servers_save_done (GObject      *source,
   gboolean ok = g_task_propagate_boolean (G_TASK (result), &error);
 
   self->save_in_flight = FALSE;
+  self->unsaved = !ok;
 
   if (!ok && error != NULL && self->toasts != NULL)
     nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
@@ -132,6 +133,13 @@ servers_page_save_dat_async (NuvashaLauncherServersPage *self)
   if (self == NULL || self->servers_dat_path == NULL || self->servers == NULL)
     return;
 
+  if (!self->loaded)
+    return;
+  if (self->load_cancellable != NULL)
+    {
+      g_cancellable_cancel (self->load_cancellable);
+      g_clear_object (&self->load_cancellable);
+    }
   if (self->save_in_flight)
     {
       self->save_pending = TRUE;
@@ -178,7 +186,13 @@ servers_load_thread (GTask        *task,
                      gpointer      task_data,
                      GCancellable *cancellable)
 {
-  g_autoptr (GPtrArray) servers = nuvashalauncher_read_servers (task_data, cancellable);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) servers = nuvashalauncher_read_servers_checked (task_data, cancellable, &error);
+  if (servers == NULL)
+    {
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
+    }
   for (guint i = 0; i < servers->len; i++)
     servers_page_entry_refresh_search_key (g_ptr_array_index (servers, i));
 
@@ -208,7 +222,17 @@ on_servers_load_done (GObject      *source,
 
   g_clear_object (&self->load_cancellable);
   if (servers == NULL)
-    return;
+    {
+      AdwToast *toast = adw_toast_new (_("Could not load servers. Your files are unchanged."));
+      adw_toast_set_button_label (toast, _("Retry"));
+      g_signal_connect_object (toast, "button-clicked", G_CALLBACK (nuvashalauncher_servers_page_reload),
+                               self, G_CONNECT_SWAPPED);
+      adw_toast_overlay_add_toast (self->toasts, toast);
+      return;
+    }
+  self->loaded = TRUE;
+  gtk_widget_set_sensitive (self->add_button, TRUE);
+  gtk_widget_set_sensitive (self->empty_add_button, TRUE);
 
   servers_page_clear_items (self);
   g_clear_pointer (&self->servers, g_ptr_array_unref);
@@ -227,6 +251,8 @@ nuvashalauncher_servers_page_reload (NuvashaLauncherServersPage *self)
       g_clear_object (&self->load_cancellable);
     }
 
+  if (self->save_in_flight || self->unsaved)
+    return;
   if (self->servers_dat_path == NULL)
     {
       servers_page_clear_items (self);
@@ -341,6 +367,8 @@ nuvashalauncher_servers_page_init (NuvashaLauncherServersPage *self)
   self->icon_cache.max_entries = 256;
   gtk_widget_init_template (GTK_WIDGET (self));
   g_object_ref (self->add_button);
+  gtk_widget_set_sensitive (self->add_button, FALSE);
+  gtk_widget_set_sensitive (self->empty_add_button, FALSE);
 }
 
 static void

@@ -397,13 +397,20 @@ row_update_labels (InstanceRowWidgets *rw)
     subtitle = g_strdup (minecraft_version != NULL ? minecraft_version : "");
 
   gtk_label_set_text (rw->title, name != NULL ? name : "");
-  gtk_label_set_text (rw->subtitle, subtitle);
+  gboolean unavailable = nuvashalauncher_instance_is_unavailable (rw->instance);
+  gtk_widget_set_visible (rw->play, !unavailable);
+  gtk_label_set_text (rw->subtitle, unavailable ? _("Unavailable") : subtitle);
   apply_loader_pill_class (GTK_WIDGET (rw->subtitle), loader);
 
   g_simple_action_set_enabled (rw->delete_action, rw->launcher != NULL && !busy);
 
   const char *display_meta = NULL;
-  if (launch_state == NUVASHALAUNCHER_LAUNCH_RUNNING)
+  if (unavailable)
+    {
+      g_object_get (rw->instance, "directory", &meta, NULL);
+      display_meta = meta;
+    }
+  else if (launch_state == NUVASHALAUNCHER_LAUNCH_RUNNING)
     display_meta = _("Running");
   else if (launch_state == NUVASHALAUNCHER_LAUNCH_STOPPING)
     display_meta = _("Stopping…");
@@ -505,17 +512,26 @@ on_card_action_delete (GSimpleAction *action G_GNUC_UNUSED,
 }
 
 static GMenu *
-build_card_context_menu (void)
+build_card_context_menu (gboolean unavailable)
 {
   GMenu *menu = g_menu_new ();
   g_autoptr (GMenu) open_section = g_menu_new ();
   g_autoptr (GMenu) manage_section = g_menu_new ();
 
+  if (unavailable)
+    {
+      g_menu_append (menu, _("Reconnect…"), "card.manage");
+      g_menu_append (menu, _("Move Up"), "card.move-up");
+      g_menu_append (menu, _("Move Down"), "card.move-down");
+      return menu;
+    }
   g_menu_append (open_section, _("Manage"), "card.manage");
   g_menu_append (open_section, _("Logs"), "card.logs");
   g_menu_append (open_section, _("Open Folder"), "card.folder");
   g_menu_append_section (menu, NULL, G_MENU_MODEL (open_section));
 
+  g_menu_append (manage_section, _("Move Up"), "card.move-up");
+  g_menu_append (manage_section, _("Move Down"), "card.move-down");
   g_menu_append (manage_section, _("Duplicate…"), "card.duplicate");
   g_menu_append (manage_section, _("Delete…"), "card.delete");
   g_menu_append_section (menu, NULL, G_MENU_MODEL (manage_section));
@@ -530,11 +546,9 @@ show_card_menu (InstanceRowWidgets *rw, double x, double y)
     return;
 
   GtkPopoverMenu *menu = GTK_POPOVER_MENU (rw->context_menu);
-  if (gtk_popover_menu_get_menu_model (menu) == NULL)
-    {
-      g_autoptr (GMenu) model = build_card_context_menu ();
-      gtk_popover_menu_set_menu_model (menu, G_MENU_MODEL (model));
-    }
+  g_autoptr (GMenu) model = build_card_context_menu (nuvashalauncher_instance_is_unavailable (rw->instance));
+  gtk_popover_menu_set_menu_model (menu, G_MENU_MODEL (model));
+
   GdkRectangle rect = { (int) x, (int) y, 1, 1 };
 
   gtk_popover_set_pointing_to (GTK_POPOVER (rw->context_menu), &rect);
@@ -634,13 +648,34 @@ on_instance_drop (GtkDropTarget *target G_GNUC_UNUSED, const GValue *value,
 
   g_list_store_splice (store, first, count, reordered, count);
   g_autoptr (GError) error = NULL;
-  if (!nuvashalauncher_instance_manager_save (manager, &error))
+  if (!nuvashalauncher_instance_manager_save_order (manager, &error))
     {
       g_list_store_splice (store, first, count, original->pdata, count);
       g_warning ("Could not save instance order: %s", error->message);
       return FALSE;
     }
   return TRUE;
+}
+
+static void
+on_card_move (GSimpleAction *action, GVariant *parameter G_GNUC_UNUSED, gpointer user_data)
+{
+  InstanceRowWidgets *rw = user_data;
+  if (rw->instance == NULL)
+    return;
+  GListStore *store = nuvashalauncher_instance_manager_get_instances (rw->main_window->model->manager);
+  guint pos;
+  if (!g_list_store_find (store, rw->instance, &pos))
+    return;
+  gboolean up = g_str_equal (g_action_get_name (G_ACTION (action)), "move-up");
+  if (up ? pos == 0 : pos + 1 >= g_list_model_get_n_items (G_LIST_MODEL (store)))
+    return;
+  g_autoptr (NuvashaLauncherInstance) neighbor =
+    g_list_model_get_item (G_LIST_MODEL (store), up ? pos - 1 : pos + 1);
+  g_auto (GValue) value = G_VALUE_INIT;
+  g_value_init (&value, NUVASHALAUNCHER_TYPE_INSTANCE);
+  g_value_set_object (&value, neighbor);
+  on_instance_drop (NULL, &value, 0, 0, rw);
 }
 
 static void
@@ -665,6 +700,8 @@ instance_row_setup (GtkSignalListItemFactory *factory G_GNUC_UNUSED,
   rw->play = GTK_WIDGET (gtk_builder_get_object (builder, "play"));
 
   static const GActionEntry card_entries[] = {
+    { .name = "move-up", .activate = on_card_move },
+    { .name = "move-down", .activate = on_card_move },
     { .name = "menu", .activate = on_card_action_menu },
     { .name = "play", .activate = on_card_action_play },
     { .name = "manage", .activate = on_card_action_manage },

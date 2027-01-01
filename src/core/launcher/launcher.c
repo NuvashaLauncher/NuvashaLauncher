@@ -121,6 +121,7 @@ set_state (NuvashaLauncher *self,
 
   if (!nuvashalauncher_launch_state_is_busy (state))
     {
+      g_clear_pointer (&self->account_id_override, g_free);
       g_clear_fd (&self->instance_lock_fd, NULL);
       release_playing_account (self);
       g_clear_pointer (&self->active_quick_play_world, g_free);
@@ -276,6 +277,13 @@ nuvashalauncher_launcher_set_account (NuvashaLauncher *self, const char *account
   g_return_val_if_fail (NUVASHALAUNCHER_IS_LAUNCHER (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
+  if (nuvashalauncher_launch_state_is_busy (self->state) ||
+      nuvashalauncher_instance_is_updating_modpack (self->instance))
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_BUSY, _("The instance is busy."));
+      return FALSE;
+    }
+  g_clear_pointer (&self->account_id_override, g_free);
   account = NULL;
   if (self->accounts != NULL)
     {
@@ -296,7 +304,12 @@ nuvashalauncher_launcher_set_account (NuvashaLauncher *self, const char *account
       return FALSE;
     }
 
-  g_free (self->account_id_override);
+  if (!nuvashalauncher_accounts_has_microsoft (self->accounts))
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED,
+                           _("Sign in with a Microsoft account to play."));
+      return FALSE;
+    }
   self->account_id_override = g_strdup (account->id);
   return TRUE;
 }
@@ -416,6 +429,8 @@ nuvashalauncher_launcher_class_init (NuvashaLauncherClass *klass)
 
   /* g_cclosure_marshal_generic marshals these: the state is an enum and
      the other arguments are strings, all of which it can copy. */
+  g_signal_new ("process-exited", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
+                NULL, NULL, NULL, G_TYPE_NONE, 0);
   nuvashalauncher_launcher_signals[NUVASHALAUNCHER_LAUNCHER_SIGNAL_STATE] =
     g_signal_new ("state", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
                   NULL, NULL, NULL, G_TYPE_NONE, 2, NUVASHALAUNCHER_TYPE_LAUNCH_STATE,
@@ -439,4 +454,11 @@ nuvashalauncher_launcher_init (NuvashaLauncher *self)
   self->scope = nuvashalauncher_task_scope_new (NULL, NULL, NULL, NULL);
   self->state = NUVASHALAUNCHER_LAUNCH_STOPPED;
   self->instance_lock_fd = -1;
+}
+
+gboolean
+nuvashalauncher_launcher_can_stop (NuvashaLauncher *self)
+{
+  return nuvashalauncher_launch_state_is_busy (self->state) &&
+         !self->process.exited && !self->process.stop_requested;
 }

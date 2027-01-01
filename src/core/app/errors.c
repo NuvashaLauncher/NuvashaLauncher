@@ -120,6 +120,7 @@ static const char *const minecraft_services_messages[] = {
 };
 
 static const char *const modpack_messages[] = {
+  [NUVASHALAUNCHER_MODPACK_ERROR_BOMB] = N_("This pack contains too many files or exceeds the extraction limit. Check the limit in Preferences."),
   [NUVASHALAUNCHER_MODPACK_ERROR_HASH] = MSG_HASH,
   [NUVASHALAUNCHER_MODPACK_ERROR_IO] = MSG_IO,
   [NUVASHALAUNCHER_MODPACK_ERROR_DOWNLOAD] = N_("Pack could not be fetched"),

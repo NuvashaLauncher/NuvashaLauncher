@@ -460,6 +460,39 @@ test_full_field_roundtrip_and_sorting (void)
   test_remove_tree (root);
 }
 
+static void
+test_fractional_counts (void)
+{
+  g_autofree char *root = g_dir_make_tmp ("nuvasha-counts-XXXXXX", NULL);
+  g_autofree char *mods = g_build_filename (root, "mods", NULL);
+  g_autofree char *jar = g_build_filename (mods, "local.jar", NULL);
+  g_autofree char *index = g_build_filename (mods, ".index.json", NULL);
+  g_assert_cmpint (g_mkdir (mods, 0700), ==, 0);
+  g_assert_true (g_file_set_contents (jar, "verified", -1, NULL));
+  g_autofree char *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "verified", -1);
+  g_autofree char *json = g_strdup_printf (
+    "{\"schema_version\":1,\"entries\":{\"local.jar\":{\"size\":1.5,\"project_id\":\"saved\","
+    "\"hashes\":{\"sha1\":\"%s\"}},\"other.jar\":{\"size\":12}}}", hash);
+  g_assert_true (g_file_set_contents (index, json, -1, NULL));
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) entries =
+    nuvashalauncher_content_index_load_sync (root, NUVASHALAUNCHER_CONTENT_MOD, &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (entries->len, ==, 2);
+  for (guint i = 0; i < entries->len; i++)
+    {
+      NuvashaLauncherContentIndexEntry *entry = g_ptr_array_index (entries, i);
+      if (g_str_equal (entry->filename, "local.jar"))
+        {
+          g_assert_cmpuint (entry->size, ==, 8);
+          g_assert_cmpstr (entry->project_id, ==, "saved");
+        }
+      else
+        g_assert_cmpuint (entry->size, ==, 12);
+    }
+  test_remove_tree (root);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -467,6 +500,7 @@ main (int argc, char **argv)
   g_test_add_func ("/content-index/legacy-timestamp", test_legacy_timestamp_verifies_hash);
   g_test_add_func ("/content-index/concurrent-updates",
                    test_concurrent_updates_are_serialized);
+  g_test_add_func ("/content-index/fractional-counts", test_fractional_counts);
   g_test_add_func ("/content-index/invalid-entry",
                    test_invalid_entry_fails_without_partial_results);
   g_test_add_func ("/content-index/murmur2-and-empty-provider",

@@ -107,6 +107,11 @@ nuvashalauncher_content_page_bind_world_launcher (NuvashaLauncherContentPage *se
 gboolean
 content_page_can_edit (NuvashaLauncherContentPage *self)
 {
+  if (self->installed.read_only)
+    {
+      show_toast (self, _("This list is read-only. Retry loading it before making changes."));
+      return FALSE;
+    }
   if (nuvashalauncher_instance_is_updating_modpack (self->instance))
     {
       show_toast (self, _("The instance is updating its modpack."));

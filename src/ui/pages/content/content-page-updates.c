@@ -24,7 +24,7 @@ typedef ContentUpdateItem UpdateItem;
 /* One installed file eligible for a batch update check. */
 typedef struct {
   char *sha1;
-  char *filename;
+  char *title;
   char *path;
   gboolean enabled;
 } UpdateCandidate;
@@ -76,7 +76,7 @@ update_candidate_free (UpdateCandidate *candidate)
     return;
 
   g_free (candidate->sha1);
-  g_free (candidate->filename);
+  g_free (candidate->title);
   g_free (candidate->path);
   g_free (candidate);
 }
@@ -202,69 +202,7 @@ update_batch_next (NuvashaLauncherContentPage *self)
   nuvashalauncher_content_page_start_update_batch (self, batch);
 }
 
-/* Handle the update confirmation result. */
-static void
-on_update_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
-{
-  NuvashaLauncherContentPage *self = NUVASHALAUNCHER_CONTENT_PAGE (user_data);
-  UpdateRun *run = g_object_get_data (G_OBJECT (source), "nuvashalauncher-update-run");
-  const char *response =
-    adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
-
-  if (run == NULL || self == NULL)
-    {
-      g_object_unref (self);
-      return;
-    }
-
-  if (g_strcmp0 (response, "update") != 0)
-    {
-      remove_sidebar_spinner (self);
-      self->installed.update_run = NULL;
-      update_run_free (run);
-      g_object_unref (self);
-      return;
-    }
-
-  if (self->installed.sidebar_spinner != NULL)
-    {
-      gtk_widget_set_tooltip_text (self->installed.sidebar_spinner, _("Installing"));
-      gtk_widget_set_visible (self->installed.sidebar_spinner, TRUE);
-    }
-
-  /* The whole list was confirmed: install each one. */
-  g_cancellable_cancel (self->installed.update_cancellable);
-  g_clear_object (&self->installed.update_cancellable);
-  self->installed.update_cancellable = g_cancellable_new ();
-  nuvashalauncher_content_install_model_start_updates (self->install_model,
-                                                       g_steal_pointer (&run->items));
-  self->installed.update_run = NULL;
-  update_run_free (run);
-  update_batch_next (self);
-
-  g_object_unref (self);
-}
-
-static const char *
-update_heading (NuvashaLauncherContentType type, guint count)
-{
-  switch (type)
-    {
-    case NUVASHALAUNCHER_CONTENT_MOD:
-      return ngettext ("Update the following mod?", "Update the following mods?", count);
-    case NUVASHALAUNCHER_CONTENT_RESOURCE_PACK:
-      return ngettext ("Update the following resource pack?", "Update the following resource packs?", count);
-    case NUVASHALAUNCHER_CONTENT_SHADER_PACK:
-      return ngettext ("Update the following shader pack?", "Update the following shader packs?", count);
-    case NUVASHALAUNCHER_CONTENT_DATAPACK:
-      return ngettext ("Update the following datapack?", "Update the following datapacks?", count);
-    default:
-      return ngettext ("Update the following item?", "Update the following items?", count);
-    }
-}
-
-/* Finish the update check and show the confirmation dialog or an up-to-date
- * message. */
+/* Finish discovery before preparing the selectable update list. */
 static void
 update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
 {
@@ -285,31 +223,13 @@ update_check_done (NuvashaLauncherContentPage *self, UpdateRun *run)
       return;
     }
 
-  if (self->installed.sidebar_spinner != NULL)
-    gtk_widget_set_visible (self->installed.sidebar_spinner, FALSE);
-
-  {
-    guint count = run->items->len;
-    const char *heading = update_heading (self->type, count);
-    g_autoptr (GString) body = g_string_new (NULL);
-    AdwAlertDialog *alert = NULL;
-
-    for (guint i = 0; i < run->items->len; i++)
-      {
-        UpdateItem *item = g_ptr_array_index (run->items, i);
-
-        if (i > 0)
-          g_string_append_c (body, '\n');
-
-        g_string_append (body, item->title);
-      }
-
-    alert = nuvashalauncher_ui_action_dialog (heading, body->str, "update", _("Confirm"),
-                                             ADW_RESPONSE_SUGGESTED);
-    g_object_set_data (G_OBJECT (alert), "nuvashalauncher-update-run", run);
-    adw_alert_dialog_choose (alert, GTK_WIDGET (self), NULL, on_update_chosen,
-                             g_object_ref (self));
-  }
+  /* Resolve dependencies first so there is one review for the entire plan. */
+  g_clear_object (&self->installed.update_cancellable);
+  self->installed.update_cancellable = g_cancellable_new ();
+  nuvashalauncher_content_install_model_start_updates (self->install_model,
+                                                       g_steal_pointer (&run->items));
+  update_run_free (run);
+  update_batch_next (self);
 }
 
 typedef struct
@@ -381,7 +301,7 @@ on_updates_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
             ? g_hash_table_lookup (self->browse.model->project_titles, current->project_id) : NULL;
           UpdateItem *item = g_new0 (UpdateItem, 1);
           item->version = nuvashalauncher_catalog_version_copy (version);
-          item->title = g_strdup (title != NULL ? title : candidate->filename);
+          item->title = g_strdup (title != NULL ? title : candidate->title);
           item->path = g_strdup (candidate->path);
           item->disabled = !candidate->enabled;
           g_ptr_array_add (run->items, item);
@@ -653,7 +573,7 @@ nuvashalauncher_content_page_on_update_all_clicked (GtkButton *button G_GNUC_UNU
             UpdateCandidate *cand = g_new0 (UpdateCandidate, 1);
 
             cand->sha1 = g_strdup (file->sha1);
-            cand->filename = g_strdup (file->filename);
+            cand->title = g_strdup (nuvashalauncher_content_page_file_display_name (file));
             cand->path = g_strdup (file->path);
             cand->enabled = file->enabled;
             g_ptr_array_add (run->candidates, cand);

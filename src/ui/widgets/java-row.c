@@ -162,16 +162,27 @@ probe_missing_java (NuvashaLauncherJavaRow *self)
   self->operation = ask->operation;
 }
 
-static gboolean
-use_automatic_java (NuvashaLauncherJavaRow *self)
+static guint
+append_custom_java (NuvashaLauncherJavaRow *self, GPtrArray *names, GPtrArray *ids,
+                    gboolean automatic, gboolean detected, guint position)
 {
-  if (self->wanted == NULL || *self->wanted == '\0')
-    return TRUE;
-  if (nuvashalauncher_java_is_executable (self->wanted))
-    return FALSE;
-  g_clear_pointer (&self->wanted, g_free);
-  g_clear_pointer (&self->probed, nuvashalauncher_java_free);
-  return TRUE;
+  if (self->probed != NULL)
+    {
+      g_ptr_array_add (names, java_label (self->probed));
+      g_ptr_array_add (ids, g_strdup (self->probed->executable));
+
+      if (self->wanted != NULL && g_strcmp0 (self->probed->executable, self->wanted) == 0)
+        position = names->len - 1;
+    }
+
+  else if (!automatic && !detected)
+    {
+      position = names->len;
+      g_ptr_array_add (names, g_strdup_printf (_("Unavailable — %s"), self->wanted));
+      g_ptr_array_add (ids, g_strdup (self->wanted));
+    }
+
+  return position;
 }
 
 void
@@ -183,7 +194,7 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
   guint position = 0;
   gboolean detected = FALSE;
 
-  gboolean automatic = use_automatic_java (self);
+  gboolean automatic = self->wanted == NULL || *self->wanted == '\0';
   if (!automatic)
     wanted_real = realpath (self->wanted, NULL);
   const char *wanted_path = wanted_real != NULL ? wanted_real : self->wanted;
@@ -202,7 +213,7 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
       const char *real = java->real_executable != NULL
                            ? java->real_executable : java->executable;
       gboolean matches = g_strcmp0 (real, wanted_path) == 0;
-      gboolean is_wanted = wanted_real != NULL && matches;
+      gboolean is_wanted = !automatic && matches;
       detected |= matches;
 
       /* The runtime the automatic choice resolves to is the first entry;
@@ -218,14 +229,7 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
         position = names->len - 1;
     }
 
-  if (self->probed != NULL)
-    {
-      g_ptr_array_add (names, java_label (self->probed));
-      g_ptr_array_add (ids, g_strdup (self->probed->executable));
-
-      if (self->wanted != NULL && g_strcmp0 (self->probed->executable, self->wanted) == 0)
-        position = names->len - 1;
-    }
+  position = append_custom_java (self, names, ids, automatic, detected, position);
 
   self->add_index = GTK_INVALID_LIST_POSITION;
   if (ids->len > 0)
@@ -247,8 +251,10 @@ nuvashalauncher_java_row_fill (NuvashaLauncherJavaRow *self)
   gtk_widget_set_sensitive (GTK_WIDGET (self), TRUE);
   gtk_widget_set_visible (GTK_WIDGET (self->add_button),
                           ids->len == 0);
-  gtk_widget_set_visible (GTK_WIDGET (self->retry), FALSE);
-  adw_action_row_set_subtitle (ADW_ACTION_ROW (self), NULL);
+  gboolean failed = nuvashalauncher_java_scan_save_failed ();
+  gtk_widget_set_visible (GTK_WIDGET (self->retry), failed);
+  adw_action_row_set_subtitle (ADW_ACTION_ROW (self),
+                               failed ? _("Could not save scan results. Java is still available.") : NULL);
 
   if (!automatic && !detected)
     probe_missing_java (self);

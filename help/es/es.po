@@ -146,6 +146,16 @@ msgstr "Usa <gui>Buscar actualizaciones</gui> para actualizar proyectos por sepa
 msgid "To include alpha and beta releases in bulk updates, turn on <gui>Include unstable versions when updating all</gui> in <gui>Preferences</gui>. This does not affect the Minecraft or mod loader version lists."
 msgstr "Para incluir versiones alfa y beta al actualizar varios elementos a la vez, activa <gui>Incluir versiones inestables al actualizar todo</gui> en <gui>Preferencias</gui>. Esta opción no afecta a las listas de versiones de Minecraft ni de los cargadores."
 
+#. (itstool) path: page/p
+#: ../help/C/content.page:13
+msgid "In <gui>Review Updates</gui>, uncheck anything you want to keep at its current version. Expand a row to see the provider, filenames and any available changelog. Choose <gui>Update</gui> to download the checked items."
+msgstr "En <gui>Revisar actualizaciones</gui>, desmarca los elementos que quieres conservar en su versión actual. Despliega una fila para ver el proveedor, los nombres de archivo y el registro de cambios si está disponible. Elige <gui>Actualizar</gui> para descargar los elementos marcados."
+
+#. (itstool) path: page/p
+#: ../help/C/content.page:14
+msgid "New dependencies appear below the updates that need them. If a filename looks like one you already have, the launcher leaves the download unchecked. Check it if you still need it. Updating one copy leaves the other copies in your folder."
+msgstr "Las dependencias nuevas aparecen debajo de las actualizaciones que las necesitan. Si un nombre de archivo se parece al de uno que ya tienes, el lanzador deja la descarga desmarcada. Márcala si aún la necesitas. Al actualizar una copia, las demás se conservan en tu carpeta."
+
 #. (itstool) path: info/desc
 #: ../help/C/custom-loaders.page:4
 msgid "Use a Prism or MultiMC patch to replace a mod loader or library."

@@ -666,14 +666,10 @@ static char **
 collect_candidates_from_inputs (char * const *roots,
                                 const char   *java_home,
                                 const char   *on_path,
-                                char * const *custom,
-                                char       ***out_valid_custom,
-                                gboolean     *out_pruned)
+                                char * const *custom)
 {
   g_autoptr (GPtrArray) candidates =
     g_ptr_array_new_with_free_func (g_free);
-  g_autoptr (GPtrArray) valid_custom = g_ptr_array_new_with_free_func (g_free);
-  gboolean pruned = FALSE;
 
   for (guint i = 0; roots != NULL && roots[i] != NULL; i++)
     add_root_scandir (candidates, roots[i]);
@@ -684,26 +680,11 @@ collect_candidates_from_inputs (char * const *roots,
     add_jvm_home (candidates, java_home);
 
   for (guint i = 0; custom != NULL && custom[i] != NULL; i++)
-    {
-      if (nuvashalauncher_java_is_executable (custom[i]))
-        {
-          g_ptr_array_add (candidates, g_strdup (custom[i]));
-          g_ptr_array_add (valid_custom, g_strdup (custom[i]));
-        }
-      else
-        pruned = TRUE;
-    }
+    if (nuvashalauncher_java_is_executable (custom[i]))
+      g_ptr_array_add (candidates, g_strdup (custom[i]));
 
   if (nuvashalauncher_java_is_executable (on_path))
     g_ptr_array_add (candidates, g_strdup (on_path));
-
-  if (out_pruned != NULL)
-    *out_pruned = pruned;
-  if (out_valid_custom != NULL && pruned)
-    {
-      g_ptr_array_add (valid_custom, NULL);
-      *out_valid_custom = (char **) g_ptr_array_free (g_steal_pointer (&valid_custom), FALSE);
-    }
 
   g_ptr_array_add (candidates, NULL);
   return (char **) g_ptr_array_free (g_steal_pointer (&candidates), FALSE);
@@ -777,8 +758,6 @@ typedef struct
   char *java_home;
   char *on_path;
   GStrv custom;
-  GStrv valid_custom;
-  gboolean pruned;
   GStrv candidates;
 } CandidateScan;
 
@@ -791,7 +770,6 @@ candidate_scan_free (CandidateScan *scan)
   g_free (scan->java_home);
   g_free (scan->on_path);
   g_strfreev (scan->custom);
-  g_strfreev (scan->valid_custom);
   g_strfreev (scan->candidates);
   g_free (scan);
 }
@@ -812,8 +790,7 @@ candidate_scan_thread (GTask *task,
       scan->roots = default_roots ();
       scan->on_path = g_find_program_in_path ("java");
       collected = collect_candidates_from_inputs (
-        scan->roots, scan->java_home, scan->on_path, scan->custom,
-        &scan->valid_custom, &scan->pruned);
+        scan->roots, scan->java_home, scan->on_path, scan->custom);
     }
 
   scan->candidates = dedupe_candidates (collected);
@@ -836,35 +813,6 @@ candidate_scan_ready (GObject *source G_GNUC_UNUSED,
     {
       candidate_scan_free (scan);
       return;
-    }
-
-  if (!scan->use_custom_roots && scan->pruned && scan->valid_custom != NULL)
-    {
-      g_autoptr (GSettings) settings = nuvashalauncher_settings_open_gsettings ();
-      if (settings != NULL)
-        {
-          g_auto (GStrv) current = g_settings_get_strv (settings, NUVASHALAUNCHER_SETTINGS_CUSTOM_JAVA_PATHS_KEY);
-          g_autoptr (GHashTable) initial_set =
-            g_hash_table_new (g_str_hash, g_str_equal);
-          g_autoptr (GHashTable) valid_set =
-            g_hash_table_new (g_str_hash, g_str_equal);
-          g_autoptr (GPtrArray) merged = g_ptr_array_new ();
-
-          for (guint i = 0; scan->custom != NULL && scan->custom[i] != NULL; i++)
-            g_hash_table_add (initial_set, scan->custom[i]);
-          for (guint i = 0; scan->valid_custom[i] != NULL; i++)
-            g_hash_table_add (valid_set, scan->valid_custom[i]);
-
-          for (guint i = 0; current != NULL && current[i] != NULL; i++)
-            {
-              if (g_hash_table_contains (valid_set, current[i]) ||
-                  !g_hash_table_contains (initial_set, current[i]))
-                g_ptr_array_add (merged, current[i]);
-            }
-          g_ptr_array_add (merged, NULL);
-          g_settings_set_strv (settings, NUVASHALAUNCHER_SETTINGS_CUSTOM_JAVA_PATHS_KEY,
-                               (const char * const *) merged->pdata);
-        }
     }
 
   listing = nuvashalauncher_java_probe_list_async (

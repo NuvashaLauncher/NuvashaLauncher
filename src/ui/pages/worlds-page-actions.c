@@ -127,7 +127,12 @@ worlds_page_on_change_done (GObject *source, GAsyncResult *result,
 
   if (!g_task_propagate_boolean (G_TASK (result), &error))
     {
-      if (error != NULL)
+      if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_EMPTY))
+        {
+          nuvashalauncher_worlds_page_reload (self);
+          worlds_page_show_toast (self, error->message);
+        }
+      else if (error != NULL)
         nuvashalauncher_ui_error_toast (GTK_WIDGET (self),
                                         GTK_WIDGET (self->toasts), error);
       return;
@@ -264,36 +269,57 @@ duplicate_world_op_free (DuplicateWorldOp *op)
   g_free (op);
 }
 
+static gboolean
+prepare_world_copy (DuplicateWorldOp *op, const char *stage, GCancellable *cancel, GError **error)
+{
+  if (!copy_dir_recursive (op->src_path, stage, error) ||
+      g_cancellable_set_error_if_cancelled (cancel, error))
+    return FALSE;
+
+  g_autofree char *level = g_build_filename (stage, NUVASHALAUNCHER_WORLD_LEVEL_FILE, NULL);
+  g_autoptr (NuvashaLauncherNbtTag) root = nuvashalauncher_nbt_parse_file (level, error);
+  if (root == NULL)
+    return FALSE;
+  NuvashaLauncherNbtTag *data = nuvashalauncher_nbt_compound_get (root, "Data");
+  if (data == NULL || data->type != NUVASHALAUNCHER_NBT_COMPOUND)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Missing world data");
+      return FALSE;
+    }
+  nuvashalauncher_nbt_compound_set (data, nuvashalauncher_nbt_new_string ("LevelName", op->copy_title));
+  return nuvashalauncher_nbt_write_file (root, level, TRUE, error) &&
+         !g_cancellable_set_error_if_cancelled (cancel, error) &&
+         nuvashalauncher_fs_rename_new (stage, op->dest_path, error);
+}
+
 static void
 duplicate_world_thread (GTask *task, gpointer source_object G_GNUC_UNUSED,
-                        gpointer task_data, GCancellable *cancellable G_GNUC_UNUSED)
+                        gpointer task_data, GCancellable *cancellable)
 {
   DuplicateWorldOp *op = task_data;
   g_autoptr (GError) error = NULL;
-
-  if (!copy_dir_recursive (op->src_path, op->dest_path, &error))
+  g_autofree char *parent = g_path_get_dirname (op->dest_path);
+  g_autofree char *tmp = g_build_filename (parent, ".world-XXXXXX", NULL);
+  if (g_mkdtemp (tmp) == NULL)
     {
-      g_task_return_error (task, g_steal_pointer (&error));
+      g_task_return_new_error (task, G_IO_ERROR, g_io_error_from_errno (errno),
+                               "Cannot create a temporary folder in %s", parent);
       return;
     }
-
-  g_autofree char *dest_level = g_build_filename (op->dest_path, NUVASHALAUNCHER_WORLD_LEVEL_FILE, NULL);
-  g_autoptr (NuvashaLauncherNbtTag) root =
-    nuvashalauncher_nbt_parse_file (dest_level, NULL);
-  NuvashaLauncherNbtTag *data =
-    root != NULL ? nuvashalauncher_nbt_compound_get (root, "Data") : NULL;
-  if (data != NULL)
+  g_autofree char *stage = g_build_filename (tmp, "copy", NULL);
+  prepare_world_copy (op, stage, cancellable, &error);
+  nuvashalauncher_fs_remove_tree (tmp);
+  if (g_file_test (tmp, G_FILE_TEST_EXISTS))
     {
-      nuvashalauncher_nbt_compound_set (
-        data, nuvashalauncher_nbt_new_string ("LevelName", op->copy_title));
-      if (!nuvashalauncher_nbt_write_file (root, dest_level, TRUE, &error))
-        {
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
+      if (error)
+        g_debug ("World copy failed: %s", error->message);
+      g_clear_error (&error);
+      g_set_error (&error, G_IO_ERROR, G_IO_ERROR_NOT_EMPTY, _("Temporary files remain in “%s”."), tmp);
     }
-
-  g_task_return_boolean (task, TRUE);
+  if (error != NULL)
+    g_task_return_error (task, g_steal_pointer (&error));
+  else
+    g_task_return_boolean (task, TRUE);
 }
 
 void

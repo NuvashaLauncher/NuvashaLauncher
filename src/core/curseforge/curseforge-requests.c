@@ -865,7 +865,7 @@ nuvashalauncher_curseforge_mods_by_ids_finish (GAsyncResult *result, GError **er
 }
 
 static gpointer
-parse_description_cb (JsonNode *root, gpointer ctx G_GNUC_UNUSED, GError **error G_GNUC_UNUSED)
+parse_html_cb (JsonNode *root, gpointer ctx G_GNUC_UNUSED, GError **error G_GNUC_UNUSED)
 {
   JsonObject *obj = nuvashalauncher_json_object_of (root);
   return nuvashalauncher_curseforge_sanitize_html (
@@ -880,12 +880,28 @@ nuvashalauncher_curseforge_description_async (guint               mod_id,
   g_autofree char *url = g_strdup_printf ("%s/mods/%u/description",
                                           nuvashalauncher_curseforge_get_base_url (),
                                           mod_id);
-  return start_cf_request ("GET", url, NULL, parse_description_cb, g_free,
+  return start_cf_request ("GET", url, NULL, parse_html_cb, g_free,
                            NULL, NULL, callback, user_data);
 }
 
 char *
 nuvashalauncher_curseforge_description_finish (GAsyncResult *result, GError **error)
+{
+  return g_task_propagate_pointer (G_TASK (result), error);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_curseforge_changelog_async (guint mod_id, guint file_id,
+                                            GAsyncReadyCallback callback, gpointer user_data)
+{
+  g_autofree char *url = g_strdup_printf ("%s/mods/%u/files/%u/changelog",
+                                          nuvashalauncher_curseforge_get_base_url (), mod_id, file_id);
+  return start_cf_request ("GET", url, NULL, parse_html_cb, g_free,
+                           NULL, NULL, callback, user_data);
+}
+
+char *
+nuvashalauncher_curseforge_changelog_finish (GAsyncResult *result, GError **error)
 {
   return g_task_propagate_pointer (G_TASK (result), error);
 }

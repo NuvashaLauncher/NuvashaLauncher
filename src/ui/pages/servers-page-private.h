@@ -40,6 +40,8 @@ struct _NuvashaLauncherServersPage {
   GCancellable *load_cancellable;
   gboolean save_in_flight;
   gboolean save_pending;
+  gboolean loaded;
+  gboolean unsaved;
   gboolean first_map_done;
   NuvashaLauncherNbtTag *dispose_save_root;
 };

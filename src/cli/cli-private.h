@@ -80,7 +80,7 @@ int cli_create_shortcut (const char *key,
                          const char *server_address,
                          const char *offline_username,
                          gboolean json_output);
-int cli_remove_instance (const char *key, gboolean keep_files);
+int cli_remove_instance (const char *key, gboolean keep_files, gboolean confirm_delete);
 int cli_export_instance (const char *key, const char *output_path, const char *format);
 int cli_clear_cache (void);
 

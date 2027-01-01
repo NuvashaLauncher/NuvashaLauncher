@@ -58,6 +58,26 @@ instance_page_report_chooser_error (NuvashaLauncherInstancePage *self, GError *e
     instance_page_show_error (self, error);
 }
 
+static void open_export_file_dialog (NuvashaLauncherInstancePage *self);
+
+static void
+retry_export (AdwAlertDialog *dialog G_GNUC_UNUSED, const char *response, NuvashaLauncherInstancePage *self)
+{
+  if (g_str_equal (response, "retry") && self->instance && !self->export_operation && !self->export_chooser_pending)
+    open_export_file_dialog (self);
+}
+
+static void
+offer_export_retry (NuvashaLauncherInstancePage *self, const GError *error)
+{
+  if (!gtk_widget_get_root (GTK_WIDGET (self)))
+    return;
+  AdwAlertDialog *dialog = nuvashalauncher_ui_action_dialog (
+    _("Could Not Export Modpack"), error->message, "retry", _("Retry"), ADW_RESPONSE_DEFAULT);
+  g_signal_connect_object (dialog, "response", G_CALLBACK (retry_export), self, 0);
+  adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (self));
+}
+
 static void
 on_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
                 gpointer user_data)
@@ -70,7 +90,7 @@ on_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       if (!g_error_matches (error, NUVASHALAUNCHER_MODPACK_ERROR,
                             NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED) &&
           !nuvashalauncher_error_is_cancelled (error))
-        instance_page_show_error (self, error);
+        offer_export_retry (self, error);
     }
   else
     instance_page_show_toast (self, _("Modpack exported"));
@@ -89,7 +109,7 @@ on_cf_export_done (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer
   if (!nuvashalauncher_cf_modpack_export_finish (result, &error))
     {
       if (error != NULL && !nuvashalauncher_error_is_cancelled (error))
-        instance_page_show_error (self, error);
+        offer_export_retry (self, error);
     }
   else
     instance_page_show_toast (self, _("CurseForge modpack exported"));
@@ -449,6 +469,15 @@ on_change_directory_ready (GObject *source, GAsyncResult *result,
   if (nuvashalauncher_instance_manager_move_into_finish (
         NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &error))
     invalidate_directory_dependent_tabs (self);
+  else if (g_error_matches (error, NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR,
+                            NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_MOVE_CLEANUP))
+    {
+      invalidate_directory_dependent_tabs (self);
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (
+        _("Old Folder Could Not Be Removed"), error->message));
+      adw_alert_dialog_add_response (dialog, "close", _("Close"));
+      adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (self));
+    }
   else if (!nuvashalauncher_error_is_cancelled (error))
     {
       instance_page_show_error (self, error);

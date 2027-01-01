@@ -99,19 +99,19 @@ nuvashalauncher_modrinth_add_version_badge (AdwActionRow *row, const char *type)
   if (g_strcmp0 (type, "release") == 0)
     {
       letter = "R";
-      name = _("Release");
+      name = "Release";
       color = "success";
     }
   else if (g_strcmp0 (type, "beta") == 0)
     {
       letter = "B";
-      name = _("Beta");
+      name = "Beta";
       color = "warning";
     }
   else if (g_strcmp0 (type, "alpha") == 0)
     {
       letter = "A";
-      name = _("Alpha");
+      name = "Alpha";
       color = "error";
     }
   else

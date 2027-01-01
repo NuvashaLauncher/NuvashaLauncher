@@ -5,6 +5,16 @@
   <menu id="row_menu">
     <section>
       <item>
+        <attribute name="label" translatable="yes">Move Up</attribute>
+        <attribute name="action">world.move-up</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">Move Down</attribute>
+        <attribute name="action">world.move-down</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
         <attribute name="label" translatable="yes">Rename…</attribute>
         <attribute name="action">world.rename</attribute>
       </item>

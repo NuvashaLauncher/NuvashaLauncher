@@ -14,10 +14,16 @@
 #include "instance/instance.h"
 #include "modpack/modpack.h"
 #include "util/task.h"
+#include "download/download.h"
 
 G_BEGIN_DECLS
 
-/* Only missing download URLs count as blocked by the author. */
+NuvashaLauncherTaskScope *
+nuvashalauncher_cf_modpack_fetch_async (NuvashaLauncherDownloadService *service,
+                                       const NuvashaLauncherCurseforgeFile *file,
+                                       const char *dest, goffset limit,
+                                       GAsyncReadyCallback callback, gpointer data);
+
 gboolean nuvashalauncher_cf_modpack_can_download (const NuvashaLauncherCurseforgeFile *file, guint *blocked_count);
 const char *nuvashalauncher_cf_modpack_folder (GHashTable *classes, guint mod_id);
 GPtrArray *nuvashalauncher_cf_modpack_paths (GPtrArray *files, GHashTable *classes, GPtrArray *overrides);
@@ -45,6 +51,10 @@ typedef struct {
   char *overrides_dir; /* usually "overrides" */
   GPtrArray *files;    /* NuvashaLauncherCfModpackFile* */
 } NuvashaLauncherCfModpack;
+
+/* On success, @files retains only requested, downloadable files. */
+gboolean nuvashalauncher_cf_modpack_check_files (NuvashaLauncherCfModpack *pack, GPtrArray *files,
+                                                 guint *missing_optional, GError **error);
 
 void nuvashalauncher_cf_modpack_free (NuvashaLauncherCfModpack *pack);
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherCfModpack, nuvashalauncher_cf_modpack_free)

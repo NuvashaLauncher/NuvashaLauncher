@@ -234,6 +234,26 @@ ensure_session_model (NuvashaLauncherApplication *self)
   nuvashalauncher_skin_service_add_idle_watch (on_skin_background_idle, self);
 }
 
+static void on_instances_loaded (GObject *source, GAsyncResult *result, gpointer user_data);
+
+static void
+on_recovery_chosen (AdwAlertDialog *dialog G_GNUC_UNUSED, const char *response,
+                    NuvashaLauncherApplication *self)
+{
+  if (g_str_equal (response, "restore"))
+    {
+      nuvashalauncher_instance_manager_load_async (
+        self->model->manager, NULL, on_instances_loaded, g_object_ref (self));
+      return;
+    }
+  self->instances_loaded = TRUE;
+  self->instances_loading = FALSE;
+  NuvashaLauncherMainWindow *window = find_main_window (self);
+  if (window)
+    nuvashalauncher_main_window_set_loading (window, FALSE);
+  try_flush_pending_work (self);
+}
+
 static void
 on_instances_loaded (GObject      *source,
                      GAsyncResult *result,
@@ -247,10 +267,20 @@ on_instances_loaded (GObject      *source,
         NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &error))
     g_warning ("%s", nuvashalauncher_error_message (error));
 
+  window = find_main_window (self);
+  const char *offer = nuvashalauncher_instance_manager_recovery_offer (result);
+  if (offer && window)
+    {
+      g_autofree char *body = g_strdup_printf (
+        _("Nuvasha can restore previous settings for these damaged files. It will keep the originals.%s"), offer);
+      AdwAlertDialog *dialog = nuvashalauncher_ui_action_dialog (
+        _("Restore Settings?"), body, "restore", _("Restore"), ADW_RESPONSE_DEFAULT);
+      g_signal_connect_object (dialog, "response", G_CALLBACK (on_recovery_chosen), self, 0);
+      adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (window));
+      return;
+    }
   self->instances_loaded = TRUE;
   self->instances_loading = FALSE;
-
-  window = find_main_window (self);
   if (window != NULL)
     nuvashalauncher_main_window_set_loading (window, FALSE);
 
@@ -265,8 +295,8 @@ ensure_instances_loading (NuvashaLauncherApplication *self)
     return;
 
   self->instances_loading = TRUE;
-  nuvashalauncher_instance_manager_load_async (
-    self->model->manager, NULL, on_instances_loaded, g_object_ref (self));
+  nuvashalauncher_instance_manager_load_review_async (
+    self->model->manager, on_instances_loaded, g_object_ref (self));
 }
 
 static NuvashaLauncherMainWindow *

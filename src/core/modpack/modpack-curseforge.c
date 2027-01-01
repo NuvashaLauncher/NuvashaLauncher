@@ -400,6 +400,7 @@ nuvashalauncher_cf_modpack_extract_overrides_collect (const char  *zip_path,
 }
 
 typedef struct {
+  GError **error;
   guint64 done;
   guint64 total;
   NuvashaLauncherModpackExportProgressFunc cb;
@@ -443,15 +444,214 @@ index_entry (const NuvashaLauncherCurseforgeFile *f, const char *mod_path, gbool
   return entry;
 }
 
+static char *
+manual_directory (void)
+{
+  g_autofree char *root = nuvashalauncher_data_get_root_directory ();
+  return g_build_filename (root, "curseforge", NULL);
+}
+
+static gboolean
+manual_file_supported (const NuvashaLauncherCurseforgeFile *file)
+{
+  return file->sha1 && strlen (file->sha1) == 40 && file->file_name &&
+         !strchr (file->file_name, '/') && nuvashalauncher_fs_relative_path_is_safe (file->file_name);
+}
+
+static gboolean
+manual_file_present (const NuvashaLauncherCurseforgeFile *file)
+{
+  if (!manual_file_supported (file))
+    return FALSE;
+  g_autofree char *dir = manual_directory ();
+  g_autofree char *path = g_build_filename (dir, file->file_name, NULL);
+  GStatBuf st;
+  return g_lstat (path, &st) == 0 && S_ISREG (st.st_mode);
+}
+
+typedef struct {
+  char *path;
+  char *dest;
+  char *hash;
+  goffset limit;
+} ManualFile;
+
+static void
+manual_file_free (gpointer data)
+{
+  ManualFile *file = data;
+  g_free (file->path);
+  g_free (file->dest);
+  g_free (file->hash);
+  g_free (file);
+}
+
+static gboolean
+copy_manual_file (ManualFile *file, int input, int output, GCancellable *cancel, GError **error)
+{
+  g_autoptr (GChecksum) hash = g_checksum_new (G_CHECKSUM_SHA1);
+  guint8 buffer[65536];
+  goffset remaining = file->limit;
+  while (!g_cancellable_set_error_if_cancelled (cancel, error))
+    {
+      ssize_t count = read (input, buffer, sizeof buffer);
+      if (count < 0 && errno == EINTR)
+        continue;
+      if (count < 0 || count > remaining)
+        break;
+      if (count == 0)
+        {
+          if (g_ascii_strcasecmp (g_checksum_get_string (hash), file->hash) == 0)
+            return TRUE;
+          break;
+        }
+      remaining -= count;
+      g_checksum_update (hash, buffer, count);
+      if (!nuvashalauncher_fs_write_all_fd (output, buffer, count, file->dest, error))
+        return FALSE;
+    }
+  if (!*error)
+    g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                 _("Cannot verify “%s”. Download the listed version from CurseForge and retry."), file->path);
+  return FALSE;
+}
+
+static void
+manual_worker (GTask *task, gpointer source G_GNUC_UNUSED, gpointer data, GCancellable *cancel)
+{
+  ManualFile *file = data;
+  g_autofree char *tmp = g_strconcat (file->dest, ".XXXXXX", NULL);
+  g_autoptr (GError) error = NULL;
+  int input = g_open (file->path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC, 0);
+  GStatBuf st;
+  if (input < 0 || fstat (input, &st) != 0 || !S_ISREG (st.st_mode))
+    {
+      if (input >= 0)
+        close (input);
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_FAILED, _("Cannot read “%s”."), file->path);
+      return;
+    }
+  g_autofree char *parent = g_path_get_dirname (file->dest);
+  int output = nuvashalauncher_fs_make_directory (parent, 0755, &error) ? g_mkstemp (tmp) : -1;
+  if (output < 0 && !error)
+    g_set_error (&error, G_IO_ERROR, g_io_error_from_errno (errno), "%s", g_strerror (errno));
+  if (output >= 0)
+    {
+      copy_manual_file (file, input, output, cancel, &error);
+      if (close (output) != 0 && !error)
+        g_set_error (&error, G_IO_ERROR, g_io_error_from_errno (errno), "%s", g_strerror (errno));
+      if (error || g_cancellable_set_error_if_cancelled (cancel, &error) ||
+          !nuvashalauncher_fs_rename_new (tmp, file->dest, &error))
+        g_unlink (tmp);
+    }
+  close (input);
+  if (error)
+    g_task_return_error (task, g_steal_pointer (&error));
+  else
+    g_task_return_boolean (task, TRUE);
+}
+
+static void
+manual_finished (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer data)
+{
+  g_autoptr (GError) error = NULL;
+  if (g_task_propagate_boolean (G_TASK (result), &error))
+    nuvashalauncher_task_scope_return_boolean (data, TRUE);
+  else
+    nuvashalauncher_task_scope_return_error (data, g_steal_pointer (&error));
+  nuvashalauncher_task_scope_unref (data);
+}
+
+NuvashaLauncherTaskScope *
+nuvashalauncher_cf_modpack_fetch_async (NuvashaLauncherDownloadService *service,
+                                       const NuvashaLauncherCurseforgeFile *file,
+                                       const char *dest, goffset limit,
+                                       GAsyncReadyCallback callback, gpointer data)
+{
+  if (file->download_url && *file->download_url)
+    return nuvashalauncher_download_file_limited_async (
+      service, file->download_url, dest, file->sha1 && *file->sha1 ? file->sha1 : NULL,
+      G_CHECKSUM_SHA1, limit, NULL, callback, data);
+
+  g_return_val_if_fail (manual_file_supported (file), NULL);
+  NuvashaLauncherTaskScope *scope = nuvashalauncher_task_scope_new (NULL, NULL, callback, data);
+  g_autofree char *dir = manual_directory ();
+  ManualFile *manual = g_new0 (ManualFile, 1);
+  manual->path = g_build_filename (dir, file->file_name, NULL);
+  manual->dest = g_strdup (dest);
+  manual->hash = g_strdup (file->sha1);
+  manual->limit = limit;
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, nuvashalauncher_task_scope_get_cancellable (scope),
+                                   manual_finished, nuvashalauncher_task_scope_ref (scope)),
+    manual_worker, manual, manual_file_free);
+  return scope;
+}
+
 gboolean
 nuvashalauncher_cf_modpack_can_download (const NuvashaLauncherCurseforgeFile *file, guint *blocked_count)
 {
-  if (file->download_url == NULL || !*file->download_url)
+  if (((!file->download_url || !*file->download_url) && !manual_file_present (file)) || !file->file_name || !*file->file_name ||
+      strchr (file->file_name, '/') || g_str_equal (file->file_name, "..") || g_str_equal (file->file_name, "."))
     {
       (*blocked_count)++;
       return FALSE;
     }
-  return file->file_name != NULL && *file->file_name;
+  return TRUE;
+}
+
+gboolean
+nuvashalauncher_cf_modpack_check_files (NuvashaLauncherCfModpack *pack, GPtrArray *files,
+                                        guint *missing_optional, GError **error)
+{
+  g_autoptr (GHashTable) available = g_hash_table_new (g_direct_hash, g_direct_equal);
+  g_autoptr (GString) missing = g_string_new (NULL);
+  g_autoptr (GString) manual = g_string_new (NULL);
+  g_autoptr (GHashTable) wanted = g_hash_table_new (g_direct_hash, g_direct_equal);
+  for (guint i = 0; i < files->len; i++)
+    {
+      NuvashaLauncherCurseforgeFile *file = g_ptr_array_index (files, i);
+      g_hash_table_insert (available, GUINT_TO_POINTER (file->file_id), file);
+    }
+
+  for (guint i = 0; i < pack->files->len; i++)
+    {
+      NuvashaLauncherCfModpackFile *item = g_ptr_array_index (pack->files, i);
+      NuvashaLauncherCurseforgeFile *file = g_hash_table_lookup (available, GUINT_TO_POINTER (item->file_id));
+      guint ignored = 0;
+      if (file != NULL && file->mod_id == item->project_id &&
+          nuvashalauncher_cf_modpack_can_download (file, &ignored))
+        {
+          g_hash_table_add (wanted, file);
+          continue;
+        }
+      if (item->required && file && file->mod_id == item->project_id && manual_file_supported (file))
+        g_string_append_printf (manual, _("%s (project %u, file %u)\n"), file->file_name,
+                                item->project_id, item->file_id);
+      else if (item->required)
+        g_string_append_printf (missing, _("Project %u, file %u\n"), item->project_id, item->file_id);
+      else if (missing_optional)
+        (*missing_optional)++;
+    }
+  if (manual->len)
+    {
+      g_autofree char *dir = manual_directory ();
+      if (!nuvashalauncher_fs_make_directory (dir, 0700, error))
+        return FALSE;
+      g_string_append_printf (missing, _("Download these files from CurseForge, save them in “%s” with the names shown, then retry. The launcher will verify each file.\n%s"), dir, manual->str);
+    }
+  if (missing->len == 0)
+    {
+      /* Do not install unrequested, duplicate or unavailable optional files. */
+      for (guint i = files->len; i > 0; i--)
+        if (!g_hash_table_remove (wanted, g_ptr_array_index (files, i - 1)))
+          g_ptr_array_remove_index_fast (files, i - 1);
+      return TRUE;
+    }
+  g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
+               _("Required files are missing. If only a project and file number are shown, retry later or ask the pack author for an updated pack.\n%s"),
+               missing->str);
+  return FALSE;
 }
 
 const char *
@@ -546,19 +746,17 @@ static gboolean
 write_override (struct archive *archive, const char *path, const char *relative,
                 CfExportProgress *prog, GCancellable *cancellable)
 {
-  int fd = open (path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
-  if (fd < 0)
-    return TRUE;
+  g_autofd int fd = open (path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
   struct stat st;
-  if (fstat (fd, &st) != 0 || !S_ISREG (st.st_mode))
+  if (fd < 0 || fstat (fd, &st) != 0 || !S_ISREG (st.st_mode))
     {
-      close (fd);
-      return TRUE;
+      g_set_error (prog->error, G_IO_ERROR, G_IO_ERROR_FAILED,
+                   _("Cannot read “%s”. Check permissions and retry."), path);
+      return FALSE;
     }
 
   g_autofree char *entry = g_strconcat ("overrides/", relative, NULL);
-  gboolean ok = modpack_export_write_fd (archive, fd, st.st_size, path, entry, cancellable, NULL);
-  close (fd);
+  gboolean ok = modpack_export_write_fd (archive, fd, st.st_size, path, entry, cancellable, prog->error);
   if (ok && prog->cb != NULL)
     {
       prog->done++;
@@ -584,9 +782,9 @@ export_overrides_dir (struct archive   *a,
     return FALSE;
 
   g_autofree char *dir_path = g_build_filename (base_dir, rel_prefix, NULL);
-  g_autoptr (GDir) dir = g_dir_open (dir_path, 0, NULL);
+  g_autoptr (GDir) dir = g_dir_open (dir_path, 0, prog->error);
   if (dir == NULL)
-    return TRUE;
+    return FALSE;
 
   const char *name = NULL;
   while ((name = g_dir_read_name (dir)) != NULL)
@@ -602,7 +800,13 @@ export_overrides_dir (struct archive   *a,
       g_autofree char *rel = g_build_filename (rel_prefix, name, NULL);
       g_autofree char *full = g_build_filename (dir_path, name, NULL);
       struct stat lst;
-      if (lstat (full, &lst) != 0 || S_ISLNK (lst.st_mode))
+      if (lstat (full, &lst) != 0)
+        {
+          g_set_error (prog->error, G_IO_ERROR, g_io_error_from_errno (errno),
+                       _("Cannot read “%s”: %s"), full, g_strerror (errno));
+          return FALSE;
+        }
+      if (S_ISLNK (lst.st_mode))
         continue;
 
       if (S_ISDIR (lst.st_mode))
@@ -796,7 +1000,7 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
   if (tmp_fd < 0)
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                   "cannot create temporary archive: %s",
+                   _("Cannot create temporary archive: %s"),
                    tmp_err != NULL ? tmp_err->message : "unknown error");
       return FALSE;
     }
@@ -810,7 +1014,7 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
   if (archive_write_open_fd (a, tmp_fd) != ARCHIVE_OK)
     {
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                   "cannot create archive: %s", archive_error_string (a));
+                   _("Cannot create archive: %s"), archive_error_string (a));
       archive_write_free (a);
       close (tmp_fd);
       nuvashalauncher_fs_unlink (tmp_path, NULL);
@@ -818,19 +1022,21 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
     }
 
   CfExportProgress prog = {
+    .error = error,
     .done = 0,
     .total = 1,
     .cb = params->progress,
     .cb_data = params->progress_data,
   };
+  gboolean counted = TRUE;
   if (prog.cb != NULL)
     {
-      export_overrides_dir (NULL, directory, "", indexed_cf_files,
-                            skip_dest, skip_tmp, &prog, NULL);
+      counted = export_overrides_dir (NULL, directory, "", indexed_cf_files,
+                            skip_dest, skip_tmp, &prog, cancellable);
       prog.cb (0, prog.total, _("Writing archive"), prog.cb_data);
     }
 
-  gboolean ok = modpack_export_write_bytes (a, CURSEFORGE_MANIFEST_FILE, manifest_json, json_len, NULL) &&
+  gboolean ok = counted && modpack_export_write_bytes (a, CURSEFORGE_MANIFEST_FILE, manifest_json, json_len, NULL) &&
                 modpack_export_write_bytes (a, "modlist.html", modlist_html->str, modlist_html->len, NULL) &&
                 export_overrides_dir (a, directory, "", indexed_cf_files,
                                       skip_dest, skip_tmp, &prog, cancellable);
@@ -840,16 +1046,19 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
   if (archive_write_close (a) != ARCHIVE_OK)
     ok = FALSE;
   archive_write_free (a);
-  close (tmp_fd);
+  if (close (tmp_fd) != 0)
+    ok = FALSE;
 
   if (!ok)
     {
       nuvashalauncher_fs_unlink (tmp_path, NULL);
+      if (error != NULL && *error != NULL)
+        return FALSE;
       if (g_cancellable_is_cancelled (cancellable))
         g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Export cancelled");
       else
         g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                             "failed to write CurseForge modpack archive");
+                             _("Failed to write CurseForge modpack archive"));
       return FALSE;
     }
 
@@ -858,7 +1067,7 @@ nuvashalauncher_cf_modpack_export_zip_params (const NuvashaLauncherCfExportParam
       int errsv = errno;
       nuvashalauncher_fs_unlink (tmp_path, NULL);
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                   "cannot move exported archive into place: %s", g_strerror (errsv));
+                   _("Cannot move exported archive into place: %s"), g_strerror (errsv));
       return FALSE;
     }
   return TRUE;

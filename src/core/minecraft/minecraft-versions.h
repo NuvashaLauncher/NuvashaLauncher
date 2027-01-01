@@ -229,6 +229,7 @@ struct _NuvashaLauncherVersionDescription
 
   NuvashaLauncherLogging *logging;
   NuvashaLauncherJavaVersion *java_version;
+  GArray *compatible_java_majors; /* int, exact choices shared by all local patches */
 };
 
 /* Parses one version document. @length may be -1. Only "id" and

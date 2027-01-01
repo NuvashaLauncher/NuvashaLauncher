@@ -1,4 +1,5 @@
 #include "test-instance-manager-common.h"
+#include "instance/instance-manager-private.h"
 
 /* Helpers for the asynchronous manager operations tested in this file. */
 static gboolean
@@ -569,7 +570,7 @@ test_change_directory_validation (void)
 
 
 static void
-test_change_directory_moves_files (void)
+test_change_directory_moves_files (gboolean across)
 {
   g_autofree char *data_dir = make_tmp_dir ();
   g_autoptr (GError) error = NULL;
@@ -591,8 +592,15 @@ test_change_directory_moves_files (void)
   GStatBuf st_before;
   g_assert_cmpint (g_stat (save_path, &st_before), ==, 0);
 
-  g_autofree char *parent =
-    g_build_filename (data_dir, "elsewhere", NULL);
+  g_autofree char *parent = across ? g_strdup ("/dev/shm/nuvasha-move-XXXXXX")
+                                   : g_build_filename (data_dir, "elsewhere", NULL);
+  if (across && !g_mkdtemp (parent))
+    {
+      g_object_unref (instance);
+      remove_recursive (data_dir);
+      g_print ("skip - no writable shared memory directory\n");
+      return;
+    }
   g_autofree char *basename = g_path_get_basename (old_directory);
   g_autofree char *new_directory = g_build_filename (parent, basename, NULL);
 
@@ -648,7 +656,8 @@ test_change_directory_moves_files (void)
       g_assert_cmpstr (world, ==, "the world");
       g_assert_cmpstr (mod, ==, "a mod");
       g_assert_cmpint (g_stat (level, &st_after), ==, 0);
-      g_assert_cmpuint (st_after.st_ino, ==, st_before.st_ino);
+      if (!across)
+        g_assert_cmpuint (st_after.st_ino, ==, st_before.st_ino);
     }
   }
 
@@ -676,6 +685,8 @@ test_change_directory_moves_files (void)
   g_object_unref (instance);
   remove_recursive (data_dir);
 
+  if (across)
+    remove_recursive (parent);
   g_print ("ok - changing the directory moves the files\n");
 }
 
@@ -888,6 +899,32 @@ test_account_id_memory_and_selective_duplicate (void)
 }
 
 
+static void
+test_move_preserves_late_files (void)
+{
+  g_autofree char *from = make_tmp_dir ();
+  g_autofree char *to = make_tmp_dir ();
+  g_autofree char *original = g_build_filename (from, "world", NULL);
+  g_autofree char *copy = g_build_filename (to, "world", NULL);
+  g_autofree char *late = g_build_filename (from, "new", NULL);
+  write_file (original, "world");
+  write_file (copy, "wrong");
+  g_autoptr (GError) error = NULL;
+  g_assert_null (instance_verify_move (from, to, NULL, &error));
+  g_clear_error (&error);
+  write_file (copy, "world");
+  g_autoptr (GPtrArray) entries = instance_verify_move (from, to, NULL, &error);
+  g_assert_no_error (error);
+  write_file (late, "new data");
+  g_assert_false (instance_finish_move (entries, &error));
+  g_assert_nonnull (error);
+  g_autofree char *saved = read_file (late);
+  g_assert_cmpstr (saved, ==, "new data");
+  g_assert_false (g_file_test (original, G_FILE_TEST_EXISTS));
+  remove_recursive (from);
+  remove_recursive (to);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -900,7 +937,9 @@ main (int argc, char **argv)
   test_delete_instance (TRUE);
   test_delete_unregistered ();
   test_change_directory_validation ();
-  test_change_directory_moves_files ();
+  test_change_directory_moves_files (FALSE);
+  test_change_directory_moves_files (TRUE);
+  test_move_preserves_late_files ();
   test_change_directory_failure_keeps_everything ();
   test_settings_rollback ();
   test_account_id_memory_and_selective_duplicate ();

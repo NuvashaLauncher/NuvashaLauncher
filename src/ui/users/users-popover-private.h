@@ -23,6 +23,7 @@ struct _NuvashaLauncherUsersPopover
   GtkLabel *error_label;
   GCancellable *avatars;
   GHashTable *avatar_cache;
+  GHashTable *profile_times;
   GHashTable *profile_cache; /* account UUID -> last fetched profile JSON */
   GWeakRef toast_overlay;    /* main window AdwToastOverlay */
   guint account_selection;

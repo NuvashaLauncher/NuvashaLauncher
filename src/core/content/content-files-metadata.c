@@ -21,6 +21,7 @@
 #define MAX_LOCAL_ICON_SIZE (16 * 1024 * 1024)
 #define MAX_LOCAL_BUNDLED_JAR_SIZE (64 * 1024 * 1024)
 #define MAX_LOCAL_BUNDLED_JAR_DEPTH 5
+#define MAX_BUNDLED_BYTES (256 * 1024 * 1024)
 #define MAX_LOCAL_ARCHIVE_ENTRIES 65536
 #include <json-glib/json-glib.h>
 #include "util/json.h"
@@ -510,7 +511,32 @@ read_bundle_metadata (GByteArray *bytes, gboolean fabric, gboolean jarjar,
 }
 
 static void
-read_bundled_ids (GByteArray *jar, GPtrArray *ids, guint depth)
+read_bundled_ids (GByteArray *jar, NuvashaLauncherContentFile *file, guint depth);
+
+static void
+read_nested_member (struct archive *archive, struct archive_entry *header,
+                    NuvashaLauncherContentFile *file, guint depth)
+{
+  g_autoptr (GByteArray) bytes = NULL;
+  la_int64_t size = archive_entry_size (header);
+  if (!archive_entry_size_is_set (header) || size < 0 ||
+      (guint64) size > MAX_BUNDLED_BYTES - file->bundled_bytes)
+    {
+      file->scan_incomplete = TRUE;
+      return;
+    }
+  /* Account for attempted reads even when decompression fails. */
+  file->bundled_bytes += size;
+  if (!archive_entry_bytes (archive, header, &bytes) || bytes->len != (guint64) size)
+    {
+      file->scan_incomplete = TRUE;
+      return;
+    }
+  read_bundled_ids (bytes, file, depth);
+}
+
+static void
+read_bundled_ids (GByteArray *jar, NuvashaLauncherContentFile *file, guint depth)
 {
   g_autoptr (GPtrArray) paths = g_ptr_array_new_with_free_func (g_free);
   gboolean recurse = depth < MAX_LOCAL_BUNDLED_JAR_DEPTH;
@@ -532,13 +558,16 @@ read_bundled_ids (GByteArray *jar, GPtrArray *ids, guint depth)
             g_autoptr (GByteArray) bytes = NULL;
             if (pass == 1)
               {
-                if (g_ptr_array_find_with_equal_func (paths, name, g_str_equal, NULL) &&
-                    archive_entry_bytes (archive, header, &bytes))
-                  read_bundled_ids (bytes, ids, depth + 1);
+                guint index;
+                if (g_ptr_array_find_with_equal_func (paths, name, g_str_equal, &index))
+                  {
+                    read_nested_member (archive, header, file, depth + 1);
+                    g_ptr_array_remove_index_fast (paths, index);
+                  }
                 continue;
               }
 
-            gboolean jarjar = recurse && g_str_equal (name, mod_members[MOD_JARJAR]);
+            gboolean jarjar = g_str_equal (name, mod_members[MOD_JARJAR]);
             gboolean fabric = g_str_equal (name, mod_members[MOD_FABRIC]);
             if (!jarjar)
               {
@@ -548,12 +577,18 @@ read_bundled_ids (GByteArray *jar, GPtrArray *ids, guint depth)
                 found_meta = TRUE;
               }
             if (archive_entry_bytes (archive, header, &bytes) && bytes->len)
-              read_bundle_metadata (bytes, fabric, jarjar, ids, recurse ? paths : NULL);
+              read_bundle_metadata (bytes, fabric, jarjar, file->provided_ids, paths);
+            else
+              file->scan_incomplete = TRUE;
           }
+      else
+        file->scan_incomplete = TRUE;
       archive_read_free (archive);
-      if (paths->len == 0)
+      if (!recurse || paths->len == 0)
         break;
     }
+  if (paths->len)
+    file->scan_incomplete = TRUE;
 }
 
 static void
@@ -564,16 +599,30 @@ read_declared_jars (NuvashaLauncherContentFile *file, JsonObject *object, const 
   if (!paths->len)
     return;
 
-  /* Use the same bounded archive reader, with no extraction to disk. */
-  g_autofree GByteArray **members = g_new0 (GByteArray *, paths->len);
-  nuvashalauncher_content_read_archive_members (file->path, (const char * const *) paths->pdata,
-                                                paths->len, members);
-  for (guint i = 0; i < paths->len; i++)
-    if (members[i])
+  g_autofd int fd = open (file->path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0)
+    {
+      file->scan_incomplete = TRUE;
+      return;
+    }
+  struct archive *archive = archive_read_new ();
+  struct archive_entry *header;
+  archive_read_support_format_zip (archive);
+  if (archive_read_open_fd (archive, fd, NUVASHALAUNCHER_ARCHIVE_BLOCK_SIZE) == ARCHIVE_OK)
+    for (guint i = 0; paths->len && i < MAX_LOCAL_ARCHIVE_ENTRIES &&
+         archive_read_next_header (archive, &header) == ARCHIVE_OK; i++)
       {
-        read_bundled_ids (members[i], file->provided_ids, 1);
-        g_byte_array_unref (members[i]);
+        const char *name = archive_entry_pathname (header);
+        guint index;
+        if (name != NULL && g_ptr_array_find_with_equal_func (paths, name, g_str_equal, &index))
+          {
+            read_nested_member (archive, header, file, 1);
+            g_ptr_array_remove_index_fast (paths, index);
+          }
       }
+  archive_read_free (archive);
+  if (paths->len > 0)
+    file->scan_incomplete = TRUE;
 }
 
 static void

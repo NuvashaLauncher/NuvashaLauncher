@@ -137,6 +137,7 @@ gboolean nuvashalauncher_instance_has_file_changes (NuvashaLauncherInstance *sel
 void nuvashalauncher_instance_track_file_change (NuvashaLauncherInstance *self, gboolean starting);
 
 /* The unique id, never NULL. */
+gboolean nuvashalauncher_instance_is_unavailable (NuvashaLauncherInstance *self);
 const char *nuvashalauncher_instance_get_id (NuvashaLauncherInstance *self);
 
 /* Borrowed component map keyed by stable component id. Property access and

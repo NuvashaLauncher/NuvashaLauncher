@@ -258,12 +258,21 @@ finish_delete (GObject *source, GAsyncResult *result, gpointer user_data)
 }
 
 int
-cli_remove_instance (const char *key, gboolean keep_files)
+cli_remove_instance (const char *key, gboolean keep_files, gboolean confirm_delete)
 {
   g_autoptr (NuvashaLauncherContext) ctx = nuvashalauncher_context_new ();
   NuvashaLauncherInstance *instance = cli_load_instance (ctx, key);
   if (instance == NULL)
     return 1;
+
+  if (!keep_files && !confirm_delete)
+    {
+      g_autofree char *directory = NULL;
+      g_object_get (instance, "directory", &directory, NULL);
+      g_printerr ("Deleting “%s” permanently removes all worlds and personal files. "
+                  "Use --confirm-delete to proceed or --keep-files to retain them.\n", directory);
+      return 1;
+    }
 
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   AsyncOpData data = { .loop = loop };

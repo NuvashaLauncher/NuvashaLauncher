@@ -341,10 +341,28 @@ test_numeric_arrays (void)
   g_assert_cmpmem (g_bytes_get_data (bytes, NULL), g_bytes_get_size (bytes), raw, sizeof raw);
 }
 
+static void
+test_string_length (void)
+{
+  g_autofree char *value = g_strnfill (65536, 'x');
+  g_autoptr (NuvashaLauncherNbtTag) root = nuvashalauncher_nbt_tag_new (NUVASHALAUNCHER_NBT_COMPOUND, "");
+  nuvashalauncher_nbt_compound_set (root, nuvashalauncher_nbt_new_string ("name", value));
+  g_autoptr (GError) error = NULL;
+  g_assert_null (nuvashalauncher_nbt_serialize (root, FALSE, &error));
+  g_assert_nonnull (error);
+  g_clear_error (&error);
+  value[65535] = 0;
+  nuvashalauncher_nbt_compound_set (root, nuvashalauncher_nbt_new_string ("name", value));
+  g_autoptr (GBytes) encoded = nuvashalauncher_nbt_serialize (root, FALSE, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (encoded);
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/unit/nbt/string-length", test_string_length);
   g_test_add_func ("/unit/nbt/numeric-arrays", test_numeric_arrays);
   g_test_add_func ("/unit/nbt/roundtrip-uncompressed", test_nbt_roundtrip_uncompressed);
   g_test_add_func ("/unit/nbt/roundtrip-gzip", test_nbt_roundtrip_gzip);

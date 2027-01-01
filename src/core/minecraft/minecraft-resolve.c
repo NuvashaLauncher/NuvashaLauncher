@@ -248,6 +248,18 @@ natives_extracted (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
   resolve_assets (request);
 }
 
+static gboolean
+local_library_ready (const NuvashaLauncherResolveFile *file, GError **error)
+{
+  if (file->url != NULL)
+    return TRUE;
+  if (g_file_test (file->path, G_FILE_TEST_IS_REGULAR) &&
+      (file->sha1 == NULL || !*file->sha1 || nuvashalauncher_fs_file_matches_sha1 (file->path, file->sha1)))
+    return TRUE;
+  g_propagate_error (error, missing_library_error (file->path, file->sha1));
+  return FALSE;
+}
+
 static void
 resolve_dependencies (ResolveRequest *request)
 {
@@ -304,6 +316,13 @@ resolve_dependencies (ResolveRequest *request)
   for (guint i = 0; i < files->len; i++)
     {
       const NuvashaLauncherResolveFile *file = g_ptr_array_index (files, i);
+
+      if (!local_library_ready (file, &error))
+        {
+          request_fail (request, g_steal_pointer (&error));
+          resolve_finish (request);
+          return;
+        }
 
       /* The request owns library_files until extraction completes. */
       if (file->natives)

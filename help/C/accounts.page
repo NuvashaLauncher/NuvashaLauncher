@@ -6,6 +6,7 @@
   <title>Switch accounts or play offline</title>
   <p>Select an account from the accounts menu. To change your skin or cape, choose <gui>Customize</gui>.</p>
   <p>For a custom skin, import a 64×64 or 64×32 PNG. Choose <gui>Classic model</gui> for wider arms or <gui>Slim model</gui> for narrower arms. Importing adds the image to your library. Choosing a skin or cape for a signed-in Microsoft account can change your online profile.</p>
+  <p>Removing an imported skin deletes the local copy and leaves your online appearance unchanged. <gui>Reset Online Skin</gui> returns your Microsoft profile to its default skin.</p>
   <p>To always launch an instance with the same account, open its <gui>Settings</gui> and select that <gui>Account</gui>. To switch back to the account selected in the accounts menu, choose <gui>Use active account</gui>.</p>
   <p>Before playing offline, add a Microsoft account and launch the instance once while online so Nuvasha can download the files it needs.</p>
   <p>To use a name for one session, open the instance’s <gui>Settings</gui>, choose <gui>Launch Offline…</gui> and enter the name. To save a name for future sessions, choose <gui>Add offline account</gui> in the accounts menu.</p>

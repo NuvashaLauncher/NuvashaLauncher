@@ -30,6 +30,12 @@ struct _NuvashaLauncherPreferencesDialog
   GtkAdjustment *height_adjustment;
   AdwPreferencesGroup *mods_group;
   AdwPasswordEntryRow *curseforge_key_row;
+  AdwActionRow *key_warning;
+  AdwActionRow *memory_warning;
+  GtkButton *retry_memory;
+  GtkButton *retry_key;
+  GtkButton *forget_key;
+  NuvashaLauncherSettings *settings;
   AdwComboRow *cache_expiration_row;
   AdwComboRow *paste_service_row;
   AdwEntryRow *jvm_row;
@@ -62,6 +68,7 @@ G_DEFINE_FINAL_TYPE (NuvashaLauncherPreferencesDialog,
 static void
 nuvashalauncher_preferences_dialog_dispose (GObject *object)
 {
+  g_clear_object (&NUVASHALAUNCHER_PREFERENCES_DIALOG (object)->settings);
   gtk_widget_dispose_template (GTK_WIDGET (object), NUVASHALAUNCHER_TYPE_PREFERENCES_DIALOG);
   G_OBJECT_CLASS (nuvashalauncher_preferences_dialog_parent_class)->dispose (object);
 }
@@ -82,6 +89,11 @@ nuvashalauncher_preferences_dialog_class_init (NuvashaLauncherPreferencesDialogC
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, width_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, height_adjustment);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, mods_group);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, key_warning);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, memory_warning);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, retry_memory);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, retry_key);
+  gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, forget_key);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, curseforge_key_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, cache_expiration_row);
   gtk_widget_class_bind_template_child (widget_class, NuvashaLauncherPreferencesDialog, paste_service_row);
@@ -308,21 +320,76 @@ on_paste_service_selected (GObject *object,
 }
 
 static void
-on_curseforge_api_key_apply (AdwEntryRow *row, gpointer user_data)
+refresh_key_controls (NuvashaLauncherPreferencesDialog *prefs)
 {
-  NuvashaLauncherMainWindow *self = NUVASHALAUNCHER_MAIN_WINDOW (user_data);
-  if (self->model == NULL || self->model->settings == NULL)
+  gboolean pending = nuvashalauncher_settings_key_pending (prefs->settings);
+  gboolean has_key = *nuvashalauncher_settings_get_curseforge_api_key (prefs->settings) != 0;
+  gtk_widget_set_visible (GTK_WIDGET (prefs->key_warning), pending);
+  gtk_widget_set_visible (GTK_WIDGET (prefs->forget_key), pending || has_key);
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (prefs->curseforge_key_row),
+                                 has_key ? _("Replace CurseForge API Key") : _("CurseForge API Key"));
+  gtk_editable_set_text (GTK_EDITABLE (prefs->curseforge_key_row), "");
+}
+
+static void
+on_curseforge_api_key_apply (AdwEntryRow *row, NuvashaLauncherPreferencesDialog *prefs)
+{
+  g_autofree char *key = g_strdup (gtk_editable_get_text (GTK_EDITABLE (row)));
+  if (!*g_strstrip (key))
     return;
-
-  const char *key = gtk_editable_get_text (GTK_EDITABLE (row));
   g_autoptr (GError) error = NULL;
+  if (!nuvashalauncher_settings_set_curseforge_api_key (prefs->settings, key, &error))
+    nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Could not save API key"), error);
+  else
+    refresh_key_controls (prefs);
+}
 
-  if (!nuvashalauncher_settings_set_curseforge_api_key (self->model->settings, key, &error))
+static void
+retry_key (GtkButton *button, NuvashaLauncherPreferencesDialog *prefs)
+{
+  g_autoptr (GError) error = NULL;
+  if (!nuvashalauncher_settings_retry_key (prefs->settings, &error))
+    nuvashalauncher_ui_show_error (GTK_WIDGET (button), _("Could not move API key"), error);
+  else
+    refresh_key_controls (prefs);
+}
+
+static void
+forget_key_response (AdwAlertDialog *dialog G_GNUC_UNUSED, const char *response,
+                     NuvashaLauncherPreferencesDialog *prefs)
+{
+  if (!g_str_equal (response, "forget"))
+    return;
+  g_autoptr (GError) error = NULL;
+  if (!nuvashalauncher_settings_set_curseforge_api_key (prefs->settings, "", &error))
+    nuvashalauncher_ui_show_error (GTK_WIDGET (prefs), _("Could not forget API key"), error);
+  else
+    refresh_key_controls (prefs);
+}
+
+static void
+forget_key (GtkButton *button, NuvashaLauncherPreferencesDialog *prefs)
+{
+  AdwAlertDialog *dialog = nuvashalauncher_ui_action_dialog (
+    _("Forget CurseForge API Key?"), _("All saved copies of this key will be removed from this computer."),
+    "forget", _("Forget Key"), ADW_RESPONSE_DESTRUCTIVE);
+  g_signal_connect_object (dialog, "response", G_CALLBACK (forget_key_response), prefs, 0);
+  adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (button));
+}
+
+static void
+save_memory_limits (NuvashaLauncherPreferencesDialog *prefs)
+{
+  guint maximum = adw_spin_row_get_value (prefs->ram_row);
+  guint minimum = MIN (maximum, (guint) adw_spin_row_get_value (prefs->min_ram_row));
+  g_autoptr (GError) error = NULL;
+  gboolean saved = nuvashalauncher_settings_set_memory_limits (prefs->settings, minimum, maximum, &error);
+  if (!saved)
     {
-      nuvashalauncher_ui_show_error (GTK_WIDGET (row), _("Could not save API key"), error);
-      gtk_editable_set_text (GTK_EDITABLE (row),
-                             nuvashalauncher_settings_get_curseforge_api_key (self->model->settings));
+      g_autofree char *message = g_strdup_printf (_("%s Retry to save these changes."), error->message);
+      adw_action_row_set_subtitle (prefs->memory_warning, message);
     }
+  gtk_widget_set_visible (GTK_WIDGET (prefs->memory_warning), !saved);
 }
 
 AdwDialog *
@@ -367,8 +434,6 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
     { "default-use-gamemode", prefs->gamemode_row, "active" },
     { "default-use-mangohud", prefs->mangohud_row, "active" },
     { "log-line-limit", prefs->limit_row, "value" },
-    { "default-memory-mib", prefs->ram_row, "value" },
-    { "default-min-memory-mib", prefs->min_ram_row, "value" },
     { "default-permgen-mib", prefs->permgen_row, "value" },
     { "default-game-width", prefs->width_row, "value" },
     { "default-game-height", prefs->height_row, "value" },
@@ -376,6 +441,7 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   for (gsize i = 0; i < G_N_ELEMENTS (bindings); i++)
     g_object_bind_property (settings, bindings[i].prop, bindings[i].row, bindings[i].target_prop,
                             G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
+  g_object_bind_property (settings, "default-memory-mib", prefs->ram_row, "value", G_BINDING_SYNC_CREATE);
   g_object_bind_property (prefs->ram_adjustment, "value",
                           prefs->min_ram_adjustment, "upper",
                           G_BINDING_SYNC_CREATE);
@@ -386,10 +452,16 @@ main_window_create_settings_dialog (NuvashaLauncherMainWindow *self)
   else
     gtk_widget_set_sensitive (GTK_WIDGET (prefs->unstable_updates_row), FALSE);
 
-  gtk_editable_set_text (GTK_EDITABLE (prefs->curseforge_key_row),
-                         nuvashalauncher_settings_get_curseforge_api_key (settings));
+  prefs->settings = g_object_ref (settings);
+  g_object_bind_property (settings, "default-min-memory-mib", prefs->min_ram_row, "value", G_BINDING_SYNC_CREATE);
+  g_signal_connect_object (prefs->ram_row, "notify::value", G_CALLBACK (save_memory_limits), prefs, G_CONNECT_SWAPPED);
+  g_signal_connect_object (prefs->min_ram_row, "notify::value", G_CALLBACK (save_memory_limits), prefs, G_CONNECT_SWAPPED);
+  g_signal_connect_object (prefs->retry_memory, "clicked", G_CALLBACK (save_memory_limits), prefs, G_CONNECT_SWAPPED);
+  refresh_key_controls (prefs);
   g_signal_connect_object (prefs->curseforge_key_row, "apply",
-                           G_CALLBACK (on_curseforge_api_key_apply), self, 0);
+                           G_CALLBACK (on_curseforge_api_key_apply), prefs, 0);
+  g_signal_connect_object (prefs->retry_key, "clicked", G_CALLBACK (retry_key), prefs, 0);
+  g_signal_connect_object (prefs->forget_key, "clicked", G_CALLBACK (forget_key), prefs, 0);
 
   configure_optional_tool_row (
     prefs->gamemode_row, "gamemoderun",

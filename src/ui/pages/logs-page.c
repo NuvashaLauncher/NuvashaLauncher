@@ -274,48 +274,22 @@ on_output_batch (NuvashaLauncher *launcher G_GNUC_UNUSED,
  * Log menu actions
  * ---------------------------------------------------------- */
 
-static void
-on_copy_action (GSimpleAction *action G_GNUC_UNUSED,
-                GVariant      *parameter G_GNUC_UNUSED,
-                gpointer       user_data)
+char *
+logs_page_visible_text (NuvashaLauncherLogsPage *self, gboolean upload)
 {
-  NuvashaLauncherLogsPage *self = NUVASHALAUNCHER_LOGS_PAGE (user_data);
-  GdkDisplay *display = gtk_widget_get_display (GTK_WIDGET (self));
-  GdkClipboard *clipboard = NULL;
   GtkTextIter start, end;
-
-  if (self->buffer == NULL || display == NULL)
-    return;
-
-  clipboard = gdk_display_get_clipboard (display);
-  if (clipboard == NULL)
-    return;
-
-  /* If the user has an active text selection, copy that directly. */
-  if (gtk_text_buffer_get_selection_bounds (self->buffer, &start, &end))
-    {
-      g_autofree char *selected = gtk_text_buffer_get_text (self->buffer, &start, &end, FALSE);
-      if (selected != NULL && *selected != '\0')
-        gdk_clipboard_set_text (clipboard, selected);
-      return;
-    }
-
-  gtk_text_buffer_get_bounds (self->buffer, &start, &end);
-  if (gtk_text_iter_equal (&start, &end))
-    return;
-
+  if (self->buffer == NULL)
+    return NULL;
+  gboolean selected = gtk_text_buffer_get_selection_bounds (self->buffer, &start, &end);
+  if (!selected)
+    gtk_text_buffer_get_bounds (self->buffer, &start, &end);
   const char *needle = gtk_editable_get_text (GTK_EDITABLE (self->search_entry));
-  if (*needle == '\0')
-    {
-      g_autofree char *all = gtk_text_buffer_get_text (self->buffer, &start, &end, FALSE);
-      if (all != NULL && *all != '\0')
-        gdk_clipboard_set_text (clipboard, all);
-      return;
-    }
+  if (*needle == '\0' || (selected && !upload))
+    return gtk_text_buffer_get_text (self->buffer, &start, &end, FALSE);
 
-  /* When searching, copy only the lines that match the active query. */
   g_autoptr (GString) built = g_string_new (NULL);
   GtkTextIter iter = start;
+  gtk_text_iter_set_line_offset (&iter, 0);
   GtkTextIter match_start, match_end;
   gint last_line = -1;
 
@@ -325,6 +299,8 @@ on_copy_action (GSimpleAction *action G_GNUC_UNUSED,
                                        &match_start, &match_end, NULL))
     {
       gint line = gtk_text_iter_get_line (&match_start);
+      if (gtk_text_iter_compare (&match_start, &end) > 0 && line > gtk_text_iter_get_line (&end))
+        break;
       if (line != last_line)
         {
           GtkTextIter line_start = match_start;
@@ -332,6 +308,10 @@ on_copy_action (GSimpleAction *action G_GNUC_UNUSED,
           gtk_text_iter_set_line_offset (&line_start, 0);
           if (!gtk_text_iter_ends_line (&line_end))
             gtk_text_iter_forward_to_line_end (&line_end);
+          if (gtk_text_iter_compare (&line_start, &start) < 0)
+            line_start = start;
+          if (gtk_text_iter_compare (&line_end, &end) > 0)
+            line_end = end;
           g_autofree char *line_text =
             gtk_text_buffer_get_text (self->buffer, &line_start, &line_end, FALSE);
           if (built->len > 0)
@@ -342,8 +322,17 @@ on_copy_action (GSimpleAction *action G_GNUC_UNUSED,
       iter = match_end;
     }
 
-  if (built->len > 0)
-    gdk_clipboard_set_text (clipboard, built->str);
+  return g_string_free (g_steal_pointer (&built), FALSE);
+}
+
+static void
+on_copy_action (GSimpleAction *action G_GNUC_UNUSED, GVariant *parameter G_GNUC_UNUSED,
+                gpointer user_data)
+{
+  NuvashaLauncherLogsPage *self = user_data;
+  g_autofree char *text = logs_page_visible_text (self, FALSE);
+  if (text != NULL && *text)
+    gdk_clipboard_set_text (gtk_widget_get_clipboard (GTK_WIDGET (self)), text);
 }
 
 static void
@@ -460,18 +449,32 @@ on_paste_upload_finished (GObject      *source G_GNUC_UNUSED,
 }
 
 static void
+update_upload_menu (GtkMenuButton *button, GParamSpec *pspec G_GNUC_UNUSED,
+                    NuvashaLauncherLogsPage *self)
+{
+  if (!gtk_menu_button_get_active (button))
+    return;
+  GMenu *menu = g_object_get_data (G_OBJECT (button), "share-section");
+  GActionMap *actions = g_object_get_data (G_OBJECT (button), "upload-actions");
+  g_autofree char *text = logs_page_visible_text (self, TRUE);
+  gboolean selected = self->buffer && gtk_text_buffer_get_has_selection (self->buffer);
+  gboolean filtered = *gtk_editable_get_text (GTK_EDITABLE (self->search_entry)) != 0;
+  const char *label = filtered ? (selected ? _("Upload Selected Matches") : _("Upload Matches"))
+                               : (selected ? _("Upload Selection") : _("Upload Log"));
+  g_menu_remove (menu, 0);
+  g_menu_prepend (menu, label, "logs.upload");
+  const char *names[] = { "upload", "upload-mclogs", "upload-0x0st", "upload-dpaste" };
+  for (guint i = 0; i < G_N_ELEMENTS (names); i++)
+    g_simple_action_set_enabled (G_SIMPLE_ACTION (g_action_map_lookup_action (actions, names[i])),
+                                 text && *text && self->upload == NULL);
+}
+
+static void
 start_log_upload (NuvashaLauncherLogsPage *self, const char *service)
 {
-  GtkTextIter start, end;
-
-  if (self->buffer == NULL || self->upload != NULL)
+  if (self->upload != NULL)
     return;
-
-  gtk_text_buffer_get_bounds (self->buffer, &start, &end);
-  if (gtk_text_iter_equal (&start, &end))
-    return;
-
-  g_autofree char *raw_content = gtk_text_buffer_get_text (self->buffer, &start, &end, FALSE);
+  g_autofree char *raw_content = logs_page_visible_text (self, TRUE);
   if (raw_content == NULL || *raw_content == '\0')
     return;
 
@@ -621,6 +624,11 @@ nuvashalauncher_logs_page_new (NuvashaLauncher *launcher)
     g_menu_append (edit_section, _("Clear"), "logs.clear");
     g_menu_append_section (menu, NULL, G_MENU_MODEL (edit_section));
 
+    g_object_set_data_full (G_OBJECT (self->menu_button), "share-section",
+                            g_object_ref (share_section), g_object_unref);
+    g_object_set_data_full (G_OBJECT (self->menu_button), "upload-actions",
+                            g_object_ref (group), g_object_unref);
+    g_signal_connect_object (self->menu_button, "notify::active", G_CALLBACK (update_upload_menu), self, 0);
     g_menu_append (share_section, _("Upload Log"), "logs.upload");
     g_menu_append (upload_submenu, "mclo.gs", "logs.upload-mclogs");
     g_menu_append (upload_submenu, "0x0.st", "logs.upload-0x0st");

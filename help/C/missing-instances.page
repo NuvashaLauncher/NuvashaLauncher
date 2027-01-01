@@ -5,7 +5,7 @@
   </info>
   <title>An instance is missing or cannot be saved</title>
   <p>If you switched between Flatpak and a distribution package, check both <link xref="backups">data folders</link>. Each installation has its own list of instances.</p>
-  <p>For an instance on another drive, connect the drive and open it in your file manager. Check that you can read <file>instance.json</file> in the instance folder, then reopen Nuvasha.</p>
+  <p>For an instance on another drive, connect the drive and open it in your file manager. Check that you can read <file>instance.json</file> in the instance folder, then open the <gui>Unavailable</gui> instance and choose <gui>Retry</gui>. If the folder moved, choose <gui>Locate Folder</gui> and select the folder containing <file>instance.json</file>. Nuvasha checks the saved instance identity before reconnecting it.</p>
   <p>If you find a file ending in <file>.corrupt</file>, copy the entire folder somewhere safe before restoring a backup.</p>
   <p>If Nuvasha cannot save a new instance, choose an empty folder outside your other instances. Check that you have space on the drive and permission to create files there.</p>
 </page>

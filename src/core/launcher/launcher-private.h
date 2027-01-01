@@ -190,6 +190,8 @@ GPtrArray *nuvashalauncher_launch_build_arguments_internal (
   int                                   java_major_version,
   gboolean                              check_xrandr,
   gboolean                              has_xrandr,
+  guint                                 width,
+  guint                                 height,
   guint                                *main_class_index,
   GError                              **error);
 gboolean nuvashalauncher_launcher_spawn_game (NuvashaLauncher *self,

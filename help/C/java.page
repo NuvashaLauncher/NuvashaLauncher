@@ -5,6 +5,7 @@
   </info>
   <title>Choose Java and memory settings</title>
   <p>Open the instance’s <gui>Settings</gui> and find <gui>Java</gui>. If the version your game needs is missing, choose <gui>Open</gui> beside <gui>Java Downloader</gui>. Install the required version, then select it for the instance.</p>
+  <p>If the selected runtime is unavailable, choose <gui>Use Automatic Once</gui> to try a compatible runtime for this launch. The next launch uses your saved choice again.</p>
   <p>Already have Java? Choose <gui>Add Java runtime</gui> and select the executable, usually <file>bin/java</file> inside the installation folder. Point to an entry to check its location.</p>
   <p>If a download is unavailable for your system, change <gui>Java download provider</gui> in <gui>Preferences</gui>. This affects future downloads. Before removing a downloaded version, stop Minecraft and check whether other instances use it.</p>
   <p><gui>Preferences</gui> sets defaults for all instances. A value in an instance’s <gui>Settings</gui> can override the default. For example, if a pack needs 4 GiB, set <gui>Maximum RAM (MiB)</gui> to 4096 for that instance. Leave memory for other apps.</p>

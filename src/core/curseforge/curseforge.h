@@ -261,6 +261,12 @@ NuvashaLauncherTaskScope *nuvashalauncher_curseforge_description_async (
 
 char *nuvashalauncher_curseforge_description_finish (GAsyncResult *result, GError **error);
 
+NuvashaLauncherTaskScope *
+nuvashalauncher_curseforge_changelog_async (guint mod_id, guint file_id,
+                                            GAsyncReadyCallback callback, gpointer user_data);
+
+char *nuvashalauncher_curseforge_changelog_finish (GAsyncResult *result, GError **error);
+
 G_END_DECLS
 
 #endif /* NUVASHALAUNCHER_CURSEFORGE_H */

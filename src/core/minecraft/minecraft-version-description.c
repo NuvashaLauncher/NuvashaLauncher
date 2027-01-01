@@ -565,6 +565,7 @@ nuvashalauncher_version_description_finalize (GObject *object)
   g_clear_pointer (&self->asset_index, nuvashalauncher_mc_free_download_info);
   g_clear_pointer (&self->client, nuvashalauncher_mc_free_download_info);
   g_clear_pointer (&self->logging, nuvashalauncher_mc_free_logging);
+  g_clear_pointer (&self->compatible_java_majors, g_array_unref);
   g_clear_pointer (&self->java_version, nuvashalauncher_mc_free_java_version);
   g_clear_pointer (&self->libraries, g_ptr_array_unref);
   g_clear_pointer (&self->jvm_arguments, g_ptr_array_unref);

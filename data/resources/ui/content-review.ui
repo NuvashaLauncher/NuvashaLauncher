@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="AdwDialog" id="dialog">
+    <property name="content-width">580</property>
+    <property name="content-height">540</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar">
+            <property name="show-end-title-buttons">false</property>
+            <property name="show-start-title-buttons">false</property>
+            <child type="start">
+              <object class="GtkButton" id="cancel">
+                <property name="label" translatable="yes">Cancel</property>
+              </object>
+            </child>
+            <child type="end">
+              <object class="GtkButton" id="apply">
+                <style><class name="suggested-action"/></style>
+              </object>
+            </child>
+          </object>
+        </child>
+        <property name="content">
+          <object class="GtkScrolledWindow">
+            <property name="hscrollbar-policy">never</property>
+            <property name="child">
+              <object class="GtkBox">
+                <property name="orientation">vertical</property>
+                <property name="spacing">12</property>
+                <property name="margin-top">12</property>
+                <property name="margin-bottom">18</property>
+                <property name="margin-start">18</property>
+                <property name="margin-end">18</property>
+                <child>
+                  <object class="GtkCheckButton" id="all">
+                    <property name="label" translatable="yes">Select All</property>
+                    <property name="halign">start</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="warning">
+                    <property name="wrap">true</property>
+                    <property name="xalign">0</property>
+                    <property name="visible">false</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkListBox" id="projects">
+                    <property name="selection-mode">none</property>
+                    <style><class name="boxed-list"/></style>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwPreferencesGroup" id="group">
+                    <property name="title" translatable="yes">Dependencies</property>
+                    <property name="description" translatable="yes">Uncheck a dependency only if you already have a compatible copy.</property>
+                    <child>
+                      <object class="GtkListBox" id="deps">
+                        <property name="selection-mode">none</property>
+                        <style><class name="boxed-list"/></style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </property>
+      </object>
+    </property>
+  </object>
+</interface>

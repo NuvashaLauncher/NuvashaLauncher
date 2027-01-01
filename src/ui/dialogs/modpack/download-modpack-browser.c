@@ -82,7 +82,7 @@ on_modpack_sort_changed (GObject *object G_GNUC_UNUSED, GParamSpec *pspec G_GNUC
   GtkDropDown *drop = GTK_DROP_DOWN (object);
   /* API values follow the dropdown order, never its translated labels. */
   static const char *const sort_values[] = {
-    "downloads", "relevance", "newest", "updated", "follows"
+    NULL, "downloads", "relevance", "newest", "updated", "follows"
   };
   guint selected = gtk_drop_down_get_selected (drop);
 
@@ -278,7 +278,7 @@ on_retry_page (NuvashaLauncherDownloadModpackDialog *self)
     return;
 
   gtk_widget_set_visible (GTK_WIDGET (self->retry_row), FALSE);
-  run_search (self, TRUE);
+  run_search (self, !self->stale_results);
 }
 
 /* ---------------------------------------------------------- *
@@ -565,6 +565,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
   if (self->closed || ask->generation != self->search_generation)
     return;
 
+  gint64 saved = 0;
   if (self->use_curseforge)
     {
       g_autoptr (NuvashaLauncherCurseforgeSearchResult) cf_res =
@@ -593,6 +594,7 @@ on_search_done (GObject *source G_GNUC_UNUSED,
             show_search_error (self, error, _("Could not search Modrinth"));
           return;
         }
+      saved = nuvashalauncher_download_stale_mtime (parser);
       results = nuvashalauncher_modrinth_results_from_node (json_parser_get_root (parser), &error);
     }
 
@@ -600,6 +602,15 @@ on_search_done (GObject *source G_GNUC_UNUSED,
     show_search_error (self, error, _("The service returned an invalid response. Try again later."));
   else
     results_arrived (self, results, self->append);
+  self->stale_results = results != NULL && saved > 0;
+  if (self->stale_results)
+    {
+      g_autoptr (GDateTime) date = g_date_time_new_from_unix_local (saved);
+      g_autofree char *when = g_date_time_format (date, "%x %X");
+      g_autofree char *message = g_strdup_printf (_("Showing results saved on %s. Retry to refresh."), when);
+      gtk_label_set_text (self->retry_label, message);
+      gtk_widget_set_visible (GTK_WIDGET (self->retry_row), TRUE);
+    }
 }
 
 void
@@ -657,11 +668,13 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self)
     GtkDropDown *version_dropdown = GTK_DROP_DOWN (
       gtk_drop_down_new (G_LIST_MODEL (version_model), NULL));
     GtkStringList *sort_model = gtk_string_list_new ((const char *[]) {
-      _("Downloads"), _("Relevance"), _("Newest"), _("Recently updated"),
+      _("Automatic"), _("Downloads"), _("Relevance"), _("Newest"), _("Recently updated"),
       _("Followers"), NULL });
     GtkDropDown *sort = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (sort_model), NULL));
 
     gtk_widget_set_hexpand (GTK_WIDGET (version_dropdown), TRUE);
+    gtk_widget_set_tooltip_text (GTK_WIDGET (sort),
+                                 _("Automatic sorts by downloads when browsing and relevance when searching."));
     gtk_widget_set_hexpand (GTK_WIDGET (sort), TRUE);
     gtk_drop_down_set_enable_search (version_dropdown, TRUE);
     gtk_widget_set_margin_start (GTK_WIDGET (filters), 8);
@@ -803,6 +816,7 @@ build_browse_page (NuvashaLauncherDownloadModpackDialog *self)
   }
 
   gtk_widget_set_vexpand (GTK_WIDGET (box), TRUE);
+  gtk_box_append (root, nuvashalauncher_ui_offline_banner_new ());
   gtk_box_append (root, GTK_WIDGET (box));
 
   {

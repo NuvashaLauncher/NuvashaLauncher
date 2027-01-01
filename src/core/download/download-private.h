@@ -54,6 +54,7 @@ typedef struct _DownloadRequest
   gboolean api_cache_always;
   char *cache_path;
   char *global_cache_path;
+  gint64 stale_mtime;
   char *stale_json;
   char *cache_etag;
   JsonParser *pending_parser;

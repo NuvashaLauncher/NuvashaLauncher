@@ -599,6 +599,11 @@ nuvashalauncher_instance_init (NuvashaLauncherInstance *self)
 int
 nuvashalauncher_instance_lock_directory (NuvashaLauncherInstance *self, GError **error)
 {
+  if (self->unavailable)
+    {
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Instance unavailable at %s", self->directory);
+      return -1;
+    }
   g_autofree char *directory = g_build_filename (g_get_user_runtime_dir (),
                                                  "nuvashalauncher-instance-locks", NULL);
   g_autofree char *key = g_compute_checksum_for_string (G_CHECKSUM_SHA256, self->directory, -1);
@@ -689,4 +694,10 @@ nuvashalauncher_loader_version_strip_mc (NuvashaLauncherLoader loader,
         return loader_version + mc_len + 1;
     }
   return loader_version;
+}
+
+gboolean
+nuvashalauncher_instance_is_unavailable (NuvashaLauncherInstance *self)
+{
+  return self->unavailable;
 }

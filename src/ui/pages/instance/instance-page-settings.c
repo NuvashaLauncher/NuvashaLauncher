@@ -11,6 +11,8 @@
 #include "loaders/loader-patches.h"
 #include "minecraft/minecraft-versions.h"
 #include "util/fs.h"
+#include "util/task.h"
+#include <errno.h>
 
 #include "widgets/version-row.h"
 #include "widgets/settings-controls.h"
@@ -52,20 +54,79 @@ on_remove_patch_clicked (GtkButton *button, gpointer user_data)
 }
 
 static void
-on_add_patch_copied (GObject *source, GAsyncResult *result, gpointer user_data)
+on_add_patch_copied (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_data)
 {
-  g_autoptr (NuvashaLauncherInstancePage) self = NUVASHALAUNCHER_INSTANCE_PAGE (user_data);
+  g_autoptr (NuvashaLauncherInstancePage) self = user_data;
   g_autoptr (GError) error = NULL;
-
-  if (!g_file_copy_finish (G_FILE (source), result, &error))
+  if (!g_task_propagate_boolean (G_TASK (result), &error))
     {
       if (self->instance != NULL && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
         instance_page_show_error (self, error);
       return;
     }
-
   if (self->instance != NULL && self->patches_row != NULL)
     rebuild_patches_list (self);
+}
+
+typedef struct {
+  char *from;
+  char *to;
+  gboolean replace;
+} PatchCopy;
+
+static void
+patch_copy_free (gpointer data)
+{
+  PatchCopy *paths = data;
+  g_free (paths->from);
+  g_free (paths->to);
+  g_free (paths);
+}
+
+static void
+copy_patch_thread (GTask *task, gpointer source G_GNUC_UNUSED, gpointer data, GCancellable *cancel)
+{
+  PatchCopy *paths = data;
+  g_autoptr (GError) error = NULL;
+  g_autofree char *parent = g_path_get_dirname (paths->to);
+  g_autofree char *stage = g_build_filename (parent, ".patch-XXXXXX", NULL);
+  if (g_mkdtemp (stage) == NULL)
+    {
+      g_task_return_new_error (task, G_IO_ERROR, g_io_error_from_errno (errno),
+                               "Cannot prepare patch in %s", parent);
+      return;
+    }
+  g_autofree char *tmp = g_build_filename (stage, "patch", NULL);
+  g_autoptr (GFile) src = g_file_new_for_path (paths->from);
+  g_autoptr (GFile) dst = g_file_new_for_path (tmp);
+  if (g_file_copy (src, dst, G_FILE_COPY_NONE, cancel, NULL, NULL, &error) &&
+      !g_cancellable_set_error_if_cancelled (cancel, &error))
+    {
+      if (paths->replace)
+        nuvashalauncher_fs_rename (tmp, paths->to, &error);
+      else
+        nuvashalauncher_fs_rename_new (tmp, paths->to, &error);
+    }
+  nuvashalauncher_fs_remove_tree (stage);
+  if (error != NULL)
+    g_task_return_error (task, g_steal_pointer (&error));
+  else
+    g_task_return_boolean (task, TRUE);
+}
+
+static void
+copy_patch (NuvashaLauncherInstancePage *self, PatchCopy *paths)
+{
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, self->patch_cancel, on_add_patch_copied, g_object_ref (self)),
+    copy_patch_thread, paths, patch_copy_free);
+}
+
+static void
+on_replace_patch (AdwAlertDialog *dialog, const char *response, NuvashaLauncherInstancePage *self)
+{
+  if (g_str_equal (response, "replace") && self->instance != NULL)
+    copy_patch (self, g_object_steal_data (G_OBJECT (dialog), "paths"));
 }
 
 static void
@@ -100,10 +161,22 @@ on_add_patch_chosen (GObject *source, GAsyncResult *result, gpointer user_data)
 
   g_autofree char *base = g_path_get_basename (src_path);
   g_autofree char *dest_path = g_build_filename (patches_dir, base, NULL);
-  g_autoptr (GFile) dest = g_file_new_for_path (dest_path);
+  PatchCopy *paths = g_new0 (PatchCopy, 1);
+  paths->from = g_steal_pointer (&src_path);
+  paths->to = g_steal_pointer (&dest_path);
+  if (!g_file_test (paths->to, G_FILE_TEST_EXISTS | G_FILE_TEST_IS_SYMLINK))
+    {
+      copy_patch (self, paths);
+      return;
+    }
 
-  g_file_copy_async (file, dest, G_FILE_COPY_OVERWRITE, G_PRIORITY_DEFAULT,
-                     self->patch_cancel, NULL, NULL, on_add_patch_copied, g_object_ref (self));
+  paths->replace = TRUE;
+  g_autofree char *body = g_strdup_printf (_("The existing patch at “%s” will be overwritten."), paths->to);
+  AdwAlertDialog *dialog = nuvashalauncher_ui_action_dialog (
+    _("Replace Patch?"), body, "replace", _("Replace"), ADW_RESPONSE_DESTRUCTIVE);
+  g_object_set_data_full (G_OBJECT (dialog), "paths", paths, patch_copy_free);
+  g_signal_connect_object (dialog, "response", G_CALLBACK (on_replace_patch), self, 0);
+  adw_dialog_present (ADW_DIALOG (dialog), GTK_WIDGET (self));
 }
 
 static void
@@ -622,13 +695,6 @@ create_settings_page (NuvashaLauncherInstancePage *self)
      runtime the automatic choice stands for and leaves it out of the
      list. The required version is not known yet and is set once the
      manifest loads. */
-  if (java_path != NULL &&
-      !nuvashalauncher_java_is_executable (java_path))
-    {
-      nuvashalauncher_instance_manager_set_string (self->manager, self->instance,
-                                                   "java-path", NULL, NULL);
-      g_clear_pointer (&java_path, g_free);
-    }
   nuvashalauncher_java_row_set_required_major (NUVASHALAUNCHER_JAVA_ROW (java_row),
                                                self->required_java);
   nuvashalauncher_java_row_load (NUVASHALAUNCHER_JAVA_ROW (java_row), java_path);

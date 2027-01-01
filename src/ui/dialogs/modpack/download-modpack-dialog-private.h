@@ -39,6 +39,7 @@ struct _NuvashaLauncherDownloadModpackDialog
   GtkListView *results_list_view;
   GListStore *results_store;
   GtkBox *loading_more;       /* spinner row at the bottom of the list */
+  gboolean stale_results;
   GtkBox *retry_row;          /* inline retry row when a page fails */
   GtkLabel *retry_label;
   AdwStatusPage *error_status; /* the status page of the error state */

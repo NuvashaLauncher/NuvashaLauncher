@@ -47,6 +47,8 @@ typedef struct {
   gboolean update_locked;
   gboolean local_metadata;
   gboolean metadata_checked;
+  gboolean scan_incomplete;
+  guint64 bundled_bytes;
   gboolean metadata_dirty;
   gboolean index_dirty;
   char *icon_url;
@@ -98,6 +100,8 @@ NuvashaLauncherTaskScope *nuvashalauncher_content_scan_async (const char        
                                                               gpointer                   user_data);
 
 /* (transfer full) the NuvashaLauncherContentFile*. NULL on error. */
+const char *nuvashalauncher_content_scan_unverified_entry (GAsyncResult *result);
+const GError *nuvashalauncher_content_scan_index_error (GAsyncResult *result);
 GPtrArray *nuvashalauncher_content_scan_finish (GAsyncResult  *result,
                                                 GError       **error);
 

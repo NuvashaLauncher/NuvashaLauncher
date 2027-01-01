@@ -237,17 +237,16 @@ nuvashalauncher_main_window_model_get_or_create_launcher (NuvashaLauncherMainWin
   if (model == NULL || instance_id == NULL)
     return NULL;
 
-  launcher = g_hash_table_lookup (model->launchers, instance_id);
-  if (launcher != NULL)
-    return launcher;
-
   if (model->manager == NULL)
     return NULL;
 
   instance = nuvashalauncher_instance_manager_get_by_id (model->manager, instance_id);
-  if (instance == NULL)
+  if (instance == NULL || nuvashalauncher_instance_is_unavailable (instance))
     return NULL;
 
+  launcher = g_hash_table_lookup (model->launchers, instance_id);
+  if (launcher && nuvashalauncher_launcher_get_instance (launcher) == instance)
+    return launcher;
   launcher = nuvashalauncher_launcher_new (instance, model->settings, model->accounts);
   g_signal_connect_object (launcher, "state",
                            G_CALLBACK (on_model_launcher_state), model, 0);
@@ -271,8 +270,9 @@ nuvashalauncher_main_window_model_drop_removed_launchers (NuvashaLauncherMainWin
     {
       NuvashaLauncher *launcher = NUVASHALAUNCHER_LAUNCHER (value);
 
-      if (nuvashalauncher_instance_manager_get_by_id (model->manager, (const char *) key)
-            != NULL)
+      NuvashaLauncherInstance *item = nuvashalauncher_instance_manager_get_by_id (model->manager, key);
+      if (item && item == nuvashalauncher_launcher_get_instance (launcher) &&
+          !nuvashalauncher_instance_is_unavailable (item))
         continue;
 
       g_signal_handlers_disconnect_by_data (launcher, model);

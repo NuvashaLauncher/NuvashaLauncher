@@ -28,6 +28,14 @@ static GMutex probe_cache_lock;
 static GHashTable *probe_cache_entries = NULL;
 static gboolean probe_cache_loaded = FALSE;
 static gboolean probe_cache_dirty = FALSE;
+static guint save_failures;
+
+gboolean
+nuvashalauncher_java_scan_save_failed (void)
+{
+  g_autoptr (GMutexLocker) lock = g_mutex_locker_new (&probe_cache_lock);
+  return save_failures >= 2;
+}
 
 static NuvashaLauncherJava *
 java_copy (const NuvashaLauncherJava *src)
@@ -247,12 +255,19 @@ nuvashalauncher_java_probe_cache_save_to_disk (const char *cache_path)
   json_generator_set_indent (generator, 2);
   json_generator_set_root (generator, root);
   data = json_generator_to_data (generator, &len);
-  probe_cache_dirty = FALSE;
-  g_mutex_unlock (&probe_cache_lock);
-
+  g_autoptr (GError) error = NULL;
   g_autofree char *dir = g_path_get_dirname (cache_path);
-  if (nuvashalauncher_fs_make_directory (dir, 0755, NULL))
-    nuvashalauncher_fs_replace_contents (cache_path, data, (gssize) len, 0644, NULL);
+  if (nuvashalauncher_fs_make_directory (dir, 0755, &error) &&
+      nuvashalauncher_fs_replace_contents (cache_path, data, (gssize) len, 0644, &error))
+    {
+      probe_cache_dirty = FALSE;
+      save_failures = 0;
+    }
+  else
+    save_failures++;
+  g_mutex_unlock (&probe_cache_lock);
+  if (error != NULL)
+    g_message ("Could not save Java scan results: %s", error->message);
 }
 
 NuvashaLauncherJava *

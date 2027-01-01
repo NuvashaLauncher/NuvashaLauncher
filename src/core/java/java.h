@@ -19,6 +19,8 @@
 
 G_BEGIN_DECLS
 
+gboolean nuvashalauncher_java_scan_save_failed (void);
+
 /* Checks file type and permissions only. Runtime detection probes the JVM. */
 gboolean nuvashalauncher_java_is_executable (const char *path);
 

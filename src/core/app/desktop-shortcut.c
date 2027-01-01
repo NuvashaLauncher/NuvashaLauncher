@@ -68,6 +68,17 @@ resolve_launcher_exec_prefix (gboolean for_portal)
   return g_strdup ("nuvashalauncher");
 }
 
+static GBytes *
+load_shortcut_icon (const char *path)
+{
+  g_autofree char *data = NULL;
+  gsize length = 0;
+  if (!path || !g_path_is_absolute (path) ||
+      !nuvashalauncher_fs_get_contents_within (path, 1024 * 1024, &data, &length, NULL) || !length)
+    return NULL;
+  return g_bytes_new_take (g_steal_pointer (&data), length);
+}
+
 static char *
 desktop_shortcut_format_internal (NuvashaLauncherInstance *instance,
                                   const char              *shortcut_name,
@@ -112,8 +123,8 @@ desktop_shortcut_format_internal (NuvashaLauncherInstance *instance,
 
   g_autofree char *safe_name = desktop_single_line (display_name);
   g_autofree char *comment = g_strdup_printf ("Launch %s with Nuvasha Launcher", safe_name);
-  const char *icon_value = (icon != NULL && icon[0] != '\0')
-    ? icon : NUVASHALAUNCHER_APP_ID;
+  g_autoptr (GBytes) icon_data = for_portal ? NULL : load_shortcut_icon (icon);
+  const char *icon_value = icon_data ? icon : NUVASHALAUNCHER_APP_ID;
   g_autofree char *safe_icon = desktop_single_line (icon_value);
 
   g_autoptr (GKeyFile) kf = g_key_file_new ();
@@ -285,7 +296,7 @@ portal_shortcuts_load_map (const char *path)
   return map;
 }
 
-static void
+static gboolean
 portal_shortcuts_save_map (const char *path, GHashTable *map)
 {
   g_autoptr (GPtrArray) sorted_keys = g_ptr_array_new ();
@@ -325,12 +336,9 @@ portal_shortcuts_save_map (const char *path, GHashTable *map)
   json_generator_set_root (gen, root);
   gsize len = 0;
   g_autofree char *data = json_generator_to_data (gen, &len);
-  if (data == NULL)
-    return;
-
   g_autofree char *dir = g_path_get_dirname (path);
-  if (nuvashalauncher_fs_make_directory (dir, 0755, NULL))
-    nuvashalauncher_fs_replace_contents (path, data, (gssize) len, 0644, NULL);
+  return data && nuvashalauncher_fs_make_directory (dir, 0755, NULL) &&
+         nuvashalauncher_fs_replace_contents (path, data, (gssize) len, 0644, NULL);
 }
 
 static void
@@ -363,7 +371,7 @@ portal_shortcuts_record (const char *instance_id, const char *desktop_file_id)
 }
 
 static guint
-portal_shortcuts_remove_for_instance (const char *instance_id)
+portal_shortcuts_remove_for_instance (const char *instance_id, gboolean *pending)
 {
   g_autofree char *path = nuvashalauncher_data_get_portal_shortcuts_file ();
   if (!g_file_test (path, G_FILE_TEST_EXISTS))
@@ -379,24 +387,32 @@ portal_shortcuts_remove_for_instance (const char *instance_id)
 
   if (bus != NULL)
     {
-      for (guint i = 0; i < ids->len; i++)
+      for (guint i = ids->len; i > 0; i--)
         {
-          const char *desktop_id = g_ptr_array_index (ids, i);
+          const char *desktop_id = g_ptr_array_index (ids, i - 1);
           if (desktop_id == NULL || *desktop_id == '\0')
             continue;
           GVariantBuilder opts;
           g_variant_builder_init (&opts, G_VARIANT_TYPE_VARDICT);
+          g_autoptr (GError) error = NULL;
           g_autoptr (GVariant) reply = g_dbus_connection_call_sync (
             bus, NUVASHALAUNCHER_PORTAL_BUS_NAME, NUVASHALAUNCHER_PORTAL_OBJECT_PATH, PORTAL_DYNAMIC_LAUNCHER_IFACE,
             "Uninstall", g_variant_new ("(s@a{sv})", desktop_id, g_variant_builder_end (&opts)),
-            NULL, G_DBUS_CALL_FLAGS_NONE, 5000, NULL, NULL);
-          if (reply != NULL)
-            removed++;
+            NULL, G_DBUS_CALL_FLAGS_NONE, 5000, NULL, &error);
+          g_autofree char *remote = error ? g_dbus_error_get_remote_error (error) : NULL;
+          if (reply != NULL || g_strcmp0 (remote, "org.freedesktop.portal.Error.NotFound") == 0)
+            {
+              g_ptr_array_remove_index (ids, i - 1);
+              removed++;
+            }
         }
     }
 
-  g_hash_table_remove (map, instance_id);
-  portal_shortcuts_save_map (path, map);
+  *pending = ids->len > 0;
+  if (!*pending)
+    g_hash_table_remove (map, instance_id);
+  if (removed > 0 && !portal_shortcuts_save_map (path, map))
+    *pending = TRUE;
   return removed;
 }
 
@@ -557,18 +573,11 @@ serialize_portal_icon (NuvashaLauncherInstance *instance)
   g_autofree char *icon_path = NULL;
   g_object_get (instance, "icon", &icon_path, NULL);
 
-  if (icon_path != NULL && icon_path[0] == '/' &&
-      g_file_test (icon_path, G_FILE_TEST_IS_REGULAR))
+  g_autoptr (GBytes) bytes = load_shortcut_icon (icon_path);
+  if (bytes)
     {
-      g_autofree char *bytes_data = NULL;
-      gsize bytes_len = 0;
-      if (g_file_get_contents (icon_path, &bytes_data, &bytes_len, NULL) &&
-          bytes_len > 0 && bytes_len <= 1024 * 1024)
-        {
-          g_autoptr (GBytes) bytes = g_bytes_new_take (g_steal_pointer (&bytes_data), bytes_len);
-          g_autoptr (GIcon) icon = g_bytes_icon_new (bytes);
-          return g_icon_serialize (icon);
-        }
+      g_autoptr (GIcon) icon = g_bytes_icon_new (bytes);
+      return g_icon_serialize (icon);
     }
 
   g_autoptr (GIcon) themed = g_themed_icon_new (NUVASHALAUNCHER_APP_ID);
@@ -673,14 +682,14 @@ nuvashalauncher_desktop_shortcut_create_finish (GAsyncResult  *result,
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
-guint
-nuvashalauncher_desktop_shortcut_remove_for_instance (const char *instance_id)
+static guint
+remove_shortcuts (const char *instance_id, gboolean *pending)
 {
   if (instance_id == NULL || instance_id[0] == '\0')
     return 0;
 
   if (is_running_in_flatpak ())
-    return portal_shortcuts_remove_for_instance (instance_id);
+    return portal_shortcuts_remove_for_instance (instance_id, pending);
 
   g_autofree char *apps_dir = applications_directory ();
   g_autoptr (GDir) dir = g_dir_open (apps_dir, 0, NULL);
@@ -722,7 +731,24 @@ nuvashalauncher_desktop_shortcut_remove_for_instance (const char *instance_id)
 
       if (g_unlink (path) == 0)
         removed++;
+      else if (errno != ENOENT)
+        *pending = TRUE;
     }
 
   return removed;
+}
+
+guint
+nuvashalauncher_desktop_shortcut_remove_for_instance (const char *instance_id)
+{
+  gboolean pending = FALSE;
+  return remove_shortcuts (instance_id, &pending);
+}
+
+gboolean
+nuvashalauncher_desktop_shortcut_cleanup (const char *instance_id)
+{
+  gboolean pending = FALSE;
+  remove_shortcuts (instance_id, &pending);
+  return !pending;
 }

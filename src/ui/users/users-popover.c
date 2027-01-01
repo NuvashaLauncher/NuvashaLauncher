@@ -436,6 +436,7 @@ nuvashalauncher_users_popover_constructed (GObject *object)
 
   self->avatar_cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                               g_object_unref);
+  self->profile_times = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
   self->profile_cache = g_hash_table_new_full (g_str_hash, g_str_equal, g_free,
                                                g_free);
   g_weak_ref_init (&self->toast_overlay, NULL);
@@ -454,6 +455,7 @@ nuvashalauncher_users_popover_dispose (GObject *object)
   g_clear_object (&self->avatars);
   g_clear_object (&self->accounts);
   g_clear_pointer (&self->avatar_cache, g_hash_table_unref);
+  g_clear_pointer (&self->profile_times, g_hash_table_unref);
   g_clear_pointer (&self->profile_cache, g_hash_table_unref);
   g_weak_ref_clear (&self->toast_overlay);
 

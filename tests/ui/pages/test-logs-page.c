@@ -90,5 +90,18 @@ main (void)
   assert_color (page->level_tags[NUVASHA_LOG_DEBUG], "#5e5c64");
   assert_color (page->level_tags[NUVASHA_LOG_WARNING], "#c64600");
   assert_color (page->disabled_tag, NULL);
+
+  gtk_text_buffer_set_text (page->buffer, "one MATCH\nprivate\ntwo match\n", -1);
+  gtk_editable_set_text (GTK_EDITABLE (page->search_entry), "match");
+  g_autofree char *filtered = logs_page_visible_text (page, TRUE);
+  g_assert_cmpstr (filtered, ==, "one MATCH\ntwo match");
+  gtk_text_buffer_get_iter_at_line_offset (page->buffer, &start, 0, 4);
+  gtk_text_buffer_get_iter_at_line_offset (page->buffer, &end, 2, 3);
+  gtk_text_buffer_select_range (page->buffer, &start, &end);
+  g_autofree char *selection = logs_page_visible_text (page, TRUE);
+  g_assert_cmpstr (selection, ==, "MATCH\ntwo");
+  gtk_editable_set_text (GTK_EDITABLE (page->search_entry), "absent");
+  g_autofree char *empty = logs_page_visible_text (page, TRUE);
+  g_assert_cmpstr (empty, ==, "");
   return 0;
 }

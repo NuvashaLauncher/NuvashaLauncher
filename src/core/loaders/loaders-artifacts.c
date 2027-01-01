@@ -270,7 +270,7 @@ file_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointer user_d
   g_autoptr (GError) error = NULL;
 
   if (!nuvashalauncher_download_file_finish (result, &error) && op->file->optional &&
-      g_error_matches (error, NUVASHALAUNCHER_DOWNLOAD_ERROR, NUVASHALAUNCHER_DOWNLOAD_ERROR_HTTP))
+      nuvashalauncher_download_error_is_http_not_found (error))
     g_clear_error (&error);
 
   install_file_free (op->file);

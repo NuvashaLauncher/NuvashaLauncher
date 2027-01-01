@@ -179,6 +179,7 @@ static void
 build_browse (NuvashaLauncherContentPage *self, GtkBuilder *builder)
 {
   GtkBox *box = GTK_BOX (gtk_builder_get_object (builder, "browse_box"));
+  gtk_box_prepend (box, nuvashalauncher_ui_offline_banner_new ());
   NuvashaLauncherFilterEntry *filters = g_object_new (NUVASHALAUNCHER_TYPE_FILTER_ENTRY, NULL);
   GtkEntry *search_bar = nuvashalauncher_filter_entry_get_entry (filters);
   GtkPopover *popover =

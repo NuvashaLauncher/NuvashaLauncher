@@ -226,6 +226,12 @@ test_remove_instance_command (void)
   g_object_get (instance, "directory", &directory, NULL);
 
   output = run_cli ("--remove-instance", nuvashalauncher_instance_get_id (instance), &status);
+  g_assert_cmpint (status, !=, 0);
+  g_assert_true (g_file_test (directory, G_FILE_TEST_IS_DIR));
+  g_clear_pointer (&output, g_free);
+  const char *args[] = { "--remove-instance", nuvashalauncher_instance_get_id (instance),
+                         "--confirm-delete", NULL };
+  output = run_cli_v (args, &status);
   g_assert_cmpint (status, ==, 0);
   g_clear_pointer (&output, g_free);
 
@@ -549,7 +555,7 @@ check_cli_instance_commands (void)
     g_assert_nonnull (strstr (output, "\"name\" : \"CliPack Clone\""));
     g_clear_pointer (&output, g_free);
 
-    const char *rm_clone[] = { "--remove-instance", "CliPack Clone", NULL };
+    const char *rm_clone[] = { "--remove-instance", "CliPack Clone", "--confirm-delete", NULL };
     output = run_cli_v (rm_clone, &status);
     g_assert_cmpint (status, ==, 0);
     g_clear_pointer (&output, g_free);

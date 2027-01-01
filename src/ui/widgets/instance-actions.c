@@ -3,6 +3,7 @@
  */
 
 #include "config.h"
+#include "app/desktop-shortcut.h"
 #include "instance-actions.h"
 #include "ui-feedback.h"
 #include "util/i18n.h"
@@ -178,6 +179,26 @@ can_delete (AdwToastOverlay *overlay, NuvashaLauncher *launcher)
   return FALSE;
 }
 
+static void offer_shortcut_retry (AdwToastOverlay *overlay, const char *id);
+
+static void
+retry_shortcuts (AdwToast *toast, AdwToastOverlay *overlay)
+{
+  const char *id = g_object_get_data (G_OBJECT (toast), "instance-id");
+  if (!nuvashalauncher_desktop_shortcut_cleanup (id))
+    offer_shortcut_retry (overlay, id);
+}
+
+static void
+offer_shortcut_retry (AdwToastOverlay *overlay, const char *id)
+{
+  AdwToast *toast = adw_toast_new (_("Instance removed. Some desktop shortcuts remain."));
+  adw_toast_set_button_label (toast, _("Retry"));
+  g_object_set_data_full (G_OBJECT (toast), "instance-id", g_strdup (id), g_free);
+  g_signal_connect_object (toast, "button-clicked", G_CALLBACK (retry_shortcuts), overlay, 0);
+  adw_toast_overlay_add_toast (overlay, toast);
+}
+
 static void
 on_delete_ready (GObject *source, GAsyncResult *result, gpointer user_data)
 {
@@ -187,6 +208,8 @@ on_delete_ready (GObject *source, GAsyncResult *result, gpointer user_data)
   if (!nuvashalauncher_instance_manager_delete_finish (
         NUVASHALAUNCHER_INSTANCE_MANAGER (source), result, &error))
     show_error (action->overlay, error);
+  else if (g_object_get_data (G_OBJECT (action->instance), "shortcuts-pending"))
+    offer_shortcut_retry (action->overlay, nuvashalauncher_instance_get_id (action->instance));
 }
 
 static void

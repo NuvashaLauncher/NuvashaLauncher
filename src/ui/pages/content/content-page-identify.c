@@ -224,7 +224,7 @@ void
 queue_persist_identified_file (NuvashaLauncherContentPage *self,
                                NuvashaLauncherContentFile *file)
 {
-  if (self == NULL || file == NULL)
+  if (self == NULL || file == NULL || self->installed.read_only)
     return;
 
   file->index_dirty = TRUE;
@@ -778,15 +778,35 @@ scan_ready (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
     gtk_widget_set_visible (GTK_WIDGET (self->installed.scroller), !empty);
   }
 
-  {
-    IdentifyRun *run = g_new0 (IdentifyRun, 1);
-
-    self->installed.identifying = TRUE;
-    run->page = self;
-    g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &run->page);
-    run->cancellable = g_object_ref (self->installed.scan);
-    identify_start (run);
-  }
+  const GError *index_error = nuvashalauncher_content_scan_index_error (result);
+  self->installed.read_only = index_error != NULL;
+  if (index_error)
+    {
+      gboolean unsupported = g_error_matches (index_error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED);
+      AdwToast *toast = adw_toast_new (unsupported
+        ? _("Unsupported list format. Files are read-only.")
+        : _("Could not preserve the saved list. Local files are read-only."));
+      adw_toast_set_button_label (toast, _("Retry"));
+      g_signal_connect_object (toast, "button-clicked", G_CALLBACK (rescan_installed), self, G_CONNECT_SWAPPED);
+      adw_toast_overlay_add_toast (self->toasts, toast);
+      self->installed.identifying = FALSE;
+    }
+  else
+    {
+      const char *unverified = nuvashalauncher_content_scan_unverified_entry (result);
+      if (unverified)
+        {
+          g_autofree char *message = g_strdup_printf (
+            _("Could not verify saved details for “%s”. Check the installed file."), unverified);
+          show_toast (self, message);
+        }
+      IdentifyRun *run = g_new0 (IdentifyRun, 1);
+      self->installed.identifying = TRUE;
+      run->page = self;
+      g_object_add_weak_pointer (G_OBJECT (self), (gpointer *) &run->page);
+      run->cancellable = g_object_ref (self->installed.scan);
+      identify_start (run);
+    }
 
   nuvashalauncher_task_scope_release_when_done (
     nuvashalauncher_content_metadata_async (self->installed.files, self->type,

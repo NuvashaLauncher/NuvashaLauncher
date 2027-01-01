@@ -15,6 +15,7 @@
 #include "util/task.h"
 #include "modpack/modpack.h"
 #include "widgets/icons.h"
+#include "window/main-window.h"
 
 #include <errno.h>
 #include <glib/gstdio.h>
@@ -192,7 +193,8 @@ typedef struct {
   guint done;
   guint in_flight;
   gboolean cancelled;
-  guint failed_count;
+  gboolean *verified;
+  GString *failures;
   guint blocked_count;
 } CfPackDownloadState;
 
@@ -208,6 +210,9 @@ cf_pack_download_state_free (CfPackDownloadState *st)
   g_free (st->final_name);
   g_free (st->staging_dir);
   g_free (st->mods_dir);
+  g_free (st->verified);
+  if (st->failures)
+    g_string_free (st->failures, TRUE);
   g_free (st);
 }
 
@@ -323,21 +328,15 @@ on_cf_pack_finalize_done (GObject *source G_GNUC_UNUSED,
   if (st->blocked_count > 0)
     {
       g_autofree char *body = g_strdup_printf (
-        ngettext ("%u mod in “%s” requires a manual download from CurseForge because third-party downloads are disabled.",
-                  "%u mods in “%s” require manual downloads from CurseForge because third-party downloads are disabled.",
-                  st->blocked_count),
-        st->blocked_count, st->final_name != NULL ? st->final_name : "modpack");
-      g_warning ("%s", body);
+        ngettext ("“%s” installed without %u optional mod",
+                  "“%s” installed without %u optional mods", st->blocked_count),
+        st->final_name ? st->final_name : st->pack->name, st->blocked_count);
       GApplication *app = g_application_get_default ();
-      GtkWindow *win = GTK_IS_APPLICATION (app)
-        ? gtk_application_get_active_window (GTK_APPLICATION (app)) : NULL;
-      if (win != NULL)
-        {
-          AdwDialog *alert = adw_alert_dialog_new (_("Manual Download Required"), body);
-          adw_alert_dialog_add_response (ADW_ALERT_DIALOG (alert), "close", _("Close"));
-          adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (alert), "close");
-          adw_dialog_present (alert, GTK_WIDGET (win));
-        }
+      GtkWindow *win = GTK_IS_APPLICATION (app) ? gtk_application_get_active_window (GTK_APPLICATION (app)) : NULL;
+      if (NUVASHALAUNCHER_IS_MAIN_WINDOW (win))
+        nuvashalauncher_main_window_show_toast (NUVASHALAUNCHER_MAIN_WINDOW (win), body);
+      else
+        g_message ("%s", body);
     }
 
   if (job->icon_url != NULL && *job->icon_url != '\0')
@@ -403,27 +402,64 @@ cf_pack_finalize_instance (CfPackDownloadState *st)
 
 static void cf_pack_pump (CfPackDownloadState *st);
 
+typedef struct {
+  CfPackDownloadState *state;
+  guint index;
+} PackFileRequest;
+
+static void
+offer_pack_retry (CfPackDownloadState *st, const char *message, GAsyncReadyCallback callback)
+{
+  GApplication *app = g_application_get_default ();
+  GtkWindow *window = GTK_IS_APPLICATION (app) ? gtk_application_get_active_window (GTK_APPLICATION (app)) : NULL;
+  if (!window)
+    {
+      g_message ("%s", message);
+      cf_pack_abort (st);
+      return;
+    }
+  AdwAlertDialog *dialog = nuvashalauncher_ui_action_dialog (
+    _("Incomplete Modpack"), message, "retry", _("Retry"), ADW_RESPONSE_DEFAULT);
+  adw_alert_dialog_choose (dialog, GTK_WIDGET (window),
+                           nuvashalauncher_download_get_cancellable (st->job->download), callback, st);
+}
+
+static void
+retry_pack_downloads (GObject *source, GAsyncResult *result, gpointer data)
+{
+  CfPackDownloadState *st = data;
+  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+  if (g_strcmp0 (response, "retry") != 0)
+    {
+      cf_pack_abort (st);
+      return;
+    }
+  g_string_truncate (st->failures, 0);
+  st->next_index = 0;
+  cf_pack_pump (st);
+}
+
 static void
 on_cf_pack_mod_downloaded (GObject *source G_GNUC_UNUSED,
                            GAsyncResult *result,
                            gpointer user_data)
 {
-  CfPackDownloadState *st = user_data;
+  g_autofree PackFileRequest *request = user_data;
+  CfPackDownloadState *st = request->state;
   g_autoptr (GError) error = NULL;
-  if (!nuvashalauncher_download_file_finish (result, &error))
+  if (nuvashalauncher_download_file_finish (result, &error))
     {
-      if (nuvashalauncher_error_is_cancelled (error))
-        st->cancelled = TRUE;
-      else
-        {
-          st->failed_count++;
-          if (error != NULL)
-            g_warning ("CurseForge modpack mod download failed: %s",
-                       nuvashalauncher_error_message (error));
-        }
+      st->verified[request->index] = TRUE;
+      st->done++;
     }
-
-  st->done++;
+  else if (nuvashalauncher_error_is_cancelled (error))
+    st->cancelled = TRUE;
+  else
+    {
+      NuvashaLauncherCurseforgeFile *file = g_ptr_array_index (st->resolved_files, request->index);
+      g_string_append_printf (st->failures, _("%s — %s\n"), file->file_name,
+                              nuvashalauncher_error_message (error));
+    }
   st->in_flight--;
 
   cf_pack_pump (st);
@@ -446,22 +482,21 @@ cf_pack_pump (CfPackDownloadState *st)
   while (st->in_flight < 8 && st->resolved_files != NULL &&
          st->next_index < st->resolved_files->len)
     {
-      NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (st->resolved_files, st->next_index++);
-      if (!nuvashalauncher_cf_modpack_can_download (f, &st->blocked_count))
-        {
-          st->done++;
-          continue;
-        }
-
+      guint index = st->next_index++;
+      if (st->verified[index])
+        continue;
+      PackFileRequest *request = g_new0 (PackFileRequest, 1);
+      request->state = st;
+      request->index = index;
+      NuvashaLauncherCurseforgeFile *f = g_ptr_array_index (st->resolved_files, index);
       const char *folder = nuvashalauncher_cf_modpack_folder (st->mod_classes, f->mod_id);
       g_autofree char *target_dir = g_build_filename (st->staging_dir, folder, NULL);
       nuvashalauncher_fs_make_directory (target_dir, 0755, NULL);
       g_autofree char *dest = g_build_filename (target_dir, f->file_name, NULL);
       st->in_flight++;
       nuvashalauncher_task_scope_release_when_done (
-        nuvashalauncher_download_file_limited_async (
-          nuvashalauncher_downloads_get_service (), f->download_url, dest,
-          f->sha1, G_CHECKSUM_SHA1, st->max_file_size, NULL, on_cf_pack_mod_downloaded, st),
+        nuvashalauncher_cf_modpack_fetch_async (
+          nuvashalauncher_downloads_get_service (), f, dest, st->max_file_size, on_cf_pack_mod_downloaded, request),
         cancellable);
     }
 
@@ -470,13 +505,8 @@ cf_pack_pump (CfPackDownloadState *st)
   if (st->in_flight == 0 &&
       (st->resolved_files == NULL || st->next_index >= st->resolved_files->len))
     {
-      if (st->cancelled || st->failed_count > 0)
-        {
-          if (st->failed_count > 0)
-            g_warning ("CurseForge modpack install aborted: %u mod download(s) failed.",
-                       st->failed_count);
-          cf_pack_abort (st);
-        }
+      if (st->failures->len)
+        offer_pack_retry (st, st->failures->str, retry_pack_downloads);
       else
         cf_pack_finalize_instance (st);
     }
@@ -500,6 +530,22 @@ on_cf_pack_mod_classes_resolved (GObject *source G_GNUC_UNUSED,
   cf_pack_pump (st);
 }
 
+static void resolve_pack_files (CfPackDownloadState *st);
+
+static void
+on_retry_pack (GObject *source, GAsyncResult *result, gpointer data)
+{
+  CfPackDownloadState *st = data;
+  const char *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+  if (g_strcmp0 (response, "retry") == 0)
+    {
+      st->blocked_count = 0;
+      resolve_pack_files (st);
+    }
+  else
+    cf_pack_abort (st);
+}
+
 static void
 on_cf_pack_files_resolved (GObject *source G_GNUC_UNUSED,
                            GAsyncResult *result,
@@ -519,6 +565,11 @@ on_cf_pack_files_resolved (GObject *source G_GNUC_UNUSED,
       return;
     }
 
+  if (!nuvashalauncher_cf_modpack_check_files (st->pack, cf_files, &st->blocked_count, &error))
+    {
+      offer_pack_retry (st, error->message, on_retry_pack);
+      return;
+    }
   if (cf_files->len == 0)
     {
       cf_pack_finalize_instance (st);
@@ -528,6 +579,8 @@ on_cf_pack_files_resolved (GObject *source G_GNUC_UNUSED,
   nuvashalauncher_fs_make_directory (st->mods_dir, 0755, NULL);
   st->resolved_files = g_ptr_array_ref (cf_files);
   st->total = cf_files->len;
+  st->verified = g_new0 (gboolean, st->total);
+  st->failures = g_string_new (NULL);
 
   /* Resolve each project's classId so resource packs / shaders route to their folders. */
   g_autoptr (GArray) mod_ids = nuvashalauncher_curseforge_mod_ids (cf_files);
@@ -544,6 +597,23 @@ on_cf_pack_files_resolved (GObject *source G_GNUC_UNUSED,
 
   nuvashalauncher_download_set_detail (job->download, _("Downloading mods"));
   cf_pack_pump (st);
+}
+
+static void
+resolve_pack_files (CfPackDownloadState *st)
+{
+  g_autofree guint *file_ids = g_new0 (guint, st->pack->files->len);
+  for (guint i = 0; i < st->pack->files->len; i++)
+    {
+      NuvashaLauncherCfModpackFile *f = g_ptr_array_index (st->pack->files, i);
+      file_ids[i] = f->file_id;
+    }
+
+  nuvashalauncher_download_set_detail (st->job->download, _("Resolving mods"));
+  nuvashalauncher_task_scope_release_when_done (
+    nuvashalauncher_curseforge_get_files_batch_async (
+      file_ids, st->pack->files->len, on_cf_pack_files_resolved, st),
+    nuvashalauncher_download_get_cancellable (st->job->download));
 }
 
 typedef struct {
@@ -648,18 +718,7 @@ on_cf_pack_extract_done (GObject *source G_GNUC_UNUSED,
       return;
     }
 
-  g_autofree guint *file_ids = g_new0 (guint, st->pack->files->len);
-  for (guint i = 0; i < st->pack->files->len; i++)
-    {
-      NuvashaLauncherCfModpackFile *f = g_ptr_array_index (st->pack->files, i);
-      file_ids[i] = f->file_id;
-    }
-
-  nuvashalauncher_download_set_detail (job->download, _("Resolving mods"));
-  nuvashalauncher_task_scope_release_when_done (
-    nuvashalauncher_curseforge_get_files_batch_async (
-      file_ids, st->pack->files->len, on_cf_pack_files_resolved, st),
-    nuvashalauncher_download_get_cancellable (job->download));
+  resolve_pack_files (st);
 }
 
 static void

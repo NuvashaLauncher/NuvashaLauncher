@@ -111,50 +111,60 @@ open_world_archive (const char *zip_path, GError **error)
   return NULL;
 }
 
-static gboolean
-find_world_prefix (const char *zip_path, char **prefix, GError **error)
+GPtrArray *
+nuvashalauncher_world_folders (const char *zip_path, GError **error)
 {
   struct archive *a = open_world_archive (zip_path, error);
   if (a == NULL)
-    return FALSE;
-  gboolean found_root_level = FALSE;
+    return NULL;
+  g_autoptr (GPtrArray) folders = g_ptr_array_new_with_free_func (g_free);
   struct archive_entry *entry = NULL;
-
   int status;
   while ((status = archive_read_next_header (a, &entry)) == ARCHIVE_OK)
     {
-      const char *p = archive_entry_pathname (entry);
-      if (p == NULL || archive_entry_filetype (entry) != AE_IFREG)
+      const char *name = archive_entry_pathname (entry);
+      if (name == NULL || archive_entry_filetype (entry) != AE_IFREG ||
+          !nuvashalauncher_fs_archive_path_is_safe (name))
         continue;
-      if (g_strcmp0 (p, NUVASHALAUNCHER_WORLD_LEVEL_FILE) == 0)
-        {
-          g_clear_pointer (prefix, g_free);
-          found_root_level = TRUE;
-          break;
-        }
-      const char *slash = strchr (p, '/');
-      if (slash != NULL && g_strcmp0 (slash + 1, NUVASHALAUNCHER_WORLD_LEVEL_FILE) == 0 && *prefix == NULL)
-        *prefix = g_strndup (p, (gsize) (slash - p + 1));
+      const char *leaf = strrchr (name, '/');
+      leaf = leaf != NULL ? leaf + 1 : name;
+      if (!g_str_equal (leaf, NUVASHALAUNCHER_WORLD_LEVEL_FILE))
+        continue;
+      g_autofree char *folder = g_strndup (name, leaf - name);
+      if (!g_ptr_array_find_with_equal_func (folders, folder, g_str_equal, NULL))
+        g_ptr_array_add (folders, g_steal_pointer (&folder));
     }
-  if (!found_root_level && status != ARCHIVE_EOF)
-    {
-      set_archive_error (a, error);
-      archive_read_free (a);
-      return FALSE;
-    }
+  if (status != ARCHIVE_EOF)
+    set_archive_error (a, error);
   archive_read_free (a);
-
-  if (!found_root_level && *prefix == NULL)
+  if (status != ARCHIVE_EOF)
+    return NULL;
+  if (folders->len == 0)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
                            "Archive does not contain a Minecraft world (level.dat missing)");
-      return FALSE;
+      return NULL;
+    }
+  return g_steal_pointer (&folders);
+}
+
+static gboolean
+belongs_to_world (const char *path, const char *prefix, GPtrArray *folders)
+{
+  if (!g_str_has_prefix (path, prefix))
+    return FALSE;
+  for (guint i = 0; i < folders->len; i++)
+    {
+      const char *other = g_ptr_array_index (folders, i);
+      if (strlen (other) > strlen (prefix) && g_str_has_prefix (path, other))
+        return FALSE;
     }
   return TRUE;
 }
 
 static gboolean
-extract_entries (struct archive *a, const char *prefix, const char *dest_dir, GError **error)
+extract_entries (struct archive *a, const char *prefix, GPtrArray *folders,
+                 const char *dest_dir, GError **error)
 {
   struct archive_entry *entry = NULL;
   guint64 total_bytes = 0;
@@ -162,14 +172,9 @@ extract_entries (struct archive *a, const char *prefix, const char *dest_dir, GE
   while ((status = archive_read_next_header (a, &entry)) == ARCHIVE_OK)
     {
       const char *p = archive_entry_pathname (entry);
-      if (p == NULL)
+      if (p == NULL || !belongs_to_world (p, prefix, folders))
         continue;
-      if (prefix != NULL)
-        {
-          if (!g_str_has_prefix (p, prefix))
-            continue;
-          p += strlen (prefix);
-        }
+      p += strlen (prefix);
       p += strspn (p, "/");
       gsize plen = strlen (p);
       while (plen > 0 && p[plen - 1] == '/')
@@ -213,16 +218,29 @@ extract_entries (struct archive *a, const char *prefix, const char *dest_dir, GE
 gboolean
 nuvashalauncher_world_import (const char *zip_path, const char *saves_dir, GError **error)
 {
-  g_autofree char *prefix = NULL;
-  if (!find_world_prefix (zip_path, &prefix, error))
+  g_autoptr (GPtrArray) folders = nuvashalauncher_world_folders (zip_path, error);
+  if (folders == NULL)
     return FALSE;
+  if (folders->len != 1)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Choose a world to import");
+      return FALSE;
+    }
+  return nuvashalauncher_world_import_folder (zip_path, saves_dir, folders, 0, error);
+}
 
+gboolean
+nuvashalauncher_world_import_folder (const char *zip_path, const char *saves_dir,
+                                     GPtrArray *folders, guint index, GError **error)
+{
+  g_return_val_if_fail (index < folders->len, FALSE);
+  const char *prefix = g_ptr_array_index (folders, index);
   g_autofree char *base = g_path_get_basename (zip_path);
   char *dot = strrchr (base, '.');
   if (dot != NULL)
     *dot = '\0';
-  g_autofree char *raw_name = prefix != NULL
-    ? g_strndup (prefix, strlen (prefix) - 1)
+  g_autofree char *raw_name = *prefix
+    ? g_path_get_basename (prefix)
     : g_strdup (base);
   g_autofree char *safe_name = nuvashalauncher_instance_sanitize_name (raw_name);
   g_autofree char *dest_folder = nuvashalauncher_world_unique_folder (saves_dir, safe_name);
@@ -242,7 +260,7 @@ nuvashalauncher_world_import (const char *zip_path, const char *saves_dir, GErro
       return FALSE;
     }
 
-  gboolean ok = extract_entries (a, prefix, dest_dir, error);
+  gboolean ok = extract_entries (a, prefix, folders, dest_dir, error);
   archive_read_free (a);
   if (!ok)
     nuvashalauncher_fs_remove_tree (dest_dir);

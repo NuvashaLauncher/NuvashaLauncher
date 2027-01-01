@@ -125,7 +125,7 @@ modpack_export_write_fd (struct archive *archive, int fd, gint64 size,
           if (errno == EINTR)
             continue;
           g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                       "cannot read instance file \"%s\": %s", source, g_strerror (errno));
+                       _("Cannot read instance file “%s”: %s"), source, g_strerror (errno));
           return FALSE;
         }
       if (archive_write_data (archive, buffer, (size_t) length) != length)
@@ -138,7 +138,7 @@ modpack_export_write_fd (struct archive *archive, int fd, gint64 size,
 
 write_error:
   g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-               "cannot write \"%s\": %s", target, archive_error_string (archive));
+               _("Cannot write “%s”: %s"), target, archive_error_string (archive));
   return FALSE;
 }
 
@@ -156,7 +156,7 @@ export_file (ExportRun *run, struct archive *archive, const char *source,
       if (fd >= 0)
         close (fd);
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                   "cannot read instance file \"%s\": %s", source,
+                   _("Cannot read instance file “%s”: %s"), source,
                    g_strerror (saved_errno));
       return FALSE;
     }
@@ -165,7 +165,7 @@ export_file (ExportRun *run, struct archive *archive, const char *source,
     {
       close (fd);
       g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                   "cannot read instance file \"%s\": not a regular file", source);
+                   _("Cannot read instance file “%s”: not a regular file"), source);
       return FALSE;
     }
 
@@ -281,7 +281,7 @@ export_directory (ExportRun *run, struct archive *archive, const char *root,
       if (g_lstat (source, &stat_buf) != 0)
         {
           g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                       "cannot inspect instance file \"%s\": %s", source,
+                       _("Cannot inspect instance file “%s”: %s"), source,
                        g_strerror (errno));
           return FALSE;
         }
@@ -548,7 +548,7 @@ modpack_export_write_bytes (struct archive *archive, const char *name, const voi
   archive_entry_free (entry);
   if (!ok)
     g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                 "cannot write %s: %s", name, archive_error_string (archive));
+                 _("Cannot write %s: %s"), name, archive_error_string (archive));
   return ok;
 }
 
@@ -619,7 +619,7 @@ export_thread (GTask *task,
       nuvashalauncher_task_scope_return_error (
         scope,
         g_error_new_literal (NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                             "the export file cannot be inside the instance"));
+                             _("The export file cannot be inside the instance")));
       return;
     }
 
@@ -636,7 +636,7 @@ export_thread (GTask *task,
         nuvashalauncher_task_scope_return_error (
           scope,
           g_error_new (NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                       "cannot create a temporary archive: %s",
+                       _("Cannot create a temporary archive: %s"),
                        temporary_error->message));
         return;
       }
@@ -649,7 +649,7 @@ export_thread (GTask *task,
   if (archive_write_open_fd (archive, archive_fd) != ARCHIVE_OK)
     {
       g_set_error (&error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
-                   "cannot create \"%s\": %s", run->archive_path,
+                   _("Cannot create “%s”: %s"), run->archive_path,
                    archive_error_string (archive));
       goto open_failed;
     }
@@ -674,7 +674,7 @@ export_thread (GTask *task,
                        ? NUVASHALAUNCHER_MODPACK_ERROR_CANCELLED
                        : NUVASHALAUNCHER_MODPACK_ERROR_ARCHIVE,
                      g_cancellable_is_cancelled (cancellable)
-                       ? "cancelled" : "cannot finish the modpack archive");
+                       ? "cancelled" : _("Cannot finish the modpack archive"));
       goto write_failed;
     }
 
@@ -683,7 +683,7 @@ export_thread (GTask *task,
 
   if (!nuvashalauncher_fs_rename (run->temporary_archive, run->archive_path, &error))
     {
-      g_prefix_error (&error, "cannot publish \"%s\": ",
+      g_prefix_error (&error, _("Cannot publish “%s”: "),
                       run->archive_path);
       nuvashalauncher_fs_unlink (run->temporary_archive, NULL);
       nuvashalauncher_task_scope_return_error (scope, g_steal_pointer (&error));
@@ -734,7 +734,7 @@ export_manifest (NuvashaLauncherInstance *instance, const char *directory, const
   if (version == NULL || *version == '\0')
     {
       g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR, NUVASHALAUNCHER_MODPACK_ERROR_FORMAT,
-                           "the instance has no Minecraft version");
+                           _("The instance has no Minecraft version"));
       return NULL;
     }
 
@@ -830,7 +830,7 @@ nuvashalauncher_modpack_export_async (NuvashaLauncherInstance *instance, const c
       if (error == NULL)
         g_set_error_literal (&error, NUVASHALAUNCHER_MODPACK_ERROR,
                              NUVASHALAUNCHER_MODPACK_ERROR_IO,
-                             "the instance has no directory");
+                             _("The instance has no directory"));
       export_run_free (run);
       nuvashalauncher_task_scope_return_error_deferred (scope,
                                             g_steal_pointer (&error));

@@ -28,6 +28,7 @@ typedef struct {
   gboolean sign_in;
   gboolean json_output;
   gboolean keep_files;
+  gboolean confirm_delete;
   gboolean clear_cache;
   gboolean quiet;
   gboolean offline;
@@ -98,6 +99,7 @@ static const struct {
   { { "loader", 0, 0, G_OPTION_ARG_STRING, NULL, "Mod loader for --create-instance (vanilla, fabric, forge, neoforge, quilt, custom)", "LOADER" }, G_STRUCT_OFFSET (CliOptions, loader_name), CLI_MODIFIER },
   { { "loader-version", 0, 0, G_OPTION_ARG_STRING, NULL, "Loader version for --create-instance", "VERSION" }, G_STRUCT_OFFSET (CliOptions, loader_version), CLI_MODIFIER },
   { { "remove-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Remove an instance by UUID or name", "INSTANCE" }, G_STRUCT_OFFSET (CliOptions, remove_instance), CLI_COMMAND },
+  { { "confirm-delete", 0, 0, G_OPTION_ARG_NONE, NULL, "Permanently delete the instance folder, including worlds and personal files", NULL }, G_STRUCT_OFFSET (CliOptions, confirm_delete), CLI_MODIFIER },
   { { "keep-files", 0, 0, G_OPTION_ARG_NONE, NULL, "Keep instance files on disk when using --remove-instance", NULL }, G_STRUCT_OFFSET (CliOptions, keep_files), CLI_MODIFIER },
   { { "export-instance", 0, 0, G_OPTION_ARG_STRING, NULL, "Export an instance as a modpack (.mrpack or .zip)", "INSTANCE" }, G_STRUCT_OFFSET (CliOptions, export_instance), CLI_COMMAND },
   { { "format", 0, 0, G_OPTION_ARG_STRING, NULL, "Export format for --export-instance (mrpack or zip)", "FORMAT" }, G_STRUCT_OFFSET (CliOptions, export_format), CLI_MODIFIER },
@@ -278,14 +280,22 @@ validate_launch_target (CliOptions *opts)
 }
 
 static const char *
+validate_delete_options (const CliOptions *opts)
+{
+  if (opts->confirm_delete && (opts->remove_instance == NULL || opts->keep_files))
+    return "--confirm-delete requires --remove-instance without --keep-files";
+  if (opts->keep_files && opts->remove_instance == NULL)
+    return "--keep-files can only be used with --remove-instance";
+  return NULL;
+}
+
+static const char *
 validate_instance_options (const CliOptions *opts)
 {
   if (opts->custom_name != NULL &&
       opts->duplicate_instance == NULL && opts->create_shortcut == NULL &&
       opts->import_path == NULL)
     return "--name can only be used with --duplicate-instance, --create-shortcut, or --import";
-  if (opts->keep_files && opts->remove_instance == NULL)
-    return "--keep-files can only be used with --remove-instance";
   if ((opts->mc_version != NULL || opts->loader_name != NULL || opts->loader_version != NULL) &&
       opts->create_instance == NULL)
     return "--mc-version, --loader, and --loader-version require --create-instance";
@@ -411,7 +421,7 @@ run_command (const CliOptions *opts, int ram_mib, int min_ram_mib)
   if (opts->import_path)
     return cli_import_modpack (opts->import_path, opts->custom_name, opts->json_output);
   if (opts->remove_instance)
-    return cli_remove_instance (opts->remove_instance, opts->keep_files);
+    return cli_remove_instance (opts->remove_instance, opts->keep_files, opts->confirm_delete);
   if (opts->export_instance)
     return cli_export_instance (opts->export_instance, opts->output_path, opts->export_format);
   if (opts->clear_cache)
@@ -462,6 +472,8 @@ nuvashalauncher_cli_try_run (int *argc, char ***argv, int *exit_code)
   const char *err_msg = validate_action (&opts, remaining, saw_double_dash, &command);
   if (err_msg == NULL)
     err_msg = validate_launch_target (&opts);
+  if (err_msg == NULL)
+    err_msg = validate_delete_options (&opts);
   if (err_msg == NULL)
     err_msg = validate_instance_options (&opts);
   if (err_msg == NULL)

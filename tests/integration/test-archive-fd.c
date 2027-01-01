@@ -159,6 +159,19 @@ test_world_import (void)
   g_assert_false (nuvashalauncher_world_import (zip, dir, &error));
   g_assert_nonnull (error);
   g_assert_false (g_file_test (partial, G_FILE_TEST_EXISTS));
+  g_clear_error (&error);
+  const ZipEntry worlds[] = { ZIP_FILE ("A/level.dat", "first"), ZIP_FILE ("B/level.dat", "second") };
+  write_zip_entries (zip, worlds, G_N_ELEMENTS (worlds), TRUE);
+  g_assert_false (nuvashalauncher_world_import (zip, dir, &error));
+  g_clear_error (&error);
+  g_autoptr (GPtrArray) folders = nuvashalauncher_world_folders (zip, &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (folders->len, ==, 2);
+  g_assert_true (nuvashalauncher_world_import_folder (zip, dir, folders, 1, &error));
+  g_autofree char *first = g_build_filename (dir, "A", NULL);
+  g_autofree char *second = g_build_filename (dir, "B", "level.dat", NULL);
+  g_assert_false (g_file_test (first, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (second, G_FILE_TEST_IS_REGULAR));
   g_assert_true (g_file_test (level, G_FILE_TEST_IS_REGULAR));
   remove_recursive (dir);
 }

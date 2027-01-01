@@ -254,6 +254,8 @@ nuvashalauncher_main_window_handle_launcher_state (NuvashaLauncherMainWindow  *s
       show_logs_after_crash (self, launcher);
       break;
     case NUVASHALAUNCHER_LAUNCH_FAILED:
+      if (window_offer_repair (self, launcher))
+        return;
       what = _("Minecraft could not start");
       nuvashalauncher_application_notify_if_inactive (
         G_APPLICATION (gtk_window_get_application (GTK_WINDOW (self))),
@@ -361,6 +363,28 @@ nuvashalauncher_main_window_init (NuvashaLauncherMainWindow *self)
     }
 }
 
+void
+nuvashalauncher_main_window_show_toast (NuvashaLauncherMainWindow *self, const char *message)
+{
+  nuvashalauncher_ui_show_toast (GTK_WIDGET (self), GTK_WIDGET (self->ui.toast_overlay), message);
+}
+
+static void
+retry_instance_save (AdwToast *toast G_GNUC_UNUSED, NuvashaLauncherInstanceManager *manager)
+{
+  if (nuvashalauncher_instance_manager_save (manager, NULL))
+    nuvashalauncher_instance_manager_request_flush (manager);
+}
+
+static void
+on_instance_save_failed (NuvashaLauncherInstanceManager *manager, NuvashaLauncherMainWindow *self)
+{
+  AdwToast *toast = adw_toast_new (_("Could not save instance settings. Changes are still pending."));
+  adw_toast_set_button_label (toast, _("Retry"));
+  g_signal_connect_object (toast, "button-clicked", G_CALLBACK (retry_instance_save), manager, 0);
+  adw_toast_overlay_add_toast (self->ui.toast_overlay, toast);
+}
+
 NuvashaLauncherMainWindow *
 nuvashalauncher_main_window_new_with_model (AdwApplication                 *application,
                                             NuvashaLauncherMainWindowModel *model)
@@ -376,6 +400,7 @@ nuvashalauncher_main_window_new_with_model (AdwApplication                 *appl
   g_autoptr (GtkListItemFactory) factory = NULL;
 
   self->model = nuvashalauncher_main_window_model_ref (model);
+  g_signal_connect_object (model->manager, "save-failed", G_CALLBACK (on_instance_save_failed), self, 0);
   if (!self->model->cache_pruned)
     {
       self->model->cache_pruned = TRUE;

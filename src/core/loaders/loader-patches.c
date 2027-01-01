@@ -196,6 +196,37 @@ normalize_arguments (JsonObject *src, JsonObject *normalized)
   json_object_set_object_member (normalized, "arguments", out);
 }
 
+static GArray *
+patch_java_choices (JsonObject *src, GError **error)
+{
+  JsonArray *values = nuvashalauncher_json_object_get_array (src, "compatibleJavaMajors");
+  g_autoptr (GArray) choices = g_array_new (FALSE, FALSE, sizeof (int));
+  if (!values)
+    {
+      JsonObject *version = nuvashalauncher_json_object_get_object (src, "javaVersion");
+      gint64 major;
+      if (nuvashalauncher_json_object_try_get_int (version, "majorVersion", &major) && major > 0 && major <= G_MAXINT)
+        {
+          int selected = major;
+          g_array_append_val (choices, selected);
+        }
+    }
+  for (guint i = 0; values && i < json_array_get_length (values); i++)
+    {
+      JsonNode *node = json_array_get_element (values, i);
+      GType type = json_node_get_value_type (node);
+      double number = type == G_TYPE_INT64 || type == G_TYPE_DOUBLE ? json_node_get_double (node) : 0;
+      if (!(number >= 1 && number <= G_MAXINT) || (int) number != number)
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Invalid compatibleJavaMajors");
+          return NULL;
+        }
+      int major = (int) number;
+      g_array_append_val (choices, major);
+    }
+  return g_steal_pointer (&choices);
+}
+
 static void
 normalize_java_version (JsonObject *src, JsonObject *normalized)
 {
@@ -251,6 +282,9 @@ parse_patch (JsonObject *src, const char *instance_dir, GError **error)
   if (mc_args != NULL)
     json_object_set_string_member (normalized, "minecraftArguments", mc_args);
 
+  g_autoptr (GArray) choices = patch_java_choices (src, error);
+  if (choices == NULL)
+    return NULL;
   normalize_java_version (src, normalized);
   normalize_arguments (src, normalized);
 
@@ -287,6 +321,9 @@ parse_patch (JsonObject *src, const char *instance_dir, GError **error)
     nuvashalauncher_version_description_new_from_node (norm_root, error);
   if (desc == NULL)
     return NULL;
+
+  if (choices->len > 0)
+    desc->compatible_java_majors = g_steal_pointer (&choices);
 
   /* Attach any instance-local library paths to the parsed artifacts. */
   GHashTableIter iter;
@@ -434,6 +471,22 @@ nuvashalauncher_loader_patches_list (const char *instance_dir)
   return collect_patches (instance_dir, FALSE);
 }
 
+static gboolean
+intersect_java_choices (GArray *choices, GArray *next)
+{
+  for (guint i = choices->len; i > 0; i--)
+    {
+      int major = g_array_index (choices, int, i - 1);
+      gboolean found = FALSE;
+      for (guint j = 0; j < next->len; j++)
+        if (major == g_array_index (next, int, j))
+          found = TRUE;
+      if (!found)
+        g_array_remove_index (choices, i - 1);
+    }
+  return choices->len > 0;
+}
+
 NuvashaLauncherVersionDescription *
 nuvashalauncher_loader_patches_apply (NuvashaLauncherVersionDescription *base,
                                       const char                        *instance_dir,
@@ -444,6 +497,8 @@ nuvashalauncher_loader_patches_apply (NuvashaLauncherVersionDescription *base,
 
   g_autoptr (GPtrArray) patches = collect_patches (instance_dir, TRUE);
   g_autoptr (NuvashaLauncherVersionDescription) current = g_object_ref (base);
+  g_autoptr (GArray) choices = NULL;
+  g_autoptr (GString) names = g_string_new (NULL);
 
   for (guint i = 0; i < patches->len; i++)
     {
@@ -455,11 +510,37 @@ nuvashalauncher_loader_patches_apply (NuvashaLauncherVersionDescription *base,
           return NULL;
         }
 
+      GArray *next = patch->description->compatible_java_majors;
+      if (next != NULL)
+        {
+          if (names->len > 0)
+            g_string_append (names, ", ");
+          g_string_append (names, patch->info.name ? patch->info.name : patch->info.uid);
+          if (choices == NULL)
+            choices = g_array_copy (next);
+          else if (!intersect_java_choices (choices, next))
+            {
+              g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
+                           "No Java version is compatible with these add-ons: %s", names->str);
+              return NULL;
+            }
+        }
       g_autoptr (NuvashaLauncherVersionDescription) merged =
         nuvashalauncher_version_description_merge (current, patch->description);
       g_clear_object (&current);
       current = g_steal_pointer (&merged);
     }
 
+  if (choices != NULL)
+    {
+      if (!current->java_version)
+        {
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Missing Java version in add-on");
+          return NULL;
+        }
+      g_clear_pointer (&current->compatible_java_majors, g_array_unref);
+      current->compatible_java_majors = g_steal_pointer (&choices);
+      current->java_version->major_version = g_array_index (current->compatible_java_majors, int, 0);
+    }
   return g_steal_pointer (&current);
 }

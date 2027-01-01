@@ -145,9 +145,12 @@ Loader version for
 .BR \-\-create\-instance .
 .TP
 .BI \-\-remove\-instance= INSTANCE
-Remove an instance by UUID or name. This deletes the instance folder,
-including saved worlds, without asking for confirmation unless you use
-.BR \-\-keep\-files .
+Remove an instance by UUID or name. Choose one of the following options.
+Without a choice, the command prints the folder and exits without removing anything.
+.TP
+.B \-\-confirm\-delete
+Permanently delete the instance folder, saved worlds and personal files.
+Scripts that delete instances must pass this option explicitly.
 .TP
 .B \-\-keep\-files
 Keep the instance files on disk when using

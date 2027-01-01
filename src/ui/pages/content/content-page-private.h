@@ -92,6 +92,7 @@ struct _NuvashaLauncherContentPage
     guint folder_refresh_source;
     guint64 scan_generation;
     gboolean loaded;
+    gboolean read_only;
     gboolean identifying;
     guint index_flush_source;
     GtkWidget *sidebar_spinner; /* weak, owned by the sidebar row */
@@ -110,6 +111,7 @@ struct _NuvashaLauncherContentPage
     GtkWidget *search_bar;
     GtkBox *filter_box;
     GtkPopover *filter_popover;
+    gboolean stale_results;
     GtkBox *retry_row;    /* inline retry row when a page fails */
     GtkLabel *retry_label;
 

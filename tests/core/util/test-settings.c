@@ -193,6 +193,28 @@ test_missing_schema_fallback (void)
 }
 
 static void
+test_locked_keyring (void)
+{
+  g_autoptr (GSettings) raw = nuvashalauncher_settings_open_gsettings ();
+  g_assert_nonnull (raw);
+  g_assert_true (g_settings_set_string (raw, "curseforge-api-key", "synthetic-test-value"));
+  g_setenv ("NUVASHALAUNCHER_TEST_LOCKED_KEYRING", "1", TRUE);
+  g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
+  g_assert_true (nuvashalauncher_settings_key_pending (settings));
+  g_autofree char *original = g_settings_get_string (raw, "curseforge-api-key");
+  g_assert_cmpstr (original, ==, "synthetic-test-value");
+  g_unsetenv ("NUVASHALAUNCHER_TEST_LOCKED_KEYRING");
+  g_autoptr (GError) error = NULL;
+  g_assert_true (nuvashalauncher_settings_retry_key (settings, &error));
+  g_assert_false (nuvashalauncher_settings_key_pending (settings));
+  g_autofree char *cleared = g_settings_get_string (raw, "curseforge-api-key");
+  g_assert_cmpstr (cleared, ==, "");
+  g_autoptr (NuvashaLauncherSettings) restored = nuvashalauncher_settings_new ();
+  g_assert_cmpstr (nuvashalauncher_settings_get_curseforge_api_key (restored), ==, original);
+  g_assert_true (nuvashalauncher_settings_set_curseforge_api_key (settings, "", &error));
+}
+
+static void
 test_settings_all_properties (void)
 {
   g_autoptr (NuvashaLauncherSettings) settings = nuvashalauncher_settings_new ();
@@ -250,6 +272,12 @@ test_settings_all_properties (void)
   restored = nuvashalauncher_settings_new ();
   g_assert_cmpstr (nuvashalauncher_settings_get_curseforge_api_key (restored), ==, "");
 
+  g_assert_true (nuvashalauncher_settings_set_memory_limits (settings, 512, 1024, &error));
+  g_assert_false (nuvashalauncher_settings_set_memory_limits (settings, 2048, 1024, &error));
+  g_clear_error (&error);
+  g_assert_cmpuint (nuvashalauncher_settings_get_default_min_memory_mib (settings), ==, 512);
+  g_assert_cmpuint (nuvashalauncher_settings_get_default_memory_mib (settings), ==, 1024);
+
   /* Min memory, PermGen, hide-on-launch, show-logs-on-crash. */
   g_assert_true (nuvashalauncher_settings_set_default_min_memory_mib (settings, 1024, &error));
   g_assert_no_error (error);
@@ -304,6 +332,7 @@ main (int argc, char **argv)
   g_test_add_func ("/settings/invalid-expiration", test_invalid_expiration);
   g_test_add_func ("/settings/limits", test_setting_limits);
   g_test_add_func ("/settings/missing-schema-fallback", test_missing_schema_fallback);
+  g_test_add_func ("/settings/locked-keyring", test_locked_keyring);
   g_test_add_func ("/settings/properties", test_settings_all_properties);
   g_test_add_func ("/cache/paths", test_cache_paths);
   g_test_add_func ("/cache/cleanup", test_cache_cleanup);

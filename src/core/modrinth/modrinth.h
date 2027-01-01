@@ -87,6 +87,7 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC (NuvashaLauncherModrinthSearch, nuvashalauncher_mo
 typedef struct {
   GPtrArray *projects;
   guint64 total_hits;
+  gint64 saved_at;
 } NuvashaLauncherModrinthResults;
 
 void nuvashalauncher_modrinth_results_free (NuvashaLauncherModrinthResults *results);

@@ -231,6 +231,8 @@ nuvashalauncher_launch_build_arguments_internal (
   int                                   java_major_version,
   gboolean                              check_xrandr,
   gboolean                              has_xrandr,
+  guint                                 width,
+  guint                                 height,
   guint                                *main_class_index,
   GError                              **error)
 {
@@ -299,10 +301,11 @@ nuvashalauncher_launch_build_arguments_internal (
   put_placeholder (placeholders, "classpath", resolved->classpath);
   put_placeholder (placeholders, "classpath_separator",
                    G_SEARCHPATH_SEPARATOR_S);
-  put_placeholder (placeholders, "resolution_width",
-                   G_STRINGIFY (NUVASHALAUNCHER_LAUNCH_WIDTH));
-  put_placeholder (placeholders, "resolution_height",
-                   G_STRINGIFY (NUVASHALAUNCHER_LAUNCH_HEIGHT));
+  char width_text[16], height_text[16];
+  g_snprintf (width_text, sizeof width_text, "%u", width ? width : NUVASHALAUNCHER_LAUNCH_WIDTH);
+  g_snprintf (height_text, sizeof height_text, "%u", height ? height : NUVASHALAUNCHER_LAUNCH_HEIGHT);
+  put_placeholder (placeholders, "resolution_width", width_text);
+  put_placeholder (placeholders, "resolution_height", height_text);
 
   argv = g_ptr_array_new_with_free_func (g_free);
   g_ptr_array_add (argv, g_strdup (java_executable));

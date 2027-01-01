@@ -61,6 +61,7 @@ void report (ResolveRequest *);
 void operation_started (ResolveRequest *);
 void operation_finished (ResolveRequest *, ResolveStep, GError *);
 void resolve_finish (ResolveRequest *);
+GError *missing_library_error (const char *path, const char *hash);
 void resolve_assets (ResolveRequest *);
 void download_file (ResolveRequest *, ResolveStep, const char *, const char *, const char *);
 

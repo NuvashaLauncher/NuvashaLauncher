@@ -101,10 +101,34 @@ test_delete_dialog (void)
                    ==, ADW_RESPONSE_DESTRUCTIVE);
 }
 
+static void
+test_file_choices (void)
+{
+  if (!gtk_init_check ())
+    {
+      g_test_skip ("No display");
+      return;
+    }
+  g_autoptr (AdwAlertDialog) dialog = g_object_ref_sink (nuvashalauncher_ui_action_dialog (
+    "Choose", NULL, "review", "Review", ADW_RESPONSE_DEFAULT));
+  GtkBox *box = nuvashalauncher_ui_file_choices (dialog);
+  GtkCheckButton *first = nuvashalauncher_ui_add_file_choice (box, "a_b & <c>.jar");
+  GtkCheckButton *second = nuvashalauncher_ui_add_file_choice (box, "á.jar");
+  g_assert_true (has_visible_label (GTK_WIDGET (first), "a_b & <c>.jar"));
+  gtk_check_button_set_active (first, TRUE);
+  gtk_check_button_set_active (second, TRUE);
+  g_assert_true (gtk_check_button_get_active (first));
+  gtk_check_button_set_active (second, FALSE);
+  gtk_check_button_set_group (second, first);
+  gtk_check_button_set_active (second, TRUE);
+  g_assert_false (gtk_check_button_get_active (first));
+}
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/choices/files", test_file_choices);
   g_test_add_func ("/errors/widgets", test_error_widgets);
   g_test_add_func ("/install/dialog", test_install_dialog);
   g_test_add_func ("/delete/dialog", test_delete_dialog);

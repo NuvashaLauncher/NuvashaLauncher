@@ -40,7 +40,7 @@ struct _NuvashaLauncherWorldsPage {
   GCancellable *reload_cancellable;
   gboolean first_map_done;
   gboolean reorder_in_flight;
-  GHashTable *pending_reorder_updates; /* level.dat path -> latest gint64 timestamp */
+  GStrv pending_reorder_updates;
 };
 
 /* worlds-page.c */
@@ -60,6 +60,8 @@ void worlds_page_rename_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 void worlds_page_duplicate_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 void worlds_page_copy_seed (NuvashaLauncherWorldsPage *self, WorldEntry *w);
 void worlds_page_delete_world (NuvashaLauncherWorldsPage *self, WorldEntry *w);
+
+char *worlds_page_order_path (NuvashaLauncherWorldsPage *self);
 
 /* worlds-page-rows.c */
 GtkListView *worlds_page_create_list_view (NuvashaLauncherWorldsPage *self);

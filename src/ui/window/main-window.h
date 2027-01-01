@@ -32,6 +32,8 @@ NuvashaLauncherMainWindow *nuvashalauncher_main_window_new_with_model (
   AdwApplication                 *application,
   NuvashaLauncherMainWindowModel *model);
 
+void nuvashalauncher_main_window_show_toast (NuvashaLauncherMainWindow *self, const char *message);
+
 /* Presents crash logs and/or error toasts on @self for a launcher state change. */
 void nuvashalauncher_main_window_handle_launcher_state (
   NuvashaLauncherMainWindow  *self,

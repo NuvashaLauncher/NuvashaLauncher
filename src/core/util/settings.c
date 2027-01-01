@@ -6,90 +6,16 @@
 
 #include "config.h"
 #include "settings.h"
+#include "i18n.h"
 #include "util/fs.h"
 
-#include <libsecret/secret.h>
+#include "settings-key.h"
 #include <unistd.h>
-
-static const SecretSchema curseforge_api_key_schema = {
-  .name = NUVASHALAUNCHER_APP_ID ".CurseForgeApiKey",
-  .flags = SECRET_SCHEMA_NONE,
-  .attributes = {
-    { "kind", SECRET_SCHEMA_ATTRIBUTE_STRING },
-    { NULL, 0 }
-  }
-};
 
 static char *
 curseforge_key_fallback_path (void)
 {
   return g_build_filename (g_get_user_data_dir (), "nuvashalauncher", ".curseforge-api-key", NULL);
-}
-
-static gboolean
-use_secret_service_for_api_key (void)
-{
-#ifdef NUVASHALAUNCHER_TEST_BUILD
-  return FALSE;
-#else
-  if (g_getenv ("NUVASHALAUNCHER_TEST_SECRET_STORE") != NULL)
-    return FALSE;
-  return g_getenv ("DBUS_SESSION_BUS_ADDRESS") != NULL;
-#endif
-}
-
-static char *
-load_curseforge_api_key_secret (void)
-{
-  if (use_secret_service_for_api_key ())
-    {
-      g_autoptr (GError) err = NULL;
-      char *secret = secret_password_lookup_sync (&curseforge_api_key_schema, NULL, &err,
-                                                  "kind", "curseforge-api-key", NULL);
-      if (secret != NULL)
-        {
-          char *copy = g_strdup (secret);
-          secret_password_free (secret);
-          return copy;
-        }
-    }
-
-  g_autofree char *path = curseforge_key_fallback_path ();
-  g_autofree char *contents = NULL;
-  if (nuvashalauncher_fs_get_contents_within (path, 4096, &contents, NULL, NULL))
-    return g_steal_pointer (&contents);
-  return NULL;
-}
-
-static gboolean
-save_curseforge_api_key_secret (const char *value, GError **error)
-{
-  g_autofree char *path = curseforge_key_fallback_path ();
-  if (value == NULL || *value == '\0')
-    {
-      if (use_secret_service_for_api_key ())
-        secret_password_clear_sync (&curseforge_api_key_schema, NULL, NULL,
-                                    "kind", "curseforge-api-key", NULL);
-      nuvashalauncher_fs_unlink (path, NULL);
-      return TRUE;
-    }
-
-  if (use_secret_service_for_api_key ())
-    {
-      g_autoptr (GError) err = NULL;
-      if (secret_password_store_sync (&curseforge_api_key_schema, SECRET_COLLECTION_DEFAULT,
-                                      "Nuvasha Launcher CurseForge API Key", value, NULL, &err,
-                                      "kind", "curseforge-api-key", NULL))
-        {
-          nuvashalauncher_fs_unlink (path, NULL);
-          return TRUE;
-        }
-    }
-
-  g_autofree char *dir = g_path_get_dirname (path);
-  if (!nuvashalauncher_fs_make_directory (dir, 0700, error))
-    return FALSE;
-  return nuvashalauncher_fs_replace_contents (path, value, -1, 0600, error);
 }
 
 /* The keys stored by the desktop settings schema. */
@@ -150,6 +76,7 @@ struct _NuvashaLauncherSettings
   gboolean show_logs_on_crash;
   char *log_paste_service;
   char *curseforge_api_key;
+  gboolean key_pending;
   GSettings *desktop_settings;
   GSettingsSchema *desktop_schema;
 };
@@ -214,6 +141,68 @@ api_key_is_valid (const char *key)
     if (g_ascii_iscntrl (*key))
       return FALSE;
   return TRUE;
+}
+
+static gboolean
+clear_legacy_keys (NuvashaLauncherSettings *self, GError **error)
+{
+  g_autofree char *path = curseforge_key_fallback_path ();
+  if (!nuvashalauncher_fs_unlink (path, error))
+    return FALSE;
+  if (has_schema_key (self, CURSEFORGE_API_KEY) &&
+      !g_settings_set_string (self->desktop_settings, CURSEFORGE_API_KEY, ""))
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED, "Cannot remove the old preference");
+      return FALSE;
+    }
+  self->key_pending = FALSE;
+  return TRUE;
+}
+
+gboolean
+nuvashalauncher_settings_key_pending (NuvashaLauncherSettings *self)
+{
+  return self->key_pending;
+}
+
+gboolean
+nuvashalauncher_settings_retry_key (NuvashaLauncherSettings *self, GError **error)
+{
+  g_autofree char *legacy = has_schema_key (self, CURSEFORGE_API_KEY)
+    ? g_settings_get_string (self->desktop_settings, CURSEFORGE_API_KEY) : g_strdup ("");
+  g_strstrip (legacy);
+  g_autofree char *path = curseforge_key_fallback_path ();
+  gboolean have_file = g_file_test (path, G_FILE_TEST_EXISTS);
+  self->key_pending = *legacy || have_file;
+  g_autoptr (GError) failure = NULL;
+  g_autofree char *secure = nuvashalauncher_load_curseforge_api_key_secret (&failure);
+  if (failure != NULL)
+    {
+      g_propagate_error (error, g_steal_pointer (&failure));
+      return FALSE;
+    }
+  if (secure != NULL && api_key_is_valid (secure))
+    g_set_str (&self->curseforge_api_key, secure);
+  if (!self->key_pending)
+    return TRUE;
+  g_autofree char *disk = NULL;
+  if (have_file && !nuvashalauncher_fs_get_contents_within (path, 4096, &disk, NULL, error))
+    return FALSE;
+  if (disk != NULL)
+    g_strstrip (disk);
+  const char *candidate = *legacy ? legacy : disk;
+  if (!candidate || !*candidate || !api_key_is_valid (candidate) ||
+      (disk && !g_str_equal (candidate, disk)) || (secure && !g_str_equal (candidate, secure)))
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           "Saved keys differ. Choose a key in Preferences.");
+      return FALSE;
+    }
+  if (secure == NULL && !nuvashalauncher_save_curseforge_api_key_secret (candidate, error))
+    return FALSE;
+  g_set_str (&self->curseforge_api_key, candidate);
+  g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_CURSEFORGE_API_KEY]);
+  return clear_legacy_keys (self, error);
 }
 
 static void
@@ -297,28 +286,7 @@ load (NuvashaLauncherSettings *self)
       g_free (self->log_paste_service);
       self->log_paste_service = g_strdup (log_paste_service_is_valid (svc) ? svc : "mclogs");
     }
-  {
-    g_clear_pointer (&self->curseforge_api_key, g_free);
-    g_autofree char *secret = load_curseforge_api_key_secret ();
-    if (secret != NULL)
-      {
-        g_strstrip (secret);
-        if (*secret != '\0' && api_key_is_valid (secret))
-          self->curseforge_api_key = g_steal_pointer (&secret);
-      }
-    if (has_schema_key (self, CURSEFORGE_API_KEY))
-      {
-        g_autofree char *legacy = g_settings_get_string (self->desktop_settings, CURSEFORGE_API_KEY);
-        g_strstrip (legacy);
-        if (*legacy != '\0')
-          {
-            if (self->curseforge_api_key == NULL && api_key_is_valid (legacy) &&
-                save_curseforge_api_key_secret (legacy, NULL))
-              self->curseforge_api_key = g_steal_pointer (&legacy);
-            g_settings_set_string (self->desktop_settings, CURSEFORGE_API_KEY, "");
-          }
-      }
-  }
+  nuvashalauncher_settings_retry_key (self, NULL);
 }
 
 static gboolean
@@ -508,18 +476,68 @@ nuvashalauncher_settings_set_default_memory_mib (NuvashaLauncherSettings *self,
   g_return_val_if_fail (NUVASHALAUNCHER_IS_SETTINGS (self), FALSE);
   g_return_val_if_fail (error == NULL || *error == NULL, FALSE);
 
-  if (value < NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB || value > nuvashalauncher_settings_get_max_memory_mib ())
+  return nuvashalauncher_settings_set_memory_limits (self, MIN (value, self->default_min_memory_mib),
+                                                   value, error);
+}
+
+static gboolean
+write_memory_pair (NuvashaLauncherSettings *self, guint minimum, guint maximum)
+{
+  /* Keep unrelated preferences immediate and verify the pair through the reader. */
+  g_autoptr (GSettings) writer = g_settings_new_full (self->desktop_schema, NULL, NULL);
+  g_settings_delay (writer);
+  if (!g_settings_set_uint (writer, DEFAULT_MEMORY_MIB_KEY, maximum) ||
+      !g_settings_set_uint (writer, DEFAULT_MIN_MEMORY_MIB_KEY, minimum))
+    {
+      g_settings_revert (writer);
+      return FALSE;
+    }
+  g_settings_apply (writer);
+  return g_settings_get_uint (self->desktop_settings, DEFAULT_MEMORY_MIB_KEY) == maximum &&
+         g_settings_get_uint (self->desktop_settings, DEFAULT_MIN_MEMORY_MIB_KEY) == minimum;
+}
+
+gboolean
+nuvashalauncher_settings_set_memory_limits (NuvashaLauncherSettings *self,
+                                           guint minimum, guint value, GError **error)
+{
+  if (minimum > value || value < NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB ||
+      value > nuvashalauncher_settings_get_max_memory_mib ())
     {
       g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_INVALID,
                    "the default RAM value is out of range");
       return FALSE;
     }
 
-  if (!set_uint_setting (self, &self->default_memory_mib, DEFAULT_MEMORY_MIB_KEY,
-                         PROP_DEFAULT_MEMORY_MIB, value, error))
-    return FALSE;
-  if (self->default_min_memory_mib > value)
-    nuvashalauncher_settings_set_default_min_memory_mib (self, value, NULL);
+  if (self->desktop_schema != NULL)
+    {
+      guint old_min = g_settings_get_uint (self->desktop_settings, DEFAULT_MIN_MEMORY_MIB_KEY);
+      guint old_max = g_settings_get_uint (self->desktop_settings, DEFAULT_MEMORY_MIB_KEY);
+      if (!write_memory_pair (self, minimum, value))
+        {
+          GSettings *reader = self->desktop_settings;
+          if (old_min != g_settings_get_uint (reader, DEFAULT_MIN_MEMORY_MIB_KEY) ||
+              old_max != g_settings_get_uint (reader, DEFAULT_MEMORY_MIB_KEY))
+            write_memory_pair (self, old_min, old_max);
+          guint actual_min = g_settings_get_uint (reader, DEFAULT_MIN_MEMORY_MIB_KEY);
+          guint actual_max = g_settings_get_uint (reader, DEFAULT_MEMORY_MIB_KEY);
+          self->default_memory_mib = CLAMP (actual_max, NUVASHALAUNCHER_SETTINGS_MIN_MEMORY_MIB,
+                                            nuvashalauncher_settings_get_max_memory_mib ());
+          self->default_min_memory_mib = MIN (actual_min, self->default_memory_mib);
+          g_set_error (error, NUVASHALAUNCHER_SETTINGS_ERROR, NUVASHALAUNCHER_SETTINGS_ERROR_IO,
+                       _("Could not save memory limits. Saved minimum is %u MiB and maximum is %u MiB."),
+                       actual_min, actual_max);
+          return FALSE;
+        }
+    }
+  gboolean changed_min = minimum != self->default_min_memory_mib;
+  gboolean changed_max = value != self->default_memory_mib;
+  self->default_memory_mib = value;
+  self->default_min_memory_mib = minimum;
+  if (changed_min)
+    g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_MIN_MEMORY_MIB]);
+  if (changed_max)
+    g_object_notify_by_pspec (G_OBJECT (self), settings_props[PROP_DEFAULT_MEMORY_MIB]);
   return TRUE;
 }
 
@@ -633,9 +651,7 @@ nuvashalauncher_settings_set_default_min_memory_mib (NuvashaLauncherSettings *se
                            "the default minimum RAM cannot exceed the default maximum RAM");
       return FALSE;
     }
-  return set_uint_setting (self, &self->default_min_memory_mib,
-                           DEFAULT_MIN_MEMORY_MIB_KEY,
-                           PROP_DEFAULT_MIN_MEMORY_MIB, value, error);
+  return nuvashalauncher_settings_set_memory_limits (self, value, self->default_memory_mib, error);
 }
 
 guint
@@ -990,10 +1006,10 @@ nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
       return FALSE;
     }
 
-  if (!save_curseforge_api_key_secret (trimmed, error))
+  if (!nuvashalauncher_save_curseforge_api_key_secret (trimmed, error))
     return FALSE;
-  if (has_schema_key (self, CURSEFORGE_API_KEY))
-    g_settings_set_string (self->desktop_settings, CURSEFORGE_API_KEY, "");
+  if (!clear_legacy_keys (self, error))
+    return FALSE;
 
   g_free (self->curseforge_api_key);
   self->curseforge_api_key = g_steal_pointer (&trimmed);

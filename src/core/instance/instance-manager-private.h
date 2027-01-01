@@ -63,6 +63,10 @@ gboolean check_instance_directory (NuvashaLauncherInstanceManager *self,
 gboolean instance_directory_is_used (NuvashaLauncherInstanceManager *self,
                                      NuvashaLauncherInstance *except,
                                      const char *directory);
+GPtrArray *instance_verify_move (const char *from, const char *to, GCancellable *cancel, GError **error);
+gboolean instance_finish_move (GPtrArray *entries, GError **error);
+gboolean instance_directory_matches_id (const char *directory, const char *id);
+
 gboolean remove_instance_and_save (NuvashaLauncherInstanceManager *self,
                                    NuvashaLauncherInstance *instance, GError **error);
 void check_instance_directories_async (NuvashaLauncherInstanceManager *self);

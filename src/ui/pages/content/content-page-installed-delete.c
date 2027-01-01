@@ -231,11 +231,15 @@ nuvashalauncher_content_page_delete_file (NuvashaLauncherContentPage *self,
   }
 
   heading = g_strdup_printf (_("Delete “%s”?"), title);
+  g_autofree char *warning = g_strdup_printf (_("“%s” will be permanently deleted."), file->filename);
   if (dependents->len > 0)
-    body = g_strdup_printf (
-      _("The following mods depend on %s:\n%s"), title, dependents->str);
+    {
+      g_autofree char *list = g_strdup_printf (
+        _("The following mods depend on %s:\n%s"), title, dependents->str);
+      body = g_strjoin ("\n\n", warning, list, NULL);
+    }
   else
-    body = NULL;
+    body = g_steal_pointer (&warning);
 
   alert = nuvashalauncher_ui_action_dialog (
     heading, body != NULL ? body : "",

@@ -10,7 +10,7 @@
     <item><p>Copy the lines around the error. When you ask for help, include your Minecraft version, loader and what you did just before the crash.</p></item>
   </steps>
   <p>If the first lines are missing, use <gui>Open Folder</gui> to look for the saved log. <gui>Line limit</gui> in <gui>Preferences</gui> limits the live log. <gui>Clear</gui> empties the live log and leaves saved files on disk.</p>
-  <note style="warning"><p><gui>Upload Log</gui> sends the whole displayed log to an external service, even if you selected only a few lines. Nuvasha filters some private details, but check the text before sharing it.</p></note>
+  <note style="warning"><p>Uploading sends the displayed log to an external service. Search to share only matching lines, or select part of those lines to narrow the upload further. Check the text before sharing it. Nuvasha filters some private details and may miss others.</p></note>
   <p>In <gui>Preferences</gui>, choose mclo.gs or dpaste.org as your <gui>Log upload service</gui>. To open the logs automatically after a crash, turn on <gui>Show logs on crash</gui>.</p>
   <p>If Nuvasha itself fails, <link href="https://github.com/NuvashaLauncher/NuvashaLauncher/issues">report the problem</link>. Keep security reports private.</p>
 </page>

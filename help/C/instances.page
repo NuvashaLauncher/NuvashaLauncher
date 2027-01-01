@@ -11,5 +11,6 @@
     <item><p>Open the copy’s <gui>Settings</gui>. Under <gui>Minecraft</gui>, change <gui>Minecraft version</gui> or <gui>Loader</gui>. Check that your mods support both before you play.</p></item>
   </steps>
   <p>If you only want a second save with the same mods and settings, choose <gui>Duplicate</gui> from the world’s menu in <gui>Worlds</gui>.</p>
+  <p>Moving an instance transfers the folder and removes the original automatically. When moving between drives, leave both connected until the move finishes. If the launcher reports that some files remain, open the new location and compare the two folders before removing anything.</p>
   <note style="warning"><p>Wait for the game to stop before deleting an instance. <gui>Delete Instance</gui> permanently removes its folder. <link xref="backups">Back up any worlds you want to keep</link> first.</p></note>
 </page>

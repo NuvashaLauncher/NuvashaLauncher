@@ -2,7 +2,9 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#define _GNU_SOURCE
 #include "content-index.h"
+#include "curseforge/curseforge.h"
 #include "util/task.h"
 #include "util/json.h"
 #include "util/fs.h"
@@ -187,7 +189,7 @@ entry_from_object (const char *key, const char *folder, JsonObject *object, GErr
         strstr (raw_icon, "..") == NULL && folder != NULL)
       entry->local_icon_path = g_build_filename (folder, raw_icon, NULL);
     else
-      entry->local_icon_path = g_strdup (raw_icon);
+      entry->local_icon_path = g_strdup ("");
   }
   entry->version_id = index_string (object, "version_id", "");
   entry->version_name = index_string (object, "version_name", "");
@@ -384,15 +386,97 @@ write_map_sync (const char *folder, GHashTable *map, GError **error)
   return TRUE;
 }
 
-static void
-quarantine_corrupt_index (const char *index_path, const char *reason)
+static gboolean
+invalid_count (JsonObject *object, const char *key)
+{
+  if (object == NULL || !json_object_has_member (object, key))
+    return FALSE;
+  gint64 value;
+  return !nuvashalauncher_json_object_try_get_int (object, key, &value) ||
+         json_object_get_double_member (object, key) != (double) value;
+}
+
+static gboolean
+quarantine_corrupt_index (const char *index_path, const char *reason, GError **error)
 {
   g_autofree char *backup = g_strconcat (index_path, ".corrupt", NULL);
   g_message ("Quarantining corrupt content index \"%s\" (%s) to \"%s\"",
              index_path, reason != NULL ? reason : "invalid format", backup);
-  g_remove (backup);
-  if (g_rename (index_path, backup) != 0)
-    g_remove (index_path);
+  if (g_file_test (backup, G_FILE_TEST_EXISTS))
+    {
+      g_free (backup);
+      backup = g_strdup_printf ("%s.corrupt-%" G_GINT64_FORMAT, index_path, g_get_real_time ());
+    }
+  return nuvashalauncher_fs_rename_new (index_path, backup, error);
+}
+
+static gboolean
+repair_counts (const char *folder, NuvashaLauncherContentIndexEntry *entry, gboolean fingerprint)
+{
+  if (strchr (entry->filename, '/') || g_str_equal (entry->filename, ".") ||
+      g_str_equal (entry->filename, "..") || !entry->hash || !*entry->hash)
+    return FALSE;
+
+  g_autofree char *path = g_build_filename (folder, entry->filename, NULL);
+  if (!g_file_test (path, G_FILE_TEST_EXISTS))
+    {
+      g_autofree char *name = nuvashalauncher_content_disabled_name (entry->filename, FALSE);
+      g_free (path);
+      path = g_build_filename (folder, name, NULL);
+    }
+  GStatBuf st;
+  g_autoptr (GChecksum) checksum = g_checksum_new (G_CHECKSUM_SHA1);
+  if (g_lstat (path, &st) != 0 || !S_ISREG (st.st_mode) ||
+      !nuvashalauncher_fs_verify_sha1 (path, entry->hash, -1, checksum, &st))
+    return FALSE;
+  entry->size = st.st_size;
+  entry->mtime_usec = (gint64) st.st_mtim.tv_sec * G_USEC_PER_SEC + st.st_mtim.tv_nsec / 1000;
+  return !fingerprint || nuvashalauncher_curseforge_fingerprint_file (path, &entry->murmur2, NULL);
+}
+
+static gboolean
+read_index_entries (const char *index_path, const char *folder, JsonNode *entries_node,
+                    GHashTable *map, GError **error)
+{
+  JsonObject *entries_obj = json_node_get_object (entries_node);
+  JsonObjectIter iter;
+  const char *key = NULL;
+  JsonNode *val_node = NULL;
+  json_object_iter_init (&iter, entries_obj);
+  while (json_object_iter_next (&iter, &key, &val_node))
+    {
+      if (val_node == NULL || !JSON_NODE_HOLDS_OBJECT (val_node))
+        {
+          if (!quarantine_corrupt_index (index_path, "entry is not an object", error))
+            return FALSE;
+          g_hash_table_remove_all (map);
+          return TRUE;
+        }
+      JsonObject *record = json_node_get_object (val_node);
+      gboolean fingerprint = invalid_count (nuvashalauncher_json_object_get_object (record, "hashes"), "murmur2");
+      gboolean invalid = fingerprint || invalid_count (record, "size") || invalid_count (record, "mtime_usec");
+      g_autoptr (GError) entry_err = NULL;
+      NuvashaLauncherContentIndexEntry *entry =
+        entry_from_object (key, folder, json_node_get_object (val_node), &entry_err);
+      if (entry == NULL)
+        {
+          if (!quarantine_corrupt_index (index_path,
+                                    entry_err != NULL ? entry_err->message : "invalid entry", error))
+            return FALSE;
+          g_hash_table_remove_all (map);
+          return TRUE;
+        }
+      if (invalid && !repair_counts (folder, entry, fingerprint))
+        {
+          entry->needs_rescan = TRUE;
+          entry->metadata_checked = FALSE;
+          entry->mtime_usec = 0;
+          entry->size = 0;
+          entry->murmur2 = 0;
+        }
+      g_hash_table_replace (map, g_strdup (entry->filename), entry);
+    }
+  return TRUE;
 }
 
 static gboolean
@@ -427,7 +511,8 @@ load_folder_map_locked (const char *folder,
     g_autoptr (JsonParser) parser = json_parser_new ();
     if (!json_parser_load_from_data (parser, contents, (gssize) length, &local_error))
       {
-        quarantine_corrupt_index (index_path, local_error->message);
+        if (!quarantine_corrupt_index (index_path, local_error->message, error))
+          return FALSE;
         *out_map = g_steal_pointer (&map);
         return TRUE;
       }
@@ -435,7 +520,8 @@ load_folder_map_locked (const char *folder,
     JsonNode *root = json_parser_get_root (parser);
     if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
       {
-        quarantine_corrupt_index (index_path, "root is not an object");
+        if (!quarantine_corrupt_index (index_path, "root is not an object", error))
+          return FALSE;
         *out_map = g_steal_pointer (&map);
         return TRUE;
       }
@@ -445,7 +531,8 @@ load_folder_map_locked (const char *folder,
     if (ver == NULL || !JSON_NODE_HOLDS_VALUE (ver) ||
         json_node_get_value_type (ver) != G_TYPE_INT64)
       {
-        quarantine_corrupt_index (index_path, "missing or invalid schema_version");
+        if (!quarantine_corrupt_index (index_path, "missing or invalid schema_version", error))
+          return FALSE;
         *out_map = g_steal_pointer (&map);
         return TRUE;
       }
@@ -466,38 +553,14 @@ load_folder_map_locked (const char *folder,
     JsonNode *entries_node = json_object_get_member (root_obj, "entries");
     if (entries_node == NULL || !JSON_NODE_HOLDS_OBJECT (entries_node))
       {
-        quarantine_corrupt_index (index_path, "entries field is not an object");
+        if (!quarantine_corrupt_index (index_path, "entries field is not an object", error))
+          return FALSE;
         *out_map = g_steal_pointer (&map);
         return TRUE;
       }
 
-    JsonObject *entries_obj = json_node_get_object (entries_node);
-    JsonObjectIter iter;
-    const char *key = NULL;
-    JsonNode *val_node = NULL;
-    json_object_iter_init (&iter, entries_obj);
-    while (json_object_iter_next (&iter, &key, &val_node))
-      {
-        if (val_node == NULL || !JSON_NODE_HOLDS_OBJECT (val_node))
-          {
-            quarantine_corrupt_index (index_path, "entry is not an object");
-            g_hash_table_remove_all (map);
-            *out_map = g_steal_pointer (&map);
-            return TRUE;
-          }
-        g_autoptr (GError) entry_err = NULL;
-        NuvashaLauncherContentIndexEntry *entry =
-          entry_from_object (key, folder, json_node_get_object (val_node), &entry_err);
-        if (entry == NULL)
-          {
-            quarantine_corrupt_index (index_path,
-                                      entry_err != NULL ? entry_err->message : "invalid entry");
-            g_hash_table_remove_all (map);
-            *out_map = g_steal_pointer (&map);
-            return TRUE;
-          }
-        g_hash_table_replace (map, g_strdup (entry->filename), entry);
-      }
+    if (!read_index_entries (index_path, folder, entries_node, map, error))
+      return FALSE;
 
     *out_map = g_steal_pointer (&map);
     return TRUE;

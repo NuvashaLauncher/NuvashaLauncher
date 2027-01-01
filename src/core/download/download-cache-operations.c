@@ -348,6 +348,7 @@ cache_parse_ready (GObject *source G_GNUC_UNUSED,
     }
 
   request->cache_etag = g_steal_pointer (&state->etag);
+  request->stale_mtime = state->mtime;
   request->stale_json = g_steal_pointer (&state->response);
   start_attempt (request);
 }

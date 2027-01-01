@@ -29,6 +29,18 @@
 
 G_BEGIN_DECLS
 
+typedef enum {
+  NUVASHALAUNCHER_REPAIR_ASSETS,
+  NUVASHALAUNCHER_REPAIR_LIBRARY
+} NuvashaLauncherRepairKind;
+
+#define NUVASHALAUNCHER_REPAIR_ERROR (nuvashalauncher_repair_error_quark ())
+GQuark nuvashalauncher_repair_error_quark (void);
+void nuvashalauncher_repair_async (const GError *problem, const char *library,
+                                  GAsyncReadyCallback callback, gpointer data);
+gboolean nuvashalauncher_repair_finish (GAsyncResult *result, GError **error);
+
+
 /* Where Mojang serves the objects of an asset index: the hash of the
  * object, split after two characters. */
 #define NUVASHALAUNCHER_RESOLVE_ASSET_BASE_URL "https://resources.download.minecraft.net"

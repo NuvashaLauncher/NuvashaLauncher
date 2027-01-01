@@ -669,8 +669,8 @@ nbt_payload_size (const NuvashaLauncherNbtTag *tag)
     }
 }
 
-static void
-write_string (GByteArray *out, const char *s)
+static gboolean
+write_string (GByteArray *out, const char *s, const char *field, GError **error)
 {
   const char *p = s ? s : "";
   /* Supplementary characters expand in modified UTF-8. Fill the length
@@ -686,7 +686,7 @@ write_string (GByteArray *out, const char *s)
         {
           guint8 b = (guint8) *p++;
           if (out->len - start + 1 > G_MAXUINT16)
-            break;
+            goto too_long;
           g_byte_array_append (out, &b, 1);
           continue;
         }
@@ -705,7 +705,7 @@ write_string (GByteArray *out, const char *s)
             (guint8) (0x80u | (lo & 0x3Fu)),
           };
           if (out->len - start + 6 > G_MAXUINT16)
-            break;
+            goto too_long;
           g_byte_array_append (out, seq, 6);
         }
       else
@@ -713,7 +713,7 @@ write_string (GByteArray *out, const char *s)
           const char *next = g_utf8_next_char (p);
           gsize clen = (gsize) (next - p);
           if (out->len - start + clen > G_MAXUINT16)
-            break;
+            goto too_long;
           g_byte_array_append (out, (const guint8 *) p, (guint) clen);
         }
       p = g_utf8_next_char (p);
@@ -721,6 +721,12 @@ write_string (GByteArray *out, const char *s)
 
   guint16 length = GUINT16_TO_BE ((guint16) (out->len - start));
   memcpy (out->data + offset, &length, sizeof length);
+  return TRUE;
+
+too_long:
+  g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+               "Shorten %s to fit the 65535-byte limit", field && *field ? field : "the text");
+  return FALSE;
 }
 
 static void
@@ -738,8 +744,8 @@ write_numeric_array (GByteArray *out, const void *data, gsize count, gsize width
   copy_numeric_array (out->data + offset, data, count, width);
 }
 
-static void
-write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
+static gboolean
+write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag, GError **error)
 {
   switch (tag->type)
     {
@@ -773,15 +779,15 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
       write_numeric_array (out, tag->v_byte_array.data, tag->v_byte_array.len, 1);
       break;
     case NUVASHALAUNCHER_NBT_STRING:
-      write_string (out, tag->v_string);
-      break;
+      return write_string (out, tag->v_string, tag->name, error);
     case NUVASHALAUNCHER_NBT_LIST:
       {
         guint count = tag->v_list.items != NULL ? tag->v_list.items->len : 0;
         write_u8 (out, (guint8) tag->v_list.elem_type);
         write_u32_be (out, (guint32) count);
         for (guint i = 0; i < count; i++)
-          write_payload (out, g_ptr_array_index (tag->v_list.items, i));
+          if (!write_payload (out, g_ptr_array_index (tag->v_list.items, i), error))
+            return FALSE;
         break;
       }
     case NUVASHALAUNCHER_NBT_COMPOUND:
@@ -791,8 +797,9 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
             {
               const NuvashaLauncherNbtTag *child = g_ptr_array_index (tag->v_compound, i);
               write_u8 (out, (guint8) child->type);
-              write_string (out, child->name);
-              write_payload (out, child);
+              if (!write_string (out, child->name, "the field name", error) ||
+                  !write_payload (out, child, error))
+                return FALSE;
             }
         }
       write_u8 (out, NUVASHALAUNCHER_NBT_END);
@@ -806,6 +813,7 @@ write_payload (GByteArray *out, const NuvashaLauncherNbtTag *tag)
     default:
       break;
     }
+  return TRUE;
 }
 
 static gboolean
@@ -898,8 +906,9 @@ nuvashalauncher_nbt_serialize (const NuvashaLauncherNbtTag *root,
   buf = g_byte_array_sized_new ((guint) MIN (total_size, G_MAXUINT));
 
   write_u8 (buf, (guint8) root->type);
-  write_string (buf, root->name);
-  write_payload (buf, root);
+  if (!write_string (buf, root->name, "the root name", error) ||
+      !write_payload (buf, root, error))
+    return NULL;
 
   if (gzip)
     {

@@ -28,6 +28,7 @@ typedef enum {
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_NOT_FOUND,        /* unknown instance */
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_INVALID_PATH,     /* unusable directory */
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_DIRECTORY_IN_USE, /* directory used by another instance */
+  NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_MOVE_CLEANUP, /* new folder active, source remains */
   NUVASHALAUNCHER_INSTANCE_MANAGER_ERROR_IO                /* file could not be read or written */
 } NuvashaLauncherInstanceManagerError;
 
@@ -63,6 +64,9 @@ NuvashaLauncherInstanceManager *nuvashalauncher_instance_manager_new (const char
 gboolean nuvashalauncher_instance_manager_load (NuvashaLauncherInstanceManager *self,
                                     GError **error);
 
+const char *nuvashalauncher_instance_manager_recovery_offer (GAsyncResult *result);
+void nuvashalauncher_instance_manager_load_review_async (NuvashaLauncherInstanceManager *self,
+                                                         GAsyncReadyCallback callback, gpointer user_data);
 void nuvashalauncher_instance_manager_load_async (NuvashaLauncherInstanceManager *self,
                                                   GCancellable                   *cancellable,
                                                   GAsyncReadyCallback             callback,
@@ -73,6 +77,10 @@ gboolean nuvashalauncher_instance_manager_load_finish (NuvashaLauncherInstanceMa
 
 /* Writes each instance's instance.json (and external-instances.json if needed)
  * atomically so a failed or interrupted save cannot corrupt them. */
+gboolean nuvashalauncher_instance_manager_reconnect (NuvashaLauncherInstanceManager *self,
+                                                    NuvashaLauncherInstance *instance,
+                                                    const char *directory,
+                                                    GError **error);
 gboolean nuvashalauncher_instance_manager_save (NuvashaLauncherInstanceManager *self,
                                     GError **error);
 gboolean nuvashalauncher_instance_manager_flush_sync (NuvashaLauncherInstanceManager *self,
@@ -88,6 +96,7 @@ void nuvashalauncher_instance_manager_request_flush (NuvashaLauncherInstanceMana
 
 /* Owned by the manager, do not unref: it is a GListStore of
  * NuvashaLauncherInstance. */
+gboolean nuvashalauncher_instance_manager_save_order (NuvashaLauncherInstanceManager *self, GError **error);
 GListStore *nuvashalauncher_instance_manager_get_instances (NuvashaLauncherInstanceManager *self);
 
  /* The directory a new instance of @name would land in when the caller

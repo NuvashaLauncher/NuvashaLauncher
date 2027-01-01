@@ -299,10 +299,8 @@ cf_parallel_pump (CfParallelDl *ctx)
       CfDlItem *item = g_new0 (CfDlItem, 1);
       item->ctx = ctx;
       item->cf = cf;
-      item->scope = nuvashalauncher_download_file_limited_async (
-        ctx->dl, cf->download_url, dest,
-        (cf->sha1 != NULL && cf->sha1[0] != '\0') ? cf->sha1 : NULL,
-        G_CHECKSUM_SHA1, ctx->max_file_size, NULL, on_cf_parallel_file_done, item);
+      item->scope = nuvashalauncher_cf_modpack_fetch_async (
+          ctx->dl, cf, dest, ctx->max_file_size, on_cf_parallel_file_done, item);
       if (item->scope != NULL)
         g_ptr_array_add (ctx->active_scopes, item->scope);
       else
@@ -399,17 +397,12 @@ import_cf_files (NuvashaLauncherCfModpack *pack, const char *stage_dir,
       return 1;
     }
 
-  g_autoptr (GPtrArray) dl_queue = g_ptr_array_new ();
-  for (guint i = 0; i < resolved_files->len; i++)
-    {
-      NuvashaLauncherCurseforgeFile *cf = g_ptr_array_index (resolved_files, i);
-      if (nuvashalauncher_cf_modpack_can_download (cf, blocked_count))
-        g_ptr_array_add (dl_queue, cf);
-    }
+  if (!nuvashalauncher_cf_modpack_check_files (pack, resolved_files, blocked_count, error))
+    return 1;
 
-  if (dl_queue->len == 0)
+  if (resolved_files->len == 0)
     return 0;
-  return download_cf_files (loop, dl_queue, stage_dir, tracked_files, progress, error);
+  return download_cf_files (loop, resolved_files, stage_dir, tracked_files, progress, error);
 }
 
 static int

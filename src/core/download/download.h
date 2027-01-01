@@ -23,6 +23,8 @@
 
 G_BEGIN_DECLS
 
+gint64 nuvashalauncher_download_stale_mtime (JsonParser *parser);
+
 #define NUVASHALAUNCHER_TYPE_DOWNLOAD_SERVICE (nuvashalauncher_download_service_get_type ())
 G_DECLARE_FINAL_TYPE (NuvashaLauncherDownloadService,
                       nuvashalauncher_download_service,

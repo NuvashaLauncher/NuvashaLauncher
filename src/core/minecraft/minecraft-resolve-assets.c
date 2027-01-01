@@ -17,6 +17,8 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <sys/xattr.h>
+#include "util/i18n.h"
 
 #define ASSET_BUCKET_LENGTH 2
 #define ASSET_SHA1_LENGTH 40
@@ -63,6 +65,194 @@ copy_file_with_ficlone (const char   *source,
   }
 }
 
+/* An error carries the exact paths and observed file identities through the
+ * async launch chain. A later confirmation never authorizes a changed file. */
+typedef struct {
+  char *source;
+  char *target;
+  char *hash;
+  GStatBuf before;
+} RepairFile;
+
+static void
+repair_file_free (gpointer data)
+{
+  RepairFile *file = data;
+  g_free (file->source);
+  g_free (file->target);
+  g_free (file->hash);
+  g_free (file);
+}
+
+typedef struct {
+  GPtrArray *files;
+  char *library;
+} RepairErrorPrivate;
+
+static void
+nuvashalauncher_repair_error_private_init (RepairErrorPrivate *priv)
+{
+  if (!priv)
+    g_error ("Invalid repair error payload");
+  priv->files = g_ptr_array_new_with_free_func (repair_file_free);
+}
+
+static void
+nuvashalauncher_repair_error_private_copy (const RepairErrorPrivate *from, RepairErrorPrivate *to)
+{
+  if (!from)
+    g_error ("Invalid repair error payload");
+  if (!to)
+    g_error ("Invalid repair error payload");
+  g_ptr_array_unref (to->files);
+  to->files = g_ptr_array_ref (from->files);
+  to->library = g_strdup (from->library);
+}
+
+static void
+nuvashalauncher_repair_error_private_clear (RepairErrorPrivate *priv)
+{
+  if (!priv)
+    g_error ("Invalid repair error payload");
+  g_ptr_array_unref (priv->files);
+  g_free (priv->library);
+}
+
+G_DEFINE_EXTENDED_ERROR (RepairError, nuvashalauncher_repair_error)
+
+static RepairErrorPrivate *
+repair_details (const GError *problem)
+{
+  RepairErrorPrivate *priv = nuvashalauncher_repair_error_get_private (problem);
+  if (!priv)
+    g_error ("Invalid repair error payload");
+  return priv;
+}
+
+static void
+add_repair (GError *problem, const RepairFile *file)
+{
+  RepairFile *item = g_new0 (RepairFile, 1);
+  item->source = g_strdup (file->source);
+  item->target = g_strdup (file->target);
+  item->hash = g_strdup (file->hash);
+  item->before = file->before;
+  g_ptr_array_add (repair_details (problem)->files, item);
+}
+
+GError *
+missing_library_error (const char *path, const char *hash)
+{
+  GError *error = g_error_new (NUVASHALAUNCHER_REPAIR_ERROR, NUVASHALAUNCHER_REPAIR_LIBRARY,
+                               _("Put the required library at “%s” and retry."), path);
+  RepairFile file = { .target = (char *) path, .hash = (char *) hash };
+  g_lstat (path, &file.before);
+  add_repair (error, &file);
+  return error;
+}
+
+#define ASSET_MARKER "user.nuvasha.asset-sha1"
+
+static gboolean
+unchanged_copy (const char *path)
+{
+  char old[ASSET_SHA1_LENGTH + 1] = { 0 };
+  return lgetxattr (path, ASSET_MARKER, old, sizeof old) == ASSET_SHA1_LENGTH &&
+         nuvashalauncher_fs_file_matches_sha1 (path, old);
+}
+
+static gboolean
+commit_repair (const RepairFile *file, const char *tmp, GError **error)
+{
+  if (!file->before.st_ino)
+    return nuvashalauncher_fs_rename_new (tmp, file->target, error);
+
+  GStatBuf now;
+  if (!S_ISREG (file->before.st_mode) || g_lstat (file->target, &now) ||
+      now.st_ino != file->before.st_ino || now.st_dev != file->before.st_dev ||
+      now.st_ctim.tv_sec != file->before.st_ctim.tv_sec ||
+      now.st_ctim.tv_nsec != file->before.st_ctim.tv_nsec)
+    {
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_BUSY, _("Check “%s” and retry."), file->target);
+      return FALSE;
+    }
+  if (g_rename (tmp, file->target) == 0)
+    return TRUE;
+  g_set_error (error, G_IO_ERROR, g_io_error_from_errno (errno), "%s: %s", file->target, g_strerror (errno));
+  return FALSE;
+}
+
+static gboolean
+repair_file (const RepairFile *file, const char *library, GCancellable *cancel, GError **error)
+{
+  const char *source = library ? library : file->source;
+  if (!source || !nuvashalauncher_resolve_ensure_parent_directory (file->target, error))
+    return FALSE;
+  g_autofree char *tmp = g_strconcat (file->target, ".repair-XXXXXX", NULL);
+  g_autofd int fd = g_mkstemp (tmp);
+  if (fd < 0)
+    {
+      g_set_error (error, G_IO_ERROR, g_io_error_from_errno (errno), "%s: %s", tmp, g_strerror (errno));
+      return FALSE;
+    }
+  gboolean ok = copy_file_with_ficlone (source, tmp, cancel, error);
+  if (ok && file->hash && *file->hash && !nuvashalauncher_fs_file_matches_sha1 (tmp, file->hash))
+    {
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, _("Could not verify “%s”."), source);
+      ok = FALSE;
+    }
+  if (ok && library)
+    {
+      g_autofd int input = open (tmp, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+      char header[4];
+      if (input < 0 || read (input, header, 4) != 4 || memcmp (header, "PK\003\004", 4))
+        {
+          g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, _("“%s” is not a Java archive."), source);
+          ok = FALSE;
+        }
+    }
+  if (ok && !library)
+    lsetxattr (tmp, ASSET_MARKER, file->hash, strlen (file->hash), 0);
+  if (ok)
+    ok = !g_cancellable_set_error_if_cancelled (cancel, error) && commit_repair (file, tmp, error);
+  if (!ok)
+    g_unlink (tmp);
+  return ok;
+}
+
+static void
+repair_worker (GTask *task, gpointer object G_GNUC_UNUSED, gpointer data, GCancellable *cancel)
+{
+  RepairErrorPrivate *priv = repair_details (data);
+  g_autoptr (GError) error = NULL;
+  for (guint i = 0; i < priv->files->len; i++)
+    if (!repair_file (g_ptr_array_index (priv->files, i), priv->library, cancel, &error))
+      {
+        g_task_return_error (task, g_steal_pointer (&error));
+        return;
+      }
+  g_task_return_boolean (task, TRUE);
+}
+
+void
+nuvashalauncher_repair_async (const GError *problem, const char *library,
+                              GAsyncReadyCallback callback, gpointer data)
+{
+  g_return_if_fail (problem && problem->domain == NUVASHALAUNCHER_REPAIR_ERROR);
+  g_return_if_fail ((problem->code == NUVASHALAUNCHER_REPAIR_LIBRARY) == (library != NULL));
+  GError *copy = g_error_copy (problem);
+  repair_details (copy)->library = g_strdup (library);
+  nuvashalauncher_task_scope_run_worker (
+    nuvashalauncher_task_scope_new (NULL, NULL, callback, data),
+    repair_worker, copy, (GDestroyNotify) g_error_free);
+}
+
+gboolean
+nuvashalauncher_repair_finish (GAsyncResult *result, GError **error)
+{
+  return g_task_propagate_boolean (G_TASK (result), error);
+}
+
 static void
 virtual_copies_thread (GTask        *task,
                        gpointer      source_object G_GNUC_UNUSED,
@@ -73,6 +263,7 @@ virtual_copies_thread (GTask        *task,
   GHashTableIter iter;
   gpointer path, hash;
   guint copied = 0;
+  g_autoptr (GError) conflicts = NULL;
 
   g_hash_table_iter_init (&iter, request->asset_paths);
   while (g_hash_table_iter_next (&iter, &path, &hash))
@@ -86,13 +277,23 @@ virtual_copies_thread (GTask        *task,
 
       g_autofree char *target = g_build_filename (request->virtual_dir, request->asset_index_name,
                                                  (const char *) path, NULL);
-      GStatBuf st;
-      if (g_lstat (target, &st) == 0)
-        continue;
+      RepairFile file = { .source = source, .target = target, .hash = hash };
+      if (g_lstat (target, &file.before) == 0)
+        {
+          if (S_ISREG (file.before.st_mode) && nuvashalauncher_fs_file_matches_sha1 (target, hash))
+            continue;
+          if (!S_ISREG (file.before.st_mode) || !unchanged_copy (target))
+            {
+              if (!conflicts)
+                conflicts = g_error_new_literal (NUVASHALAUNCHER_REPAIR_ERROR, NUVASHALAUNCHER_REPAIR_ASSETS,
+                                                  _("Replacing these game files will discard local changes:"));
+              add_repair (conflicts, &file);
+              continue;
+            }
+        }
 
       g_autoptr (GError) error = NULL;
-      if (!nuvashalauncher_resolve_ensure_parent_directory (target, &error) ||
-          !copy_file_with_ficlone (source, target, cancellable, &error))
+      if (!repair_file (&file, NULL, cancellable, &error))
         {
           g_task_return_error (task, g_steal_pointer (&error));
           return;
@@ -100,6 +301,20 @@ virtual_copies_thread (GTask        *task,
       copied++;
     }
 
+  if (conflicts)
+    {
+      RepairErrorPrivate *priv = repair_details (conflicts);
+      g_autoptr (GString) message = g_string_new (conflicts->message);
+      for (guint i = 0; i < priv->files->len; i++)
+        {
+          RepairFile *file = g_ptr_array_index (priv->files, i);
+          g_string_append_printf (message, "\n%s", file->target);
+        }
+      g_free (conflicts->message);
+      conflicts->message = g_string_free (g_steal_pointer (&message), FALSE);
+      g_task_return_error (task, g_steal_pointer (&conflicts));
+      return;
+    }
   g_task_return_int (task, copied);
 }
 
@@ -556,7 +771,7 @@ asset_index_parse_thread (GTask *task,
 
           JsonObject *object = json_node_get_object (node);
           const char *hash = nuvashalauncher_json_object_get_string (object, "hash");
-          if (hash == NULL && json_object_has_member (object, "hash"))
+          if (hash == NULL)
             {
               g_task_return_new_error (
                 task, NUVASHALAUNCHER_RESOLVE_ERROR,
@@ -564,11 +779,19 @@ asset_index_parse_thread (GTask *task,
                 "the asset \"%s\" has an invalid hash", name);
               return;
             }
-          nuvashalauncher_json_object_try_get_int (object, "size", &expected_size);
+          JsonNode *size = json_object_get_member (object, "size");
+          if (size && (!nuvashalauncher_json_object_try_get_int (object, "size", &expected_size) ||
+                       expected_size < 0 || json_node_get_double (size) != (double) expected_size))
+            {
+              g_task_return_new_error (task, NUVASHALAUNCHER_RESOLVE_ERROR,
+                                       NUVASHALAUNCHER_RESOLVE_ERROR_ASSETS,
+                                       "Invalid size for asset “%s”", name);
+              return;
+            }
           if (!record_asset_path (task, load, object, name, hash))
             return;
 
-          if (hash == NULL || !g_hash_table_add (seen, (gpointer) hash))
+          if (!g_hash_table_add (seen, (gpointer) hash))
             continue;
           g_ptr_array_add (load->asset_hashes, g_strdup (hash));
 

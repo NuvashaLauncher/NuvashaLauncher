@@ -10,4 +10,7 @@
   <p>For a downloaded file, choose <gui>Add from File…</gui> in the <gui>Installed</gui> actions menu. If you copied files into the folder yourself, choose <gui>Refresh</gui>. A file marked <gui>Local</gui> can still work even if Nuvasha cannot match it to a project for updates.</p>
   <p>Use <gui>Check for Updates</gui> to update individual projects. <gui>Lock updates</gui> skips an item during these checks. It cannot protect a file replaced by a <link xref="modpacks">modpack update</link>.</p>
   <p>To include alpha and beta releases in bulk updates, turn on <gui>Include unstable versions when updating all</gui> in <gui>Preferences</gui>. This does not affect the Minecraft or mod loader version lists.</p>
+  <p>In <gui>Review Updates</gui>, uncheck anything you want to keep at its current version. Expand a row to see the provider, filenames and any available changelog. Choose <gui>Update</gui> to download the checked items.</p>
+  <p>New dependencies appear below the updates that need them. If a filename looks like one you already have, the launcher leaves the download unchecked. Check it if you still need it. Updating one copy leaves the other copies in your folder.</p>
+  <p>If the launcher cannot move an old CurseForge key to secure storage, unlock your desktop keyring and choose <gui>Retry</gui> in Preferences. The old copy remains until the launcher verifies the saved key. <gui>Forget Key</gui> removes the saved copies after confirmation.</p>
 </page>

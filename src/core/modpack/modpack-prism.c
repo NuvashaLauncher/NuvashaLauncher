@@ -6,6 +6,7 @@
 
 #include "modpack-prism.h"
 #include "util/task.h"
+#include "util/i18n.h"
 
 #include "modpack.h"
 #include "content/content-index.h"
@@ -482,20 +483,51 @@ rel_matches_prism_icon (const char *rel, const char *icon_key)
   return g_ascii_strcasecmp (rel, NUVASHALAUNCHER_INSTANCE_ICON_FILE) == 0;
 }
 
+static NuvashaLauncherInstance *
+create_prism_instance (NuvashaLauncherInstanceManager *manager, const char *name,
+                       const char *root, const char *version, NuvashaLauncherLoader loader,
+                       const char *loader_version, GError **error)
+{
+  g_autofree char *path = NULL;
+  if (root != NULL)
+    {
+      if (!nuvashalauncher_fs_make_directory (root, 0755, error))
+        return NULL;
+      path = g_build_filename (root, "Prism-XXXXXX", NULL);
+      if (g_mkdtemp (path) == NULL)
+        {
+          g_set_error (error, G_IO_ERROR, g_io_error_from_errno (errno),
+                       _("Cannot create an import folder in %s: %s"), root, g_strerror (errno));
+          return NULL;
+        }
+    }
+
+  NuvashaLauncherInstance *instance = nuvashalauncher_instance_manager_create (
+    manager, name, path, version, loader, loader_version, error);
+  if (instance == NULL && path != NULL)
+    g_rmdir (path);
+  return instance;
+}
+
 static void
 cleanup_failed_prism_instance (NuvashaLauncherInstanceManager *manager,
                                NuvashaLauncherInstance        *instance,
-                               const char                     *dest_dir)
+                               const char                     *dest_dir, GError **error)
 {
-  if (dest_dir != NULL && dest_dir[0] != '\0')
-    nuvashalauncher_fs_remove_tree (dest_dir);
   GListStore *store = nuvashalauncher_instance_manager_get_instances (manager);
   guint pos = 0;
   if (store != NULL && g_list_store_find (store, instance, &pos))
     {
       g_list_store_remove (store, pos);
-      nuvashalauncher_instance_manager_save (manager, NULL);
+      g_autoptr (GError) undo = NULL;
+      if (!nuvashalauncher_instance_manager_save (manager, &undo) ||
+          !nuvashalauncher_instance_manager_flush_sync (manager, &undo))
+        g_prefix_error (error, _("Could not unregister %s (%s). "), dest_dir, undo->message);
     }
+  if (dest_dir && *dest_dir)
+    nuvashalauncher_fs_remove_tree (dest_dir);
+  if (dest_dir && g_file_test (dest_dir, G_FILE_TEST_EXISTS))
+    g_prefix_error (error, _("Incomplete import remains at %s. "), dest_dir);
 }
 
 static const char *
@@ -651,6 +683,7 @@ extract_prism_files (const char *zip_path, const char *dest_dir, const char *pre
 
   guint entries = 0;
   guint64 total_bytes = 0;
+  const guint64 limit = nuvashalauncher_modpack_get_content_limit ();
   int hdr_status = ARCHIVE_OK;
 
   while ((hdr_status = archive_read_next_header (a, &entry)) == ARCHIVE_OK)
@@ -686,11 +719,12 @@ extract_prism_files (const char *zip_path, const char *dest_dir, const char *pre
       while ((n = archive_read_data (a, buf, sizeof (buf))) > 0)
         {
           total_bytes += (guint64) n;
-          if (total_bytes > NUVASHALAUNCHER_MODPACK_MAX_CONTENT_SIZE)
+          if (total_bytes > limit)
             {
-              g_set_error_literal (error, NUVASHALAUNCHER_MODPACK_ERROR,
-                                   NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
-                                   "archive exceeds maximum size");
+              g_autofree char *size = g_format_size_full (limit, G_FORMAT_SIZE_IEC_UNITS);
+              g_set_error (error, NUVASHALAUNCHER_MODPACK_ERROR,
+                           NUVASHALAUNCHER_MODPACK_ERROR_BOMB,
+                           _("The pack exceeds the extraction limit of %s. Change the limit in Preferences."), size);
               return FALSE;
             }
           if (!g_output_stream_write_all (G_OUTPUT_STREAM (out), buf, (gsize) n, NULL, cancellable, error))
@@ -748,25 +782,20 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
 
   g_autofree char *name = prism_instance_name (cfg.name, zip_path);
   g_autoptr (NuvashaLauncherInstance) instance =
-    nuvashalauncher_instance_manager_create (manager, name, instances_root,
+    create_prism_instance (manager, name, instances_root,
                                              mc_version, loader, loader_version, error);
   if (instance == NULL)
     return NULL;
 
   /* Apply optional memory, JVM args, and managed pack metadata from instance.cfg. */
-  gboolean meta_changed = FALSE;
   if (cfg.override_memory && cfg.max_mem_alloc > 0)
     {
       g_object_set (instance, "memory-mib", cfg.max_mem_alloc, NULL);
-      meta_changed = TRUE;
     }
   if (cfg.override_java_args && cfg.jvm_args != NULL && cfg.jvm_args[0] != '\0')
     {
       g_object_set (instance, "jvm-args", cfg.jvm_args, NULL);
-      meta_changed = TRUE;
     }
-  if (meta_changed)
-    nuvashalauncher_instance_manager_save (manager, NULL);
 
   g_autofree char *dest_dir = NULL;
   g_object_get (instance, "directory", &dest_dir, NULL);
@@ -775,7 +804,7 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
   if (!extract_prism_files (zip_path, dest_dir, prefix, cfg.icon_key,
                             &extracted_icon_rel, NULL, error))
     {
-      cleanup_failed_prism_instance (manager, instance, dest_dir);
+      cleanup_failed_prism_instance (manager, instance, dest_dir, error);
       return NULL;
     }
 
@@ -783,15 +812,20 @@ nuvashalauncher_modpack_import_prism_zip (NuvashaLauncherInstanceManager *manage
     {
       g_autofree char *icon_path = g_build_filename (dest_dir, extracted_icon_rel, NULL);
       g_object_set (instance, "icon", icon_path, NULL);
-      nuvashalauncher_instance_manager_save (manager, NULL);
     }
 
   if (!import_prism_metadata (dest_dir, &cfg, error))
     {
-      cleanup_failed_prism_instance (manager, instance, dest_dir);
+      cleanup_failed_prism_instance (manager, instance, dest_dir, error);
       return NULL;
     }
 
+  if (!nuvashalauncher_instance_manager_save (manager, error) ||
+      !nuvashalauncher_instance_manager_flush_sync (manager, error))
+    {
+      cleanup_failed_prism_instance (manager, instance, dest_dir, error);
+      return NULL;
+    }
   return g_steal_pointer (&instance);
 }
 
@@ -909,7 +943,7 @@ nuvashalauncher_modpack_import_prism_zip_finish (NuvashaLauncherInstanceManager 
 
   PrismStageResult *r = g_task_get_task_data (G_TASK (result));
   g_autoptr (NuvashaLauncherInstance) instance =
-    nuvashalauncher_instance_manager_create (manager, r->name, r->instances_root,
+    create_prism_instance (manager, r->name, r->instances_root,
                                              r->mc_version, r->loader, r->loader_version, error);
   if (instance == NULL)
     return NULL;
@@ -921,29 +955,29 @@ nuvashalauncher_modpack_import_prism_zip_finish (NuvashaLauncherInstanceManager 
   g_autoptr (GFile) dst_file = g_file_new_for_path (dest_dir);
   if (!nuvashalauncher_fs_copy_tree (src_file, dst_file, error))
     {
-      cleanup_failed_prism_instance (manager, instance, dest_dir);
+      cleanup_failed_prism_instance (manager, instance, dest_dir, error);
       return NULL;
     }
 
-  gboolean meta_changed = FALSE;
   if (r->cfg.override_memory && r->cfg.max_mem_alloc > 0)
     {
       g_object_set (instance, "memory-mib", r->cfg.max_mem_alloc, NULL);
-      meta_changed = TRUE;
     }
   if (r->cfg.override_java_args && r->cfg.jvm_args != NULL && r->cfg.jvm_args[0] != '\0')
     {
       g_object_set (instance, "jvm-args", r->cfg.jvm_args, NULL);
-      meta_changed = TRUE;
     }
   if (r->extracted_icon_rel != NULL)
     {
       g_autofree char *icon_path = g_build_filename (dest_dir, r->extracted_icon_rel, NULL);
       g_object_set (instance, "icon", icon_path, NULL);
-      meta_changed = TRUE;
     }
-  if (meta_changed)
-    nuvashalauncher_instance_manager_save (manager, NULL);
 
+  if (!nuvashalauncher_instance_manager_save (manager, error) ||
+      !nuvashalauncher_instance_manager_flush_sync (manager, error))
+    {
+      cleanup_failed_prism_instance (manager, instance, dest_dir, error);
+      return NULL;
+    }
   return g_steal_pointer (&instance);
 }

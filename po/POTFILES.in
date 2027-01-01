@@ -3,6 +3,8 @@ data/desktop/io.github.nuvashalauncher.nuvashalauncher.desktop.in
 data/desktop/io.github.nuvashalauncher.nuvashalauncher.metainfo.xml.in
 data/resources/ui/catalog-row.ui
 data/resources/ui/content-page-views.ui
+data/resources/ui/content-review-row.ui
+data/resources/ui/content-review.ui
 data/resources/ui/content-page.ui
 data/resources/ui/create-instance.ui
 data/resources/ui/download-row.ui
@@ -31,6 +33,7 @@ data/resources/ui/sign-in.ui
 data/resources/ui/skin-content.ui
 data/resources/ui/users-popover.ui
 data/resources/ui/version-row.ui
+data/resources/ui/file-choices.ui
 data/resources/ui/world-row.ui
 data/resources/ui/worlds-page.ui
 src/cli/cli-headless.c
@@ -75,6 +78,7 @@ src/core/instance/instance-components.c
 src/core/instance/instance-icons.c
 src/core/instance/instance-json.c
 src/core/instance/instance-manager-operations.c
+src/core/instance/instance-move.c
 src/core/instance/instance-manager-persistence.c
 src/core/instance/instance-manager-settings.c
 src/core/instance/instance-manager.c
@@ -141,6 +145,7 @@ src/core/util/i18n.c
 src/core/util/json.c
 src/core/util/line-reader.c
 src/core/util/settings-schema.c
+src/core/util/settings-key.c
 src/core/util/settings.c
 src/core/util/task-sequence.c
 src/core/util/task-watch.c
@@ -163,6 +168,7 @@ src/ui/pages/content/content-page-identify-titles.c
 src/ui/pages/content/content-page-identify.c
 src/ui/pages/content/content-page-install-batch.c
 src/ui/pages/content/content-page-install-plan.c
+src/ui/pages/content/content-page-install-review.c
 src/ui/pages/content/content-page-install.c
 src/ui/pages/content/content-page-installed-delete.c
 src/ui/pages/content/content-page-installed.c

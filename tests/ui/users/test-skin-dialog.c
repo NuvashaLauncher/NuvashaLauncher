@@ -109,6 +109,7 @@ check_skin_dialog (const char *remote_skin, int width, int height)
   owner = g_object_ref_sink (nuvashalauncher_users_popover_new (accounts));
   if (remote_skin != NULL)
     {
+      account->type = NUVASHALAUNCHER_ACCOUNT_MICROSOFT;
       account->avatar_url = g_strdup (remote_skin);
       account->cape_id = g_strdup ("previous");
       account->access_token = g_strdup ("local-test-token");
@@ -162,6 +163,9 @@ check_skin_dialog (const char *remote_skin, int width, int height)
   g_assert_cmpint (minimum_width, <=, width);
   GtkWidget *empty = find_builder_widget (content, "empty-skins");
   GtkWidget *add = find_builder_widget (content, "add-skin");
+  GtkWidget *reset = find_builder_widget (content, "reset");
+  g_assert_true (GTK_IS_BUTTON (reset));
+  g_assert_cmpint (gtk_widget_get_visible (reset), ==, remote_skin != NULL);
   GtkListView *list = find_skin_list_view (content);
   g_assert_true (ADW_IS_STATUS_PAGE (empty));
   g_assert_true (GTK_IS_BUTTON (add));
@@ -180,6 +184,15 @@ check_skin_dialog (const char *remote_skin, int width, int height)
 
       g_autofree char *name = skin_name_for_url (remote_skin);
       g_assert_nonnull (selected);
+      g_signal_emit_by_name (reset, "clicked");
+      drain ();
+      AdwDialog *alert = adw_window_get_visible_dialog (ADW_WINDOW (window));
+      g_assert_true (ADW_IS_ALERT_DIALOG (alert));
+      g_assert_cmpstr (adw_alert_dialog_get_default_response (ADW_ALERT_DIALOG (alert)), ==, "cancel");
+      g_assert_cmpstr (adw_alert_dialog_get_close_response (ADW_ALERT_DIALOG (alert)), ==, "cancel");
+      g_assert_true (adw_dialog_close (alert));
+      drain ();
+      g_assert_true (gtk_single_selection_get_selected_item (selection) == selected);
       g_assert_cmpstr (nuvashalauncher_skin_item_get_url (selected), ==, remote_skin);
       g_assert_cmpstr (nuvashalauncher_skin_item_get_title (selected), ==, name);
       g_assert_cmpstr (g_object_get_data (G_OBJECT (image), "nuvashalauncher-avatar-url"),

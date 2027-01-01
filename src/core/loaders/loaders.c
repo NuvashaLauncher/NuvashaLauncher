@@ -87,6 +87,9 @@ install_finished (InstallRequest *request, GError *error)
     {
       NuvashaLauncherLoaderInstall *install = g_new0 (NuvashaLauncherLoaderInstall, 1);
 
+      if (request->progress != NULL)
+        request->progress ("Loader installed", request->total + 1, request->total + 1,
+                           request->progress_data);
       install->description = g_steal_pointer (&request->description);
       install->client_jar = request->stage == STAGE_LEGACY_ARTIFACT
         ? g_steal_pointer (&request->client_jar) : g_steal_pointer (&request->patched_jar);
@@ -103,9 +106,18 @@ report_progress (InstallRequest *request)
   if (request->progress == NULL)
     return;
 
-  request->progress ("installing the loader", request->done,
-                     request->total,
-                     request->progress_data);
+  const char *stage;
+  switch (request->stage)
+    {
+    case STAGE_CLIENT_JAR: stage = "Preparing Minecraft"; break;
+    case STAGE_INSTALLER: stage = "Downloading installer"; break;
+    case STAGE_PROFILE: stage = "Reading installer profile"; break;
+    case STAGE_VARIABLES: stage = "Preparing libraries"; break;
+    case STAGE_RUN: stage = "Running installer"; break;
+    case STAGE_LEGACY_ARTIFACT: stage = "Installing libraries"; break;
+    default: stage = "Installing loader"; break;
+    }
+  request->progress (stage, request->done, request->total + 1, request->progress_data);
 }
 
 void

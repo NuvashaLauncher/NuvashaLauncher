@@ -131,7 +131,7 @@ nuvashalauncher_mc_get_int64 (JsonObject *object,
           gdouble number = json_node_get_double (node);
 
           if (!isfinite (number) || number < -9223372036854775808.0 ||
-              number >= 9223372036854775808.0)
+              number >= 9223372036854775808.0 || (gdouble) (gint64) number != number)
             return nuvashalauncher_mc_wrong_field (member, "an integer in range", error);
 
           *value = (gint64) number;

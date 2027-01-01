@@ -8,6 +8,39 @@
 #include "icons.h"
 #include "util/i18n.h"
 
+GtkBox *
+nuvashalauncher_ui_file_choices (AdwAlertDialog *dialog)
+{
+  g_autoptr (GtkBuilder) builder =
+    gtk_builder_new_from_resource (NUVASHALAUNCHER_RESOURCE_PATH "/ui/file-choices.ui");
+  GtkBox *box = GTK_BOX (gtk_builder_get_object (builder, "choices"));
+  adw_alert_dialog_set_extra_child (dialog, GTK_WIDGET (gtk_builder_get_object (builder, "scroll")));
+  return box;
+}
+
+GtkCheckButton *
+nuvashalauncher_ui_add_file_choice (GtkBox *box, const char *name)
+{
+  GtkCheckButton *button = GTK_CHECK_BUTTON (gtk_check_button_new ());
+  GtkLabel *label = GTK_LABEL (gtk_label_new (name));
+  gtk_label_set_wrap (label, TRUE);
+  gtk_label_set_wrap_mode (label, PANGO_WRAP_WORD_CHAR);
+  gtk_label_set_xalign (label, 0);
+  gtk_check_button_set_child (button, GTK_WIDGET (label));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (button), GTK_ACCESSIBLE_PROPERTY_LABEL, name, -1);
+  gtk_box_append (box, GTK_WIDGET (button));
+  return button;
+}
+
+GtkWidget *
+nuvashalauncher_ui_offline_banner_new (void)
+{
+  GtkWidget *banner = adw_banner_new (_("You’re offline. Search results may be out of date."));
+  g_object_bind_property (g_network_monitor_get_default (), "network-available", banner, "revealed",
+                          G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);
+  return banner;
+}
+
 AdwAlertDialog *
 nuvashalauncher_ui_delete_dialog_new (const char *heading, const char *body)
 {
@@ -246,7 +279,7 @@ play_button_update (GtkWidget *play, NuvashaLauncher *launcher)
   else
     gtk_widget_remove_css_class (play, "destructive-action");
 
-  gtk_widget_set_sensitive (play, !busy || is_active_target);
+  gtk_widget_set_sensitive (play, !busy || (is_active_target && nuvashalauncher_launcher_can_stop (launcher)));
 }
 
 static void
@@ -277,6 +310,8 @@ nuvashalauncher_ui_play_button_set_launcher (GtkWidget *button,
     {
       g_object_set_data_full (G_OBJECT (button), "nuvashalauncher-launcher",
                               g_object_ref (launcher), g_object_unref);
+      g_signal_connect_object (launcher, "process-exited", G_CALLBACK (play_button_update),
+                               button, G_CONNECT_SWAPPED);
       g_signal_connect_object (launcher, "state",
                                G_CALLBACK (on_play_button_launcher_state),
                                button, 0);

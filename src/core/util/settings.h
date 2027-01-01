@@ -126,6 +126,8 @@ gboolean nuvashalauncher_settings_set_export_metadata (NuvashaLauncherSettings *
 /* Global launch defaults (overridable per instance). */
 guint nuvashalauncher_settings_get_max_memory_mib (void);
 guint nuvashalauncher_settings_get_default_memory_mib (NuvashaLauncherSettings *self);
+gboolean nuvashalauncher_settings_set_memory_limits (NuvashaLauncherSettings *self,
+                                                     guint minimum, guint maximum, GError **error);
 gboolean nuvashalauncher_settings_set_default_memory_mib (NuvashaLauncherSettings *self,
                                                           guint value,
                                                           GError **error);
@@ -135,6 +137,8 @@ gboolean nuvashalauncher_settings_set_default_jvm_args (NuvashaLauncherSettings 
                                                         const char *value,
                                                         GError **error);
 
+gboolean nuvashalauncher_settings_key_pending (NuvashaLauncherSettings *self);
+gboolean nuvashalauncher_settings_retry_key (NuvashaLauncherSettings *self, GError **error);
 const char *nuvashalauncher_settings_get_curseforge_api_key (NuvashaLauncherSettings *self);
 gboolean nuvashalauncher_settings_set_curseforge_api_key (NuvashaLauncherSettings *self,
                                                           const char *value,

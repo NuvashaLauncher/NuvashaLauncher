@@ -17,12 +17,23 @@ typedef struct {
   char *project_name;
   char *version_id;
   char *version_name;
+  char *version_number;
   GPtrArray *required_dependencies;
   GPtrArray *optional_dependencies;
   GPtrArray *incompatible_dependencies;
+  char *release_type;
+  char *changelog;
+  GPtrArray *requirements;
+  gboolean dependency;
+  gboolean selected_target;
   char *replaces;
   gboolean is_curseforge;
 } InstallFile;
+
+/* The caller owns files until the callback. Acceptance filters them in place. */
+void content_review_files (NuvashaLauncherContentPage *page, GPtrArray *files,
+                           gboolean updating, gboolean batch,
+                           ContentInstallFinishedFunc finished, gpointer data);
 
 void content_install_file_free (InstallFile *file);
 /* The selected version is borrowed from versions. */

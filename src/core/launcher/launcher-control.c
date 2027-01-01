@@ -250,8 +250,8 @@ nuvashalauncher_launcher_get_quick_play_server (NuvashaLauncher *self)
   return self->active_quick_play_server;
 }
 
-void
-nuvashalauncher_launcher_start (NuvashaLauncher *self)
+static void
+start_launch (NuvashaLauncher *self, gboolean automatic_once)
 {
   /* Not g_autofree: the instance hands the string over and it becomes the
      version of this launch, which outlives this function. */
@@ -304,9 +304,12 @@ nuvashalauncher_launcher_start (NuvashaLauncher *self)
   g_clear_pointer (&self->preparation.java_arch, g_free);
   g_clear_pointer (&self->preparation.java_description, g_free);
   self->preparation.java_major_version = 0;
-  self->preparation.ignore_custom_java = FALSE;
+  self->preparation.ignore_custom_java = automatic_once;
 
+  guint64 generation = self->launch_generation;
   set_state (self, NUVASHALAUNCHER_LAUNCH_PREPARING, self->version);
+  if (self->launch_generation != generation || self->process.stop_requested)
+    return;
 
   /* Without a Microsoft account there is nobody entitled to play, and
      nothing to download for. An account that has to be signed in again is
@@ -315,6 +318,18 @@ nuvashalauncher_launcher_start (NuvashaLauncher *self)
     return;
 
   start_preparing (self);
+}
+
+void
+nuvashalauncher_launcher_start (NuvashaLauncher *self)
+{
+  start_launch (self, FALSE);
+}
+
+void
+nuvashalauncher_launcher_start_automatic_once (NuvashaLauncher *self)
+{
+  start_launch (self, TRUE);
 }
 
 void
@@ -327,7 +342,7 @@ nuvashalauncher_launcher_stop (NuvashaLauncher *self)
 
   /* Do not flip stop_requested after the process has already exited (e.g.
    * during post-exit natives cleanup), or crashes get misreported as clean stops. */
-  if (self->process.process == NULL && self->process.exited)
+  if (self->process.exited)
     return;
 
   self->process.stop_requested = TRUE;

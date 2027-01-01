@@ -7,6 +7,7 @@
 #include "accounts/minecraft-services.h"
 #include "util/i18n.h"
 #include "util/json.h"
+#include "util/settings.h"
 #include "widgets/ui-feedback.h"
 
 struct _NuvashaLauncherSkinItem
@@ -398,15 +399,18 @@ on_capes_loaded (GObject *source G_GNUC_UNUSED, GAsyncResult *result,
       const char *data = g_bytes_get_data (bytes, &length);
       g_autofree char *json = g_strndup (data, length);
       if (menu->owner != NULL && menu->account != NULL)
-        g_hash_table_replace (menu->owner->profile_cache,
-                              g_strdup (menu->account->uuid != NULL
-                                          ? menu->account->uuid : menu->account->id),
-                              g_strdup (json));
-      if (!menu->closed)
+        {
+          gint64 *fetched = g_new (gint64, 1);
+          *fetched = g_get_monotonic_time ();
+          const char *key = menu->account->uuid != NULL ? menu->account->uuid : menu->account->id;
+          g_hash_table_replace (menu->owner->profile_cache, g_strdup (key), g_strdup (json));
+          g_hash_table_replace (menu->owner->profile_times, g_strdup (key), fetched);
+        }
+      if (!menu->closed && !menu->cape_dirty && !menu->skin_dirty)
         apply_profile_json (menu, json);
     }
-  else if (!menu->closed)
-    skin_menu_show_error (menu, error);
+  else if (error != NULL)
+    g_debug ("Profile refresh failed: %s", error->message);
 
   if (menu->closed)
     return;
@@ -480,9 +484,14 @@ skin_menu_load_profile_skins (NuvashaLauncherSkinMenu *menu)
   if (cached != NULL)
     {
       apply_profile_json (menu, cached);
-      return;
+      gint64 *fetched = g_hash_table_lookup (menu->owner->profile_times, key);
+      g_autoptr (GSettings) settings = nuvashalauncher_settings_open_gsettings ();
+      guint ttl = settings ? g_settings_get_uint (settings, "cache-expiration")
+                           : NUVASHALAUNCHER_SETTINGS_DEFAULT_CACHE_EXPIRATION;
+      if (fetched != NULL && g_get_monotonic_time () - *fetched < (gint64) ttl * G_USEC_PER_SEC)
+        return;
     }
-  if (menu->account->cape_id != NULL && *menu->account->cape_id != '\0')
+  else if (menu->account->cape_id != NULL && *menu->account->cape_id != '\0')
     {
       const char *label = menu->account->cape_alias != NULL && *menu->account->cape_alias != '\0' &&
                             g_strcmp0 (menu->account->cape_alias, menu->account->cape_id) != 0
