@@ -59,8 +59,8 @@ offline_name_exists (NuvashaLauncherOfflineAccountDialog *self, const char *name
 static NuvashaLauncherAccount *
 validate_offline_account (NuvashaLauncherOfflineAccountDialog *self, gboolean submitting)
 {
-  g_autofree char *name =
-    g_strdup (gtk_editable_get_text (GTK_EDITABLE (self->name_row)));
+  const char *text = gtk_editable_get_text (GTK_EDITABLE (self->name_row));
+  g_autofree char *name = g_strdup (text != NULL ? text : "");
   g_autoptr (GError) error = NULL;
   g_autoptr (NuvashaLauncherAccount) account = NULL;
 

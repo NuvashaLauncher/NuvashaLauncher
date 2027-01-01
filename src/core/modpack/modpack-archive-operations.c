@@ -103,15 +103,14 @@ write_override (struct archive *archive, const char *directory, const char *rela
 
 static gboolean
 extract_entry (struct archive *archive,
-               struct archive_entry *header,
+               const char *name,
+               mode_t filetype,
                const char *directory,
                const char *prefix,
                guint64 *used,
                guint64 max_size,
                GError **error)
 {
-  const char *name = archive_entry_pathname (header);
-  /* layer_prefix already matched this entry and checked its name. */
   gboolean icon = g_str_equal (prefix, NUVASHALAUNCHER_INSTANCE_ICON_FILE);
   g_autofree char *relative = g_strdup (icon ? name : name + strlen (prefix));
 
@@ -142,7 +141,7 @@ extract_entry (struct archive *archive,
       return FALSE;
     }
 
-  if (archive_entry_filetype (header) == AE_IFDIR)
+  if (filetype == AE_IFDIR)
     {
       g_autoptr (GError) local_error = NULL;
       if (!nuvashalauncher_fs_make_directory_tree_nofollow (directory, relative, 0755,
@@ -162,10 +161,10 @@ extract_entry (struct archive *archive,
 /* Single archive pass for icon.png, overrides/, and client-overrides/.
  * client-overrides/ always wins over overrides/ regardless of entry order. */
 static const char *
-layer_prefix (struct archive_entry *header, GHashTable *client_overridden, gboolean root_icon)
+layer_prefix (const char *name, mode_t filetype,
+              GHashTable *client_overridden, gboolean root_icon)
 {
-  const char *name = archive_entry_pathname (header);
-  gboolean regular = archive_entry_filetype (header) == AE_IFREG;
+  gboolean regular = filetype == AE_IFREG;
   if (!name)
     return NULL;
   if (regular && g_str_equal (name, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
@@ -229,16 +228,18 @@ extract_layers (const char *archive_path, const char *directory,
           goto done;
         }
 
+      const char *name = archive_entry_pathname (header);
+      mode_t filetype = archive_entry_filetype (header);
       if (!nuvashalauncher_modpack_archive_entry_is_safe (
-            archive_entry_pathname (header), archive_entry_filetype (header),
+            name, filetype,
             archive_entry_hardlink (header), error))
         goto done;
 
-      const char *prefix = layer_prefix (header, client_overridden, root_icon_extracted);
+      const char *prefix = layer_prefix (name, filetype, client_overridden, root_icon_extracted);
 
       if (prefix != NULL)
         {
-          if (!extract_entry (archive, header, directory, prefix, used, max_size, error))
+          if (!extract_entry (archive, name, filetype, directory, prefix, used, max_size, error))
             goto done;
           if (g_str_equal (prefix, NUVASHALAUNCHER_INSTANCE_ICON_FILE))
             root_icon_extracted = TRUE;
