@@ -19,6 +19,10 @@ jobs:
     env:
       NUVASHALAUNCHER_REQUIRE_INTEGRATION_TOOLS: "1"
 
+    defaults:
+      run:
+        shell: bash
+
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -33,12 +37,16 @@ jobs:
           meson setup build-cov --buildtype=debug -Db_coverage=true -Dwerror=true
           meson compile -C build-cov
           dbus-run-session -- meson test -C build-cov --print-errorlogs
+          # Test and production builds define some functions on different lines.
+          gcovr --root . build-cov --filter 'src/' --merge-mode-functions separate \
+            --txt build-cov/coverage.txt --txt-summary > build-cov/summary.txt
           {
             echo "## Test Coverage Summary"
             echo '```'
-            gcovr --root . build-cov --filter 'src/' --txt-summary
+            cat build-cov/summary.txt
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          cat build-cov/coverage.txt
 
       - name: Measure translation coverage
         run: |
